@@ -372,7 +372,11 @@ export function AccountRow({
         ? {
             id: "sign-in-another",
             label: m.settingsSubscriptionsMenuSignInAnother(),
-            detail: m.settingsSubscriptionsMenuSignInAnotherDetail(),
+            // It switches the program's one sign-in on the computer the account is on.
+            detail:
+              place === undefined
+                ? m.settingsSubscriptionsMenuSignInAnotherDetail()
+                : m.settingsSubscriptionsMenuSignInAnotherDetailThere({ here: place }),
             onSelect: onSignInAnother,
           }
         : null,

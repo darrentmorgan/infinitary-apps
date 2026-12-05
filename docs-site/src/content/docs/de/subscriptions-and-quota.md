@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "4e05643403a23f26"
+    "5ad68e54f597702c"
   "#read-your-plans-allowance":
     "768b25fe184bdda6"
   "#claude-code-access-through-a-hub":
@@ -108,6 +108,7 @@ Wenn Googles Antigravity auf deinem Computer installiert ist, bietet **Konto hin
 Ein gekoppelter Arbeitscomputer kann auch seine eigene Antigravity-Installation und Google-Anmeldung verwenden.
 Aktualisiere beide Computer und wähle dann **Antigravity** unter den Optionen zum Hinzufügen eines Kontos für diesen Computer.
 Infinitary nutzt nach Möglichkeit die bestehende Anmeldung; andernfalls öffne den Google-Link und füge den Code in den Einstellungen ein.
+Um das Google-Konto des Arbeitscomputers zu wechseln, wähle dort im Menü seines Kontos **Mit einem anderen Google-Konto anmelden**; das wechselt auch das Konto, das Antigravity im Terminal dieses Computers nutzt.
 Auch dein erster Offizier kann damit arbeiten: Wähle unter **Modell des ersten Offiziers** ein Gemini-Modell.
 Solange er über Antigravity läuft, liest dein erster Offizier Gmail, Kalender und andere Google-Inhalte nicht selbst, weil Antigravity eine eigene Kopie des Gesprächs behält, die **Google-Inhalte löschen** nicht erreicht; deine Crewmitglieder lesen sie weiterhin.
 Bevor du dich anmeldest, zeigt Infinitary, was Googles Bedingungen sagen: Sie erlauben einer anderen App, Antigravity unverändert auszuführen, und wenn Google entscheidet, dass eine Nutzung gegen die Bedingungen verstößt, kann es deinen Zugang zu Antigravity sperren, wogegen du Einspruch einlegen kannst.

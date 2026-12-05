@@ -199,4 +199,7 @@ It uses its own installed Antigravity and Google sign-in, never the home’s sig
 After the terms, the computer checks for an existing sign-in first; otherwise the Google link appears at the home and the pasted code goes back to the work computer.
 Its tier, weekly allowance, and Gemini model offers are read on that computer.
 A crewmate there resumes on the same computer; a signed-out account cannot take new work until it is signed in again.
+Its row's menu offers "Sign in with another Google account" as the home's row does: `inf:accounts:sign-in` with `another` and that computer's `deviceId` reaches it as `inf:sign-ins:start` with `another` (`computer-sign-in-another`), which runs `agy acp --login` there with no check and forgets the saved tier.
+Its line names that computer, since it switches the sign-in of that computer's terminal Antigravity.
+The home refuses it in words for a computer without the change, and a view refuses it in words for a home without it, rather than starting a sign-in that would use the one already there.
 The first mate’s seat remains at the home, and one-shot roles and fenced readers do not use Antigravity.

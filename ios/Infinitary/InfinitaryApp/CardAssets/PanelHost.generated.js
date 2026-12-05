@@ -95483,6 +95483,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The address for ${who}`;
   }
+  function settingsDevicesSignInsAnotherUpdate(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على ${here} لتسجيل الدخول هناك بحساب Google آخر.`;
+      case "de":
+        return `Aktualisiere Infinitary auf ${here}, um dich dort mit einem anderen Google-Konto anzumelden.`;
+      case "es":
+        return `Actualiza Infinitary en ${here} para iniciar sesión allí con otra cuenta de Google.`;
+      case "fr":
+        return `Mettez Infinitary à jour sur ${here} pour vous y connecter avec un autre compte Google.`;
+      case "ja":
+        return `そこで別の Google アカウントでサインインするには、${here} の Infinitary をアップデートしてください。`;
+      case "ko":
+        return `그곳에서 다른 Google 계정으로 로그인하려면 ${here}의 Infinitary를 업데이트하세요.`;
+      case "pt-BR":
+        return `Atualize o Infinitary em ${here} para fazer login lá com outra conta do Google.`;
+      case "zh-Hans":
+        return `请更新 ${here} 上的 Infinitary，才能在那里使用其他 Google 账户登录。`;
+      case "zh-Hant":
+        return `請先更新 ${here} 上的 Infinitary，才能在那裡使用其他 Google 帳號登入。`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ${here} ţö šîĝñ îñ ŵîţĥ áñöţĥéŕ Ĝööĝļé áççöûñţ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on ‬${here}‮ to sign in with another Google account there.‬`;
+    }
+    return `Update Infinitary on ${here} to sign in with another Google account there.`;
+  }
   function settingsDevicesSignInsAsOf(input2) {
     const time2 = input2.time;
     switch (currentLanguage()) {
@@ -123523,6 +123551,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Also switches the account your terminal's Antigravity uses`;
   }
+  function settingsSubscriptionsMenuSignInAnotherDetailThere(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبدّل أيضًا الحساب الذي يستخدمه Antigravity في الطرفية على ${here}`;
+      case "de":
+        return `Wechselt auch das Konto, das Antigravity im Terminal auf ${here} nutzt`;
+      case "es":
+        return `También cambia la cuenta que usa Antigravity en la terminal de ${here}`;
+      case "fr":
+        return `Change aussi le compte qu'utilise Antigravity dans le terminal de ${here}`;
+      case "ja":
+        return `${here} のターミナルの Antigravity が使うアカウントも切り替わります`;
+      case "ko":
+        return `${here}의 터미널에서 Antigravity가 쓰는 계정도 바뀝니다`;
+      case "pt-BR":
+        return `Também troca a conta que o Antigravity usa no terminal de ${here}`;
+      case "zh-Hans":
+        return `也会切换 ${here} 上终端中 Antigravity 使用的账户`;
+      case "zh-Hant":
+        return `也會切換 ${here} 上終端機中 Antigravity 使用的帳號`;
+      case "en-XA":
+        return `[Åļšö šŵîţçĥéš ţĥé áççöûñţ Åñţîĝŕáṽîţý ûšéš îñ ţĥé ţéŕɱîñáļ öñ ${here} ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Also switches the account Antigravity uses in the terminal on ‬${here}`;
+    }
+    return `Also switches the account Antigravity uses in the terminal on ${here}`;
+  }
   function settingsSubscriptionsMenuStopUsingResets() {
     switch (currentLanguage()) {
       case "ar":
@@ -147754,6 +147810,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Update Infinitary on ${mac} to manage Secrets from here.`;
   }
+  function viewSignInAnotherUpdateThere(input2) {
+    const mac = input2.mac;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على ${mac} لتبديل حساب Google على حاسوب آخر من هنا.`;
+      case "de":
+        return `Aktualisiere Infinitary auf ${mac}, um von hier aus das Google-Konto eines anderen Computers zu wechseln.`;
+      case "es":
+        return `Actualiza Infinitary en ${mac} para cambiar desde aquí la cuenta de Google de otra computadora.`;
+      case "fr":
+        return `Mettez Infinitary à jour sur ${mac} pour changer d’ici le compte Google d’un autre ordinateur.`;
+      case "ja":
+        return `ここから別のコンピューターの Google アカウントを切り替えるには、${mac} の Infinitary をアップデートしてください。`;
+      case "ko":
+        return `여기서 다른 컴퓨터의 Google 계정을 바꾸려면 ${mac}의 Infinitary를 업데이트하세요.`;
+      case "pt-BR":
+        return `Atualize o Infinitary em ${mac} para trocar daqui a conta do Google de outro computador.`;
+      case "zh-Hans":
+        return `请更新 ${mac} 上的 Infinitary，才能从这里切换其他电脑的 Google 账户。`;
+      case "zh-Hant":
+        return `請先更新 ${mac} 上的 Infinitary，才能從這裡切換其他電腦的 Google 帳號。`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ${mac} ţö šŵîţçĥ áñöţĥéŕ çöɱþûţéŕ'š Ĝööĝļé áççöûñţ ƒŕöɱ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on ‬${mac}‮ to switch another computer's Google account from here.‬`;
+    }
+    return `Update Infinitary on ${mac} to switch another computer's Google account from here.`;
+  }
   function viewWorkAppPlace(input2) {
     const home = input2.home;
     switch (currentLanguage()) {
@@ -152840,6 +152924,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesShowProgress,
     settingsDevicesShownAsPart,
     settingsDevicesSignInsAddressFor,
+    settingsDevicesSignInsAnotherUpdate,
     settingsDevicesSignInsAsOf,
     settingsDevicesSignInsClaudeCode,
     settingsDevicesSignInsCodeFor,
@@ -153810,6 +153895,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsMenuResetSlots,
     settingsSubscriptionsMenuSignInAnother,
     settingsSubscriptionsMenuSignInAnotherDetail,
+    settingsSubscriptionsMenuSignInAnotherDetailThere,
     settingsSubscriptionsMenuStopUsingResets,
     settingsSubscriptionsMenuUseOn,
     settingsSubscriptionsMenuUseReset,
@@ -154637,6 +154723,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewReturnPasteRefused,
     viewReturnPasteSend,
     viewSecretsUpdateThere,
+    viewSignInAnotherUpdateThere,
     viewWorkAppPlace,
     viewWorkBackgroundOff,
     viewWorkFolded,
@@ -157708,6 +157795,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesShowProgress": [],
     "settingsDevicesShownAsPart": ["name"],
     "settingsDevicesSignInsAddressFor": ["who"],
+    "settingsDevicesSignInsAnotherUpdate": ["here"],
     "settingsDevicesSignInsAsOf": ["time"],
     "settingsDevicesSignInsClaudeCode": ["where"],
     "settingsDevicesSignInsCodeFor": ["who"],
@@ -158678,6 +158766,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsMenuResetSlots": [],
     "settingsSubscriptionsMenuSignInAnother": [],
     "settingsSubscriptionsMenuSignInAnotherDetail": [],
+    "settingsSubscriptionsMenuSignInAnotherDetailThere": ["here"],
     "settingsSubscriptionsMenuStopUsingResets": [],
     "settingsSubscriptionsMenuUseOn": [],
     "settingsSubscriptionsMenuUseReset": [],
@@ -159505,6 +159594,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewReturnPasteRefused": [],
     "viewReturnPasteSend": ["mac"],
     "viewSecretsUpdateThere": ["mac"],
+    "viewSignInAnotherUpdateThere": ["mac"],
     "viewWorkAppPlace": ["home"],
     "viewWorkBackgroundOff": ["home"],
     "viewWorkFolded": [],
@@ -170936,7 +171026,9 @@ ${FRAME_KEYBOARD_SCRIPT}
       request: tuple([])
     },
     /**
-     * Starts a sign-in there: a new account, or `accountId` again. It answers
+     * Starts a sign-in there: a new account, or `accountId` again, with
+     * `another` with another account of its provider's
+     * (`computer-sign-in-another.md`). It answers
      * once it has started; its steps and its end come as `inf:work:sign-in`.
      */
     "inf:sign-ins:start": {
@@ -170946,7 +171038,8 @@ ${FRAME_KEYBOARD_SCRIPT}
           providerId: string().min(1).max(256),
           type: _enum(["oauth", "api_key"]),
           accountId: string().min(1).max(256).optional(),
-          enterpriseHost: string().min(1).max(253).optional()
+          enterpriseHost: string().min(1).max(253).optional(),
+          another: literal(true).optional()
         })
       ])
     },

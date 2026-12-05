@@ -25,7 +25,7 @@ import { resizeWindow } from "./layout";
 import { heroShot, regionShot } from "./pictures";
 import { endRunWork, homes, ME, pairings, user, work } from "./runWork";
 import { shownCard } from "./stack";
-import { pressKey } from "./windowKeys";
+import { focusOn, pressKey } from "./windowKeys";
 
 const COMPUTER = "Mac mini";
 const LINK = "https://accounts.google.com/o/oauth2/auth?access_type=offline&client_id=agy";
@@ -151,6 +151,34 @@ for (const signedIn of [true, false]) {
           const dir = process.env.INFINITARY_ANTIGRAVITY_EVIDENCE;
           if (dir)
             await heroShot(app, page, { region: group, name: "antigravity-on-computers", dir });
+          // Approved work-computer plan, part 2: the row's menu signs in with
+          // another Google account there. The program is signed in, so only a
+          // press that skips the check runs Google's sign-in and asks for a code.
+          const row = group.locator(`[data-account-row]`, { hasText: TIER });
+          const kebab = row.getByRole("button", {
+            name: m.settingsSubscriptionsRowActions({ account: "Personal" }),
+          });
+          await focusOn(kebab);
+          await pressKey(kebab, "Enter");
+          const another = page.getByRole("menuitem", {
+            name: new RegExp(m.settingsSubscriptionsMenuSignInAnother()),
+          });
+          await expect(another).toContainText(
+            m.settingsSubscriptionsMenuSignInAnotherDetailThere({ here: "Builder" }),
+          );
+          await regionShot(page.getByRole("menu"), test.info().outputPath("antigravity-menu.png"));
+          await focusOn(another);
+          await pressKey(another, "Enter");
+          const code = group.getByPlaceholder(m.settingsDevicesSignInsPasteCode());
+          await expect(code).toBeVisible();
+          await group.getByRole("button", { name: m.settingsDevicesSignInsOpenLink() }).click();
+          await expect.poll(opened).toEqual([LINK]);
+          await code.fill(CODE);
+          await pressKey(code, "Enter");
+          await expect.poll(() => agy.log().flatMap((entry) => entry.code ?? [])).toEqual([CODE]);
+          expect(agy.log().filter((entry) => entry.args?.includes("--login"))).toHaveLength(1);
+          // The tier the check read named the earlier sign-in, so the row forgets it.
+          await expect(group.locator("[data-account-row]")).not.toContainText(TIER);
         }
         await regionShot(group, test.info().outputPath("antigravity-account.png"));
       } finally {
