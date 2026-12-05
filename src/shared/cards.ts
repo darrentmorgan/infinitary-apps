@@ -1452,6 +1452,7 @@ export const shellEffectSchema = z.object({
    * Settings -> Intelligence starts this provider's new account sign-in here on arrival, under Add account (`add-account-on-arrival`); an older view opens the tab.
    */
   addAccount: z.string().min(1).max(256).optional(),
+  readerCommand: z.string().optional(), // Fills the reader sheet `item` names, saving nothing.
   ...settingsPlaceShape,
 });
 export type ShellEffect = z.infer<typeof shellEffectSchema>;

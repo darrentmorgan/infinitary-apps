@@ -1,4 +1,5 @@
 import type { AccountView } from "@shared/accounts";
+import { readerSheetAccount } from "@shared/allowanceReader";
 import * as m from "@shared/i18n/messages.generated";
 import type { AuthNotice, AuthPromptView, ProviderView } from "@shared/providers";
 import { catalogEntry } from "@shared/providers";
@@ -27,6 +28,7 @@ import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { Button, Switch } from "../design";
 import { type AccountActions, AccountGroup, LABEL_STYLE } from "./AccountGroup";
+import { openReaderSheet, useReaderSheet } from "./AllowanceReaderSheet";
 import { HOME_GROUP } from "./accountArrival";
 import { clockOf, rowView } from "./accountRows";
 import { CostLimitRow } from "./CostLimitRow";
@@ -493,6 +495,20 @@ export function SubscriptionsTab() {
     useShellStore.getState().clearPendingUseSavedReset();
     applySavedReset(account);
   }, [pendingUseSavedReset, accounts, applySavedReset]);
+
+  // An account's reader sheet a card or the first mate named (`reader:<id>`):
+  // it opens under that account's row, here or on a computer that runs work,
+  // keeping a draft a card's button already put in it.
+  const readerArrival = useShellStore((s) =>
+    s.settingsItem?.section === "subscriptions"
+      ? readerSheetAccount(s.settingsItem.item)
+      : undefined,
+  );
+  useEffect(() => {
+    if (readerArrival === undefined) return;
+    useShellStore.getState().clearSettingsItem();
+    if (useReaderSheet.getState().open !== readerArrival) openReaderSheet(readerArrival);
+  }, [readerArrival]);
 
   /**
    * One edit of an account, then the list as saved: the row shows what is

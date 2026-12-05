@@ -2,6 +2,7 @@ import { cutText } from "@shared/textCut";
 import { z } from "zod";
 import type { AccountView } from "./accounts";
 import { useOnSchema } from "./accountUseOn";
+import { allowanceReaderOfferLines } from "./allowanceReaderOfferActions";
 import { ambientLines } from "./ambientActions";
 import { appearanceLines } from "./appearanceActions";
 import { automationLines } from "./automationActions";
@@ -1478,6 +1479,7 @@ const actionLines = {
     done: (v) => `account ${v.accountId} ${v.on ? "keeps going" : "stops"} on credits`,
   },
   ...savedResetLines,
+  ...allowanceReaderOfferLines,
   "account-disconnect": {
     area: "intelligence",
     tier: "own-words",

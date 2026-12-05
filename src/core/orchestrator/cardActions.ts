@@ -1107,6 +1107,7 @@ export class CardActions {
             ...(effect.addAccount ? { addAccount: effect.addAccount } : {}),
             ...(effect.section ? { section: effect.section } : {}),
             ...(effect.item ? { item: effect.item } : {}),
+            ...(effect.readerCommand ? { readerCommand: effect.readerCommand } : {}),
             ...(effect.phone ? { phone: effect.phone } : {}),
           },
         };

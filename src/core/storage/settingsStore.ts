@@ -1,3 +1,8 @@
+import {
+  type AllowanceReaderOfferState,
+  type AllowanceReaderOffers,
+  allowanceReaderOffersSchema,
+} from "@shared/allowanceReader";
 import { ownStylesSchema } from "@shared/ambientOwn";
 import { colorThemeSchema } from "@shared/colorThemes";
 import { type CostLimit, costLimitSchema, DEFAULT_COST_LIMIT } from "@shared/costLimit";
@@ -187,6 +192,19 @@ export class SettingsStore {
 
   setAllowancePrices(prices: Record<string, number>): void {
     this.set("allowance-prices", prices);
+  }
+
+  /** The first mate's reader offers by account id (docs/quota.md, "Offering a reader"). */
+  allowanceReaderOffers(): AllowanceReaderOffers {
+    const parsed = allowanceReaderOffersSchema.safeParse(this.get("allowance-reader-offers"));
+    return parsed.success ? parsed.data : {};
+  }
+
+  setAllowanceReaderOffer(accountId: string, state: AllowanceReaderOfferState, at: number): void {
+    this.set("allowance-reader-offers", {
+      ...this.allowanceReaderOffers(),
+      [accountId]: { state, at },
+    });
   }
 
   constructor(

@@ -313,6 +313,10 @@ export function AccountRow({
   }, [renaming, account.label]);
   const here = useHereAs();
   const readerOpen = useReaderSheet((state) => state.open === account.id);
+  const readerDraft = useReaderSheet((state) =>
+    state.open === account.id ? state.draft : undefined,
+  );
+  const readerFill = useReaderSheet((state) => state.fill);
   // On a computer that runs work, its terminal is not the person's: a row
   // there names that computer's sign-in instead (below).
   const terminalThere = place !== undefined && account.claudeLogin === "terminal";
@@ -622,7 +626,13 @@ export function AccountRow({
         </div>
       )}
       {readerOpen && reader && !off.reader && (
-        <AllowanceReaderSheet account={account} actions={reader} />
+        // Each fill redraws the sheet, so a card's command replaces whatever the sheet showed.
+        <AllowanceReaderSheet
+          key={readerFill}
+          account={account}
+          actions={reader}
+          {...(readerDraft !== undefined ? { draft: readerDraft } : {})}
+        />
       )}
     </>
   );

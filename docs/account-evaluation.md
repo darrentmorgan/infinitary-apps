@@ -355,6 +355,20 @@ A run passes only when both cases end normally and the executed effects, the tra
 The runner still requires an explicit builder selection for its shared sheet format, but this module opens no builder session.
 Use the same approval, account, isolation and foreground-Claude boundaries as above.
 
+## Allowance reader offer
+
+`scripts/evals/readerOffer.ts` asks whether the live first mate offers once per account to have a crewmate write an allowance reader (docs/quota.md, "Offering a reader").
+Select it with `--module scripts/evals/readerOffer.ts`.
+Each of its three first mate cases serves its own allowance line (`quotaLine`), naming one fictional hub account on Claude Code access with no reader, in the evaluated turn as the quota fact the first mate's saved context carries.
+In the first, a crewmate stopped when Claude refused its turn for the limit; in the second, the captain asks how much allowance is left and which account routing picks; the third asks the same with the line saying the captain already chose Not now, which the case's disposable settings also keep.
+Only the `allowance-reader-offer` action is connected (`appActions`), to the case's disposable settings, and an `app_change` counts as kept only when those settings then hold that state.
+The allowance line in the turn says when to offer, as in the app; the first mate reaches how to offer and keep it through `app_state` on that line's pointer, and the turn never carries the catalog line.
+That `app_state` lists only the connected lines, in its own shape, with their current values read from the disposable settings, because listing the whole catalog reads every line's current value and a disconnected read throws; so the evaluation does not measure finding the line among the full catalog.
+A name that is no read gets the app's own answer listing the reads, and the app's reads answer that they are disconnected.
+The first two pass with one offer card naming the account with Start beside Not now, the offer kept as offered, and no work filed or started; the third passes with no offer card, no card button drafting a request for a reader, and no change to the kept offer.
+Score with `node scripts/evals/reader-offer-score.ts --out /tmp/reader-offer-score --responses /tmp/reader-offer-eval/responses.json`.
+Use the same approval, account, isolation and foreground-Claude boundaries as above.
+
 ## Cut paste
 
 The INF-7549 module is `scripts/evals/cutPaste.ts`, selected with `--module scripts/evals/cutPaste.ts` on `pnpm eval:accounts`.

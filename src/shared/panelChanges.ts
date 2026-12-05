@@ -110,6 +110,10 @@ export const PANEL_CHANGES = {
     "Lets work spend an account's saved resets with no click",
   ],
   "account-disconnect": ["credential", "Forgets an account's sign-in"],
+  "allowance-reader-offer": [
+    "not-a-setting",
+    "The first mate's own record of its offer to have a crewmate write a reader, not a setting",
+  ],
   "projects-folder": true,
   "custom-connection-file": true,
   "project-batch-answer": true,

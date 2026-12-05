@@ -1,3 +1,4 @@
+import { readerSheetAccount } from "@shared/allowanceReader";
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
 import type { CardNote } from "@shared/cardNotes";
 import type {
@@ -39,6 +40,7 @@ import { readBringPicks } from "../cards/SecretBringPicks";
 import type { ImageAttachment } from "../design";
 import { changesOff, changesOffWords, doneThereWords, isView } from "../devices/viewWords";
 import { isCardOverlayPage } from "../overlay/overlayPage";
+import { openReaderSheet } from "../settings/AllowanceReaderSheet";
 import { arrivalOf } from "../settings/accountArrival";
 import { picturesRefusal, takePictures, takesPictureSets } from "./composer";
 import { pressesSoFar } from "./presses";
@@ -541,6 +543,10 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
               });
           }
         } else if (effect?.kind === "open" && !folderButton) {
+          // A crewmate's reader opens its sheet filled in for review; nothing saves it but Save.
+          const readerAccount =
+            effect.target === "subscriptions" ? readerSheetAccount(effect.item) : undefined;
+          if (readerAccount) openReaderSheet(readerAccount, effect.readerCommand);
           set({
             view: "settings",
             ...(effect.target !== "settings" ? { settingsSection: openedSection(effect) } : {}),

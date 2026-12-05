@@ -1,3 +1,8 @@
+import {
+  ALLOWANCE_READER_COMMAND_MAX,
+  allowanceReaderCommandSchema,
+  readerSheetItem,
+} from "@shared/allowanceReader";
 import type { CardFile } from "@shared/cardFiles";
 import { cardSizeRefusal } from "@shared/cardSize";
 import {
@@ -122,6 +127,8 @@ export type EffectParam =
       target: "settings" | "subscriptions" | "projects" | "browser";
       sign_in?: string;
       folder?: boolean;
+      reader_account?: string;
+      reader_command?: string;
     };
 
 /**
@@ -140,6 +147,30 @@ function signInOf(signIn: string): string {
   return named;
 }
 
+/**
+ * A crewmate's reader for an account's allowance reader sheet (docs/quota.md,
+ * "Offering a reader"): the button opens Settings -> Intelligence on that
+ * sheet with the command filled in, and only the captain's Save sets it.
+ */
+function readerFill(effect: Extract<EffectParam, { kind: "open" }>): {
+  item?: string;
+  readerCommand?: string;
+} {
+  const account = effect.reader_account?.trim();
+  const command = effect.reader_command;
+  if (!account && command === undefined) return {};
+  if (!account || command === undefined || effect.target !== "subscriptions")
+    throw new Error(
+      "reader_account and reader_command go together, with target subscriptions: they open that account's allowance reader sheet filled in.",
+    );
+  const parsed = allowanceReaderCommandSchema.safeParse(command);
+  if (!parsed.success)
+    throw new Error(
+      `reader_command must be one command line of at most ${ALLOWANCE_READER_COMMAND_MAX} characters.`,
+    );
+  return { item: readerSheetItem(account), readerCommand: parsed.data };
+}
+
 export function agentEffect(effect: EffectParam): AgentEffect {
   if (effect.kind === "open") {
     if (effect.folder && effect.target !== "projects")
@@ -149,6 +180,7 @@ export function agentEffect(effect: EffectParam): AgentEffect {
       target: effect.target,
       ...(effect.sign_in ? { signIn: signInOf(effect.sign_in) } : {}),
       ...(effect.folder ? { folder: true as const } : {}),
+      ...readerFill(effect),
     };
   }
   if (effect.kind === "merge") {
@@ -437,6 +469,19 @@ const openEffectParam = Type.Object({
 });
 
 /**
+ * A crewmate's open effect: the same, and the reader it wrote for an
+ * account's allowance reader sheet (`readerFill`).
+ */
+const readerFillParams = {
+  reader_account: Type.Optional(Type.String()),
+  reader_command: Type.Optional(Type.String()),
+};
+const crewOpenEffectParam = Type.Object({
+  ...openEffectParam.properties,
+  ...readerFillParams,
+});
+
+/**
  * The Firstmate's open effect: the same, and `folder` on `projects` for a
  * Choose folder button (docs/fleet.md, "A folder that is not there"). Its
  * words ride the actions parameter.
@@ -455,6 +500,7 @@ const browserOpenEffectParam = Type.Object({
   kind: Type.Literal("open"),
   target: stringEnum(["settings", "subscriptions", "projects", "browser"]),
   sign_in: Type.Optional(Type.String()),
+  ...readerFillParams,
 });
 
 /**
@@ -723,7 +769,12 @@ const crewmateCardParams = Type.Object({
   actions: Type.Optional(
     Type.Array(
       crewActionParam(
-        Type.Union([mergeEffectParam, settleEffectParam, requestWriteEffectParam, openEffectParam]),
+        Type.Union([
+          mergeEffectParam,
+          settleEffectParam,
+          requestWriteEffectParam,
+          crewOpenEffectParam,
+        ]),
       ),
       {
         description: CARD_PARAMS.crewActions,

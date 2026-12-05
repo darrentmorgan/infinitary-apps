@@ -163,6 +163,13 @@ export const openEffectSchema = z.object({
   // A provider whose new account's sign-in Settings -> Intelligence starts
   // under its Add account chips on arrival (the contract change `add-account-on-arrival`).
   addAccount: z.string().min(1).max(256).optional(),
+  /**
+   * With `item` `reader:<account id>`: the command the account's allowance
+   * reader sheet opens filled in with, for the person to review; only their
+   * Save sets it (docs/quota.md, "Offering a reader").
+   */
+  // The sheet's own limit (`ALLOWANCE_READER_COMMAND_MAX`); this file loads in plain Node.
+  readerCommand: z.string().min(1).max(4096).optional(),
   ...settingsPlaceShape,
 });
 export type OpenEffect = z.infer<typeof openEffectSchema>;

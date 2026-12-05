@@ -252,7 +252,9 @@ describe("the core, driven with no Electron in the process", () => {
       lines.every(
         (l: { action: keyof typeof ACTIONS; captainAllowed: boolean; firstmateAllowed: boolean }) =>
           l.captainAllowed &&
-          l.firstmateAllowed === ["asked", "own-words"].includes(ACTIONS[l.action].tier),
+          l.firstmateAllowed ===
+            (["asked", "own-words", "judgment"].includes(ACTIONS[l.action].tier) ||
+              ACTIONS[l.action].proposes === true),
       ),
     ).toBe(true);
     expect(core.services.tasks.list().filter((t) => t.kind === "operation").length).toBeGreaterThan(

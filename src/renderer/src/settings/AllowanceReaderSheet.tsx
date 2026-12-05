@@ -22,14 +22,28 @@ import { SettingError } from "./settingRows";
  * Which row's sheet is open lives in a store, so the row's menu item and
  * the command search entry, which runs from anywhere, open the same sheet.
  */
-export const useReaderSheet = create<{ open: string | null }>(() => ({ open: null }));
+export const useReaderSheet = create<{ open: string | null; draft?: string; fill: number }>(() => ({
+  open: null,
+  fill: 0,
+}));
 
-export function openReaderSheet(accountId: string): void {
-  useReaderSheet.setState({ open: accountId });
+/**
+ * Opens an account's sheet. `draft` fills its command field for review - a
+ * crewmate's card's reader (docs/quota.md, "Offering a reader") - and saves
+ * nothing: only Run it and save does. Each fill counts up, so a later card's
+ * command replaces the draft of a sheet already open, even on its approve
+ * view or after an edit.
+ */
+export function openReaderSheet(accountId: string, draft?: string): void {
+  useReaderSheet.setState((state) => ({
+    open: accountId,
+    draft,
+    fill: draft === undefined ? state.fill : state.fill + 1,
+  }));
 }
 
 function closeReaderSheet(): void {
-  useReaderSheet.setState({ open: null });
+  useReaderSheet.setState({ open: null, draft: undefined });
 }
 
 /** The docs site's section on the JSON a reader prints, in the person's language. */
@@ -84,11 +98,14 @@ export type ReaderSheetActions = {
 export function AllowanceReaderSheet({
   account,
   actions,
+  draft,
 }: {
   account: Pick<AccountView, "id" | "allowanceReader">;
   actions: ReaderSheetActions;
+  /** A command to review in place of the saved one; nothing saves it but Run it and save. */
+  draft?: string;
 }) {
-  const [command, setCommand] = useState(account.allowanceReader ?? "");
+  const [command, setCommand] = useState(draft ?? account.allowanceReader ?? "");
   const [checking, setChecking] = useState(false);
   const [checked, setChecked] = useState<{ command: string; words: string[] } | null>(null);
   const [approving, setApproving] = useState(false);

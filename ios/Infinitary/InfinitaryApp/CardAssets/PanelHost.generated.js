@@ -6490,6 +6490,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       "Lets work spend an account's saved resets with no click"
     ],
     "account-disconnect": ["credential", "Forgets an account's sign-in"],
+    "allowance-reader-offer": [
+      "not-a-setting",
+      "The first mate's own record of its offer to have a crewmate write a reader, not a setting"
+    ],
     "projects-folder": true,
     "custom-connection-file": true,
     "project-batch-answer": true,
@@ -161376,6 +161380,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     // A provider whose new account's sign-in Settings -> Intelligence starts
     // under its Add account chips on arrival (the contract change `add-account-on-arrival`).
     addAccount: string().min(1).max(256).optional(),
+    /**
+     * With `item` `reader:<account id>`: the command the account's allowance
+     * reader sheet opens filled in with, for the person to review; only their
+     * Save sets it (docs/quota.md, "Offering a reader").
+     */
+    // The sheet's own limit (`ALLOWANCE_READER_COMMAND_MAX`); this file loads in plain Node.
+    readerCommand: string().min(1).max(4096).optional(),
     ...settingsPlaceShape
   });
   const TASK_LIFECYCLE_OPS = [
@@ -162346,6 +162357,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * Settings -> Intelligence starts this provider's new account sign-in here on arrival, under Add account (`add-account-on-arrival`); an older view opens the tab.
      */
     addAccount: string().min(1).max(256).optional(),
+    readerCommand: string().optional(),
+    // Fills the reader sheet `item` names, saving nothing.
     ...settingsPlaceShape
   });
   const cardDisplaySchema = strictObject({
@@ -166826,7 +166839,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       value: strictObject({ task: string().trim().min(1).max(64) })
     },
     "show-settings": {
-      line: `Open Settings in the captain's window on a section when they ask to see it: section is one of ${Object.keys(SETTINGS_SECTION_NAMES).join(", ")} (subscriptions is Intelligence; observe only on a build that has it). A window that does not offer that section opens nothing. item opens one thing there: a project's or repository's id in projects, a computer's id in devices, a page in secrets (decisions, phone, history, copy), an automation's id, or kept:<id> for a kept job, in automation. It changes nothing; every control there stays the captain's.`
+      line: `Open Settings in the captain's window on a section when they ask to see it: section is one of ${Object.keys(SETTINGS_SECTION_NAMES).join(", ")} (subscriptions is Intelligence; observe only on a build that has it). A window that does not offer that section opens nothing. item opens one thing there: a project's or repository's id in projects, a computer's id in devices, a page in secrets (decisions, phone, history, copy), an automation's id, or kept:<id> for a kept job, in automation, or reader:<account id> in subscriptions for that account's allowance reader sheet. It changes nothing; every control there stays the captain's.`
     }
   });
   const CARD_DATA_HOST = "data";
@@ -169723,6 +169736,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     }),
     object({ ok: literal(false), reason: _enum(ALLOWANCE_READER_FAILURES) })
   ]);
+  const ALLOWANCE_READER_OFFER_STATES = ["offered", "started", "declined"];
+  const allowanceReaderOfferStateSchema = _enum(ALLOWANCE_READER_OFFER_STATES);
+  const allowanceReaderOfferSchema = object({
+    state: allowanceReaderOfferStateSchema,
+    at: number()
+  });
+  record(string(), allowanceReaderOfferSchema);
   const customNetworkModeSchema = _enum(["public", "private", "local"]);
   const customApiAnswerSchema = object({
     address: string().max(64),
