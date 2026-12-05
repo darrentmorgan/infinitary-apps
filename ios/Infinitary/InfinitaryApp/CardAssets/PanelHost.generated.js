@@ -32458,6 +32458,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `task, session, transcript, tab`;
   }
+  function commandCardsShowFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض الملفات`;
+      case "de":
+        return `Dateien anzeigen`;
+      case "es":
+        return `Mostrar archivos`;
+      case "fr":
+        return `Afficher Fichiers`;
+      case "ja":
+        return `ファイルを表示`;
+      case "ko":
+        return `파일 보기`;
+      case "pt-BR":
+        return `Mostrar Arquivos`;
+      case "zh-Hans":
+        return `显示文件`;
+      case "zh-Hant":
+        return `顯示檔案`;
+      case "en-XA":
+        return `[Šĥöŵ Ƒîļéš ~~~~]`;
+      case "ar-XB":
+        return `‮Show Files‬`;
+    }
+    return `Show Files`;
+  }
+  function commandCardsShowFilesWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهمة, سجل, علامة تبويب, ملفات, صور, تسجيلات, تنزيلات`;
+      case "de":
+        return `Aufgabe, Protokoll, Tab, Dateien, Bilder, Aufnahmen, Downloads`;
+      case "es":
+        return `tarea, registro, pestaña, archivos, imágenes, grabaciones, descargas`;
+      case "fr":
+        return `tâche, fiche, onglet, fichiers, images, enregistrements, téléchargements`;
+      case "ja":
+        return `タスク, 記録, タブ, ファイル, 画像, 録画, ダウンロード`;
+      case "ko":
+        return `작업, 기록, 탭, 파일, 사진, 녹화, 다운로드`;
+      case "pt-BR":
+        return `tarefa, registro, aba, arquivos, imagens, gravações, downloads`;
+      case "zh-Hans":
+        return `任务, 记录, 标签页, 文件, 图片, 录屏, 下载`;
+      case "zh-Hant":
+        return `任務, 紀錄, 分頁, 檔案, 圖片, 錄影, 下載`;
+      case "en-XA":
+        return `[ţášķ, ŕéçöŕð, ţáƀ, ƒîļéš, þîçţûŕéš, ŕéçöŕðîñĝš, ðöŵñļöáðš ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮task, record, tab, files, pictures, recordings, downloads‬`;
+    }
+    return `task, record, tab, files, pictures, recordings, downloads`;
+  }
   function commandCardsShowInfo() {
     switch (currentLanguage()) {
       case "ar":
@@ -136235,6 +136289,116 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `stopped when the task closed`;
   }
+  function taskFilesListen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استمع`;
+      case "de":
+        return `Anhören`;
+      case "es":
+        return `Escuchar`;
+      case "fr":
+        return `Écouter`;
+      case "ja":
+        return `聴く`;
+      case "ko":
+        return `듣기`;
+      case "pt-BR":
+        return `Ouvir`;
+      case "zh-Hans":
+        return `收听`;
+      case "zh-Hant":
+        return `收聽`;
+      case "en-XA":
+        return `[Ļîšţéñ ~~]`;
+      case "ar-XB":
+        return `‮Listen‬`;
+    }
+    return `Listen`;
+  }
+  function taskFilesNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تحمل أي بطاقة لهذه المهمة ملفًا أو صورة أو تسجيلًا أو مقطعًا صوتيًا بعد.`;
+      case "de":
+        return `Noch keine Karte dieser Aufgabe enthält eine Datei, ein Bild, eine Aufnahme oder einen Tonclip.`;
+      case "es":
+        return `Ninguna tarjeta de esta tarea tiene todavía un archivo, una imagen, una grabación o un clip de sonido.`;
+      case "fr":
+        return `Aucune carte de cette tâche ne contient encore de fichier, d'image, d'enregistrement ou d'extrait sonore.`;
+      case "ja":
+        return `このタスクのカードには、まだファイル、画像、録画、サウンドクリップがありません。`;
+      case "ko":
+        return `이 작업의 카드에는 아직 파일, 사진, 녹화 또는 소리 클립이 없습니다.`;
+      case "pt-BR":
+        return `Nenhum cartão desta tarefa tem ainda um arquivo, imagem, gravação ou clipe de som.`;
+      case "zh-Hans":
+        return `这个任务的卡片还没有文件、图片、录屏或声音片段。`;
+      case "zh-Hant":
+        return `這個任務的卡片還沒有檔案、圖片、錄影或聲音片段。`;
+      case "en-XA":
+        return `[Ñö çáŕð öƒ ţĥîš ţášķ ĥöļðš á ƒîļé, þîçţûŕé, ŕéçöŕðîñĝ öŕ šöûñð çļîþ ýéţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No card of this task holds a file, picture, recording or sound clip yet.‬`;
+    }
+    return `No card of this task holds a file, picture, recording or sound clip yet.`;
+  }
+  function taskFilesOpenPicture(input2) {
+    const alt = input2.alt;
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح الصورة: ${alt}`;
+      case "de":
+        return `Bild öffnen: ${alt}`;
+      case "es":
+        return `Abrir imagen: ${alt}`;
+      case "fr":
+        return `Ouvrir l'image : ${alt}`;
+      case "ja":
+        return `画像を開く: ${alt}`;
+      case "ko":
+        return `사진 열기: ${alt}`;
+      case "pt-BR":
+        return `Abrir imagem: ${alt}`;
+      case "zh-Hans":
+        return `打开图片：${alt}`;
+      case "zh-Hant":
+        return `開啟圖片：${alt}`;
+      case "en-XA":
+        return `[Öþéñ þîçţûŕé: ${alt} ~~~~~]`;
+      case "ar-XB":
+        return `‮Open picture: ‬${alt}`;
+    }
+    return `Open picture: ${alt}`;
+  }
+  function taskFilesPlayRecording(input2) {
+    const caption = input2.caption;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل التسجيل: ${caption}`;
+      case "de":
+        return `Aufnahme abspielen: ${caption}`;
+      case "es":
+        return `Reproducir grabación: ${caption}`;
+      case "fr":
+        return `Lire l'enregistrement : ${caption}`;
+      case "ja":
+        return `録画を再生: ${caption}`;
+      case "ko":
+        return `녹화 재생: ${caption}`;
+      case "pt-BR":
+        return `Reproduzir gravação: ${caption}`;
+      case "zh-Hans":
+        return `播放录屏：${caption}`;
+      case "zh-Hant":
+        return `播放錄影：${caption}`;
+      case "en-XA":
+        return `[Þļáý ŕéçöŕðîñĝ: ${caption} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Play recording: ‬${caption}`;
+    }
+    return `Play recording: ${caption}`;
+  }
   function taskGroupBacklog() {
     switch (currentLanguage()) {
       case "ar":
@@ -138108,6 +138272,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Crewmate‬`;
     }
     return `Crewmate`;
+  }
+  function taskTabFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الملفات`;
+      case "de":
+        return `Dateien`;
+      case "es":
+        return `Archivos`;
+      case "fr":
+        return `Fichiers`;
+      case "ja":
+        return `ファイル`;
+      case "ko":
+        return `파일`;
+      case "pt-BR":
+        return `Arquivos`;
+      case "zh-Hans":
+        return `文件`;
+      case "zh-Hant":
+        return `檔案`;
+      case "en-XA":
+        return `[Ƒîļéš ~~]`;
+      case "ar-XB":
+        return `‮Files‬`;
+    }
+    return `Files`;
   }
   function taskTabInfo() {
     switch (currentLanguage()) {
@@ -146254,6 +146445,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsShowCardsWords,
     commandCardsShowCrewmate,
     commandCardsShowCrewmateWords,
+    commandCardsShowFiles,
+    commandCardsShowFilesWords,
     commandCardsShowInfo,
     commandCardsShowInfoWords,
     commandCardsSound,
@@ -149819,6 +150012,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskBrowserStoppedIdle,
     taskBrowserStoppedQuit,
     taskBrowserStoppedTaskClosed,
+    taskFilesListen,
+    taskFilesNone,
+    taskFilesOpenPicture,
+    taskFilesPlayRecording,
     taskGroupBacklog,
     taskGroupLanded,
     taskGroupPutOffByYou,
@@ -149882,6 +150079,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskTabActivity,
     taskTabCards,
     taskTabCrewmate,
+    taskTabFiles,
     taskTabInfo,
     taskTagsAddedByDecision,
     taskTagsAddedByFirstMate,
@@ -150970,6 +151168,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsShowCardsWords": [],
     "commandCardsShowCrewmate": [],
     "commandCardsShowCrewmateWords": [],
+    "commandCardsShowFiles": [],
+    "commandCardsShowFilesWords": [],
     "commandCardsShowInfo": [],
     "commandCardsShowInfoWords": [],
     "commandCardsSound": [],
@@ -154535,6 +154735,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskBrowserStoppedIdle": [],
     "taskBrowserStoppedQuit": [],
     "taskBrowserStoppedTaskClosed": [],
+    "taskFilesListen": [],
+    "taskFilesNone": [],
+    "taskFilesOpenPicture": ["alt"],
+    "taskFilesPlayRecording": ["caption"],
     "taskGroupBacklog": [],
     "taskGroupLanded": [],
     "taskGroupPutOffByYou": [],
@@ -154598,6 +154802,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskTabActivity": [],
     "taskTabCards": [],
     "taskTabCrewmate": [],
+    "taskTabFiles": [],
     "taskTabInfo": [],
     "taskTagsAddedByDecision": ["tags"],
     "taskTagsAddedByFirstMate": ["tags"],
@@ -155561,6 +155766,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandCardsShowCardsWords());
+      }
+    },
+    "cards.show-files": {
+      get label() {
+        return commandCardsShowFiles();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsShowFilesWords());
       }
     },
     "cards.show-activity": {
@@ -157260,6 +157478,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   object({
     files: array(object({ id: string(), savedAs: string(), folder: string().optional() })),
     batch: cardFilesSavedSchema.omit({ path: true }).nullable()
+  });
+  strictObject({
+    cardId: string().min(1).max(256),
+    fileId: string().min(1).max(128)
   });
   _enum(["opened", "revealed", "missing", "failed"]);
   function formatDurationShort(ms) {
@@ -169362,6 +169584,41 @@ ${FRAME_KEYBOARD_SCRIPT}
     storage: array(originStorageSchema),
     session: array(originStorageSchema).optional()
   });
+  const served = string().min(1).max(1024);
+  const sha256 = string().regex(/^[0-9a-f]{64}$/);
+  const taskCardDemoSchema = strictObject({
+    src: served,
+    kind: _enum(["mp4", "gif"]),
+    durationMs: number().int().positive(),
+    sha256,
+    /** The demo's figcaption; empty for none. */
+    caption: string().max(2e3),
+    /** The host marked the recording as keeping a sound track. */
+    sound: literal(true).optional()
+  });
+  const taskCardPictureSchema = strictObject({
+    src: served,
+    alt: string().max(2e3),
+    width: number().int().positive(),
+    height: number().int().positive(),
+    /** Verified content identity; absent on a picture kept before pictures carried one. */
+    sha256: sha256.optional(),
+    /** The recording this picture is the poster of. */
+    demo: taskCardDemoSchema.optional()
+  });
+  const taskCardSoundSchema = strictObject({
+    src: served,
+    caption: string().max(2e3),
+    durationMs: number().int().positive()
+  });
+  const taskCardHoldsShape = {
+    /** Its latest version's files for the captain, a merge card's from its saved story included. */
+    files: array(cardFileSchema).min(1).optional(),
+    /** Its latest version's pictures in body order, demo posters with their recording. */
+    pictures: array(taskCardPictureSchema).min(1).optional(),
+    /** Its latest version's sound clips in body order. */
+    sounds: array(taskCardSoundSchema).min(1).optional()
+  };
   const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
   const words = {
     backlog: "Backlog",
@@ -170199,7 +170456,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** How a closed card ended (`pastCardEndingWords`); absent while it is open. */
     ending: string().optional(),
     /** When it ended, or when an open card was raised. */
-    at: number()
+    at: number(),
+    /**
+     * What its latest version holds for the task's Files tab (`./taskFiles`,
+     * `task-card-files`): absent from an older home, and on a card holding none.
+     */
+    ...taskCardHoldsShape
   });
   taskViewSchema.extend({
     cost: taskCostViewSchema.optional(),

@@ -90,6 +90,7 @@ describe("the command catalog", () => {
       "cards.sound", // INF-4543's plan: the sound strip's Play or Pause, chosen by name.
       "cards.show-info",
       "cards.show-cards",
+      "cards.show-files", // INF-9315's plan: the record's Files tab, chosen by name.
       "cards.show-activity",
       "cards.show-crewmate",
       "browser.control",
@@ -207,6 +208,8 @@ describe("the command catalog", () => {
       "cards.sound",
       "cards.show-info",
       "cards.show-cards",
+      // INF-9315's plan: a Show Files command reaches the record's Files tab.
+      "cards.show-files",
       "cards.show-activity",
       "cards.show-crewmate",
       "browser.control",

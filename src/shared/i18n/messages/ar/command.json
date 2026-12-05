@@ -66,6 +66,8 @@
   "commandCardsShowCardsWords": "مهمة, سجل, علامة تبويب, قرارات, ملاحظات",
   "commandCardsShowCrewmate": "عرض فرد الطاقم",
   "commandCardsShowCrewmateWords": "مهمة, محادثة, ملاحظات, علامة تبويب",
+  "commandCardsShowFiles": "عرض الملفات",
+  "commandCardsShowFilesWords": "مهمة, سجل, علامة تبويب, ملفات, صور, تسجيلات, تنزيلات",
   "commandCardsShowInfo": "عرض المعلومات",
   "commandCardsShowInfoWords": "مهمة, سجل, علامة تبويب, فتح",
   "commandCardsSound": "تشغيل صوت البطاقة أو إيقافه مؤقتًا",

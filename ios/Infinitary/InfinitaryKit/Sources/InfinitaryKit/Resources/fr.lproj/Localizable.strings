@@ -911,6 +911,8 @@
 "commandCardsShowCardsWords" = "tâche, fiche, onglet, décisions, notes";
 "commandCardsShowCrewmate" = "Afficher Équipier";
 "commandCardsShowCrewmateWords" = "tâche, conversation, notes, onglet";
+"commandCardsShowFiles" = "Afficher Fichiers";
+"commandCardsShowFilesWords" = "tâche, fiche, onglet, fichiers, images, enregistrements, téléchargements";
 "commandCardsShowInfo" = "Afficher Infos";
 "commandCardsShowInfoWords" = "tâche, fiche, onglet, ouvrir";
 "commandCardsSound" = "Lire ou mettre en pause le son de la carte";
@@ -5431,6 +5433,10 @@
 "taskBrowserStoppedIdle" = "arrêté après 30 min sans usage";
 "taskBrowserStoppedQuit" = "arrêté quand Infinitary a quitté";
 "taskBrowserStoppedTaskClosed" = "arrêté à la clôture de la tâche";
+"taskFilesListen" = "Écouter";
+"taskFilesNone" = "Aucune carte de cette tâche ne contient encore de fichier, d'image, d'enregistrement ou d'extrait sonore.";
+"taskFilesOpenPicture" = "Ouvrir l'image : %1$@";
+"taskFilesPlayRecording" = "Lire l'enregistrement : %1$@";
 "taskGroupBacklog" = "réserve";
 "taskGroupLanded" = "terminées · 7 j";
 "taskGroupPutOffByYou" = "reporté par vous";
@@ -5492,6 +5498,7 @@
 "taskTabActivity" = "Activité";
 "taskTabCards" = "Cartes";
 "taskTabCrewmate" = "Équipier";
+"taskTabFiles" = "Fichiers";
 "taskTabInfo" = "Infos";
 "taskTagsAddedByDecision" = "Le modèle de décision a étiqueté cette tâche %1$@.";
 "taskTagsAddedByFirstMate" = "Votre second a étiqueté cette tâche %1$@.";

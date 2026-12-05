@@ -305,8 +305,11 @@ function CardFilesCount({
   );
 }
 
-/** The same host button stays focused when Save becomes Open. */
-function CardFileStrip({
+/**
+ * One file's row: a card's own list, and the task record's Files tab
+ * (`TaskFilesView`). The same host button stays focused when Save becomes Open.
+ */
+export function CardFileStrip({
   file,
   saved,
   saving,

@@ -271,6 +271,7 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   "cards.thread-new",
   "cards.show-info",
   "cards.show-cards",
+  "cards.show-files",
   "cards.show-activity",
   "cards.show-crewmate",
   "cards.show-browser",
@@ -419,6 +420,7 @@ const REFUSALS: Readonly<
   "cards.unanswered-question": questionRefusal,
   "cards.show-info": (s) => tabRefusal(s, "cards.show-info"),
   "cards.show-cards": (s) => tabRefusal(s, "cards.show-cards"),
+  "cards.show-files": (s) => tabRefusal(s, "cards.show-files"),
   "cards.show-activity": (s) => tabRefusal(s, "cards.show-activity"),
   "cards.show-crewmate": (s) => tabRefusal(s, "cards.show-crewmate"),
   // Taking or returning control is a change on the first mate's computer:

@@ -66,6 +66,8 @@
   "commandCardsShowCardsWords": "tarefa, registro, aba, decisões, notas",
   "commandCardsShowCrewmate": "Mostrar Tripulante",
   "commandCardsShowCrewmateWords": "tarefa, sessão, transcrição, aba",
+  "commandCardsShowFiles": "Mostrar Arquivos",
+  "commandCardsShowFilesWords": "tarefa, registro, aba, arquivos, imagens, gravações, downloads",
   "commandCardsShowInfo": "Mostrar Informações",
   "commandCardsShowInfoWords": "tarefa, registro, aba, abrir",
   "commandCardsSound": "Tocar ou pausar o som do cartão",

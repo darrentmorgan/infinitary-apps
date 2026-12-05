@@ -9,6 +9,12 @@ const INTEGRATION_SIGN_IN = {
   prefix: "",
 } as const;
 
+// A card's Save all and a task's Files tab Save all fail in the same words.
+const SAVE_FILES = {
+  fallback: "Could not save these files. Please try again.",
+  prefix: "",
+} as const;
+
 const PROJECT_CHANGE = {
   fallback: "Could not save this project change. Please try again.",
   prefix: "",
@@ -115,7 +121,8 @@ export const REQUEST_COPY = {
   // Check for new models words a failure with no reason itself, under its row.
   "inf:models:check": { fallback: "", prefix: "" },
   "inf:cards:save-file": { fallback: "Could not save this file. Please try again.", prefix: "" },
-  "inf:cards:save-files": { fallback: "Could not save these files. Please try again.", prefix: "" },
+  "inf:cards:save-files": SAVE_FILES,
+  "inf:cards:save-task-files": SAVE_FILES,
   "inf:quota:refresh": {
     fallback: "Could not refresh your plan's allowance. Please try again.",
     prefix: "Could not refresh your plan's allowance: ",

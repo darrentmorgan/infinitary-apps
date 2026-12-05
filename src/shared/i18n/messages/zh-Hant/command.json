@@ -66,6 +66,8 @@
   "commandCardsShowCardsWords": "任務, 紀錄, 分頁, 決定, 筆記",
   "commandCardsShowCrewmate": "顯示船員",
   "commandCardsShowCrewmateWords": "任務, 對話, 筆記, 分頁",
+  "commandCardsShowFiles": "顯示檔案",
+  "commandCardsShowFilesWords": "任務, 紀錄, 分頁, 檔案, 圖片, 錄影, 下載",
   "commandCardsShowInfo": "顯示資訊",
   "commandCardsShowInfoWords": "任務, 紀錄, 分頁, 開啟",
   "commandCardsSound": "播放或暫停卡片的聲音",

@@ -66,6 +66,8 @@
   "commandCardsShowCardsWords": "작업, 기록, 탭, 결정, 알림",
   "commandCardsShowCrewmate": "선원 보기",
   "commandCardsShowCrewmateWords": "작업, 대화, 기록, 탭",
+  "commandCardsShowFiles": "파일 보기",
+  "commandCardsShowFilesWords": "작업, 기록, 탭, 파일, 사진, 녹화, 다운로드",
   "commandCardsShowInfo": "정보 보기",
   "commandCardsShowInfoWords": "작업, 기록, 탭, 열기",
   "commandCardsSound": "카드의 소리 재생 또는 일시정지",

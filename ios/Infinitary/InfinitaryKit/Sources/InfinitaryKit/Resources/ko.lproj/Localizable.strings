@@ -911,6 +911,8 @@
 "commandCardsShowCardsWords" = "작업, 기록, 탭, 결정, 알림";
 "commandCardsShowCrewmate" = "선원 보기";
 "commandCardsShowCrewmateWords" = "작업, 대화, 기록, 탭";
+"commandCardsShowFiles" = "파일 보기";
+"commandCardsShowFilesWords" = "작업, 기록, 탭, 파일, 사진, 녹화, 다운로드";
 "commandCardsShowInfo" = "정보 보기";
 "commandCardsShowInfoWords" = "작업, 기록, 탭, 열기";
 "commandCardsSound" = "카드의 소리 재생 또는 일시정지";
@@ -5433,6 +5435,10 @@
 "taskBrowserStoppedIdle" = "30분간 쓰지 않아 중지됨";
 "taskBrowserStoppedQuit" = "Infinitary가 종료될 때 중지됨";
 "taskBrowserStoppedTaskClosed" = "작업이 닫히면서 중지됨";
+"taskFilesListen" = "듣기";
+"taskFilesNone" = "이 작업의 카드에는 아직 파일, 사진, 녹화 또는 소리 클립이 없습니다.";
+"taskFilesOpenPicture" = "사진 열기: %1$@";
+"taskFilesPlayRecording" = "녹화 재생: %1$@";
 "taskGroupBacklog" = "백로그";
 "taskGroupLanded" = "완료 · 7일";
 "taskGroupPutOffByYou" = "선장님이 미룸";
@@ -5494,6 +5500,7 @@
 "taskTabActivity" = "활동";
 "taskTabCards" = "카드";
 "taskTabCrewmate" = "선원";
+"taskTabFiles" = "파일";
 "taskTabInfo" = "정보";
 "taskTagsAddedByDecision" = "판단 모델이 이 작업에 %1$@ 태그를 붙였어요.";
 "taskTagsAddedByFirstMate" = "일등항해사가 이 작업에 %1$@ 태그를 붙였어요.";

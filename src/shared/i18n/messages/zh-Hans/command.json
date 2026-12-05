@@ -66,6 +66,8 @@
   "commandCardsShowCardsWords": "任务, 记录, 标签页, 决定, 便笺",
   "commandCardsShowCrewmate": "显示船员",
   "commandCardsShowCrewmateWords": "任务, 对话, 记录, 标签页",
+  "commandCardsShowFiles": "显示文件",
+  "commandCardsShowFilesWords": "任务, 记录, 标签页, 文件, 图片, 录屏, 下载",
   "commandCardsShowInfo": "显示信息",
   "commandCardsShowInfoWords": "任务, 记录, 标签页, 打开",
   "commandCardsSound": "播放或暂停卡片的声音",

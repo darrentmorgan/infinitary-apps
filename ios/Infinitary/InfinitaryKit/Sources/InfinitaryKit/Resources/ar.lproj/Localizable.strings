@@ -911,6 +911,8 @@
 "commandCardsShowCardsWords" = "مهمة, سجل, علامة تبويب, قرارات, ملاحظات";
 "commandCardsShowCrewmate" = "عرض فرد الطاقم";
 "commandCardsShowCrewmateWords" = "مهمة, محادثة, ملاحظات, علامة تبويب";
+"commandCardsShowFiles" = "عرض الملفات";
+"commandCardsShowFilesWords" = "مهمة, سجل, علامة تبويب, ملفات, صور, تسجيلات, تنزيلات";
 "commandCardsShowInfo" = "عرض المعلومات";
 "commandCardsShowInfoWords" = "مهمة, سجل, علامة تبويب, فتح";
 "commandCardsSound" = "تشغيل صوت البطاقة أو إيقافه مؤقتًا";
@@ -5431,6 +5433,10 @@
 "taskBrowserStoppedIdle" = "أُوقف بعد 30 دقيقة دون استخدام";
 "taskBrowserStoppedQuit" = "توقف عند إغلاق Infinitary";
 "taskBrowserStoppedTaskClosed" = "أُوقف عند إغلاق المهمة";
+"taskFilesListen" = "استمع";
+"taskFilesNone" = "لا تحمل أي بطاقة لهذه المهمة ملفًا أو صورة أو تسجيلًا أو مقطعًا صوتيًا بعد.";
+"taskFilesOpenPicture" = "فتح الصورة: %1$@";
+"taskFilesPlayRecording" = "تشغيل التسجيل: %1$@";
 "taskGroupBacklog" = "المؤجلة";
 "taskGroupLanded" = "دُمجت · 7 أيام";
 "taskGroupPutOffByYou" = "أجّلتَها";
@@ -5492,6 +5498,7 @@
 "taskTabActivity" = "النشاط";
 "taskTabCards" = "البطاقات";
 "taskTabCrewmate" = "فرد الطاقم";
+"taskTabFiles" = "الملفات";
 "taskTabInfo" = "معلومات";
 "taskTagsAddedByDecision" = "وسم نموذج القرارات هذه المهمة بـ %1$@.";
 "taskTagsAddedByFirstMate" = "وسم نائب القبطان هذه المهمة بـ %1$@.";

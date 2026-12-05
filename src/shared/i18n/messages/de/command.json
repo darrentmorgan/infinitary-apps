@@ -66,6 +66,8 @@
   "commandCardsShowCardsWords": "Aufgabe, Protokoll, Tab, Entscheidungen, Notizen",
   "commandCardsShowCrewmate": "Crewmitglied anzeigen",
   "commandCardsShowCrewmateWords": "Aufgabe, Unterhaltung, Notizen, Tab",
+  "commandCardsShowFiles": "Dateien anzeigen",
+  "commandCardsShowFilesWords": "Aufgabe, Protokoll, Tab, Dateien, Bilder, Aufnahmen, Downloads",
   "commandCardsShowInfo": "Info anzeigen",
   "commandCardsShowInfoWords": "Aufgabe, Protokoll, Tab, öffnen",
   "commandCardsSound": "Ton der Karte abspielen oder anhalten",

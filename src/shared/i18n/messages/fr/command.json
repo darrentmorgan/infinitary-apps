@@ -66,6 +66,8 @@
   "commandCardsShowCardsWords": "tâche, fiche, onglet, décisions, notes",
   "commandCardsShowCrewmate": "Afficher Équipier",
   "commandCardsShowCrewmateWords": "tâche, conversation, notes, onglet",
+  "commandCardsShowFiles": "Afficher Fichiers",
+  "commandCardsShowFilesWords": "tâche, fiche, onglet, fichiers, images, enregistrements, téléchargements",
   "commandCardsShowInfo": "Afficher Infos",
   "commandCardsShowInfoWords": "tâche, fiche, onglet, ouvrir",
   "commandCardsSound": "Lire ou mettre en pause le son de la carte",

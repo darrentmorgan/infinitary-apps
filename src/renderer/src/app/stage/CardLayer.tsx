@@ -1008,7 +1008,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       cardId?: string | undefined;
       mark?: PictureMark | undefined;
     },
-    opener: HTMLIFrameElement | null,
+    opener: HTMLElement | null,
     recordTitle?: string,
   ) => {
     const title = shownTitle(recordTitle);
@@ -1461,5 +1461,6 @@ type OpenPictures = {
   noteCardId?: string | undefined;
   /** The note whose mark the viewer opened at. */
   mark?: PictureMark | undefined;
-  opener: HTMLIFrameElement | null;
+  /** Where focus returns when the viewer closes: the body frame, or a record's Files thumbnail. */
+  opener: HTMLElement | null;
 };

@@ -338,6 +338,7 @@ describe("ipc contract", () => {
       "inf:app:start-here",
       "inf:app:stop-command",
       "inf:cards:open-saved-file",
+      "inf:cards:open-task-folder",
       // A card's file saved into the Downloads of the computer whose window
       // the captain clicked Save in (docs/card-authoring.md, "Files for the captain").
       "inf:cards:save-file",
@@ -345,7 +346,11 @@ describe("ipc contract", () => {
       "inf:cards:save-files",
       // The picture viewer's Save to Downloads, into that computer's Downloads.
       "inf:cards:save-picture",
+      // Save all on a task's Files tab: every listed file of its cards into one new folder there
+      // (docs/task-card-tabs.md, "The Files tab").
+      "inf:cards:save-task-files",
       "inf:cards:saved-files",
+      "inf:cards:saved-task-files",
       // The card a click on its notification asked this window to open (docs/view.md, "Notifications").
       "inf:cards:take-notified",
       // The window's unsent message lent to the card overlay, and words the overlay kept with

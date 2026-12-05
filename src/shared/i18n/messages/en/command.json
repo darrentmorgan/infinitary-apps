@@ -66,6 +66,8 @@
   "commandCardsShowCardsWords": "task, record, tab, decisions, notes",
   "commandCardsShowCrewmate": "Show Crewmate",
   "commandCardsShowCrewmateWords": "task, session, transcript, tab",
+  "commandCardsShowFiles": "Show Files",
+  "commandCardsShowFilesWords": "task, record, tab, files, pictures, recordings, downloads",
   "commandCardsShowInfo": "Show Info",
   "commandCardsShowInfoWords": "task, record, tab, open",
   "commandCardsSound": "Play or pause the card's sound",

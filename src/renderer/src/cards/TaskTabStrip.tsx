@@ -24,13 +24,14 @@ export const TAB_STRIP_HEIGHT = 32;
 
 /**
  * The tab strip under a task card's title (docs/task-card-tabs.md; INF-2261):
- * Info, Cards with how many once the task showed one, Activity once it has a
- * line, Crewmate once a crewmate has run the task, then a Browser tab for
- * each page the task's browser holds. One tablist and one Tab stop; the
+ * Info, Cards with how many once the task showed one, Files with how many
+ * once a card held a file, picture, recording or sound clip, Activity once
+ * it has a line, Crewmate once a crewmate has run the task, then a Browser
+ * tab for each page the task's browser holds. One tablist and one Tab stop; the
  * arrows move focus between tabs and Enter or Space picks the focused one. A
  * task with nothing but Info draws nothing.
  *
- * Info, Cards and Activity are the record's three views; Crewmate shows the
+ * Info, Cards, Files and Activity are the record's four views; Crewmate shows the
  * crewmate's session and Browser the browser view, which replace each other
  * on the stage as one entry per task. Another page than the browser's current one is the
  * controller's to pick, as navigation is: it does nothing while the captain
@@ -56,10 +57,10 @@ export function TaskTabStrip({
   pagesOff?: string | null;
 }) {
   const role = useStageRole();
-  const { crewmate, cards, activity } = facts;
+  const { crewmate, cards, files, activity } = facts;
   const tabs = useMemo(
-    () => taskTabsOf(browser, { crewmate, cards, activity }),
-    [browser, crewmate, cards, activity],
+    () => taskTabsOf(browser, { crewmate, cards, files, activity }),
+    [browser, crewmate, cards, files, activity],
   );
   const selected = shownTabIndex(tabs, shown, browser);
   const current = browser?.state === "open" ? (browser.page ?? 1) : 1;
@@ -185,6 +186,7 @@ export function TaskTabStrip({
 const TAB_SHOW_COMMANDS: Record<TaskTab["kind"], TabCommand> = {
   info: "cards.show-info",
   cards: "cards.show-cards",
+  files: "cards.show-files",
   activity: "cards.show-activity",
   crewmate: "cards.show-crewmate",
   browser: "cards.show-browser",
@@ -216,7 +218,8 @@ function StripTab({
     "aria-keyshortcuts": ariaKeys,
     "data-key-command": keyCommand,
   } = useCommandKeys(command);
-  const named = tab.kind === "cards" ? `${tab.label} ${tab.count}` : tab.label;
+  const named =
+    tab.kind === "cards" || tab.kind === "files" ? `${tab.label} ${tab.count}` : tab.label;
   const rest = useRestLabel(off ? `${named} · ${off}` : named, { keys });
   return (
     <button
@@ -254,7 +257,7 @@ function StripTab({
       }}
     >
       {tab.label}
-      {tab.kind === "cards" && (
+      {(tab.kind === "cards" || tab.kind === "files") && (
         <span
           data-task-tab-count=""
           style={{

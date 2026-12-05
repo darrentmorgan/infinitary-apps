@@ -17,6 +17,7 @@ import type {
   OpenCardFileResult,
   PictureSaveSource,
   SavedCardFiles,
+  TaskFileRef,
 } from "./cardFiles";
 import type { CardNote } from "./cardNotes";
 import type {
@@ -825,6 +826,12 @@ export type FirstmateApi = {
     savedFiles: (cardId: string, fileIds: string[]) => Promise<SavedCardFiles>;
     /** Open a locally saved card file, or its Save all folder when fileId is null. */
     openSavedFile: (cardId: string, fileId: string | null) => Promise<OpenCardFileResult>;
+    /** Save all on a task's Files tab: every named file of its cards into one new Downloads folder named `name`. */
+    saveTaskFiles: (taskId: string, files: TaskFileRef[], name: string) => Promise<CardFilesSaved>;
+    /** The folder Save all made for exactly these files of the task, if this computer's window made one. */
+    savedTaskFiles: (taskId: string, files: TaskFileRef[]) => Promise<SavedCardFiles>;
+    /** Open the folder Save all made for the task's files. */
+    openTaskFolder: (taskId: string) => Promise<OpenCardFileResult>;
     /**
      * A proof log a merge card names, by its kept file name, for the log
      * reader: its kind and its text as base64 (docs/card-authoring.md "Proof

@@ -620,6 +620,14 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "Saves a card's files into one new folder in Downloads on the computer whose window asked",
   ],
+  "inf:cards:save-task-files": [
+    "window",
+    "Saves a task's card files into one new folder in Downloads on the computer whose window asked",
+  ],
+  "inf:cards:open-task-folder": [
+    "window",
+    "Opens the folder Save all made for a task's files on the computer whose window asked",
+  ],
   "inf:cards:open-saved-file": [
     "window",
     "Opens a saved card file on the computer whose window asked",

@@ -5,6 +5,7 @@ import {
   CARDS_TAB_LABEL,
   type TaskBrowserFact,
 } from "@shared/taskBrowser";
+import { taskFilesOf } from "@shared/taskFiles";
 import type { TaskDetail, TaskView } from "@shared/tasks";
 import { type RecordView, taskEntryFrom } from "../app/stack";
 import { useShellStore } from "../app/store";
@@ -13,15 +14,17 @@ export { ACTIVITY_TAB_LABEL, CARDS_TAB_LABEL };
 
 /**
  * The tabs of a task's card (docs/task-card-tabs.md; INF-2261, the
- * captain's tab order): Info first, then Cards with how many once the task
- * showed one, Activity once it has a line, Crewmate once a crewmate has run
- * it, then one Browser tab per page the task's browser holds, each reading
- * Browser and the page's title. A task with nothing but Info has no tabs to
- * switch between.
+ * captain's tab order, with Files after Cards on INF-9315): Info first, then
+ * Cards with how many once the task showed one, Files with how many once a
+ * card held a file, picture, recording or sound clip, Activity once it has a
+ * line, Crewmate once a crewmate has run it, then one Browser tab per page
+ * the task's browser holds, each reading Browser and the page's title. A task
+ * with nothing but Info has no tabs to switch between.
  */
 export type TaskTab =
   | { kind: "info"; label: string }
   | { kind: "cards"; label: string; count: number }
+  | { kind: "files"; label: string; count: number }
   | { kind: "activity"; label: string }
   | { kind: "crewmate"; label: string }
   | { kind: "browser"; label: string; page: number };
@@ -32,7 +35,7 @@ export type { RecordView };
 
 /** Whether a tab is one of the record's own views, drawn by the record entry. */
 export const isRecordView = (kind: ShownTab): kind is RecordView =>
-  kind === "info" || kind === "cards" || kind === "activity";
+  kind === "info" || kind === "cards" || kind === "files" || kind === "activity";
 
 /** Each tab's label is worded when it is read, so it follows the window's language. */
 export const INFO_TAB: TaskTab = {
@@ -64,11 +67,18 @@ export type TaskTabFacts = {
   crewmate: boolean;
   /** How many cards the task showed, open and past. */
   cards: number;
+  /** How many items the task's Files tab lists (`taskFilesOf`). */
+  files: number;
   /** The task's record holds an Activity line. */
   activity: boolean;
 };
 
-export const NO_TAB_FACTS: TaskTabFacts = { crewmate: false, cards: 0, activity: false };
+export const NO_TAB_FACTS: TaskTabFacts = {
+  crewmate: false,
+  cards: 0,
+  files: 0,
+  activity: false,
+};
 
 export function taskTabFactsOf(
   detail: Pick<TaskDetail, "startedAt" | "cards" | "activityLog" | "timeline">,
@@ -76,6 +86,7 @@ export function taskTabFactsOf(
   return {
     crewmate: hasCrewmateTab(detail),
     cards: detail.cards.length,
+    files: taskFilesOf(detail.cards).count,
     activity: detail.activityLog.length > 0 || (detail.timeline?.length ?? 0) > 0,
   };
 }
@@ -87,6 +98,7 @@ export function taskTabsOf(
 ): TaskTab[] {
   const head: TaskTab[] = [INFO_TAB];
   if (facts.cards > 0) head.push({ kind: "cards", label: m.taskTabCards(), count: facts.cards });
+  if (facts.files > 0) head.push({ kind: "files", label: m.taskTabFiles(), count: facts.files });
   if (facts.activity) head.push(ACTIVITY_TAB);
   if (facts.crewmate) head.push(CREWMATE_TAB);
   if (!browser) return head.length > 1 ? head : [];
@@ -247,6 +259,7 @@ export function tabFocusDone(): void {
 export type TabCommand =
   | "cards.show-info"
   | "cards.show-cards"
+  | "cards.show-files"
   | "cards.show-activity"
   | "cards.show-crewmate"
   | "cards.show-browser"
@@ -256,6 +269,7 @@ export type TabCommand =
 export function tabKindOf(command: TabCommand): ShownTab | null {
   if (command === "cards.show-info") return "info";
   if (command === "cards.show-cards") return "cards";
+  if (command === "cards.show-files") return "files";
   if (command === "cards.show-activity") return "activity";
   if (command === "cards.show-crewmate") return "crewmate";
   if (command === "cards.show-browser") return "browser";

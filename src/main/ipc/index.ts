@@ -14,6 +14,7 @@ import { recordStarPageOpened } from "@core/releaseNotes/starAsk";
 import { writePrivateFile } from "@core/secrets/custody";
 import { readStandIns } from "@core/standIns";
 import { CHOSEN_FILES_MAX } from "@shared/attachments";
+import { type CardFileSaved, taskFileKey } from "@shared/cardFiles";
 import * as m from "@shared/i18n/messages.generated";
 import {
   CORE_INVOKE_CHANNELS,
@@ -407,6 +408,40 @@ export function registerIpc(options: IpcOptions): void {
     );
     return batch;
   });
+  // Save all on a task's Files tab: every listed file of the task's cards into
+  // one new folder in Downloads, named for the task. Each file it saved also
+  // reads as saved on its own card, as a card's own Save all does.
+  handleInvoke("inf:cards:save-task-files", rendererSource, async (_event, taskId, refs, name) => {
+    const saved = new Map<string, CardFileSaved>();
+    const batch = await saveAllIntoDownloads({
+      folder: app.getPath("downloads"),
+      name,
+      mark: markDownload,
+      onSaved: (key, file) => saved.set(key, file),
+      files: refs.map((ref) => ({
+        id: taskFileKey(ref),
+        read: (offset: number) =>
+          shell.dispatch("inf:cards:file", [ref.cardId, ref.fileId, offset]),
+      })),
+    });
+    const byCard = new Map<string, Parameters<SavedCardFileStore["remember"]>[1]>();
+    for (const ref of refs) {
+      const file = saved.get(taskFileKey(ref));
+      if (!file) continue;
+      const files = byCard.get(ref.cardId) ?? [];
+      files.push({ id: ref.fileId, ...file, folder: batch.savedAs });
+      byCard.set(ref.cardId, files);
+    }
+    for (const [cardId, files] of byCard) await savedCardFiles.remember(cardId, files);
+    await savedCardFiles.rememberTask(taskId, { ...batch, ids: refs.map(taskFileKey) });
+    return batch;
+  });
+  handleInvoke("inf:cards:saved-task-files", rendererSource, (_event, taskId, refs) =>
+    savedCardFiles.taskSnapshot(taskId, refs.map(taskFileKey)),
+  );
+  handleInvoke("inf:cards:open-task-folder", rendererSource, (_event, taskId) =>
+    savedCardFiles.openTask(taskId, systemShell),
+  );
   handleInvoke("inf:cards:saved-files", rendererSource, (_event, cardId, fileIds) =>
     savedCardFiles.snapshot(cardId, fileIds),
   );

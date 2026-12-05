@@ -967,6 +967,8 @@ public enum PhoneMessages {
     public static func `commandCardsShowCardsWords`() -> String { PhoneWords.format("commandCardsShowCardsWords", []) }
     public static func `commandCardsShowCrewmate`() -> String { PhoneWords.format("commandCardsShowCrewmate", []) }
     public static func `commandCardsShowCrewmateWords`() -> String { PhoneWords.format("commandCardsShowCrewmateWords", []) }
+    public static func `commandCardsShowFiles`() -> String { PhoneWords.format("commandCardsShowFiles", []) }
+    public static func `commandCardsShowFilesWords`() -> String { PhoneWords.format("commandCardsShowFilesWords", []) }
     public static func `commandCardsShowInfo`() -> String { PhoneWords.format("commandCardsShowInfo", []) }
     public static func `commandCardsShowInfoWords`() -> String { PhoneWords.format("commandCardsShowInfoWords", []) }
     public static func `commandCardsSound`() -> String { PhoneWords.format("commandCardsSound", []) }
@@ -5632,6 +5634,10 @@ public enum PhoneMessages {
     public static func `taskBrowserStoppedIdle`() -> String { PhoneWords.format("taskBrowserStoppedIdle", []) }
     public static func `taskBrowserStoppedQuit`() -> String { PhoneWords.format("taskBrowserStoppedQuit", []) }
     public static func `taskBrowserStoppedTaskClosed`() -> String { PhoneWords.format("taskBrowserStoppedTaskClosed", []) }
+    public static func `taskFilesListen`() -> String { PhoneWords.format("taskFilesListen", []) }
+    public static func `taskFilesNone`() -> String { PhoneWords.format("taskFilesNone", []) }
+    public static func `taskFilesOpenPicture`(`alt`: String) -> String { PhoneWords.format("taskFilesOpenPicture", [`alt`]) }
+    public static func `taskFilesPlayRecording`(`caption`: String) -> String { PhoneWords.format("taskFilesPlayRecording", [`caption`]) }
     public static func `taskGroupBacklog`() -> String { PhoneWords.format("taskGroupBacklog", []) }
     public static func `taskGroupLanded`() -> String { PhoneWords.format("taskGroupLanded", []) }
     public static func `taskGroupPutOffByYou`() -> String { PhoneWords.format("taskGroupPutOffByYou", []) }
@@ -5695,6 +5701,7 @@ public enum PhoneMessages {
     public static func `taskTabActivity`() -> String { PhoneWords.format("taskTabActivity", []) }
     public static func `taskTabCards`() -> String { PhoneWords.format("taskTabCards", []) }
     public static func `taskTabCrewmate`() -> String { PhoneWords.format("taskTabCrewmate", []) }
+    public static func `taskTabFiles`() -> String { PhoneWords.format("taskTabFiles", []) }
     public static func `taskTabInfo`() -> String { PhoneWords.format("taskTabInfo", []) }
     public static func `taskTagsAddedByDecision`(`tags`: String) -> String { PhoneWords.format("taskTagsAddedByDecision", [`tags`]) }
     public static func `taskTagsAddedByFirstMate`(`tags`: String) -> String { PhoneWords.format("taskTagsAddedByFirstMate", [`tags`]) }
@@ -6904,6 +6911,8 @@ extension PhoneWords {
         "commandCardsShowCardsWords": [],
         "commandCardsShowCrewmate": [],
         "commandCardsShowCrewmateWords": [],
+        "commandCardsShowFiles": [],
+        "commandCardsShowFilesWords": [],
         "commandCardsShowInfo": [],
         "commandCardsShowInfoWords": [],
         "commandCardsSound": [],
@@ -11569,6 +11578,10 @@ extension PhoneWords {
         "taskBrowserStoppedIdle": [],
         "taskBrowserStoppedQuit": [],
         "taskBrowserStoppedTaskClosed": [],
+        "taskFilesListen": [],
+        "taskFilesNone": [],
+        "taskFilesOpenPicture": ["alt"],
+        "taskFilesPlayRecording": ["caption"],
         "taskGroupBacklog": [],
         "taskGroupLanded": [],
         "taskGroupPutOffByYou": [],
@@ -11632,6 +11645,7 @@ extension PhoneWords {
         "taskTabActivity": [],
         "taskTabCards": [],
         "taskTabCrewmate": [],
+        "taskTabFiles": [],
         "taskTabInfo": [],
         "taskTagsAddedByDecision": ["tags"],
         "taskTagsAddedByFirstMate": ["tags"],

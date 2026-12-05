@@ -66,6 +66,8 @@
   "commandCardsShowCardsWords": "タスク, 記録, タブ, 判断, お知らせ",
   "commandCardsShowCrewmate": "乗組員を表示",
   "commandCardsShowCrewmateWords": "タスク, 会話, ノート, タブ",
+  "commandCardsShowFiles": "ファイルを表示",
+  "commandCardsShowFilesWords": "タスク, 記録, タブ, ファイル, 画像, 録画, ダウンロード",
   "commandCardsShowInfo": "情報を表示",
   "commandCardsShowInfoWords": "タスク, 記録, タブ, 開く",
   "commandCardsSound": "カードのサウンドを再生または一時停止",
