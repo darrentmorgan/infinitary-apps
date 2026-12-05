@@ -320,6 +320,9 @@ export async function followTrial(
     record = owner.save(repo.id, setTrial(record, repair, run));
   }
   if (!approved) return record;
+  // P1: never promote or recombine while a held member's approval ended (promoting would
+  // strip the hold and member refusals, letting the merge's last look drop the member).
+  if (hasMemberRefusal(record, "approval")) return record;
   // The approved words are the commit's: a story revised since the run combines again, as
   // does a run the host reads behind or conflicting with the default branch. Approved as it
   // runs, the batch waits for the run, since combining again would check the same content.

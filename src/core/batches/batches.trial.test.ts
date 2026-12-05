@@ -493,4 +493,35 @@ describe("a held batch's early run with its declared fix", () => {
       trial: true,
     });
   });
+
+  // Intent: P1 — when a held member's approval ends while an early run is running, a passing
+  // run with the fix approved must not promote and silently drop that member.
+  it("keeps the batch held without promoting when a held member's approval ended during an early run", async () => {
+    const { home, held } = await heldWithFix();
+    await confirm(home, FIX);
+    const pushesAfterTrial = home.heard.pushes.length;
+
+    // Member's approval ends while the early run is running; then the run passes and FIX is approved.
+    home.approvals.delete(EXPORT.taskId);
+    await home.pass();
+    expect(
+      home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId)?.refusal?.cause,
+    ).toBe("approval");
+
+    home.host.report([passed("build"), passed("unit-tests")]);
+    home.host.ready("clean");
+    await home.approve(FIX);
+    await home.pass();
+
+    expect(home.host.merges).toEqual([]);
+    expect(home.heard.pushes).toHaveLength(pushesAfterTrial);
+    expect(home.open().hold?.head).toBe(held.head);
+    expect(home.open().members.map((m) => m.taskId)).toEqual(["t-parser", "t-export"]);
+
+    // Re-approving the held member clears the approval refusal and lets the passing run promote and merge.
+    await home.approve(EXPORT);
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(home.record().receipts.map((r) => r.taskId)).toEqual(["t-parser", "t-export", "t-fix"]);
+  });
 });

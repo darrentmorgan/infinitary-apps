@@ -102,6 +102,36 @@ export const NO_DECLARED_FIX_REFUSAL =
   "This task has no declared fix on the held batch to withdraw.";
 
 /**
+ * Remove `taskId`'s fix declaration from `record` and restore the held version
+ * on the batch branch if its early run sat there (shared by `withdrawFixAnswer`
+ * and `answerHeldBatch`, P2).
+ */
+async function applyFixWithdrawal(
+  owner: HeldAnswersOwner,
+  repo: RepoView | undefined,
+  record: BatchRecord,
+  taskId: string,
+): Promise<{ record: BatchRecord; refused?: undefined } | { refused: string }> {
+  const { record: next, removed, droppedTrial } = withdrawnFix(record, taskId);
+  if (!removed) return { refused: NO_DECLARED_FIX_REFUSAL };
+  const open = record.open;
+  if (droppedTrial && repo && open && owner.atBatchAddress(repo, open)) {
+    const forge = owner.forgeFor(repo);
+    const headAt = await owner.pushedHead(forge, open.branch);
+    if (headAt === droppedTrial.head && owner.stillAt(repo)) {
+      await owner.push({
+        repoDir: repo.path,
+        branch: open.branch,
+        ...(repo.origin ? { remote: repo.origin } : {}),
+        head: open.head,
+        expected: headAt,
+      });
+    }
+  }
+  return { record: next };
+}
+
+/**
  * Withdraw a repair's own fix declaration (`batch.fix` false). If its early run
  * still sits on the batch's branch, puts the held version back there. Refused in
  * words when this task has no declared fix on the held batch.
@@ -115,26 +145,12 @@ export async function withdrawFixAnswer(
   await owner.serial(repoId, async () => {
     const repo = owner.repo(repoId);
     const record = owner.record(repoId);
-    const { record: next, removed, droppedTrial } = withdrawnFix(record, taskId);
-    if (!removed) {
-      refused = NO_DECLARED_FIX_REFUSAL;
+    const done = await applyFixWithdrawal(owner, repo, record, taskId);
+    if (done.refused !== undefined) {
+      refused = done.refused;
       return;
     }
-    const open = record.open;
-    if (droppedTrial && repo && open && owner.atBatchAddress(repo, open)) {
-      const forge = owner.forgeFor(repo);
-      const at = await owner.pushedHead(forge, open.branch);
-      if (at === droppedTrial.head && owner.stillAt(repo)) {
-        await owner.push({
-          repoDir: repo.path,
-          branch: open.branch,
-          ...(repo.origin ? { remote: repo.origin } : {}),
-          head: open.head,
-          expected: at,
-        });
-      }
-    }
-    owner.save(repoId, next);
+    owner.save(repoId, done.record);
     owner.settle([taskId]);
   });
   if (!refused) void owner.pass(repoId);
@@ -253,21 +269,8 @@ export async function answerHeldBatch(
     // duplicate checks all passed, so a refused send-back changes nothing.
     let next = by ? repaired(record, by) : record;
     if (withdrawFix) {
-      const done = withdrawnFix(next, withdrawFix);
-      if (!done.removed) return NO_DECLARED_FIX_REFUSAL;
-      if (done.droppedTrial && owner.atBatchAddress(repo, open)) {
-        const forge = owner.forgeFor(repo);
-        const headAt = await owner.pushedHead(forge, open.branch);
-        if (headAt === done.droppedTrial.head && owner.stillAt(repo)) {
-          await owner.push({
-            repoDir: repo.path,
-            branch: open.branch,
-            ...(repo.origin ? { remote: repo.origin } : {}),
-            head: open.head,
-            expected: headAt,
-          });
-        }
-      }
+      const done = await applyFixWithdrawal(owner, repo, next, withdrawFix);
+      if (done.refused !== undefined) return done.refused;
       next = done.record;
     }
     const sent: { member: BatchMember; entry: BatchSendBack; earlier: BatchSendBack[] }[] = [];

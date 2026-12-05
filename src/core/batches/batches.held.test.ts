@@ -1467,6 +1467,7 @@ describe("a held batch", () => {
     ).toBe("approval");
 
     // A declared pass must not release the hold or silently push without EXPORT.
+    home.host.ready("clean");
     expect(await home.batches.declarePassed(REPO, held.head)).toBeUndefined();
     await home.pass();
     expect(home.heard.pushes).toHaveLength(pushesBefore);
@@ -1481,7 +1482,6 @@ describe("a held batch", () => {
     expect(home.open().members.map((m) => m.taskId)).toEqual(["t-parser", "t-export"]);
 
     // Re-approving the held version clears the approval refusal and lets the green batch merge.
-    home.host.ready("clean");
     await home.approve(EXPORT);
     await home.pass();
     expect(home.record().open).toBeUndefined();
