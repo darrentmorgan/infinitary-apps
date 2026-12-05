@@ -515,6 +515,8 @@
 "cardAccountSwitchActiveMake" = "将 %1$@ 设为当前账户";
 "cardAccountSwitchActiveRoom" = "%1$@ 现在有额度。移过去的任务会在那里开始新对话。";
 "cardAccountSwitchActiveTitle" = "要将 %2$@ 设为当前 %1$@ 账户吗？";
+"cardAccountSwitchPausedBody" = "%1$@ 已暂停，因此这些工作正在等待：";
+"cardAccountSwitchRemovedBody" = "当前的 %1$@ 账户已被移除，因此这些工作正在等待：";
 "cardAfterMergeDoerCrewmate" = "由一名船员在工作副本中完成";
 "cardAfterMergeDoerFirstmate" = "由你的大副在应用中完成；不会有船员开始";
 "cardAfterMergeLead" = "合并后，船员们将开始";
@@ -1161,6 +1163,7 @@
 "crewSummaryRunning" = "运行中";
 "crewUnavailableComputer" = "不可用的电脑";
 "crewWorkComputers" = "工作电脑";
+"crewmateAccountSwitchedNewConversation" = "你已将此任务移到 %1$@；它会在那里开始新对话。";
 "crewmateApp" = "来自应用";
 "crewmateBrief" = "任务说明";
 "crewmateCard" = "卡片";

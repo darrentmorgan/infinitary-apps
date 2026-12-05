@@ -1,4 +1,5 @@
 {
+  "crewmateAccountSwitchedNewConversation": "このタスクを {account} に移動しました。そこで新しい会話を始めます。",
   "crewmateApp": "アプリから",
   "crewmateBrief": "依頼内容",
   "crewmateCard": "カード",

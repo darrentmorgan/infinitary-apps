@@ -30,7 +30,7 @@ import { installText } from "../workspace/installText";
 import { defaultTaskBranch } from "../workspace/taskBranches";
 import { type MovedFolders, packHomeCopy, packWork, unpackWork } from "../workspace/workMove";
 import type { DependencyInstall } from "../workspace/workspaceService";
-import { type SwitchMove, switchTaskAccount } from "./accountSwitch";
+import { runQueuedTaskAccountSwitch, type SwitchMove, switchTaskAccount } from "./accountSwitch";
 import { ANSWER_BOUND, ComputerMoveEligibility } from "./computerMoveEligibility";
 import { briefCarriesPictures } from "./crewBrief";
 import type { MoveAsk, MoveTarget, TaskRuntime } from "./crewRuntime";
@@ -539,10 +539,13 @@ export class TaskMoves {
     const effortFor = this.effortFor.bind(this);
     const providerName = this.providerName.bind(this);
     const servedThere = this.servedThere.bind(this);
-    return switchTaskAccount(
-      { options, host, moving, effortFor, providerName, servedThere },
-      ...move,
-    );
+    const moveToProvider = this.runMove.bind(this);
+    const deps = { options, host, moving, effortFor, providerName, servedThere, moveToProvider };
+    return switchTaskAccount(deps, ...move);
+  }
+  runQueuedAccountSwitch(task: TaskRuntime, onFallback: () => void): boolean {
+    const sw = this.switchAccount.bind(this);
+    return runQueuedTaskAccountSwitch(this.options, sw, task, onFallback);
   }
 
   /**

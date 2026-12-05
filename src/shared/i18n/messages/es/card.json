@@ -2,6 +2,8 @@
   "cardAccountSwitchActiveMake": "Activar {to}",
   "cardAccountSwitchActiveRoom": "{to} tiene asignación ahora. Las tareas movidas comienzan una nueva conversación allí.",
   "cardAccountSwitchActiveTitle": "¿Hacer que {to} sea la cuenta activa de {provider}?",
+  "cardAccountSwitchPausedBody": "{from} está en pausa, así que este trabajo está esperando:",
+  "cardAccountSwitchRemovedBody": "Se eliminó la cuenta activa de {provider}, así que este trabajo está esperando:",
   "cardAfterMergeDoerCrewmate": "Un tripulante hace esto en una copia de trabajo",
   "cardAfterMergeDoerFirstmate": "Tu primer oficial hace esto en la app; no empieza ningún tripulante",
   "cardAfterMergeLead": "Después de fusionar, la tripulación empieza",

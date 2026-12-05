@@ -246,18 +246,30 @@ export type AccountAttachment = {
    */
   serves?(accountId: string, model: { provider: string; id: string }, taskId: string): boolean;
   /**
+   * Whether the account's own model list offers `model` (ignoring allowance,
+   * health, and pin). True when the account has no non-empty list on hand.
+   */
+  offersModel?(
+    accountId: string,
+    model: { provider: string; id: string },
+    deviceId?: string | null,
+  ): boolean;
+  /** The active account (pin) of a one-active provider on `deviceId` (null = home). */
+  activeAccount?(providerId: string, deviceId?: string | null): string | undefined;
+  /**
    * Whether the account's Use on allows the task's project (`usedOn`): one of
    * this Mac's by its id, or a computer's own by its key (`accountKey`), read
    * from what that computer last said. Every move onto an account asks it.
    */
   allowsTask?(accountId: string, taskId: string): boolean;
   /**
-   * If `accountId` (or `account@deviceId`) belongs to a one-active provider,
-   * set it as the provider's active account (pin) and rebind the first mate's
-   * seat at its next idle boundary when on that provider. Answers true when
-   * it belongs to a one-active provider.
+   * If `toAccountKey` (or `account@deviceId`) belongs to a one-active provider,
+   * set it as the provider's active account (pin), rebind the seat at its next
+   * idle boundary when on that provider, and move every started task on other
+   * accounts of that provider (including `fromAccountKey`). Answers true when
+   * handled as a one-active switch.
    */
-  activateOneActive?(accountId: string): Promise<boolean>;
+  activateOneActive?(toAccountKey: string, fromAccountKey?: string): Promise<boolean>;
 };
 
 export type CrewSupervisorOptions = {

@@ -152,13 +152,35 @@ export function startClaudeAccountCards(deps: {
         startedOn(key)
           .filter((record) => !moves.movesByItself(record.id, key))
           .map((record) => ({ id: record.id, title: record.title, project: record.projectId })),
-      roomElsewhere: (key, project) => {
-        const providerId = account(key)?.providerId ?? CLAUDE_PROVIDER_ID;
+      roomElsewhere: (key, project, explicitProviderId) => {
+        const providerId = explicitProviderId ?? account(key)?.providerId ?? CLAUDE_PROVIDER_ID;
         const to = deps
           .selectors()
           .at(computer)
           .roomElsewhere(providerId, accountOnKey(key).accountId, project);
         return to ? accountKeyOn(computer, to) : undefined;
+      },
+      removedWaiting: () => {
+        const current = new Set(accounts().map((row) => row.id));
+        const byFrom = new Map<
+          string,
+          {
+            from: string;
+            providerId: string;
+            tasks: { id: string; title: string; project: string | null }[];
+          }
+        >();
+        for (const record of deps.tasks.listActive()) {
+          if ((record.deviceId ?? null) !== computer) continue;
+          const bound = deps.boundAccount(record);
+          if (!bound || current.has(bound)) continue;
+          const providerId = deps.servedModel(record.id)?.provider;
+          if (!providerId || !isOneActiveProvider(providerId)) continue;
+          const group = byFrom.get(bound) ?? { from: bound, providerId, tasks: [] };
+          group.tasks.push({ id: record.id, title: record.title, project: record.projectId });
+          byFrom.set(bound, group);
+        }
+        return [...byFrom.values()];
       },
       cards: deps.cards,
     });

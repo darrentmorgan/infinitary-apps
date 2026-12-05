@@ -180,41 +180,8 @@ export class Flagship {
     return this.binder.bind(accountId, this.providerOf(accountId));
   }
 
-  /** The active account of a one-active provider, or undefined for spread providers / when none is active. */
-  activeAccount(providerId: string): string | undefined {
-    return isOneActiveProvider(providerId)
-      ? this.options.vault.pinnedAccount?.(providerId)
-      : undefined;
-  }
-
   resolveAccountId(modelProvider: string | undefined): string | undefined {
     const persisted = this.options.settings.getFirstmateAccount();
-    if (modelProvider && isOneActiveProvider(modelProvider)) {
-      const active = this.options.vault.pinnedAccount?.(modelProvider);
-      if (!active) {
-        if (persisted) this.options.settings.setFirstmateAccount(null);
-        return undefined;
-      }
-      if (persisted === active && this.isEligible(active)) return active;
-      if (this.isEligible(active)) {
-        this.options.settings.setFirstmateAccount(active);
-        this.record(persisted && persisted !== active ? "rebound" : "derived", active, [
-          // i18n-exempt: internal seat decision ledger reason.
-          persisted && persisted !== active
-            ? `${this.labelOf(persisted) ?? persisted} is not the active ${modelProvider} account`
-            : `no account pinned for ${modelProvider}`,
-          // i18n-exempt: internal seat decision ledger reason.
-          `picked ${this.labelOf(active) ?? active}: active account`,
-        ]);
-        return active;
-      }
-      if (this.heldByFact(active)) {
-        if (persisted !== active) this.options.settings.setFirstmateAccount(active);
-        return active;
-      }
-      if (persisted) this.options.settings.setFirstmateAccount(null);
-      return undefined;
-    }
     if (persisted && this.isEligible(persisted) && this.providerOf(persisted) === modelProvider) {
       return persisted;
     }
@@ -271,10 +238,6 @@ export class Flagship {
 
   /** The best eligible account of a provider on All projects, by headroom at pin time. */
   deriveForProvider(providerId: string): string | undefined {
-    if (isOneActiveProvider(providerId)) {
-      const active = this.options.vault.pinnedAccount?.(providerId);
-      return active && this.isEligible(active) && this.onAllProjects(active) ? active : undefined;
-    }
     const candidates = this.options.vault
       .list(providerId)
       .filter((account) => this.isEligible(account.id) && this.onAllProjects(account.id));
@@ -338,10 +301,6 @@ export class Flagship {
       const selected = this.options.settings.getFirstmateModel?.();
       const accountId = this.options.settings.getFirstmateAccount();
       return selected?.provider === providerId && Boolean(accountId && this.isEligible(accountId));
-    }
-    if (isOneActiveProvider(providerId)) {
-      const active = this.options.vault.pinnedAccount?.(providerId);
-      return Boolean(active && this.isEligible(active));
     }
     const accounts = this.options.vault.list(providerId);
     if (accounts.length === 0) return backendForProvider(providerId) === "pi";
@@ -677,11 +636,6 @@ export class Flagship {
       // A rung the Firstmate cannot actually stand on is not a rung.
       if (!providerServesRole(entry.id, "firstmate")) continue;
       const hasHeadroom = this.options.vault.list(entry.id).some((account) => {
-        if (
-          isOneActiveProvider(entry.id) &&
-          this.options.vault.pinnedAccount?.(entry.id) !== account.id
-        )
-          return false;
         if (!this.isEligible(account.id) || !this.onAllProjects(account.id)) return false;
         const headroom = this.headroom(account.id);
         return typeof headroom === "number" && headroom > 0;

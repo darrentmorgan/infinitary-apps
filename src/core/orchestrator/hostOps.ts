@@ -290,11 +290,10 @@ export class HostOps {
       }
       case "switch-claude-account": {
         // The switch card's Move / Make active: for a one-active provider,
-        // first set the provider's active account (pin) and rebind the seat,
-        // then move every started task on the old account (idle now, mid-turn
-        // after its turn). For Claude (spread), each idle task the card names,
-        // still on the spent account, reopens on the other one when Use on
-        // allows it.
+        // `activateOneActive` owns the whole switch (pin, seat, and moving
+        // started tasks with queueIfBusy). For Claude (spread), each idle task
+        // the card names, still on the spent account, reopens on the other one
+        // when Use on allows it.
         const [from, to, named] = effect.arg?.split(":") ?? [];
         if (!from || !to) return {};
         if (named === undefined) {
@@ -305,13 +304,13 @@ export class HostOps {
           return {};
         }
         const listed = new Set(named.split(","));
-        const runMoves = (oneActive: boolean) => {
+        const moveClaudeTasks = () => {
           for (const record of this.core.options.tasks.listActive()) {
-            if (!oneActive && !listed.has(record.id)) continue;
+            if (!listed.has(record.id)) continue;
             if (this.core.ladder.accountOf(record.id) !== from) continue;
             if (this.core.options.accounts?.allowsTask?.(to, record.id) === false) continue;
             void this.core.moves
-              .switchAccount(record.id, to, oneActive ? { queueIfBusy: true } : undefined)
+              .switchAccount(record.id, to)
               .then((answer) => {
                 if (!answer.ok)
                   this.core.options.broadcastEvent({
@@ -325,8 +324,10 @@ export class HostOps {
         };
         const activate = this.core.options.accounts?.activateOneActive;
         if (activate) {
-          void activate(to)
-            .then((oneActive) => runMoves(oneActive))
+          void activate(to, from)
+            .then((handled) => {
+              if (!handled) moveClaudeTasks();
+            })
             .catch((error) => {
               this.core.options.broadcastEvent({
                 type: "firstmate_note",
@@ -334,7 +335,7 @@ export class HostOps {
               });
             });
         } else {
-          runMoves(false);
+          moveClaudeTasks();
         }
         return {};
       }

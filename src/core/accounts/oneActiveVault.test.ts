@@ -98,4 +98,51 @@ describe("AccountVault one-active lifecycle (INF-9071 part 1)", () => {
     await vault.remove("acct_ag2");
     expect(vault.pinnedAccount(ANTIGRAVITY_PROVIDER_ID)).toBeUndefined();
   });
+
+  // INF-9510 finding: pre-update Antigravity accounts with no pin migrate once to
+  // pin the earliest-created enabled account, and stay unpinned after pause/remove.
+  it("migrates pre-update unpinned one-active accounts once without re-pinning after pause", () => {
+    const paths = appPathsFor(scratchDir("infinitary-one-active-migrate-"));
+    mkdirSync(paths.accountsDir, { recursive: true, mode: 0o700 });
+    writeFileSync(
+      join(paths.accountsDir, "registry.json"),
+      JSON.stringify({
+        version: 1,
+        accounts: [
+          {
+            id: "acct_ag_later",
+            providerId: ANTIGRAVITY_PROVIDER_ID,
+            kind: "subscription_oauth",
+            label: "Work",
+            enabled: true,
+            createdAt: 2000,
+          },
+          {
+            id: "acct_ag_first",
+            providerId: ANTIGRAVITY_PROVIDER_ID,
+            kind: "subscription_oauth",
+            label: "Personal",
+            enabled: true,
+            createdAt: 1000,
+          },
+        ],
+        pins: {},
+      }),
+      { mode: 0o600 },
+    );
+
+    const vault = AccountVault.create(paths, {
+      backends: [fakeAntigravityBackend()],
+    });
+    expect(vault.pinnedAccount(ANTIGRAVITY_PROVIDER_ID)).toBe("acct_ag_first");
+
+    // Pausing leaves none active, and reloading does NOT re-run the migration.
+    vault.setEnabled("acct_ag_first", false);
+    expect(vault.pinnedAccount(ANTIGRAVITY_PROVIDER_ID)).toBeUndefined();
+
+    const reloaded = AccountVault.create(paths, {
+      backends: [fakeAntigravityBackend()],
+    });
+    expect(reloaded.pinnedAccount(ANTIGRAVITY_PROVIDER_ID)).toBeUndefined();
+  });
 });

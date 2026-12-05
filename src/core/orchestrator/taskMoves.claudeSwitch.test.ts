@@ -246,25 +246,36 @@ describe("the Claude switch card's Move", () => {
     );
   });
 
-  // INF-9071 part 1: clicking Make B active on a one-active provider sets the pin
-  // and moves idle tasks now and mid-turn tasks once their turn ends.
-  it("activates a one-active account and moves mid-turn work after its turn ends", async () => {
+  // INF-9071 part 1: clicking Make B active on a one-active provider sets the pin,
+  // moves mid-turn work once its turn ends in a new conversation, and writes the
+  // provider-neutral new-conversation timeline line.
+  it("activates a one-active account and moves mid-turn work in a new conversation after its turn ends", async () => {
     const gemini = { provider: ANTIGRAVITY_PROVIDER_ID, id: "gemini-3-pro" };
     const crewmate = fakeCrewmate({ model: gemini });
     const moved = fakeCrewmate({ model: gemini });
-    const activated: string[] = [];
-    const { supervisor, tasks, sessionSpecs } = setup(crewmate, {
+    let activeId = "acct_ag1";
+    const activated: [string, string | undefined][] = [];
+    const { supervisor, tasks, sessionSpecs, specs } = setup(crewmate, {
       routedModel: gemini,
       crewmates: [moved],
       accounts: {
-        selectForSpawn: () => "acct_ag1",
+        selectForSpawn: () => activeId,
         reselectForResume: (_taskId, accountId) => ({
           ...(accountId ? { accountId } : {}),
           changed: false,
         }),
         labelOf: (accountId) => (accountId === "acct_ag2" ? "Work" : "Personal"),
-        activateOneActive: async (accountId) => {
-          activated.push(accountId);
+        activeAccount: () => activeId,
+        offersModel: () => true,
+        activateOneActive: async (toKey, fromKey) => {
+          activated.push([toKey, fromKey]);
+          activeId = toKey;
+          // Mirror activateOneActiveAndMoveTasks queueing busy tasks.
+          for (const record of tasks.listActive()) {
+            if (supervisor.boundAccount(record.id) === fromKey) {
+              await supervisor.moves.switchAccount(record.id, toKey, { queueIfBusy: true });
+            }
+          }
           return true;
         },
       },
@@ -286,14 +297,19 @@ describe("the Claude switch card's Move", () => {
     );
     await tick();
     supervisor.cardActions.act("card-claude-switch-acct_ag1", "move");
-    await vi.waitFor(() => expect(activated).toEqual(["acct_ag2"]));
+    await vi.waitFor(() => expect(activated).toEqual([["acct_ag2", "acct_ag1"]]));
     // Still mid-turn: not cut short yet.
     expect(tasks.get(taskId)?.accountId).toBe("acct_ag1");
-    // Turn finishes: queued account switch runs at the idle boundary.
+    // Turn finishes: queued account switch runs at the idle boundary with a new conversation.
     await endTurn(crewmate, taskId, "Finished this turn.");
     await vi.waitFor(() => expect(tasks.get(taskId)?.accountId).toBe("acct_ag2"));
     await vi.waitFor(() =>
       expect(sessionSpecs.at(-1)?.binding).toMatchObject({ accountId: "acct_ag2" }),
     );
+    expect(specs.at(-1)?.resumeToken).toBeUndefined();
+    expect(tasks.timeline(taskId).map((event) => [event.actor, event.text])).toContainEqual([
+      "captain",
+      m.crewmateAccountSwitchedNewConversation({ account: "Work" }),
+    ]);
   });
 });

@@ -219,6 +219,18 @@ describe("one-active provider invariant (INF-9071 part 1)", () => {
           usedOn(activeAcct.useOn, project);
         expect(crew, tag).toBe(activeExpectedForCrew ? activeId : undefined);
 
+        // Record a routing row so reselectForResume actually reaches pickForSpawn
+        // when handed a non-active account rather than exiting early on no routed provider.
+        decisions.recordRouting({
+          taskId: `task-${c}`,
+          rule: "default",
+          reasons: ["property-test"],
+          provider: ANTIGRAVITY_PROVIDER_ID,
+          model: MODEL,
+          bucket: "medium",
+          served: "medium",
+        });
+
         for (const a of accounts) {
           expect(
             selector.runOutTarget(ANTIGRAVITY_PROVIDER_ID, a.id, MODEL, project),

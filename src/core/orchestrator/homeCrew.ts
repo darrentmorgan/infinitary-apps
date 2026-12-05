@@ -5,7 +5,7 @@ import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
-import { activateOneActiveAccount } from "../accounts/oneActiveSwitch";
+import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
 import { selectorsAttachment } from "../computers/accountChoice";
 import { quotaGateWhere } from "../computers/quotaGateWhere";
@@ -301,12 +301,19 @@ export function startHomeCrew({
       accessOf: (accountId) => placed.accessOf(accountId) ?? vault.accessSync(accountId),
       allowsTask: (accountId, taskId) =>
         limits.allows(accountId, selectors.at(null).projectOf(taskId)),
-      activateOneActive: (accountKey) =>
-        activateOneActiveAccount({
-          accountKey,
+      activateOneActive: (toAccountKey, fromAccountKey) =>
+        activateOneActiveAndMoveTasks({
+          toAccountKey,
+          ...(fromAccountKey ? { fromAccountKey } : {}),
           port: later.port(),
           settings,
           firstmate: later.firstmate(),
+          tasks,
+          boundAccount: (taskId) => supervisor.boundAccount(taskId),
+          allowsTask: (toKey, taskId) => limits.allows(toKey, selectors.at(null).projectOf(taskId)),
+          switchAccount: (taskId, toKey, opts) =>
+            supervisor.moves.switchAccount(taskId, toKey, opts),
+          broadcastEvent,
         }),
     },
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,

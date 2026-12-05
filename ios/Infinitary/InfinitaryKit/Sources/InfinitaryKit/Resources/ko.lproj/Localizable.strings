@@ -515,6 +515,8 @@
 "cardAccountSwitchActiveMake" = "%1$@ 활성화";
 "cardAccountSwitchActiveRoom" = "%1$@에는 지금 사용 한도가 남아 있어요. 옮긴 작업은 그곳에서 새 대화를 시작해요.";
 "cardAccountSwitchActiveTitle" = "%2$@을(를) 활성 %1$@ 계정으로 설정할까요?";
+"cardAccountSwitchPausedBody" = "%1$@이(가) 일시 중지되어 이 작업이 기다리고 있어요:";
+"cardAccountSwitchRemovedBody" = "활성 %1$@ 계정이 삭제되어 이 작업이 기다리고 있어요:";
 "cardAfterMergeDoerCrewmate" = "선원이 작업 사본에서 해요";
 "cardAfterMergeDoerFirstmate" = "일등항해사가 앱에서 해요. 선원은 시작하지 않아요";
 "cardAfterMergeLead" = "병합 후 선원들이 시작해요";
@@ -1161,6 +1163,7 @@
 "crewSummaryRunning" = "실행 중";
 "crewUnavailableComputer" = "쓸 수 없는 컴퓨터";
 "crewWorkComputers" = "작업 컴퓨터";
+"crewmateAccountSwitchedNewConversation" = "이 작업을 %1$@(으)로 옮겼어요. 그곳에서 새 대화를 시작해요.";
 "crewmateApp" = "앱에서";
 "crewmateBrief" = "지시서";
 "crewmateCard" = "카드";

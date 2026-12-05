@@ -18567,6 +18567,62 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Make ${to} the active ${provider} account?`;
   }
+  function cardAccountSwitchPausedBody(input2) {
+    const from = input2.from;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${from} متوقف مؤقتًا، لذا هذا العمل في الانتظار:`;
+      case "de":
+        return `${from} ist pausiert, daher wartet diese Arbeit:`;
+      case "es":
+        return `${from} está en pausa, así que este trabajo está esperando:`;
+      case "fr":
+        return `${from} est en pause, donc ce travail attend :`;
+      case "ja":
+        return `${from} は一時停止中のため、この作業は待機しています:`;
+      case "ko":
+        return `${from}이(가) 일시 중지되어 이 작업이 기다리고 있어요:`;
+      case "pt-BR":
+        return `${from} está em pausa, então este trabalho está aguardando:`;
+      case "zh-Hans":
+        return `${from} 已暂停，因此这些工作正在等待：`;
+      case "zh-Hant":
+        return `${from} 已暫停，因此這些工作正在等待：`;
+      case "en-XA":
+        return `[${from} îš þáûšéð, šö ţĥîš ŵöŕķ îš ŵáîţîñĝ: ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${from}‮ is paused, so this work is waiting:‬`;
+    }
+    return `${from} is paused, so this work is waiting:`;
+  }
+  function cardAccountSwitchRemovedBody(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمت إزالة حساب ${provider} النشط، لذا هذا العمل في الانتظار:`;
+      case "de":
+        return `Das aktive ${provider}-Konto wurde entfernt, daher wartet diese Arbeit:`;
+      case "es":
+        return `Se eliminó la cuenta activa de ${provider}, así que este trabajo está esperando:`;
+      case "fr":
+        return `Le compte ${provider} actif a été supprimé, donc ce travail attend :`;
+      case "ja":
+        return `アクティブな ${provider} アカウントが削除されたため、この作業は待機しています:`;
+      case "ko":
+        return `활성 ${provider} 계정이 삭제되어 이 작업이 기다리고 있어요:`;
+      case "pt-BR":
+        return `A conta ativa do ${provider} foi removida, então este trabalho está aguardando:`;
+      case "zh-Hans":
+        return `当前的 ${provider} 账户已被移除，因此这些工作正在等待：`;
+      case "zh-Hant":
+        return `目前的 ${provider} 帳號已被移除，因此這些工作正在等待：`;
+      case "en-XA":
+        return `[Ţĥé áçţîṽé ${provider} áççöûñţ ŵáš ŕéɱöṽéð, šö ţĥîš ŵöŕķ îš ŵáîţîñĝ: ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The active ‬${provider}‮ account was removed, so this work is waiting:‬`;
+    }
+    return `The active ${provider} account was removed, so this work is waiting:`;
+  }
   function cardAfterMergeDoerCrewmate() {
     switch (currentLanguage()) {
       case "ar":
@@ -39106,6 +39162,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Work computers‬`;
     }
     return `Work computers`;
+  }
+  function crewmateAccountSwitchedNewConversation(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقلت هذه المهمة إلى ${account}؛ وتبدأ محادثة جديدة هناك.`;
+      case "de":
+        return `Du hast diese Aufgabe zu ${account} verschoben; sie beginnt dort eine neue Unterhaltung.`;
+      case "es":
+        return `Moviste esta tarea a ${account}; comienza una nueva conversación allí.`;
+      case "fr":
+        return `Vous avez déplacé cette tâche vers ${account} ; elle y commence une nouvelle conversation.`;
+      case "ja":
+        return `このタスクを ${account} に移動しました。そこで新しい会話を始めます。`;
+      case "ko":
+        return `이 작업을 ${account}(으)로 옮겼어요. 그곳에서 새 대화를 시작해요.`;
+      case "pt-BR":
+        return `Você moveu esta tarefa para ${account}; ela começa uma nova conversa lá.`;
+      case "zh-Hans":
+        return `你已将此任务移到 ${account}；它会在那里开始新对话。`;
+      case "zh-Hant":
+        return `你已將此任務移到 ${account}；它會在那裡開始新對話。`;
+      case "en-XA":
+        return `[Ýöû ɱöṽéð ţĥîš ţášķ ţö ${account}; îţ šţáŕţš á ñéŵ çöñṽéŕšáţîöñ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You moved this task to ‬${account}‮; it starts a new conversation there.‬`;
+    }
+    return `You moved this task to ${account}; it starts a new conversation there.`;
   }
   function crewmateApp() {
     switch (currentLanguage()) {
@@ -151418,6 +151502,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAccountSwitchActiveMake,
     cardAccountSwitchActiveRoom,
     cardAccountSwitchActiveTitle,
+    cardAccountSwitchPausedBody,
+    cardAccountSwitchRemovedBody,
     cardAfterMergeDoerCrewmate,
     cardAfterMergeDoerFirstmate,
     cardAfterMergeLead,
@@ -152095,6 +152181,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewSummaryRunning,
     crewUnavailableComputer,
     crewWorkComputers,
+    crewmateAccountSwitchedNewConversation,
     crewmateApp,
     crewmateBrief,
     crewmateCard,
@@ -156326,6 +156413,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAccountSwitchActiveMake": ["to"],
     "cardAccountSwitchActiveRoom": ["to"],
     "cardAccountSwitchActiveTitle": ["provider", "to"],
+    "cardAccountSwitchPausedBody": ["from"],
+    "cardAccountSwitchRemovedBody": ["provider"],
     "cardAfterMergeDoerCrewmate": [],
     "cardAfterMergeDoerFirstmate": [],
     "cardAfterMergeLead": [],
@@ -157003,6 +157092,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewSummaryRunning": [],
     "crewUnavailableComputer": [],
     "crewWorkComputers": [],
+    "crewmateAccountSwitchedNewConversation": ["account"],
     "crewmateApp": [],
     "crewmateBrief": [],
     "crewmateCard": [],

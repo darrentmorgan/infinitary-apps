@@ -1,4 +1,5 @@
 {
+  "crewmateAccountSwitchedNewConversation": "你已将此任务移到 {account}；它会在那里开始新对话。",
   "crewmateApp": "来自应用",
   "crewmateBrief": "任务说明",
   "crewmateCard": "卡片",

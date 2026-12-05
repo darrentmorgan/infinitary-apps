@@ -1,6 +1,6 @@
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
 import { isOneActiveProvider } from "@shared/providers";
-import { switchOneActiveProviderTasks } from "../accounts/oneActiveSwitch";
+import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
 import type { CoreServices } from "../coreServices";
 import { accountKeyOn } from "../placed/placedAccounts";
 
@@ -77,34 +77,24 @@ export function accountHandlers(services: CoreServices): AccountHandlers {
       return { ok: true as const };
     },
     "inf:accounts:pin": async (providerId, accountId, deviceId) => {
-      const computer = deviceId ?? null;
-      const otherAccounts =
-        accountId !== null && isOneActiveProvider(providerId)
-          ? new Set(
-              (services.computerPort.at(computer).signIns.now()?.accounts ?? [])
-                .filter((row) => row.providerId === providerId && row.id !== accountId)
-                .map((row) => accountKeyOn(computer, row.id)),
-            )
-          : undefined;
-      await at(deviceId).set({ kind: "pin", providerId, accountId });
       if (accountId !== null && isOneActiveProvider(providerId)) {
-        if (computer === null && services.settings.getFirstmateModel()?.provider === providerId) {
-          services.settings.setFirstmateAccount(accountId);
-          void services.firstmate.applyAccountSetting();
-        }
-        if (otherAccounts && otherAccounts.size > 0) {
-          switchOneActiveProviderTasks({
-            computer,
-            providerId,
-            toAccountId: accountId,
-            otherAccounts,
-            tasks: services.tasks,
-            boundAccount: (taskId) => services.supervisor.boundAccount(taskId),
-            switchAccount: (taskId, toKey, opts) =>
-              services.supervisor.moves.switchAccount(taskId, toKey, opts),
-          });
-        }
+        const computer = deviceId ?? null;
+        await activateOneActiveAndMoveTasks({
+          toAccountKey: accountKeyOn(computer, accountId),
+          providerId,
+          port: services.computerPort,
+          settings: services.settings,
+          firstmate: services.firstmate,
+          tasks: services.tasks,
+          boundAccount: (taskId) => services.supervisor.boundAccount(taskId),
+          allowsTask: (toKey, taskId) => services.supervisor.allowsAccountForTask(toKey, taskId),
+          switchAccount: (taskId, toKey, opts) =>
+            services.supervisor.moves.switchAccount(taskId, toKey, opts),
+          broadcastEvent: services.broadcastEvent,
+        });
+        return { ok: true as const };
       }
+      await at(deviceId).set({ kind: "pin", providerId, accountId });
       return { ok: true as const };
     },
   };

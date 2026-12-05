@@ -515,6 +515,8 @@
 "cardAccountSwitchActiveMake" = "جعل %1$@ نشطًا";
 "cardAccountSwitchActiveRoom" = "لدى %1$@ حصة الآن. تبدأ المهام المنقولة محادثة جديدة هناك.";
 "cardAccountSwitchActiveTitle" = "هل تجعل %2$@ حساب %1$@ النشط؟";
+"cardAccountSwitchPausedBody" = "%1$@ متوقف مؤقتًا، لذا هذا العمل في الانتظار:";
+"cardAccountSwitchRemovedBody" = "تمت إزالة حساب %1$@ النشط، لذا هذا العمل في الانتظار:";
 "cardAfterMergeDoerCrewmate" = "يتولى فرد الطاقم هذا في نسخة عمل";
 "cardAfterMergeDoerFirstmate" = "يتولى نائب القبطان هذا في التطبيق؛ ولا يبدأ أي فرد من الطاقم";
 "cardAfterMergeLead" = "بعد الدمج، يبدأ الطاقم";
@@ -1161,6 +1163,7 @@
 "crewSummaryRunning" = "قيد التشغيل";
 "crewUnavailableComputer" = "حاسوب غير متاح";
 "crewWorkComputers" = "حواسيب العمل";
+"crewmateAccountSwitchedNewConversation" = "نقلت هذه المهمة إلى %1$@؛ وتبدأ محادثة جديدة هناك.";
 "crewmateApp" = "من التطبيق";
 "crewmateBrief" = "التكليف";
 "crewmateCard" = "البطاقة";

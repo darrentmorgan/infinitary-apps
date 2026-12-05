@@ -515,6 +515,8 @@
 "cardAccountSwitchActiveMake" = "%1$@ aktivieren";
 "cardAccountSwitchActiveRoom" = "%1$@ hat jetzt Kontingent. Verschobene Aufgaben beginnen dort eine neue Unterhaltung.";
 "cardAccountSwitchActiveTitle" = "%2$@ zum aktiven %1$@-Konto machen?";
+"cardAccountSwitchPausedBody" = "%1$@ ist pausiert, daher wartet diese Arbeit:";
+"cardAccountSwitchRemovedBody" = "Das aktive %1$@-Konto wurde entfernt, daher wartet diese Arbeit:";
 "cardAfterMergeDoerCrewmate" = "Ein Crewmitglied erledigt das in einer Arbeitskopie";
 "cardAfterMergeDoerFirstmate" = "Dein erster Offizier erledigt das in der App; kein Crewmitglied startet";
 "cardAfterMergeLead" = "Nach dem Zusammenführen startet die Crew";
@@ -1161,6 +1163,7 @@
 "crewSummaryRunning" = "Läuft";
 "crewUnavailableComputer" = "Nicht verfügbarer Computer";
 "crewWorkComputers" = "Arbeitscomputer";
+"crewmateAccountSwitchedNewConversation" = "Du hast diese Aufgabe zu %1$@ verschoben; sie beginnt dort eine neue Unterhaltung.";
 "crewmateApp" = "Von der App";
 "crewmateBrief" = "Der Auftrag";
 "crewmateCard" = "Karte";

@@ -515,6 +515,8 @@
 "cardAccountSwitchActiveMake" = "Tornar %1$@ ativa";
 "cardAccountSwitchActiveRoom" = "%1$@ tem franquia agora. As tarefas movidas começam uma nova conversa lá.";
 "cardAccountSwitchActiveTitle" = "Tornar %2$@ a conta ativa do %1$@?";
+"cardAccountSwitchPausedBody" = "%1$@ está em pausa, então este trabalho está aguardando:";
+"cardAccountSwitchRemovedBody" = "A conta ativa do %1$@ foi removida, então este trabalho está aguardando:";
 "cardAfterMergeDoerCrewmate" = "Um tripulante faz isso em uma cópia de trabalho";
 "cardAfterMergeDoerFirstmate" = "Seu imediato faz isso no app; nenhum tripulante inicia";
 "cardAfterMergeLead" = "Depois da mesclagem, a tripulação inicia";
@@ -1161,6 +1163,7 @@
 "crewSummaryRunning" = "Em execução";
 "crewUnavailableComputer" = "Computador indisponível";
 "crewWorkComputers" = "Computadores de trabalho";
+"crewmateAccountSwitchedNewConversation" = "Você moveu esta tarefa para %1$@; ela começa uma nova conversa lá.";
 "crewmateApp" = "Do app";
 "crewmateBrief" = "O briefing";
 "crewmateCard" = "Cartão";

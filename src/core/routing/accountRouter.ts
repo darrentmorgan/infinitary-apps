@@ -437,6 +437,26 @@ export class AccountSelector {
     return best?.accountId;
   }
 
+  /** The active account (pin) of a one-active provider, or undefined. */
+  activeAccount(providerId: string): string | undefined {
+    return isOneActiveProvider(providerId)
+      ? this.options.pool.pinnedAccount(providerId)
+      : undefined;
+  }
+
+  /**
+   * Whether the account's model list offers `model` (ignoring allowance,
+   * health, and pin). Answers true when no non-empty model list is on hand
+   * for the account.
+   */
+  offersModel(accountId: string, model: { provider: string; id: string }): boolean {
+    const listed = this.options
+      .accountModels?.()
+      ?.find((row) => row.accountId === accountId)?.models;
+    if (!listed || listed.length === 0) return true;
+    return listed.some((entry) => entry.provider === model.provider && entry.id === model.id);
+  }
+
   /**
    * Whether the account serves `model` for `project`'s work now, as a pick
    * reads it: its Use on allows the project, and it is on, connected,

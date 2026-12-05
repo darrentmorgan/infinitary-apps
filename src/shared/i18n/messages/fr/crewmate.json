@@ -1,4 +1,5 @@
 {
+  "crewmateAccountSwitchedNewConversation": "Vous avez déplacé cette tâche vers {account} ; elle y commence une nouvelle conversation.",
   "crewmateApp": "De la part de l’app",
   "crewmateBrief": "La consigne",
   "crewmateCard": "Carte",

@@ -515,6 +515,8 @@
 "cardAccountSwitchActiveMake" = "Activer %1$@";
 "cardAccountSwitchActiveRoom" = "%1$@ a de l'allocation maintenant. Les tâches déplacées commencent une nouvelle conversation là-bas.";
 "cardAccountSwitchActiveTitle" = "Faire de %2$@ le compte %1$@ actif ?";
+"cardAccountSwitchPausedBody" = "%1$@ est en pause, donc ce travail attend :";
+"cardAccountSwitchRemovedBody" = "Le compte %1$@ actif a été supprimé, donc ce travail attend :";
 "cardAfterMergeDoerCrewmate" = "Un équipier s’en charge dans une copie de travail";
 "cardAfterMergeDoerFirstmate" = "Votre second s’en charge dans l’app ; aucun équipier ne démarre";
 "cardAfterMergeLead" = "Après la fusion, l’équipage démarre";
@@ -1161,6 +1163,7 @@
 "crewSummaryRunning" = "En cours";
 "crewUnavailableComputer" = "Ordinateur indisponible";
 "crewWorkComputers" = "Ordinateurs de travail";
+"crewmateAccountSwitchedNewConversation" = "Vous avez déplacé cette tâche vers %1$@ ; elle y commence une nouvelle conversation.";
 "crewmateApp" = "De la part de l’app";
 "crewmateBrief" = "La consigne";
 "crewmateCard" = "Carte";
