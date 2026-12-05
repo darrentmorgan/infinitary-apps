@@ -10,6 +10,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
 import { claudeSwitchCard } from "./hostCards";
 
 fakeCrewTimersEachTest();
@@ -246,16 +247,19 @@ describe("the Claude switch card's Move", () => {
     );
   });
 
-  // INF-9071 part 1: clicking Make B active on a one-active provider sets the pin,
-  // moves mid-turn work once its turn ends in a new conversation, and writes the
-  // provider-neutral new-conversation timeline line.
+  // INF-9071 part 1: clicking Make B active on a one-active provider goes through
+  // the real activateOneActiveAndMoveTasks helper, sets the pin, updates the
+  // first mate seat, moves mid-turn work once its turn ends in a new
+  // conversation, and writes the provider-neutral new-conversation timeline line.
   it("activates a one-active account and moves mid-turn work in a new conversation after its turn ends", async () => {
     const gemini = { provider: ANTIGRAVITY_PROVIDER_ID, id: "gemini-3-pro" };
     const crewmate = fakeCrewmate({ model: gemini });
     const moved = fakeCrewmate({ model: gemini });
     let activeId = "acct_ag1";
-    const activated: [string, string | undefined][] = [];
-    const { supervisor, tasks, sessionSpecs, specs } = setup(crewmate, {
+    const pinned: { providerId: string; accountId: string | null }[] = [];
+    const seatUpdates: (string | null)[] = [];
+    const applyAccountSetting = vi.fn(async () => {});
+    const { supervisor, tasks, sessionSpecs, specs, events } = setup(crewmate, {
       routedModel: gemini,
       crewmates: [moved],
       accounts: {
@@ -265,19 +269,50 @@ describe("the Claude switch card's Move", () => {
           changed: false,
         }),
         labelOf: (accountId) => (accountId === "acct_ag2" ? "Work" : "Personal"),
+        providerOf: () => ANTIGRAVITY_PROVIDER_ID,
         activeAccount: () => activeId,
         offersModel: () => true,
-        activateOneActive: async (toKey, fromKey) => {
-          activated.push([toKey, fromKey]);
-          activeId = toKey;
-          // Mirror activateOneActiveAndMoveTasks queueing busy tasks.
-          for (const record of tasks.listActive()) {
-            if (supervisor.boundAccount(record.id) === fromKey) {
-              await supervisor.moves.switchAccount(record.id, toKey, { queueIfBusy: true });
-            }
-          }
-          return true;
-        },
+        activateOneActive: (toKey, fromKey) =>
+          activateOneActiveAndMoveTasks({
+            toAccountKey: toKey,
+            ...(fromKey ? { fromAccountKey: fromKey } : {}),
+            port: {
+              at: () =>
+                ({
+                  place: undefined,
+                  signIns: {
+                    now: () => ({
+                      accounts: [
+                        { id: "acct_ag1", providerId: ANTIGRAVITY_PROVIDER_ID },
+                        { id: "acct_ag2", providerId: ANTIGRAVITY_PROVIDER_ID },
+                      ],
+                    }),
+                    set: async (change: {
+                      kind: string;
+                      providerId: string;
+                      accountId: string | null;
+                    }) => {
+                      if (change.kind === "pin") {
+                        pinned.push({
+                          providerId: change.providerId,
+                          accountId: change.accountId,
+                        });
+                        if (change.accountId) activeId = change.accountId;
+                      }
+                    },
+                  },
+                }) as never,
+            },
+            settings: {
+              getFirstmateModel: () => gemini,
+              setFirstmateAccount: (id) => seatUpdates.push(id),
+            },
+            firstmate: { applyAccountSetting },
+            tasks,
+            boundAccount: (taskId) => supervisor.boundAccount(taskId),
+            switchAccount: (taskId, to, opts) => supervisor.moves.switchAccount(taskId, to, opts),
+            broadcastEvent: (event) => events.push(event),
+          }),
       },
     });
     const { taskId, started } = await supervisor.intake.commission({
@@ -297,7 +332,11 @@ describe("the Claude switch card's Move", () => {
     );
     await tick();
     supervisor.cardActions.act("card-claude-switch-acct_ag1", "move");
-    await vi.waitFor(() => expect(activated).toEqual([["acct_ag2", "acct_ag1"]]));
+    await vi.waitFor(() =>
+      expect(pinned).toEqual([{ providerId: ANTIGRAVITY_PROVIDER_ID, accountId: "acct_ag2" }]),
+    );
+    expect(seatUpdates).toEqual(["acct_ag2"]);
+    expect(applyAccountSetting).toHaveBeenCalledTimes(1);
     // Still mid-turn: not cut short yet.
     expect(tasks.get(taskId)?.accountId).toBe("acct_ag1");
     // Turn finishes: queued account switch runs at the idle boundary with a new conversation.

@@ -1163,6 +1163,7 @@
 "crewSummaryRunning" = "Running";
 "crewUnavailableComputer" = "Unavailable computer";
 "crewWorkComputers" = "Work computers";
+"crewmateAccountSwitchFailed" = "%2$@ could not switch accounts: %1$@";
 "crewmateAccountSwitchedNewConversation" = "You moved this task to %1$@; it starts a new conversation there.";
 "crewmateApp" = "From the app";
 "crewmateBrief" = "The brief";
@@ -1216,6 +1217,7 @@
 "crewmateSwitchNoModel" = "%1$@ has no model to reopen on.";
 "crewmateSwitchNotForProject" = "%1$@ stays on its account: that account's Use on leaves out its project.";
 "crewmateSwitchNotRunning" = "That task is not running.";
+"crewmateSwitchOtherProvider" = "%1$@ runs on another provider, so it stays on its account.";
 "crewmateUndelivered" = "never delivered";
 "crewmateUnreadable" = "This crewmate's session could not be read.";
 "crewmateWaiting" = "Waiting on you";

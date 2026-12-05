@@ -87,7 +87,6 @@ export function accountHandlers(services: CoreServices): AccountHandlers {
           firstmate: services.firstmate,
           tasks: services.tasks,
           boundAccount: (taskId) => services.supervisor.boundAccount(taskId),
-          allowsTask: (toKey, taskId) => services.supervisor.allowsAccountForTask(toKey, taskId),
           switchAccount: (taskId, toKey, opts) =>
             services.supervisor.moves.switchAccount(taskId, toKey, opts),
           broadcastEvent: services.broadcastEvent,

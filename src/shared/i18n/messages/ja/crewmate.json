@@ -1,4 +1,5 @@
 {
+  "crewmateAccountSwitchFailed": "{task} のアカウントを切り替えられませんでした: {detail}",
   "crewmateAccountSwitchedNewConversation": "このタスクを {account} に移動しました。そこで新しい会話を始めます。",
   "crewmateApp": "アプリから",
   "crewmateBrief": "依頼内容",
@@ -68,6 +69,7 @@
   "crewmateSwitchNoModel": "{task} には再開できるモデルがありません。",
   "crewmateSwitchNotForProject": "{task} は今のアカウントのままです。そのアカウントの使用先にこのタスクのプロジェクトが入っていません。",
   "crewmateSwitchNotRunning": "そのタスクは実行中ではありません。",
+  "crewmateSwitchOtherProvider": "{task} は別のプロバイダーで実行中のため、現在のアカウントのままにします。",
   "crewmateUndelivered": "届かなかった",
   "crewmateUnreadable": "この乗組員の会話を読み込めませんでした。",
   "crewmateWaiting": "あなた待ち",

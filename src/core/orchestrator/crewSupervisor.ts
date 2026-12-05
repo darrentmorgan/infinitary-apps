@@ -178,11 +178,6 @@ export class CrewSupervisor {
     return this.ladder.accountOf(taskId);
   }
 
-  /** Whether `accountKey`'s Use on allows `taskId`'s project. */
-  allowsAccountForTask(accountKey: string, taskId: string): boolean {
-    return this.options.accounts?.allowsTask?.(accountKey, taskId) !== false;
-  }
-
   /** The idle ladder and the holds: the witnesses, the gate, the caps and the ready sweep. */
   private readonly ladder: IdleLadder;
   /** Each task's posture, and the wait facts read from the same snapshot. */

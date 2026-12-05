@@ -1223,6 +1223,7 @@ public enum PhoneMessages {
     public static func `crewSummaryRunning`() -> String { PhoneWords.format("crewSummaryRunning", []) }
     public static func `crewUnavailableComputer`() -> String { PhoneWords.format("crewUnavailableComputer", []) }
     public static func `crewWorkComputers`() -> String { PhoneWords.format("crewWorkComputers", []) }
+    public static func `crewmateAccountSwitchFailed`(`detail`: String, `task`: String) -> String { PhoneWords.format("crewmateAccountSwitchFailed", [`detail`, `task`]) }
     public static func `crewmateAccountSwitchedNewConversation`(`account`: String) -> String { PhoneWords.format("crewmateAccountSwitchedNewConversation", [`account`]) }
     public static func `crewmateApp`() -> String { PhoneWords.format("crewmateApp", []) }
     public static func `crewmateBrief`() -> String { PhoneWords.format("crewmateBrief", []) }
@@ -1280,6 +1281,7 @@ public enum PhoneMessages {
     public static func `crewmateSwitchNoModel`(`task`: String) -> String { PhoneWords.format("crewmateSwitchNoModel", [`task`]) }
     public static func `crewmateSwitchNotForProject`(`task`: String) -> String { PhoneWords.format("crewmateSwitchNotForProject", [`task`]) }
     public static func `crewmateSwitchNotRunning`() -> String { PhoneWords.format("crewmateSwitchNotRunning", []) }
+    public static func `crewmateSwitchOtherProvider`(`task`: String) -> String { PhoneWords.format("crewmateSwitchOtherProvider", [`task`]) }
     public static func `crewmateUndelivered`() -> String { PhoneWords.format("crewmateUndelivered", []) }
     public static func `crewmateUnreadable`() -> String { PhoneWords.format("crewmateUnreadable", []) }
     public static func `crewmateWaiting`() -> String { PhoneWords.format("crewmateWaiting", []) }
@@ -7368,6 +7370,7 @@ extension PhoneWords {
         "crewSummaryRunning": [],
         "crewUnavailableComputer": [],
         "crewWorkComputers": [],
+        "crewmateAccountSwitchFailed": ["detail", "task"],
         "crewmateAccountSwitchedNewConversation": ["account"],
         "crewmateApp": [],
         "crewmateBrief": [],
@@ -7425,6 +7428,7 @@ extension PhoneWords {
         "crewmateSwitchNoModel": ["task"],
         "crewmateSwitchNotForProject": ["task"],
         "crewmateSwitchNotRunning": [],
+        "crewmateSwitchOtherProvider": ["task"],
         "crewmateUndelivered": [],
         "crewmateUnreadable": [],
         "crewmateWaiting": [],

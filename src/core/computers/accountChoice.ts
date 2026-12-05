@@ -184,6 +184,7 @@ export function selectorsAttachment(
   | "pickForSpawn"
   | "reselectForResume"
   | "labelOf"
+  | "providerOf"
   | "servingState"
   | "serves"
   | "offersModel"
@@ -198,6 +199,7 @@ export function selectorsAttachment(
     reselectForResume: (taskId, accountId, model, deviceId) =>
       selectors.at(deviceId ?? null).reselectForResume(taskId, accountId, model),
     labelOf: (accountId, deviceId) => selectors.at(deviceId ?? null).labelOf(accountId),
+    providerOf: (accountId, deviceId) => selectors.at(deviceId ?? null).providerOf(accountId),
     servingState: (deviceId) => selectors.at(deviceId ?? null).servingState(),
     serves: (accountId, model, taskId) => home.servesNow(accountId, model, home.projectOf(taskId)),
     offersModel: (accountId, model, deviceId) =>

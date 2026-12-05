@@ -1163,6 +1163,7 @@
 "crewSummaryRunning" = "実行中";
 "crewUnavailableComputer" = "利用できないコンピューター";
 "crewWorkComputers" = "作業コンピューター";
+"crewmateAccountSwitchFailed" = "%2$@ のアカウントを切り替えられませんでした: %1$@";
 "crewmateAccountSwitchedNewConversation" = "このタスクを %1$@ に移動しました。そこで新しい会話を始めます。";
 "crewmateApp" = "アプリから";
 "crewmateBrief" = "依頼内容";
@@ -1216,6 +1217,7 @@
 "crewmateSwitchNoModel" = "%1$@ には再開できるモデルがありません。";
 "crewmateSwitchNotForProject" = "%1$@ は今のアカウントのままです。そのアカウントの使用先にこのタスクのプロジェクトが入っていません。";
 "crewmateSwitchNotRunning" = "そのタスクは実行中ではありません。";
+"crewmateSwitchOtherProvider" = "%1$@ は別のプロバイダーで実行中のため、現在のアカウントのままにします。";
 "crewmateUndelivered" = "届かなかった";
 "crewmateUnreadable" = "この乗組員の会話を読み込めませんでした。";
 "crewmateWaiting" = "あなた待ち";

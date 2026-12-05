@@ -226,6 +226,8 @@ export type AccountAttachment = {
   ): ResumeAccount | Promise<ResumeAccount>;
   /** An account's label, on the computer the task runs on (absent or null, this Mac). */
   labelOf(accountId: string, deviceId?: string | null): string | undefined;
+  /** An account's provider id, on the computer the task runs on (absent or null, this Mac). */
+  providerOf?(accountId: string, deviceId?: string | null): string | undefined;
   /**
    * Where a Claude account's access comes from when it is not a
    * subscription: one of this Mac's by its id, a computer's by its key there.

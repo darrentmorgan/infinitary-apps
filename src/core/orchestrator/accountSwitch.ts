@@ -100,6 +100,12 @@ export async function switchTaskAccount(
     const thereSignIns = there
       ? await options.machines?.signInsOf(machine).catch(() => null)
       : null;
+    const targetProvider = there
+      ? thereSignIns?.accounts.find((row) => row.id === there.accountId)?.providerId
+      : options.accounts?.providerOf?.(accountId, null);
+    if (targetProvider && targetProvider !== routed.model.provider) {
+      return { ok: false, said: said("crewmateSwitchOtherProvider", { task }) };
+    }
     const label = there
       ? (thereSignIns?.accounts.find((row) => row.id === there.accountId)?.label ?? there.accountId)
       : (options.accounts?.labelOf?.(accountId) ?? accountId);
@@ -135,7 +141,8 @@ export async function switchTaskAccount(
         const preview = router.preview(record.prompt, shape, { ...prepared, taskId });
         const choice = preview.result.choice;
         if (!choice || preview.requiresReasoningWait) return { kind: "none" as const };
-        if (choice.provider !== routed.model.provider) {
+        const expectedProvider = targetProvider ?? routed.model.provider;
+        if (choice.provider !== expectedProvider) {
           return { kind: "cross" as const, model: offeringKey(choice) };
         }
         router.commit(taskId, preview);
@@ -207,7 +214,10 @@ export async function switchTaskAccount(
  * and falls back to `onFallback` when the switch is skipped, refused or fails.
  */
 export function runQueuedTaskAccountSwitch(
-  options: Pick<CrewSupervisorOptions, "tasks" | "accounts" | "broadcastEvent">,
+  options: Pick<
+    CrewSupervisorOptions,
+    "tasks" | "router" | "machines" | "accounts" | "broadcastEvent"
+  >,
   switchAccount: (taskId: string, accountId: string) => ReturnType<typeof switchTaskAccount>,
   task: TaskRuntime,
   onFallback: () => void,
@@ -215,6 +225,11 @@ export function runQueuedTaskAccountSwitch(
   const queued = task.turn.takeAccountSwitch();
   if (!queued) return false;
   const taskId = task.id;
+  const routedProvider = options.router?.servedChoice(taskId)?.model.provider;
+  if (routedProvider && routedProvider !== queued.providerId) {
+    onFallback();
+    return true;
+  }
   const computer = parseAccountKey(queued.fallbackAccountId)?.deviceId ?? null;
   let target: string | undefined;
   if (isOneActiveProvider(queued.providerId)) {
@@ -227,7 +242,10 @@ export function runQueuedTaskAccountSwitch(
   } else {
     target = queued.fallbackAccountId;
   }
-  if (!target) {
+  const record = options.tasks.get(taskId);
+  const there = target ? parseAccountKey(target) : undefined;
+  const current = there ? options.machines?.accountOf(there.deviceId, taskId) : record?.accountId;
+  if (!target || current === target) {
     onFallback();
     return true;
   }
@@ -244,10 +262,10 @@ export function runQueuedTaskAccountSwitch(
     })
     .catch((error) => {
       const detail = error instanceof Error ? error.message : String(error);
+      const label = record ? `${record.key || record.id} "${record.title}"` : taskId;
       options.broadcastEvent({
         type: "firstmate_note",
-        // i18n-exempt: internal fallback error line matching couldNotMove.
-        text: `Could not switch account for ${options.tasks.get(taskId)?.title ?? taskId}: ${detail}`,
+        ...saidLine(said("crewmateAccountSwitchFailed", { task: label, detail })),
         taskId,
       });
       onFallback();

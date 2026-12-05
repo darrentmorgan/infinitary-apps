@@ -1163,6 +1163,7 @@
 "crewSummaryRunning" = "قيد التشغيل";
 "crewUnavailableComputer" = "حاسوب غير متاح";
 "crewWorkComputers" = "حواسيب العمل";
+"crewmateAccountSwitchFailed" = "تعذّر تبديل الحساب للمهمة %2$@: %1$@";
 "crewmateAccountSwitchedNewConversation" = "نقلت هذه المهمة إلى %1$@؛ وتبدأ محادثة جديدة هناك.";
 "crewmateApp" = "من التطبيق";
 "crewmateBrief" = "التكليف";
@@ -1216,6 +1217,7 @@
 "crewmateSwitchNoModel" = "ليس لدى %1$@ نموذج تُعاد فتحها عليه.";
 "crewmateSwitchNotForProject" = "تبقى %1$@ على حسابها: «الاستخدام في» لذلك الحساب لا يشمل مشروعها.";
 "crewmateSwitchNotRunning" = "تلك المهمة لا تعمل.";
+"crewmateSwitchOtherProvider" = "تعمل %1$@ على مزوّد آخر، لذا تبقى على حسابها.";
 "crewmateUndelivered" = "لم يُسلَّم";
 "crewmateUnreadable" = "تعذّرت قراءة محادثة فرد الطاقم هذا.";
 "crewmateWaiting" = "بانتظارك";

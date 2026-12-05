@@ -1163,6 +1163,7 @@
 "crewSummaryRunning" = "실행 중";
 "crewUnavailableComputer" = "쓸 수 없는 컴퓨터";
 "crewWorkComputers" = "작업 컴퓨터";
+"crewmateAccountSwitchFailed" = "%2$@의 계정을 전환하지 못했습니다: %1$@";
 "crewmateAccountSwitchedNewConversation" = "이 작업을 %1$@(으)로 옮겼어요. 그곳에서 새 대화를 시작해요.";
 "crewmateApp" = "앱에서";
 "crewmateBrief" = "지시서";
@@ -1216,6 +1217,7 @@
 "crewmateSwitchNoModel" = "%1$@을(를) 다시 열 모델이 없어요.";
 "crewmateSwitchNotForProject" = "%1$@은(는) 지금 계정에 그대로 있습니다. 그 계정의 사용 범위에 이 작업의 프로젝트가 없습니다.";
 "crewmateSwitchNotRunning" = "그 작업은 실행 중이 아니에요.";
+"crewmateSwitchOtherProvider" = "%1$@은(는) 다른 제공자에서 실행 중이므로 현재 계정을 유지합니다.";
 "crewmateUndelivered" = "전달되지 않음";
 "crewmateUnreadable" = "이 선원의 대화를 읽을 수 없었어요.";
 "crewmateWaiting" = "선장님을 기다림";

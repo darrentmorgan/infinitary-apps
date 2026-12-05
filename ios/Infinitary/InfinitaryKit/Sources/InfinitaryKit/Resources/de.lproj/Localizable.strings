@@ -1163,6 +1163,7 @@
 "crewSummaryRunning" = "Läuft";
 "crewUnavailableComputer" = "Nicht verfügbarer Computer";
 "crewWorkComputers" = "Arbeitscomputer";
+"crewmateAccountSwitchFailed" = "Das Konto für %2$@ konnte nicht gewechselt werden: %1$@";
 "crewmateAccountSwitchedNewConversation" = "Du hast diese Aufgabe zu %1$@ verschoben; sie beginnt dort eine neue Unterhaltung.";
 "crewmateApp" = "Von der App";
 "crewmateBrief" = "Der Auftrag";
@@ -1216,6 +1217,7 @@
 "crewmateSwitchNoModel" = "%1$@ hat kein Modell, mit dem es wieder geöffnet werden kann.";
 "crewmateSwitchNotForProject" = "%1$@ bleibt bei seinem Konto: „Verwenden für“ jenes Kontos lässt sein Projekt aus.";
 "crewmateSwitchNotRunning" = "Diese Aufgabe läuft nicht.";
+"crewmateSwitchOtherProvider" = "%1$@ läuft über einen anderen Anbieter und bleibt daher auf seinem Konto.";
 "crewmateUndelivered" = "nie zugestellt";
 "crewmateUnreadable" = "Die Unterhaltung dieses Crewmitglieds konnte nicht gelesen werden.";
 "crewmateWaiting" = "Wartet auf dich";

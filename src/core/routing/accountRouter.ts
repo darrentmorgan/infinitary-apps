@@ -516,6 +516,10 @@ export class AccountSelector {
     return this.options.pool.list().find((account) => account.id === accountId)?.label;
   }
 
+  providerOf(accountId: string): string | undefined {
+    return this.options.pool.list().find((account) => account.id === accountId)?.providerId;
+  }
+
   /** The accounts of the provider whose Use on leaves out `project`, for the record. */
   private leftOutReasons(piProviderId: string, project: string | null): string[] {
     return this.options.pool

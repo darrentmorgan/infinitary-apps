@@ -1163,6 +1163,7 @@
 "crewSummaryRunning" = "运行中";
 "crewUnavailableComputer" = "不可用的电脑";
 "crewWorkComputers" = "工作电脑";
+"crewmateAccountSwitchFailed" = "无法切换 %2$@ 的账户：%1$@";
 "crewmateAccountSwitchedNewConversation" = "你已将此任务移到 %1$@；它会在那里开始新对话。";
 "crewmateApp" = "来自应用";
 "crewmateBrief" = "任务说明";
@@ -1216,6 +1217,7 @@
 "crewmateSwitchNoModel" = "%1$@ 没有可以重新打开的模型。";
 "crewmateSwitchNotForProject" = "%1$@ 留在原账户：那个账户的“用于”不包含它的项目。";
 "crewmateSwitchNotRunning" = "那项任务没有在运行。";
+"crewmateSwitchOtherProvider" = "%1$@ 正在另一个提供商上运行，因此保留在原账户上。";
 "crewmateUndelivered" = "未送达";
 "crewmateUnreadable" = "无法读取这名船员的对话。";
 "crewmateWaiting" = "等你处理";

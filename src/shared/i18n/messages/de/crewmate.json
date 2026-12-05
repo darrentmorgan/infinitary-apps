@@ -1,4 +1,5 @@
 {
+  "crewmateAccountSwitchFailed": "Das Konto für {task} konnte nicht gewechselt werden: {detail}",
   "crewmateAccountSwitchedNewConversation": "Du hast diese Aufgabe zu {account} verschoben; sie beginnt dort eine neue Unterhaltung.",
   "crewmateApp": "Von der App",
   "crewmateBrief": "Der Auftrag",
@@ -72,6 +73,7 @@
   "crewmateSwitchNoModel": "{task} hat kein Modell, mit dem es wieder geöffnet werden kann.",
   "crewmateSwitchNotForProject": "{task} bleibt bei seinem Konto: „Verwenden für“ jenes Kontos lässt sein Projekt aus.",
   "crewmateSwitchNotRunning": "Diese Aufgabe läuft nicht.",
+  "crewmateSwitchOtherProvider": "{task} läuft über einen anderen Anbieter und bleibt daher auf seinem Konto.",
   "crewmateUndelivered": "nie zugestellt",
   "crewmateUnreadable": "Die Unterhaltung dieses Crewmitglieds konnte nicht gelesen werden.",
   "crewmateWaiting": "Wartet auf dich",

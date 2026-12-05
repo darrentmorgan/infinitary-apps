@@ -39163,6 +39163,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Work computers`;
   }
+  function crewmateAccountSwitchFailed(input2) {
+    const detail = input2.detail;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تبديل الحساب للمهمة ${task}: ${detail}`;
+      case "de":
+        return `Das Konto für ${task} konnte nicht gewechselt werden: ${detail}`;
+      case "es":
+        return `No se pudo cambiar la cuenta de ${task}: ${detail}`;
+      case "fr":
+        return `Impossible de changer le compte de ${task} : ${detail}`;
+      case "ja":
+        return `${task} のアカウントを切り替えられませんでした: ${detail}`;
+      case "ko":
+        return `${task}의 계정을 전환하지 못했습니다: ${detail}`;
+      case "pt-BR":
+        return `Não foi possível trocar a conta de ${task}: ${detail}`;
+      case "zh-Hans":
+        return `无法切换 ${task} 的账户：${detail}`;
+      case "zh-Hant":
+        return `無法切換 ${task} 的帳戶：${detail}`;
+      case "en-XA":
+        return `[${task} çöûļð ñöţ šŵîţçĥ áççöûñţš: ${detail} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${task}‮ could not switch accounts: ‬${detail}`;
+    }
+    return `${task} could not switch accounts: ${detail}`;
+  }
   function crewmateAccountSwitchedNewConversation(input2) {
     const account = input2.account;
     switch (currentLanguage()) {
@@ -40994,6 +41023,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮That task is not running.‬`;
     }
     return `That task is not running.`;
+  }
+  function crewmateSwitchOtherProvider(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل ${task} على مزوّد آخر، لذا تبقى على حسابها.`;
+      case "de":
+        return `${task} läuft über einen anderen Anbieter und bleibt daher auf seinem Konto.`;
+      case "es":
+        return `${task} se ejecuta en otro proveedor, por lo que permanece en su cuenta.`;
+      case "fr":
+        return `${task} fonctionne sur un autre fournisseur et reste donc sur son compte.`;
+      case "ja":
+        return `${task} は別のプロバイダーで実行中のため、現在のアカウントのままにします。`;
+      case "ko":
+        return `${task}은(는) 다른 제공자에서 실행 중이므로 현재 계정을 유지합니다.`;
+      case "pt-BR":
+        return `${task} roda em outro provedor e por isso permanece na sua conta.`;
+      case "zh-Hans":
+        return `${task} 正在另一个提供商上运行，因此保留在原账户上。`;
+      case "zh-Hant":
+        return `${task} 正在另一個供應商上執行，因此保留在原帳戶上。`;
+      case "en-XA":
+        return `[${task} ŕûñš öñ áñöţĥéŕ þŕöṽîðéŕ, šö îţ šţáýš öñ îţš áççöûñţ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${task}‮ runs on another provider, so it stays on its account.‬`;
+    }
+    return `${task} runs on another provider, so it stays on its account.`;
   }
   function crewmateUndelivered() {
     switch (currentLanguage()) {
@@ -152181,6 +152238,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewSummaryRunning,
     crewUnavailableComputer,
     crewWorkComputers,
+    crewmateAccountSwitchFailed,
     crewmateAccountSwitchedNewConversation,
     crewmateApp,
     crewmateBrief,
@@ -152238,6 +152296,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateSwitchNoModel,
     crewmateSwitchNotForProject,
     crewmateSwitchNotRunning,
+    crewmateSwitchOtherProvider,
     crewmateUndelivered,
     crewmateUnreadable,
     crewmateWaiting,
@@ -157092,6 +157151,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewSummaryRunning": [],
     "crewUnavailableComputer": [],
     "crewWorkComputers": [],
+    "crewmateAccountSwitchFailed": ["detail", "task"],
     "crewmateAccountSwitchedNewConversation": ["account"],
     "crewmateApp": [],
     "crewmateBrief": [],
@@ -157149,6 +157209,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateSwitchNoModel": ["task"],
     "crewmateSwitchNotForProject": ["task"],
     "crewmateSwitchNotRunning": [],
+    "crewmateSwitchOtherProvider": ["task"],
     "crewmateUndelivered": [],
     "crewmateUnreadable": [],
     "crewmateWaiting": [],

@@ -224,9 +224,10 @@ export class ClaudeAccountCards {
         );
       return;
     }
-    if (raised === offerKey(offer)) return;
-    this.offered.set(from, offerKey(offer));
     const reason: "spent" | "paused" = !enabled ? "paused" : "spent";
+    const key = offerKey(offer, reason);
+    if (raised === key) return;
+    this.offered.set(from, key);
     this.options.cards.raiseHostCard(
       claudeSwitchCard({
         from: { id: from, label: label(from) },
@@ -259,8 +260,9 @@ export class ClaudeAccountCards {
         );
       return;
     }
-    if (raised === offerKey(offer)) return;
-    this.offered.set(from, offerKey(offer));
+    const key = offerKey(offer, "removed");
+    if (raised === key) return;
+    this.offered.set(from, key);
     this.options.cards.raiseHostCard(
       claudeSwitchCard({
         from: { id: from, label: label(from) },
@@ -304,9 +306,13 @@ export function switchOffer(
 export type SwitchOffer = { to: string; tasks: WaitingTask[] };
 
 /**
- * An offer as raised: a card whose account or work changed since is raised
- * again, so its click never moves work it does not name.
+ * An offer as raised: a card whose account, work or reason changed since is
+ * raised again, so its click never moves work it does not name and its words
+ * always match why the work waits.
  */
-export function offerKey(offer: SwitchOffer): string {
-  return `${offer.to}:${offer.tasks.map((task) => task.id).join(",")}`;
+export function offerKey(
+  offer: SwitchOffer,
+  reason: "spent" | "paused" | "removed" = "spent",
+): string {
+  return `${reason}:${offer.to}:${offer.tasks.map((task) => task.id).join(",")}`;
 }

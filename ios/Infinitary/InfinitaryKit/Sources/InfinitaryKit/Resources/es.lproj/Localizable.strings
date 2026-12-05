@@ -1163,6 +1163,7 @@
 "crewSummaryRunning" = "En ejecución";
 "crewUnavailableComputer" = "Computadora no disponible";
 "crewWorkComputers" = "Computadoras de trabajo";
+"crewmateAccountSwitchFailed" = "No se pudo cambiar la cuenta de %2$@: %1$@";
 "crewmateAccountSwitchedNewConversation" = "Moviste esta tarea a %1$@; comienza una nueva conversación allí.";
 "crewmateApp" = "De la app";
 "crewmateBrief" = "El encargo";
@@ -1216,6 +1217,7 @@
 "crewmateSwitchNoModel" = "%1$@ no tiene un modelo en el que volver a abrirse.";
 "crewmateSwitchNotForProject" = "%1$@ se queda en su cuenta: el «Usar en» de esa cuenta deja fuera su proyecto.";
 "crewmateSwitchNotRunning" = "Esa tarea no está en marcha.";
+"crewmateSwitchOtherProvider" = "%1$@ se ejecuta en otro proveedor, por lo que permanece en su cuenta.";
 "crewmateUndelivered" = "no entregado";
 "crewmateUnreadable" = "No se pudieron leer las notas de este tripulante.";
 "crewmateWaiting" = "Esperándote";

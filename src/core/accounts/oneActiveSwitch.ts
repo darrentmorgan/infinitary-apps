@@ -1,5 +1,5 @@
 import type { FmEvent } from "@shared/events";
-import { type Said, saidLine } from "@shared/i18n/said";
+import { type Said, said, saidLine } from "@shared/i18n/said";
 import { isOneActiveProvider } from "@shared/providers";
 import type { ComputerPort } from "../computers/computers";
 import type { FirstmateAgent } from "../orchestrator/firstmateAgent";
@@ -18,9 +18,15 @@ export type ActivateOneActiveDeps = {
     setFirstmateAccount(accountId: string | null): void;
   };
   firstmate: Pick<FirstmateAgent, "applyAccountSetting">;
-  tasks: { listActive(): readonly { id: string; deviceId?: string | null }[] };
+  tasks: {
+    listActive(): readonly {
+      id: string;
+      key?: string | null;
+      title?: string;
+      deviceId?: string | null;
+    }[];
+  };
   boundAccount: (taskId: string) => string | undefined;
-  allowsTask?: (accountKey: string, taskId: string) => boolean;
   switchAccount: (
     taskId: string,
     toKey: string,
@@ -71,7 +77,6 @@ export async function activateOneActiveAndMoveTasks(deps: ActivateOneActiveDeps)
     if ((record.deviceId ?? null) !== deviceId) continue;
     const bound = deps.boundAccount(record.id);
     if (!bound || !sources.has(bound)) continue;
-    if (deps.allowsTask?.(deps.toAccountKey, record.id) === false) continue;
     void deps
       .switchAccount(record.id, deps.toAccountKey, { queueIfBusy: true })
       .then((answer) => {
@@ -85,10 +90,10 @@ export async function activateOneActiveAndMoveTasks(deps: ActivateOneActiveDeps)
       })
       .catch((error) => {
         const detail = error instanceof Error ? error.message : String(error);
+        const task = record.title ? `${record.key || record.id} "${record.title}"` : record.id;
         deps.broadcastEvent({
           type: "firstmate_note",
-          // i18n-exempt: internal fallback error line matching couldNotMove.
-          text: `Could not switch account: ${detail}`,
+          ...saidLine(said("crewmateAccountSwitchFailed", { task, detail })),
           taskId: record.id,
         });
       });

@@ -221,8 +221,8 @@ describe("the card offering to move waiting Claude work", () => {
   });
 
   // INF-9071 part 1: generalized one-active switch card for Antigravity across
-  // spent, paused, removed, and signed-out active accounts.
-  it("raises accurate Make active switch cards for spent, paused, and removed one-active accounts, and none when signed out", () => {
+  // healthy (no card), spent, paused, and paused-to-removed transitions.
+  it("raises accurate Make active switch cards for spent, paused, and removed one-active accounts, and none while neither spent nor paused", () => {
     const up = new Map<string, Card>();
     const withdrawn: string[] = [];
     const spent = new Set<string>();
@@ -257,7 +257,7 @@ describe("the card offering to move waiting Claude work", () => {
         },
       },
     });
-    // Signed-out active account (enabled, not spent, waiting task): no switch card (keeps Sign in card).
+    // Enabled, unspent active account: no switch card.
     cards.sync();
     expect(up.size).toBe(0);
 
@@ -291,7 +291,8 @@ describe("the card offering to move waiting Claude work", () => {
     expect(pausedCard?.body).toContain("Personal is paused, so this work is waiting:");
     expect(pausedCard?.body).not.toContain("ran out of allowance");
 
-    // Removed active account: still raises card with removed wording while tasks wait on it.
+    // Removed active account with the SAME waiting task: reason change in offerKey
+    // re-raises the card with removed wording in place of the paused wording.
     accounts = [
       { id: "acct_ag2", label: "Work", enabled: true, providerId: ANTIGRAVITY_PROVIDER_ID },
     ];
@@ -302,22 +303,12 @@ describe("the card offering to move waiting Claude work", () => {
         tasks: [{ id: "t-build", title: "Build the settings view", project: "site" }],
       },
     ];
-    // Reset offered state via empty sync first so removed card raises fresh.
-    up.clear();
-    cards.sync();
-    // Same offerKey keeps the existing card; change task list to trigger fresh removed wording.
-    removedWaiting = [
-      {
-        from: "acct_ag1",
-        providerId: ANTIGRAVITY_PROVIDER_ID,
-        tasks: [{ id: "t-build-2", title: "Finish settings view", project: "site" }],
-      },
-    ];
     cards.sync();
     const removedCard = up.get("card-claude-switch-acct_ag1");
     expect(removedCard?.title).toBe("Make Work the active Antigravity account?");
     expect(removedCard?.body).toContain(
       "The active Antigravity account was removed, so this work is waiting:",
     );
+    expect(removedCard?.body).not.toContain("is paused");
   });
 });

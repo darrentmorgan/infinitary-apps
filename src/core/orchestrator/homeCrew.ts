@@ -310,7 +310,6 @@ export function startHomeCrew({
           firstmate: later.firstmate(),
           tasks,
           boundAccount: (taskId) => supervisor.boundAccount(taskId),
-          allowsTask: (toKey, taskId) => limits.allows(toKey, selectors.at(null).projectOf(taskId)),
           switchAccount: (taskId, toKey, opts) =>
             supervisor.moves.switchAccount(taskId, toKey, opts),
           broadcastEvent,
