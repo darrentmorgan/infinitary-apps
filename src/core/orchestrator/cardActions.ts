@@ -34,17 +34,18 @@ import { notAllowedAsks, unreadableRowAnswers } from "@shared/integrations";
 import type { InvokeRequest } from "@shared/ipc";
 import { VALIDATION_GAPS_FIELD } from "@shared/liveValidation";
 import { heldMerges } from "@shared/mergeHeld";
+import type { TurnFile } from "@shared/pictureSets";
 import { unknownOpenCardRefusal } from "@shared/refusalList";
 import { SECRET_BRING_CARD_WORDS } from "@shared/secretBring";
 import { SECRET_ASK_CARD_WORDS } from "@shared/secrets";
 import { ACTION_VALUE_MAX_BYTES } from "../../shared/plugins/bridge";
 import { askedFromAView, askingViewLists } from "../askedFromAView";
 import { THROUGH_THE_COMMAND, throughNow } from "../askedFromTheCommand";
-import { keepImages } from "../attachments";
+import { keepFiles, keepImages } from "../attachments";
 import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { IntegrationAskTaken } from "../integrations";
-import { type MessageFile, withPastedFiles } from "../overflow";
+import { type MessageFile, withKeptFiles, withPastedFiles } from "../overflow";
 import { SECRETS_FROM_A_VIEW } from "../secrets/fromAWindow";
 import { checklistApprovesNothing, StaleValidationDecisionError } from "../tasks/liveValidation";
 import { TaskService } from "../tasks/taskService";
@@ -173,6 +174,7 @@ export class CardActions {
       reply.notes,
       undefined,
       projectFilter,
+      reply.attachedFiles,
     );
   }
 
@@ -204,6 +206,7 @@ export class CardActions {
     pressed?: { card: Card; closesTask: boolean },
     /** The project filter the captain's window or phone sent with it; absent keeps the last one. */
     projectFilter?: ProjectFilter | null,
+    attachedFiles?: readonly TurnFile[],
   ): CardThread {
     const id = cardId.trim();
     // An ended card keeps its reply field (INF-3071): the words reach its
@@ -230,7 +233,7 @@ export class CardActions {
     const typed = rawText.trim();
     const hasImages = Boolean(images?.length);
     if (notes) cardNotesSchema.parse(notes);
-    if (!typed && !hasImages && !files?.length && !notes?.length)
+    if (!typed && !hasImages && !files?.length && !attachedFiles?.length && !notes?.length)
       throw new Error("A reply needs some words.");
     if (typed.length > CARD_REPLY_MAX_CHARS) {
       throw new Error(`A reply is at most ${CARD_REPLY_MAX_CHARS} characters.`);
@@ -244,16 +247,31 @@ export class CardActions {
     const feedback = isFeedbackRequest(typed);
     const toFirstmate = this.replyToFirstmate(card, typed, pressed?.closesTask === true);
     // Files a task's computer cannot take refuse the reply before its thread records it.
-    const cannotCross = this.filesRefusal(card, typed, files, pressed?.closesTask === true);
+    const cannotCross = this.filesRefusal(
+      card,
+      typed,
+      [...(files ?? []), ...(attachedFiles ?? [])],
+      pressed?.closesTask === true,
+    );
     if (cannotCross) throw cannotCross;
     const messageFiles: MessageFile[] = [];
-    const attached = withPastedFiles(
+    const textAttached = withPastedFiles(
       "",
       files,
       messageFiles,
       toFirstmate ? "firstmate" : "crewmate",
     );
-    const text = [typed, attached].filter(Boolean).join("\n\n");
+    const keptBinary = attachedFiles?.length ? keepFiles(randomUUID(), attachedFiles) : [];
+    if (keptBinary.length) messageFiles.push(...keptBinary);
+    const attached = toFirstmate
+      ? withKeptFiles(textAttached, keptBinary, "firstmate")
+      : textAttached;
+    const text = [
+      typed,
+      toFirstmate ? attached : withKeptFiles(textAttached, keptBinary, "crewmate"),
+    ]
+      .filter(Boolean)
+      .join("\n\n");
     const context = replyWithSettings(cardMessageText({ text, notes }), answers);
     // The thread names what rode along: a picture is a line, never markup.
     // The row keeps the text as the author read it; the thread reads the
@@ -1600,7 +1618,12 @@ export class CardActions {
     const done = Boolean(
       card.taskId && this.core.cards.answerNoteForTask(card.taskId)?.id === card.id,
     );
-    return this.filesRefusal(card, press.words, press.carried?.files, done);
+    return this.filesRefusal(
+      card,
+      press.words,
+      [...(press.carried?.files ?? []), ...(press.carried?.attachedFiles ?? [])],
+      done,
+    );
   }
 
   /** What a note's press carried, sent after that press closed the note. */
@@ -1615,6 +1638,8 @@ export class CardActions {
       carried?.files,
       carried?.notes,
       { card, closesTask },
+      undefined,
+      carried?.attachedFiles,
     );
   }
 

@@ -104,10 +104,8 @@ Four files per message, 5 MB UTF-8 each; the same chips and caps apply in card r
 
 Files: the shell is a drop target, covering its chips; only the input under the pointer lights its border `--accent`, and a file dropped anywhere else is ignored.
 An **Add files** icon button (paperclip, `--fg-2`) sits left of the field and opens the system picker, so everything a drop does has a keyboard path.
-A dropped or chosen picture or UTF-8 text file becomes a chip with its name: pictures with a thumbnail and the file's size, text files as the file chip with "size · Ready"; a file still being read shows the name, "Preparing" and a Cancel (×) control, and send waits for it.
-An unsupported format (PDF, office document, archive) becomes no chip: its absolute path is typed into the field at the caret, one per line, as ordinary editable text.
-A file with no place on disk gets a notice instead of a made-up path.
-On a computer that controls the first mate on another computer (`../devices/RemoteControl.prompt.md`) a path on this computer means nothing there, so no format becomes a path: pictures and text files still become chips, and any other file is not added and gets one notice instead.
+A dropped or chosen picture, UTF-8 text file, or other file (PDF, office document, archive, >5 MB text, non-UTF-8 text, up to 25 MB together) becomes a chip with its name: pictures with a thumbnail and the file's size, text files as the file chip with "size · Ready", and other files as a file chip with a document icon, name, "size · Ready" and Remove; a file still being read shows the name, "Preparing" and a Cancel (×) control, and send waits for it.
+On a computer that controls the first mate on another computer (`../devices/RemoteControl.prompt.md`), until that view sends kept files over the connection, pictures and text files still become chips, and any other file is not added and gets one notice instead.
 Screen readers hear each file's name and state and "Added N file paths as text" through a polite live region.
 Everything uses the existing tokens, focus ring and reduced-motion rule.
 

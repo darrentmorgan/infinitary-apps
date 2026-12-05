@@ -1,4 +1,5 @@
 import { readerSheetAccount } from "@shared/allowanceReader";
+import type { AttachedFile } from "@shared/attachments";
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
 import type { CardNote } from "@shared/cardNotes";
 import type {
@@ -31,7 +32,13 @@ import {
 import { deviceArrival } from "@shared/deviceArrival";
 import * as m from "@shared/i18n/messages.generated";
 import { integrationSignIn, openedSection } from "@shared/integrations";
-import { messagePicturesGo, picturesBytes } from "@shared/pictureSets";
+import {
+  messageFilesBytes,
+  messageFilesGo,
+  messagePicturesGo,
+  picturesBytes,
+  takeFilesWithinBudget,
+} from "@shared/pictureSets";
 import type { FrameAnswers, FrameBox } from "@shared/plugins/bridge";
 import { isPreparing } from "../attachments/intake";
 import { forgetMarked, markedPictureCount, markedPictures } from "../cards/markedPictures";
@@ -89,6 +96,9 @@ export type CardSlice = {
   replyPastes: Record<string, PastedText[]>;
   attachReplyPaste: (cardId: string, text: string, name?: string) => void;
   removeReplyPaste: (cardId: string, id: string) => void;
+  replyFiles: Record<string, AttachedFile[]>;
+  attachReplyFiles: (cardId: string, items: AttachedFile[]) => void;
+  removeReplyFile: (cardId: string, id: string) => void;
   replyImages: Record<string, ImageAttachment[]>;
   /**
    * Cards whose thread the captain collapsed into the card (FI3-1130). The
@@ -192,8 +202,13 @@ export function leaveCard(
     : window.infinitary.cards.minimize(cardId, true);
 }
 
-/** What waits in a card's field besides its words: its queued notes, pasted files and pictures. */
-type FieldHeld = { notes: CardNote[]; pastes: PastedText[]; images: ImageAttachment[] };
+/** What waits in a card's field besides its words: its queued notes, pasted files, attached files and pictures. */
+type FieldHeld = {
+  notes: CardNote[];
+  pastes: PastedText[];
+  files: AttachedFile[];
+  images: ImageAttachment[];
+};
 
 export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
   /**
@@ -214,13 +229,16 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     const held = {
       notes: s.replyNotes[cardId] ?? [],
       pastes: s.replyPastes[cardId] ?? [],
+      files: s.replyFiles[cardId] ?? [],
       images: s.replyImages[cardId] ?? [],
     };
-    return held.notes.length + held.pastes.length + held.images.length > 0 ? held : undefined;
+    return held.notes.length + held.pastes.length + held.files.length + held.images.length > 0
+      ? held
+      : undefined;
   };
   /**
    * Whether what waits can go with a press now (`choice-attachments.md`): a file still
-   * being read, or pictures past a message's, keep it and the press, and the field says why.
+   * being read, or pictures/files past a message's budget, keep it and the press, and the field says why.
    */
   const heldCanGo = (cardId: string, held: FieldHeld): boolean => {
     const sets = takesPictureSets(get());
@@ -232,7 +250,9 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
             sets,
           )
         ? picturesRefusal(sets)
-        : undefined;
+        : held.files.length && !messageFilesGo(messageFilesBytes(held.files))
+          ? ("files-budget" as const)
+          : undefined;
     if (notice) set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: notice } }));
     return notice === undefined;
   };
@@ -241,6 +261,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     set((s) => ({
       replyNotes: withoutKey(s.replyNotes, cardId),
       replyPastes: withoutKey(s.replyPastes, cardId),
+      replyFiles: withoutKey(s.replyFiles, cardId),
       replyImages: withoutKey(s.replyImages, cardId),
       replyNotices: withoutKey(s.replyNotices, cardId),
     }));
@@ -248,6 +269,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     set((s) => ({
       replyNotes: { ...s.replyNotes, [cardId]: held.notes },
       replyPastes: { ...s.replyPastes, [cardId]: held.pastes },
+      replyFiles: { ...s.replyFiles, [cardId]: held.files },
       replyImages: { ...s.replyImages, [cardId]: held.images },
     }));
   /**
@@ -273,9 +295,11 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     ];
     drawnFit(images);
     const files = held.pastes.map(({ text, name }) => ({ text, ...(name ? { name } : {}) }));
+    const attachedFiles = held.files.map(({ name, data }) => ({ name, data }));
     return {
       ...(held.notes.length ? { notes: held.notes } : {}),
       ...(files.length ? { files } : {}),
+      ...(attachedFiles.length ? { attachedFiles } : {}),
       ...(images.length ? { images } : {}),
     };
   };
@@ -346,6 +370,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     replyErrors: {},
     replyNotices: {},
     replyPastes: {},
+    replyFiles: {},
     replyImages: {},
     closedThreadIds: [],
     openedThreadIds: [],
@@ -711,6 +736,28 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           [cardId]: (s.replyPastes[cardId] ?? []).filter((p) => p.id !== id),
         },
       })),
+    attachReplyFiles: (cardId, items) =>
+      set((s) => {
+        const held = s.replyFiles[cardId] ?? [];
+        const { taken, refused } = takeFilesWithinBudget(held, items);
+        return {
+          replyFiles: { ...s.replyFiles, [cardId]: [...held, ...taken] },
+          replyErrors: withoutKey(s.replyErrors, cardId),
+          ...(refused
+            ? { replyNotices: { ...s.replyNotices, [cardId]: "files-budget" as const } }
+            : {}),
+        };
+      }),
+    removeReplyFile: (cardId, id) =>
+      set((s) => {
+        const held = (s.replyFiles[cardId] ?? []).filter((f) => f.id !== id);
+        return {
+          replyFiles:
+            held.length > 0
+              ? { ...s.replyFiles, [cardId]: held }
+              : withoutKey(s.replyFiles, cardId),
+        };
+      }),
     attachReplyImages: (cardId, items) =>
       set((s) => {
         const held = s.replyImages[cardId] ?? [];
@@ -746,12 +793,17 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       const text = composeTurnText(draft, []);
       const images = get().replyImages[cardId] ?? [];
       const pastes = get().replyPastes[cardId] ?? [];
+      const attachedFiles = get().replyFiles[cardId] ?? [];
       const files = pastes.map(({ text, name }) => ({
         text,
         ...(name ? { name } : {}),
       }));
       if (
-        (!text && images.length === 0 && files.length === 0 && notes.length === 0) ||
+        (!text &&
+          images.length === 0 &&
+          files.length === 0 &&
+          attachedFiles.length === 0 &&
+          notes.length === 0) ||
         get().sendingReplies[cardId]
       )
         return;
@@ -789,6 +841,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         replyDrafts: withoutKey(s.replyDrafts, cardId),
         replyNotes: withoutKey(s.replyNotes, cardId),
         replyPastes: withoutKey(s.replyPastes, cardId),
+        replyFiles: withoutKey(s.replyFiles, cardId),
         replyImages: withoutKey(s.replyImages, cardId),
         replyNotices: withoutKey(s.replyNotices, cardId),
         sendingReplies: { ...s.sendingReplies, [cardId]: true },
@@ -811,6 +864,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         const payload =
           images.length > 0 ||
           files.length > 0 ||
+          attachedFiles.length > 0 ||
           answers?.length ||
           notes.length > 0 ||
           filter.focusedProjectId ||
@@ -820,6 +874,9 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
                 ...filter,
                 ...(notes.length ? { notes } : {}),
                 ...(files.length ? { files } : {}),
+                ...(attachedFiles.length
+                  ? { attachedFiles: attachedFiles.map(({ name, data }) => ({ name, data })) }
+                  : {}),
                 ...(answers?.length ? { answers } : {}),
                 images: [
                   ...images.map((image) => ({
@@ -848,6 +905,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           replyDrafts: { ...s.replyDrafts, [cardId]: draft },
           replyNotes: { ...s.replyNotes, [cardId]: notes },
           replyPastes: { ...s.replyPastes, [cardId]: pastes },
+          replyFiles: { ...s.replyFiles, [cardId]: attachedFiles },
           replyImages: { ...s.replyImages, [cardId]: images },
           replyErrors: { ...s.replyErrors, [cardId]: message },
           sendingReplies: withoutKey(s.sendingReplies, cardId),

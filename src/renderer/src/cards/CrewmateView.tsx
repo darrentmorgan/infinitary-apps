@@ -1,3 +1,4 @@
+import type { AttachedFile } from "@shared/attachments";
 import { placeKey, sendNotesLabel } from "@shared/cardNotes";
 import { CARD_REPLY_MAX_CHARS, onStage as cardOnStage } from "@shared/cards";
 import { limitBand, type PastedText } from "@shared/composer";
@@ -9,7 +10,12 @@ import {
 } from "@shared/crewTranscript";
 import * as m from "@shared/i18n/messages.generated";
 import { isSafeCardHref } from "@shared/linkify";
-import { messagePicturesGo, picturesBytes } from "@shared/pictureSets";
+import {
+  messageFilesBytes,
+  messageFilesGo,
+  messagePicturesGo,
+  picturesBytes,
+} from "@shared/pictureSets";
 import { browserDriverOf } from "@shared/taskBrowser";
 import { taskFactsOf } from "@shared/taskFacts";
 import type { TaskDetail } from "@shared/tasks";
@@ -35,7 +41,7 @@ import {
   PendingFileChips,
   useFileDrop,
 } from "../design/core/FileControls";
-import { DictationMark, PastedTextChip } from "../design/voice/VoiceInput";
+import { AttachedFileChip, DictationMark, PastedTextChip } from "../design/voice/VoiceInput";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import "./crewmate.css";
 import { AnnotationPopover, NO_NOTES, QueuedNotes } from "./AnnotationControls";
@@ -89,6 +95,7 @@ export const FOLLOW_SLACK_PX = 24;
 const PROMPT_LINE_CAP = 6;
 /** Shared empty lists, so the box's store selectors stay referentially stable. */
 const NO_PASTES: PastedText[] = [];
+const NO_FILES: AttachedFile[] = [];
 const NO_IMAGES: ImageAttachment[] = [];
 
 /** One task's read, kept current by the app's read executor; null until it answers. */
@@ -265,6 +272,7 @@ function Composer({
   // Pictures and files given to the box wait beside those notes, under the same key, so a
   // marked picture and a chosen one count against one message's pictures (docs/composer.md, "Files").
   const pastes = useShellStore((s) => s.replyPastes[pageNotes] ?? NO_PASTES);
+  const attachedFiles = useShellStore((s) => s.replyFiles[pageNotes] ?? NO_FILES);
   const images = useShellStore((s) => s.replyImages[pageNotes] ?? NO_IMAGES);
   const notice = useShellStore((s) => s.replyNotices[pageNotes]);
   const change = (value: string) => useShellStore.getState().setReplyDraft(pageNotes, value);
@@ -285,7 +293,11 @@ function Composer({
   const canSend =
     !sending &&
     !preparing &&
-    (text.length > 0 || notes.length > 0 || images.length > 0 || pastes.length > 0) &&
+    (text.length > 0 ||
+      notes.length > 0 ||
+      images.length > 0 ||
+      pastes.length > 0 ||
+      attachedFiles.length > 0) &&
     text.length <= CARD_REPLY_MAX_CHARS;
   // The dictation key writes into the box while it has focus (docs/composer.md, "Voice").
   const dictation = useDictationField(field, () => draft, change);
@@ -295,13 +307,18 @@ function Composer({
     const queued = held.replyNotes[pageNotes] ?? NO_NOTES;
     const chosen = held.replyImages[pageNotes] ?? NO_IMAGES;
     const pasted = held.replyPastes[pageNotes] ?? NO_PASTES;
+    const keptFiles = held.replyFiles[pageNotes] ?? NO_FILES;
     if (
       held.sendingReplies[pageNotes] ||
-      (!text && queued.length === 0 && chosen.length === 0 && pasted.length === 0) ||
+      (!text &&
+        queued.length === 0 &&
+        chosen.length === 0 &&
+        pasted.length === 0 &&
+        keptFiles.length === 0) ||
       text.length > CARD_REPLY_MAX_CHARS
     )
       return;
-    // A file still being read, or more pictures than the home takes in one message, keep the
+    // A file still being read, or more pictures/files than the home takes in one message, keep the
     // line here.
     const sets = takesPictureSets(held);
     const holdNotice = isPreparing(pageNotes)
@@ -312,7 +329,9 @@ function Composer({
             sets,
           )
         ? picturesRefusal(sets)
-        : undefined;
+        : keptFiles.length && !messageFilesGo(messageFilesBytes(keptFiles))
+          ? ("files-budget" as const)
+          : undefined;
     if (holdNotice) {
       held.showReplyNotice(pageNotes, holdNotice);
       return;
@@ -336,12 +355,15 @@ function Composer({
         ...marked,
       ];
       const more =
-        queued.length || pictures.length || pasted.length
+        queued.length || pictures.length || pasted.length || keptFiles.length
           ? {
               ...(queued.length ? { notes: queued } : {}),
               ...(pictures.length ? { images: pictures } : {}),
               ...(pasted.length
                 ? { files: pasted.map(({ text, name }) => ({ text, ...(name ? { name } : {}) })) }
+                : {}),
+              ...(keptFiles.length
+                ? { attachedFiles: keptFiles.map(({ name, data }) => ({ name, data })) }
                 : {}),
             }
           : undefined;
@@ -364,6 +386,10 @@ function Composer({
           replyPastes: {
             ...s.replyPastes,
             [pageNotes]: (s.replyPastes[pageNotes] ?? []).filter((one) => !pasted.includes(one)),
+          },
+          replyFiles: {
+            ...s.replyFiles,
+            [pageNotes]: (s.replyFiles[pageNotes] ?? []).filter((one) => !keptFiles.includes(one)),
           },
           replyNotices: Object.fromEntries(
             Object.entries(s.replyNotices).filter(([key]) => key !== pageNotes),
@@ -408,7 +434,7 @@ function Composer({
         data-file-drop={drop.over ? "over" : undefined}
         {...drop.handlers}
       >
-        {(pastes.length > 0 || images.length > 0 || preparing) && (
+        {(pastes.length > 0 || attachedFiles.length > 0 || images.length > 0 || preparing) && (
           <div className="fm-crew-held" data-crew-files="">
             {pastes.map((paste) => (
               <PastedTextChip
@@ -417,6 +443,15 @@ function Composer({
                 // A file leaving with the line stays until it has left.
                 onRemove={() => {
                   if (!sending) useShellStore.getState().removeReplyPaste(pageNotes, paste.id);
+                }}
+              />
+            ))}
+            {attachedFiles.map((file) => (
+              <AttachedFileChip
+                key={file.id}
+                file={file}
+                onRemove={() => {
+                  if (!sending) useShellStore.getState().removeReplyFile(pageNotes, file.id);
                 }}
               />
             ))}

@@ -399,6 +399,21 @@ export class AskCapture {
       });
   }
 
+  /**
+   * The copies of the attached non-text or >5 MB files of every message the
+   * action acts on, in order, each file once by its digest.
+   */
+  actionFiles(): MessageFile[] {
+    const seen = new Set<string>();
+    return this.actionAsks()
+      .flatMap((ask) => ask.messageFiles ?? [])
+      .filter((file) => {
+        if (file.kind !== "file" || seen.has(file.sha256)) return false;
+        seen.add(file.sha256);
+        return true;
+      });
+  }
+
   /** The task the current ask's card or panel pointed at, if it still exists. */
   hintedTask(): TaskRecord | undefined {
     const ask = this.current();

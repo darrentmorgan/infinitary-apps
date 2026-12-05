@@ -19867,6 +19867,13 @@ ${events}` : prompt;
     /** The copy's path relative to the attachments folder: `<message id>/<file>`. */
     file: string().min(1).max(200)
   });
+  strictObject({
+    kind: literal("file"),
+    name: string().max(120),
+    path: string().min(1).max(4096),
+    bytes: number().int().nonnegative(),
+    sha256: string().length(64)
+  });
   discriminatedUnion("kind", [
     object({ kind: literal("regular"), path: string().min(1).max(4096) }),
     object({ kind: literal("no-path") }),
@@ -19887,13 +19894,20 @@ ${events}` : prompt;
       name: string().max(120),
       data: _instanceof(Uint8Array)
     }),
-    /** An unsupported format: only its path comes back, for the composer to type. */
+    /** A non-text file, or text over 5 MB / not strict UTF-8, up to 25 MB: carried as a chip. */
+    object({
+      kind: literal("file"),
+      name: string().max(120),
+      data: _instanceof(Uint8Array)
+    }),
+    /** An unsupported format: only its path comes back, for an older caller. */
     object({
       kind: literal("unsupported"),
       name: string().max(120),
       path: string().min(1).max(4096)
     }),
     object({ kind: literal("too-big"), name: string().max(120), image: boolean() }),
+    object({ kind: literal("file-too-big"), name: string().max(120) }),
     object({ kind: literal("folder"), name: string().max(120) }),
     object({ kind: literal("shortcut"), name: string().max(120) }),
     object({ kind: literal("unreadable"), name: string().max(120) })

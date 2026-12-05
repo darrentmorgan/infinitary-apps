@@ -80,14 +80,15 @@ function sentTexts(): string[] {
   });
 }
 
-test("dropping files on the main input: supported files become chips, unsupported ones become editable paths, and nothing sends", async () => {
+test("dropping files on the main input: pictures, text and other files become chips, never paths, and nothing sends", async () => {
   const { page } = launched;
   const input = promptInput(page);
   const notes = "﻿naïve ✓ — résumé\r\n".repeat(4_400).slice(0, 78_438);
   expect(notes.length).toBe(78_438);
   const notesPath = put("notes.csv", notes);
   const picturePath = put("shot.png", PNG);
-  const pdfPath = put("My Report été.pdf", PDF);
+  const pdfName = "My Report été.pdf";
+  const pdfPath = put(pdfName, PDF);
   const zipPath = put("archive.zip", ZIP);
 
   await input.click();
@@ -98,13 +99,11 @@ test("dropping files on the main input: supported files become chips, unsupporte
   await expect(shell(page).locator("[data-voice-input-paste]")).toHaveCount(1);
   await expect(shell(page).locator("[data-voice-input-paste]")).toContainText("notes.csv");
   await expect(shell(page).locator("[data-voice-input-attachment]")).toContainText("shot.png");
-  await expect(input).toHaveValue(`look at these:\n${pdfPath}\n${zipPath}`);
+  await expect(shell(page).locator("[data-voice-input-file]")).toHaveCount(2);
+  await expect(shell(page).locator("[data-voice-input-file]").nth(0)).toContainText(pdfName);
+  await expect(shell(page).locator("[data-voice-input-file]").nth(1)).toContainText("archive.zip");
+  await expect(input).toHaveValue("look at these:");
   expect(sentTexts().length).toBe(before);
-
-  await input.press("ControlOrMeta+z");
-  await expect(input).not.toHaveValue(new RegExp(pdfPath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-  await input.press("ControlOrMeta+Shift+z");
-  await expect(input).toHaveValue(`look at these:\n${pdfPath}\n${zipPath}`);
 
   await input.press("Enter");
   await expect(input).toHaveValue("");
@@ -114,37 +113,50 @@ test("dropping files on the main input: supported files become chips, unsupporte
     })
     .toBe(true);
   const sent = sentTexts().find((text) => text.includes("[attached file: notes.csv]")) ?? "";
-  expect(sent).toContain(pdfPath);
-  expect(sent).toContain(zipPath);
+  expect(sent).toContain("[attached file: My Report été.pdf,");
+  expect(sent).toContain("[attached file: archive.zip,");
+  expect(sent).toContain("you cannot open attached files");
+  expect(sent).not.toContain(pdfPath);
+  expect(sent).not.toContain(zipPath);
   const pointer = /full text: (\S+\.txt)\]/.exec(sent)?.[1];
   expect(pointer).toBeTruthy();
   // The complete bytes, line endings and BOM included, through the managed pointer.
   expect(readFileSync(pointer ?? "").equals(Buffer.from(notes, "utf8"))).toBe(true);
 
-  // The accepted picture has a message-owned copy, private to the app.
+  // The accepted picture and attached files have message-owned copies, private to the app.
   const attachments = join(launched.userDataDir, "attachments");
   await expect.poll(() => existsSync(attachments)).toBe(true);
-  const [message] = readdirSync(attachments);
-  const [copy] = readdirSync(join(attachments, message ?? ""));
-  expect(statSync(join(attachments, message ?? "", copy ?? "")).mode & 0o777).toBe(0o600);
+  const messageDirs = readdirSync(attachments);
+  expect(messageDirs.length).toBeGreaterThanOrEqual(1);
+  const copies = messageDirs.flatMap((dir) =>
+    readdirSync(join(attachments, dir)).map((file) => join(attachments, dir, file)),
+  );
+  expect(copies.length).toBeGreaterThanOrEqual(3);
+  for (const copy of copies) {
+    expect(statSync(copy).mode & 0o777).toBe(0o600);
+  }
   expect(existsSync(pdfPath) && existsSync(notesPath) && existsSync(picturePath)).toBe(true);
 });
 
-test("a file with no place on disk gets an honest note, never a made-up path", async () => {
+test("a generated file with no place on disk becomes a file chip too", async () => {
   const { page } = launched;
   const input = promptInput(page);
   await input.fill("");
   await dropGenerated(shell(page), "clip.pdf", [0x25, 0x50, 0x44, 0x46, 0x00, 0xff]);
-  await expect(page.locator('[data-composer-notice="file-not-local"]')).toBeVisible();
+  await expect(shell(page).locator("[data-voice-input-file]")).toContainText("clip.pdf");
   await expect(input).toHaveValue("");
-  await page.getByRole("button", { name: "Dismiss notice" }).click();
+  await shell(page)
+    .getByRole("button", { name: /Remove clip\.pdf/ })
+    .click();
+  await expect(shell(page).locator("[data-voice-input-file]")).toHaveCount(0);
 });
 
 test("the picker follows the same rule, and cancelling it changes nothing", async () => {
   const { page, app } = launched;
   const input = promptInput(page);
   await input.fill("picked:");
-  const docPath = put("Q3 plan é.docx", ZIP);
+  const docxName = "Q3 plan é.docx";
+  const docPath = put(docxName, ZIP);
   const textPath = put("log.txt", "one\r\ntwo\r\n");
   await app.evaluate(({ dialog }) => {
     (globalThis as { __pickerCalls?: number }).__pickerCalls = 0;
@@ -160,6 +172,7 @@ test("the picker follows the same rule, and cancelling it changes nothing", asyn
     .toBe(1);
   await expect(input).toHaveValue("picked:");
   await expect(shell(page).locator("[data-voice-input-paste]")).toHaveCount(0);
+  await expect(shell(page).locator("[data-voice-input-file]")).toHaveCount(0);
 
   await app.evaluate(
     ({ dialog }, paths) => {
@@ -172,10 +185,14 @@ test("the picker follows the same rule, and cancelling it changes nothing", asyn
   );
   await page.getByRole("button", { name: "Add files" }).click();
   await expect(shell(page).locator("[data-voice-input-paste]")).toContainText("log.txt");
-  await expect(input).toHaveValue(`picked:\n${docPath}`);
+  await expect(shell(page).locator("[data-voice-input-file]")).toContainText(docxName);
+  await expect(input).toHaveValue("picked:");
   // Clear the draft for the next test.
   await shell(page)
-    .getByRole("button", { name: /Remove log.txt/ })
+    .getByRole("button", { name: /Remove log\.txt/ })
+    .click();
+  await shell(page)
+    .getByRole("button", { name: /Remove Q3 plan é\.docx/ })
     .click();
   await input.fill("");
 });
@@ -205,10 +222,12 @@ test("a drop on a card's reply goes to that reply alone, while the main draft st
   const textPath = put("reply notes.txt", "hello\r\n");
   await dropFiles(page, reply.row, [pdfPath, textPath]);
 
-  await expect(reply.field).toHaveValue(`reply words\n${pdfPath}`);
+  await expect(reply.field).toHaveValue("reply words");
   await expect(reply.row.locator("[data-voice-input-paste]")).toContainText("reply notes.txt");
+  await expect(reply.row.locator("[data-voice-input-file]")).toContainText("reply doc.pdf");
   await expect(main).toHaveValue("main draft stays");
   await expect(shell(page).locator("[data-voice-input-paste]")).toHaveCount(0);
+  await expect(shell(page).locator("[data-voice-input-file]")).toHaveCount(0);
   expect(
     sentTexts().some((text) => text.includes(pdfPath) || text.includes("reply notes.txt")),
   ).toBe(false);

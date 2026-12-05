@@ -1,4 +1,4 @@
-import { fileSizeWords } from "@shared/attachments";
+import { type AttachedFile, fileSizeWords } from "@shared/attachments";
 import { CONVERSE_TEXT_MAX_CHARS } from "@shared/cards";
 import {
   type ComposerHint,
@@ -220,6 +220,9 @@ export type VoiceInputProps = {
   /** A paste long enough to become a chip, exact clipboard text. */
   onPasteText?: (text: string) => void;
   onRemovePaste?: (id: string) => void;
+  /** Non-text or >5 MB files held as chips until send. */
+  attachedFiles?: AttachedFile[];
+  onRemoveAttachedFile?: (id: string) => void;
   /** Where the caret is, reported as it moves, so a transcript lands there. */
   onCaretChange?: (caret: number) => void;
   /** Up in an empty field: bring back the last message sent. */
@@ -360,6 +363,78 @@ export function PastedTextChip({ paste, onRemove }: { paste: PastedText; onRemov
   );
 }
 
+/** A non-text or >5 MB file chip: document glyph, name, size · Ready, and Remove. */
+export function AttachedFileChip({ file, onRemove }: { file: AttachedFile; onRemove: () => void }) {
+  return (
+    <div data-voice-input-file="" style={chipStyle}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "var(--space-2)",
+          minWidth: 0,
+          padding: 0,
+          border: "none",
+          background: "transparent",
+          color: "inherit",
+          font: "inherit",
+          textAlign: "start",
+          cursor: "default",
+        }}
+      >
+        <span
+          aria-hidden="true"
+          style={{
+            flex: "0 0 auto",
+            width: "var(--space-6)",
+            height: "var(--space-6)",
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "var(--radius-xs)",
+            background: "var(--bg-3)",
+            color: "var(--fg-2)",
+          }}
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6" />
+          </svg>
+        </span>
+        <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+          <span
+            style={{
+              maxWidth: "calc(2 * var(--space-9))",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+              color: "var(--fg-1)",
+            }}
+          >
+            {file.name}
+          </span>
+          <span style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}>
+            {`${fileSizeWords(file.bytes)} · ${FILE_WORDS.ready}`}
+          </span>
+        </span>
+      </div>
+      <IconButton label={PASTED_TEXT_WORDS.remove(0, file.name)} onClick={onRemove}>
+        {VIco.x}
+      </IconButton>
+    </div>
+  );
+}
+
 /**
  * The composer (design skill `components/voice/VoiceInput.prompt.md`;
  * `docs/composer.md`): a pill at one line that grows upward, one line at a
@@ -392,6 +467,8 @@ export function VoiceInput({
   pastes = [],
   onPasteText,
   onRemovePaste,
+  attachedFiles = [],
+  onRemoveAttachedFile,
   onCaretChange,
   onRecall,
   onScrollCard,
@@ -416,9 +493,12 @@ export function VoiceInput({
   // Whitespace alone is nothing to send.
   const length = composeTurnText(text, []).length;
   const preparing = (files?.pending.length ?? 0) > 0;
-  const sendable = (length > 0 || attachments.length > 0 || pastes.length > 0) && !preparing;
+  const sendable =
+    (length > 0 || attachments.length > 0 || pastes.length > 0 || attachedFiles.length > 0) &&
+    !preparing;
   const over = limitBand(length, CONVERSE_TEXT_MAX_CHARS) === "over";
-  const hasChips = attachments.length > 0 || pastes.length > 0 || preparing;
+  const hasChips =
+    attachments.length > 0 || pastes.length > 0 || attachedFiles.length > 0 || preparing;
   const drop = useFileDrop(files);
   const multiLine = text.includes("\n") || wrapped || hasChips;
   // A slash command being typed shows the foot row, whose hint names it.
@@ -571,6 +651,13 @@ export function VoiceInput({
               key={paste.id}
               paste={paste}
               onRemove={() => onRemovePaste?.(paste.id)}
+            />
+          ))}
+          {attachedFiles.map((file) => (
+            <AttachedFileChip
+              key={file.id}
+              file={file}
+              onRemove={() => onRemoveAttachedFile?.(file.id)}
             />
           ))}
           {files && <PendingFileChips intake={files} />}

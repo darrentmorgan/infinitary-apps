@@ -11,7 +11,7 @@ source:
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
-    "0e262ac8b7be877a"
+    "4c87cbf80a72621e"
   "#talk-instead-of-typing":
     "78d2c6a8f9f154f6"
   "#answer-it-on-a-card":
@@ -82,7 +82,7 @@ Halte die Nachricht gedrückt für **Deine letzte Nachricht zurücknehmen** oder
 Zieh Dateien auf das Nachrichtenfeld oder drück auf **Dateien hinzufügen**.
 Bilder gehen mit deiner Nachricht mit, zusammen bis zu 25 MB und je bis zu 5 MB, Textdateien bis zu vier.
 Der erste Offizier sieht die ersten vier Bilder; ein Crewmitglied, das er aus deiner Nachricht startet oder lenkt, bekommt alle.
-Bei anderen Dateiarten, etwa einem PDF, fügt das Feld den Speicherort der Datei auf deinem Computer als Text hinzu, damit ein Crewmitglied sie dort öffnen kann.
+Bei anderen Dateiarten, etwa einem PDF oder einer Textdatei über 5 MB, fügt das Feld einen Datei-Chip hinzu (zusammen bis zu 25 MB) und behält eine Kopie bei deiner Nachricht; ein Crewmitglied, das aus der Nachricht gestartet oder gelenkt wird, bekommt diese Kopie auf dem Computer, auf dem es läuft.
 
 ### Sprechen statt tippen {#talk-instead-of-typing}
 

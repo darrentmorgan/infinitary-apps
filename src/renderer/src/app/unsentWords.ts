@@ -23,6 +23,7 @@ export function holdsUnsentWords(state: ShellState): boolean {
     state.inputText.trim() !== "" ||
     state.attachments.length > 0 ||
     state.pastes.length > 0 ||
+    state.attachedFiles.length > 0 ||
     shown(state.replyDrafts).some(
       ([cardId, draft]) => draft.trim() !== "" && !wordsTaken(cardId, draft),
     ) ||
@@ -30,6 +31,7 @@ export function holdsUnsentWords(state: ShellState): boolean {
       ([cardId, notes]) => notes.length > 0 && !notesTaken(cardId, notes),
     ) ||
     shown(state.replyPastes).some(([, pastes]) => pastes.length > 0) ||
+    shown(state.replyFiles).some(([, files]) => files.length > 0) ||
     shown(state.replyImages).some(([, images]) => images.length > 0)
   );
 }
