@@ -254,8 +254,9 @@ function TaskFilesSaveAll({
   onSaved: () => void;
 }) {
   const keyed = files.map(({ file, ref }) => ({ ...file, id: taskFileKey(ref) }));
-  // A task key never holds a line break, so the joined keys name the list:
-  // the saved record is read again only when the listed files change.
+  // Each key is two ids joined by one line break, and neither id holds one,
+  // so the joined keys name the list: the saved record is read again only
+  // when the listed files change.
   const refsKey = keyed.map((file) => file.id).join("\n");
   const refsNow = useRef(files);
   refsNow.current = files;
