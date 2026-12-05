@@ -164,7 +164,7 @@ jobs:
   batch:
     needs: regenerate
     if: ${{ needs.regenerate.outputs.changed == 'false' }}
-    name: ${{ format('{0} · Read the batch for Mac allocation recovery', inputs.trigger) }}
+    name: ${{ format('{0} · Read the batch', inputs.trigger) }}
     runs-on: ubuntu-24.04
     outputs:
       tree: ${{ steps.read.outputs.tree }}
@@ -568,9 +568,33 @@ jobs:
   mac-retry-proof:
     needs: [passed, mac-retry, read-mac-retry]
     if: ${{ !cancelled() && needs.passed.result == 'success' && needs.mac-retry.result == 'success' }}
-    name: ${{ format('{0} · Hosted Mac allocation recovered {1}', inputs.trigger, needs.read-mac-retry.outputs.replaced) }}
+    name: ${{ format('{0} · Hosted Mac allocation recovered {1} [infinitary-recovery]', inputs.trigger, needs.read-mac-retry.outputs.replaced) }}
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     steps:
-      - env:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ inputs.head }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/batch-mac-retry.mjs
+            scripts/batch-pull.mjs
+            scripts/batch-stop.mjs
+            scripts/unplaced-jobs.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        env:
           REPLACED: ${{ needs.read-mac-retry.outputs.replaced }}
-        run: echo "The batch passed after replacing cancelled hosted Mac checks $REPLACED."
+        with:
+          script: |
+            const {pathToFileURL} = require('node:url');
+            const {recordMacRecovery} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/batch-mac-retry.mjs`).href);
+            await recordMacRecovery({
+              github,
+              context,
+              core,
+              attempt: Number(process.env.GITHUB_RUN_ATTEMPT),
+              replaced: JSON.parse(process.env.REPLACED || '[]'),
+            });

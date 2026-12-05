@@ -72,7 +72,8 @@ export function batchMacReplacements(jobs, attempt) {
     PASSED_JOB.test(job.name.slice(BATCH_PULL_CHECKS.length)));
   if (!verdict) return new Set();
   const proof = current.find((job) => passed(job) && job.name.startsWith(`${BATCH_PULL_CHECKS}Merge batch · Hosted Mac allocation recovered `));
-  const ids = / recovered \[([0-9]+(?:,[0-9]+)*)\]$/.exec(proof?.name ?? "")?.[1].split(",") ?? [];
+  const ids =
+    / recovered \[([0-9]+(?:,[0-9]+)*)\](?: \[infinitary-recovery\])?$/.exec(proof?.name ?? "")?.[1]?.split(",") ?? [];
   const sweep = `${BATCH_PULL_CHECKS}Merge batch · Desktop checks / Merge batch · `;
   const retry = `${BATCH_PULL_CHECKS}Merge batch · Hosted Mac allocation retry / Merge batch · `;
   const replaced = current.filter((job) => job.status === "completed" &&

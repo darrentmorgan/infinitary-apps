@@ -34,6 +34,11 @@ export function isBatchPull(pull: BatchPull, repository: string): boolean;
 export function isBatchPullRun(run: BatchPullRun, repository: string): boolean;
 /** The tree a batch pull request's run passed, from its jobs, or null when its last job did not pass. */
 export function batchPullTree(jobs: readonly BatchPullJob[]): string | null;
+/** Original Mac checks the current attempt's verdict names and a passing retry replaced. */
+export function batchMacReplacements(
+  jobs: readonly (BatchPullJob & { id: number; run_attempt?: number })[],
+  attempt: number,
+): Set<number>;
 /** The check files a batch pull request's own run reads, and the folders it names ending in a slash, from every file under .github/ (path to text). */
 export function batchRunCheckFiles(checkFiles: ReadonlyMap<string, string>, without?: string): Set<string>;
 /** The check files only the Windows check drives: its workflow and the actions only it uses. */
