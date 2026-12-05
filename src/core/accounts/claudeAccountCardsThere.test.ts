@@ -360,7 +360,10 @@ describe("one-active provider switch cards through startClaudeAccountCards", () 
   });
 
   it("merges bound and unbound waiting work into one card per provider while none is active", () => {
-    const { state, cards } = oneActiveWorld([antigravity("ag1", { enabled: true, pinned: false })]);
+    const { state, cards } = oneActiveWorld([
+      antigravity("ag1", { enabled: false, pinned: false }),
+      antigravity("ag2", { enabled: true, pinned: false }),
+    ]);
     state.tasks = [
       {
         id: "t-bound",
@@ -377,20 +380,40 @@ describe("one-active provider switch cards through startClaudeAccountCards", () 
       },
     ];
     cards.sync();
-    // Strictly one card for the provider (never two), listing both bound and unbound work.
+    // Strictly one card for the provider (never two: neither a separate paused ag1 card nor a second unbound card),
+    // listing both bound and unbound work.
     expect(state.up.size).toBe(1);
     const cardId = `card-claude-switch-${ANTIGRAVITY_PROVIDER_ID}@${MINI}`;
     const card = state.up.get(cardId);
-    expect(card?.title).toBe("Make Personal the active Antigravity account?");
+    expect(card?.title).toBe("Make Work the active Antigravity account?");
     expect(card?.body).toContain("Build the settings view");
     expect(card?.body).toContain("Review the API routes");
 
-    // Once ag1 becomes active, that single card withdraws with "Nothing waits on it now." (never "account was removed").
+    // Once ag2 becomes active and bound work moves onto it, that single card withdraws with "Nothing waits on it now."
     state.signIns = {
       providers: [],
-      accounts: [antigravity("ag1", { enabled: true, pinned: true })],
+      accounts: [
+        antigravity("ag1", { enabled: false, pinned: false }),
+        antigravity("ag2", { enabled: true, pinned: true }),
+      ],
       quota: null,
     };
+    state.tasks = [
+      {
+        id: "t-bound",
+        title: "Build the settings view",
+        project: "site",
+        bound: "ag2",
+        provider: ANTIGRAVITY_PROVIDER_ID,
+      },
+      {
+        id: "t-unbound",
+        title: "Review the API routes",
+        project: "site",
+        bound: "ag2",
+        provider: ANTIGRAVITY_PROVIDER_ID,
+      },
+    ];
     cards.sync();
     expect(state.up.size).toBe(0);
     expect(state.withdrawn).toEqual([[cardId, m.cardClaudeSwitchNothingWaits()]]);
