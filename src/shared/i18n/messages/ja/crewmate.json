@@ -58,6 +58,7 @@
   "crewmateStoppedCaptain": "あなたがターンを停止しました。",
   "crewmateStoppedFirstmate": "一等航海士がターンを停止しました。",
   "crewmateStopping": "停止中…",
+  "crewmateSwitchAfterTurn": "{task} はターンが終わったら移動します。",
   "crewmateSwitchAlreadyThere": "{task} はすでにそのアカウントで実行されています。",
   "crewmateSwitchBusy": "{task} は作業中のため、ターンが終わるまで今のアカウントのままです。",
   "crewmateSwitchDone": "{task} を {account} に移しました。会話はそのまま続きます。",

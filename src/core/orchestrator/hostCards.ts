@@ -990,12 +990,20 @@ export function claudeSwitchCard(input: {
   tasks: readonly { id: string; title: string }[];
   /** Where a computer that runs work holds both accounts ("on Mac mini"); absent for this Mac's own. */
   where?: string;
+  /**
+   * Set for a one-active provider (e.g. Antigravity): the card asks to make
+   * `to` the provider's active account rather than moving Claude work alone.
+   */
+  oneActive?: { providerName: string };
 }): HostCard {
   const from = input.from.label;
   const to = input.to.label;
+  const oneActive = input.oneActive;
   return hostCard({
     id: claudeSwitchCardId(input.from.id),
-    title: m.cardClaudeSwitchTitle({ to }),
+    title: oneActive
+      ? m.cardAccountSwitchActiveTitle({ to, provider: oneActive.providerName })
+      : m.cardClaudeSwitchTitle({ to }),
     meta: FIRSTMATE_CARD_META,
     body: [
       `<p>${escapeHtml(m.cardClaudeSwitchBody({ from }))}</p>`,
@@ -1003,12 +1011,12 @@ export function claudeSwitchCard(input: {
       ...(input.where !== undefined
         ? [`<p>${escapeHtml(m.cardClaudeSwitchThere({ where: input.where, to }))}</p>`]
         : []),
-      `<p>${escapeHtml(m.cardClaudeSwitchRoom({ to }))}</p>`,
+      `<p>${escapeHtml(oneActive ? m.cardAccountSwitchActiveRoom({ to }) : m.cardClaudeSwitchRoom({ to }))}</p>`,
     ].join(""),
     actions: [
       {
         id: "move",
-        label: m.cardClaudeSwitchMove({ to }),
+        label: oneActive ? m.cardAccountSwitchActiveMake({ to }) : m.cardClaudeSwitchMove({ to }),
         variant: "primary",
         default: true,
         effect: {

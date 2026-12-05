@@ -78,6 +78,7 @@
   "crewmateStoppedCaptain": "أوقفت دوره.",
   "crewmateStoppedFirstmate": "أوقف نائب القبطان دوره.",
   "crewmateStopping": "جارٍ الإيقاف…",
+  "crewmateSwitchAfterTurn": "ستنتقل {task} فور انتهاء دورها.",
   "crewmateSwitchAlreadyThere": "تعمل {task} على ذلك الحساب بالفعل.",
   "crewmateSwitchBusy": "تعمل {task} الآن، لذا تبقى على حسابها حتى ينتهي دورها.",
   "crewmateSwitchDone": "نُقلت {task} إلى {account}؛ وتحتفظ بمحادثتها.",

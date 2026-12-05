@@ -58,6 +58,7 @@
   "crewmateStoppedCaptain": "你停止了它這一輪。",
   "crewmateStoppedFirstmate": "你的大副停止了它這一輪。",
   "crewmateStopping": "正在停止…",
+  "crewmateSwitchAfterTurn": "{task} 會在這輪結束後移過去。",
   "crewmateSwitchAlreadyThere": "{task} 已經在使用那個帳號。",
   "crewmateSwitchBusy": "{task} 正在工作，所以在這一輪結束前繼續使用目前的帳號。",
   "crewmateSwitchDone": "{task} 已移到 {account}；它保留原來的對話。",

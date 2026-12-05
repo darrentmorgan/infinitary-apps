@@ -512,6 +512,9 @@
 "bootOffRunAgain" = "Run this again to stop it.";
 "bootOffStopRefusedLinux" = "Infinitary no longer starts at boot as %2$@, but systemd did not stop the run going now: %1$@";
 "bootOffStopRefusedMac" = "launchd did not stop Infinitary's run, so it still starts at boot as %2$@: %1$@";
+"cardAccountSwitchActiveMake" = "Make %1$@ active";
+"cardAccountSwitchActiveRoom" = "%1$@ has allowance now. Moved tasks start a new conversation there.";
+"cardAccountSwitchActiveTitle" = "Make %2$@ the active %1$@ account?";
 "cardAfterMergeDoerCrewmate" = "A crewmate does this in a working copy";
 "cardAfterMergeDoerFirstmate" = "Your first mate does this in the app; no crewmate starts";
 "cardAfterMergeLead" = "After merging, the crew starts";
@@ -1201,6 +1204,7 @@
 "crewmateStoppedCaptain" = "You stopped its turn.";
 "crewmateStoppedFirstmate" = "Your first mate stopped its turn.";
 "crewmateStopping" = "Stopping…";
+"crewmateSwitchAfterTurn" = "%1$@ will move once its turn ends.";
 "crewmateSwitchAlreadyThere" = "%1$@ already runs on that account.";
 "crewmateSwitchBusy" = "%1$@ is working, so it stays on its account until its turn ends.";
 "crewmateSwitchDone" = "%2$@ moved to %1$@; it keeps its conversation.";
@@ -4962,6 +4966,9 @@
 "settingsSteppedDownNothing" = "Nothing: %1$@ had everything this Mac saved.";
 "settingsSteppedDownSay" = "This Mac was your first mate's computer until %1$@ took over from its copy of %2$@. What this Mac saved after that never reached %1$@:";
 "settingsSteppedDownSayNone" = "This Mac was your first mate's computer until %1$@ took over. What this Mac saved that never reached %1$@:";
+"settingsSubscriptionsAccountNotActive" = "%1$@ is not the active %2$@ account.";
+"settingsSubscriptionsActiveTag" = "Active";
+"settingsSubscriptionsActiveTagTitle" = "Active account for this provider";
 "settingsSubscriptionsAddAccount" = "Add account";
 "settingsSubscriptionsAntigravityTerminalLogin" = "the Antigravity sign-in your terminal uses";
 "settingsSubscriptionsApiKeySet" = "%1$@ set";
@@ -5016,6 +5023,7 @@
 "settingsSubscriptionsMenuKeepGoingDetail" = "Only after every included allowance";
 "settingsSubscriptionsMenuKeepGoingOffClaude" = "Extra usage is off on %1$@";
 "settingsSubscriptionsMenuKeepGoingOffCodex" = "No credits on %1$@";
+"settingsSubscriptionsMenuMakeActive" = "Make active";
 "settingsSubscriptionsMenuModelSlots" = "Model slots";
 "settingsSubscriptionsMenuPrefer" = "Prefer for crew work";
 "settingsSubscriptionsMenuReader" = "Allowance reader";

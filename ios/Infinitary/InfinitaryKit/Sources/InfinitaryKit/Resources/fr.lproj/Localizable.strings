@@ -512,6 +512,9 @@
 "bootOffRunAgain" = "Relancez cette commande pour l’arrêter.";
 "bootOffStopRefusedLinux" = "Infinitary ne démarre plus au démarrage en tant que %2$@, mais systemd n’a pas arrêté l’exécution en cours : %1$@";
 "bootOffStopRefusedMac" = "launchd n’a pas arrêté l’exécution d’Infinitary, il démarre donc toujours au démarrage en tant que %2$@ : %1$@";
+"cardAccountSwitchActiveMake" = "Activer %1$@";
+"cardAccountSwitchActiveRoom" = "%1$@ a de l'allocation maintenant. Les tâches déplacées commencent une nouvelle conversation là-bas.";
+"cardAccountSwitchActiveTitle" = "Faire de %2$@ le compte %1$@ actif ?";
 "cardAfterMergeDoerCrewmate" = "Un équipier s’en charge dans une copie de travail";
 "cardAfterMergeDoerFirstmate" = "Votre second s’en charge dans l’app ; aucun équipier ne démarre";
 "cardAfterMergeLead" = "Après la fusion, l’équipage démarre";
@@ -1201,6 +1204,7 @@
 "crewmateStoppedCaptain" = "Vous avez arrêté son tour.";
 "crewmateStoppedFirstmate" = "Votre second a arrêté son tour.";
 "crewmateStopping" = "Arrêt en cours…";
+"crewmateSwitchAfterTurn" = "%1$@ sera déplacé dès la fin de son tour.";
 "crewmateSwitchAlreadyThere" = "%1$@ utilise déjà ce compte.";
 "crewmateSwitchBusy" = "%1$@ travaille, donc il reste sur son compte jusqu’à la fin de son tour.";
 "crewmateSwitchDone" = "%2$@ est passé à %1$@ ; il garde sa conversation.";
@@ -4962,6 +4966,9 @@
 "settingsSteppedDownNothing" = "Rien : %1$@ avait tout ce que ce Mac a enregistré.";
 "settingsSteppedDownSay" = "Ce Mac était l’ordinateur de votre second jusqu’à ce que %1$@ prenne le relais depuis sa copie de %2$@. Ce que ce Mac a enregistré ensuite n’a jamais atteint %1$@ :";
 "settingsSteppedDownSayNone" = "Ce Mac était l’ordinateur de votre second jusqu’à ce que %1$@ prenne le relais. Ce que ce Mac a enregistré sans que cela atteigne %1$@ :";
+"settingsSubscriptionsAccountNotActive" = "%1$@ n'est pas le compte %2$@ actif.";
+"settingsSubscriptionsActiveTag" = "Actif";
+"settingsSubscriptionsActiveTagTitle" = "Compte actif pour ce fournisseur";
 "settingsSubscriptionsAddAccount" = "Ajouter un compte";
 "settingsSubscriptionsAntigravityTerminalLogin" = "la connexion Antigravity de votre terminal";
 "settingsSubscriptionsApiKeySet" = "%1$@ définie";
@@ -5016,6 +5023,7 @@
 "settingsSubscriptionsMenuKeepGoingDetail" = "Seulement une fois toutes les allocations incluses épuisées";
 "settingsSubscriptionsMenuKeepGoingOffClaude" = "L’utilisation supplémentaire est désactivée sur %1$@";
 "settingsSubscriptionsMenuKeepGoingOffCodex" = "Aucun crédit sur %1$@";
+"settingsSubscriptionsMenuMakeActive" = "Définir comme actif";
 "settingsSubscriptionsMenuModelSlots" = "Niveaux des modèles";
 "settingsSubscriptionsMenuPrefer" = "Privilégier pour le travail de l’équipage";
 "settingsSubscriptionsMenuReader" = "Lecteur d’allocation";

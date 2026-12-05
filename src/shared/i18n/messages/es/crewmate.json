@@ -66,6 +66,7 @@
   "crewmateStoppedCaptain": "Detuviste su turno.",
   "crewmateStoppedFirstmate": "Tu primer oficial detuvo su turno.",
   "crewmateStopping": "Deteniendo…",
+  "crewmateSwitchAfterTurn": "{task} se moverá cuando termine su turno.",
   "crewmateSwitchAlreadyThere": "{task} ya usa esa cuenta.",
   "crewmateSwitchBusy": "{task} está trabajando, así que se queda en su cuenta hasta que termine su turno.",
   "crewmateSwitchDone": "{task} pasó a {account}; conserva su conversación.",

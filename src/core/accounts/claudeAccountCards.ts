@@ -2,6 +2,7 @@ import { asksOwnFolderSignInOn } from "@shared/accounts";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
+import { catalogEntry, isOneActiveProvider } from "@shared/providers";
 import {
   antigravityOwnFolderCard,
   antigravityOwnFolderCardId,
@@ -42,7 +43,7 @@ import {
 export type WaitingTask = { id: string; title: string; project: string | null };
 
 export type ClaudeAccountCardsOptions = {
-  /** That computer's own Claude (and Antigravity) accounts, each by its id on the home or its key there. */
+  /** That computer's own Claude or one-active (e.g. Antigravity) accounts, each by its id on the home or its key there. */
   accounts: () => readonly { id: string; label: string; enabled: boolean; providerId?: string }[];
   /**
    * Where the computer is in a card's words ("on Mac mini"); absent for the
@@ -118,7 +119,7 @@ export class ClaudeAccountCards {
           isAntigravity ? m.cardAntigravityOwnFolderMoved() : m.cardClaudeOwnFolderMoved(),
         );
       }
-      if (!isAntigravity) this.syncSwitch(account.id, account.enabled, label, where);
+      this.syncSwitch(account.id, account.enabled, label, where, account.providerId);
     }
     // An account removed since takes its cards with it.
     for (const [id, providerId] of [...this.askedToMove.entries()]) {
@@ -178,8 +179,15 @@ export class ClaudeAccountCards {
     enabled: boolean,
     label: (id: string) => string,
     where: string | undefined,
+    providerId?: string,
   ): void {
-    const waiting = enabled && this.options.spent(from) ? this.options.waitingOn(from) : [];
+    const oneActive = providerId !== undefined && isOneActiveProvider(providerId);
+    // For a one-active provider, a spent or paused account with waiting work
+    // offers another account; a signed-out active account keeps its Sign in card.
+    const needsSwitch = oneActive
+      ? this.options.spent(from) || !enabled
+      : enabled && this.options.spent(from);
+    const waiting = needsSwitch ? this.options.waitingOn(from) : [];
     if (waiting.length === 0) {
       if (this.offered.delete(from))
         this.options.cards.withdrawHostCard(
@@ -207,6 +215,9 @@ export class ClaudeAccountCards {
         to: { id: offer.to, label: label(offer.to) },
         tasks: offer.tasks,
         ...(where !== undefined ? { where } : {}),
+        ...(oneActive && providerId
+          ? { oneActive: { providerName: catalogEntry(providerId)?.name ?? providerId } }
+          : {}),
       }),
     );
   }

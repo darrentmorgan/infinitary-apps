@@ -1,3 +1,4 @@
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it, vi } from "vitest";
@@ -242,6 +243,57 @@ describe("the Claude switch card's Move", () => {
     expect(tasks.get(taskId)?.accountId).toBe("acct_max");
     expect(events).toContainEqual(
       expect.objectContaining({ type: "firstmate_note", text: m.cardClaudeSwitchOutdated() }),
+    );
+  });
+
+  // INF-9071 part 1: clicking Make B active on a one-active provider sets the pin
+  // and moves idle tasks now and mid-turn tasks once their turn ends.
+  it("activates a one-active account and moves mid-turn work after its turn ends", async () => {
+    const gemini = { provider: ANTIGRAVITY_PROVIDER_ID, id: "gemini-3-pro" };
+    const crewmate = fakeCrewmate({ model: gemini });
+    const moved = fakeCrewmate({ model: gemini });
+    const activated: string[] = [];
+    const { supervisor, tasks, sessionSpecs } = setup(crewmate, {
+      routedModel: gemini,
+      crewmates: [moved],
+      accounts: {
+        selectForSpawn: () => "acct_ag1",
+        reselectForResume: (_taskId, accountId) => ({
+          ...(accountId ? { accountId } : {}),
+          changed: false,
+        }),
+        labelOf: (accountId) => (accountId === "acct_ag2" ? "Work" : "Personal"),
+        activateOneActive: async (accountId) => {
+          activated.push(accountId);
+          return true;
+        },
+      },
+    });
+    const { taskId, started } = await supervisor.intake.commission({
+      title: "Update the sidebar",
+      intent: intentOf("do something"),
+    });
+    await started;
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    // Task is currently mid-turn (busy).
+    supervisor.cards.hostCards.raiseHostCard(
+      claudeSwitchCard({
+        from: { id: "acct_ag1", label: "Personal" },
+        to: { id: "acct_ag2", label: "Work" },
+        tasks: [{ id: taskId, title: "Update the sidebar" }],
+        oneActive: { providerName: "Antigravity" },
+      }),
+    );
+    await tick();
+    supervisor.cardActions.act("card-claude-switch-acct_ag1", "move");
+    await vi.waitFor(() => expect(activated).toEqual(["acct_ag2"]));
+    // Still mid-turn: not cut short yet.
+    expect(tasks.get(taskId)?.accountId).toBe("acct_ag1");
+    // Turn finishes: queued account switch runs at the idle boundary.
+    await endTurn(crewmate, taskId, "Finished this turn.");
+    await vi.waitFor(() => expect(tasks.get(taskId)?.accountId).toBe("acct_ag2"));
+    await vi.waitFor(() =>
+      expect(sessionSpecs.at(-1)?.binding).toMatchObject({ accountId: "acct_ag2" }),
     );
   });
 });

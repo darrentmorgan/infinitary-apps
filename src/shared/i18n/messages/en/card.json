@@ -1,4 +1,7 @@
 {
+  "cardAccountSwitchActiveMake": "Make {to} active",
+  "cardAccountSwitchActiveRoom": "{to} has allowance now. Moved tasks start a new conversation there.",
+  "cardAccountSwitchActiveTitle": "Make {to} the active {provider} account?",
   "cardAfterMergeDoerCrewmate": "A crewmate does this in a working copy",
   "cardAfterMergeDoerFirstmate": "Your first mate does this in the app; no crewmate starts",
   "cardAfterMergeLead": "After merging, the crew starts",

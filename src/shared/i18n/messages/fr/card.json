@@ -1,4 +1,7 @@
 {
+  "cardAccountSwitchActiveMake": "Activer {to}",
+  "cardAccountSwitchActiveRoom": "{to} a de l'allocation maintenant. Les tâches déplacées commencent une nouvelle conversation là-bas.",
+  "cardAccountSwitchActiveTitle": "Faire de {to} le compte {provider} actif ?",
   "cardAfterMergeDoerCrewmate": "Un équipier s’en charge dans une copie de travail",
   "cardAfterMergeDoerFirstmate": "Votre second s’en charge dans l’app ; aucun équipier ne démarre",
   "cardAfterMergeLead": "Après la fusion, l’équipage démarre",

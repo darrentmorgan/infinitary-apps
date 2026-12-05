@@ -66,6 +66,7 @@
   "crewmateStoppedCaptain": "Você parou o turno dele.",
   "crewmateStoppedFirstmate": "Seu imediato parou o turno dele.",
   "crewmateStopping": "Parando…",
+  "crewmateSwitchAfterTurn": "{task} vai ser movida assim que o turno terminar.",
   "crewmateSwitchAlreadyThere": "{task} já usa essa conta.",
   "crewmateSwitchBusy": "{task} está trabalhando, então fica na conta dela até o turno terminar.",
   "crewmateSwitchDone": "{task} passou para {account}; ela mantém a conversa.",

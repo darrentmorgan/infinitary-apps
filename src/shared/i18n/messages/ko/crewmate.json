@@ -58,6 +58,7 @@
   "crewmateStoppedCaptain": "선장님이 이번 차례를 중지했어요.",
   "crewmateStoppedFirstmate": "일등항해사가 이번 차례를 중지했어요.",
   "crewmateStopping": "중지하는 중…",
+  "crewmateSwitchAfterTurn": "{task}은(는) 차례가 끝나면 이동해요.",
   "crewmateSwitchAlreadyThere": "{task}은(는) 이미 그 계정으로 실행 중이에요.",
   "crewmateSwitchBusy": "{task}은(는) 작업 중이라 차례가 끝날 때까지 지금 계정에 머물러요.",
   "crewmateSwitchDone": "{task}을(를) {account}(으)로 옮겼어요. 대화는 그대로 이어져요.",

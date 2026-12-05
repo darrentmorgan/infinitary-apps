@@ -1,4 +1,7 @@
 {
+  "cardAccountSwitchActiveMake": "جعل {to} نشطًا",
+  "cardAccountSwitchActiveRoom": "لدى {to} حصة الآن. تبدأ المهام المنقولة محادثة جديدة هناك.",
+  "cardAccountSwitchActiveTitle": "هل تجعل {to} حساب {provider} النشط؟",
   "cardAfterMergeDoerCrewmate": "يتولى فرد الطاقم هذا في نسخة عمل",
   "cardAfterMergeDoerFirstmate": "يتولى نائب القبطان هذا في التطبيق؛ ولا يبدأ أي فرد من الطاقم",
   "cardAfterMergeLead": "بعد الدمج، يبدأ الطاقم",

@@ -66,6 +66,7 @@
   "crewmateStoppedCaptain": "Vous avez arrêté son tour.",
   "crewmateStoppedFirstmate": "Votre second a arrêté son tour.",
   "crewmateStopping": "Arrêt en cours…",
+  "crewmateSwitchAfterTurn": "{task} sera déplacé dès la fin de son tour.",
   "crewmateSwitchAlreadyThere": "{task} utilise déjà ce compte.",
   "crewmateSwitchBusy": "{task} travaille, donc il reste sur son compte jusqu’à la fin de son tour.",
   "crewmateSwitchDone": "{task} est passé à {account} ; il garde sa conversation.",

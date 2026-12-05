@@ -1,6 +1,6 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { Said } from "@shared/i18n/said";
-import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
 import { wordedPlace } from "@shared/signIns";
 import type { AccountSelectors } from "../computers/accountChoice";
 import type { Computer } from "../computers/computers";
@@ -18,14 +18,16 @@ export type ClaudeComputer = Pick<Computer, "id" | "place"> & {
 /** The computer port as these rules read it: null is the home. */
 export type ClaudeComputers = { at: (deviceId: string | null) => ClaudeComputer };
 
-/** A computer's Claude and Antigravity accounts now, each by `accountKeyOn`; null while it has said nothing. */
+/** A computer's Claude and one-active (e.g. Antigravity) accounts now, each by `accountKeyOn`; null while it has said nothing. */
 function cardAccountsAt(computers: ClaudeComputers, computer: string | null) {
   const now = computers.at(computer).signIns.now();
   if (!now) return null;
   return now.accounts
     .filter(
       (account) =>
-        account.providerId === CLAUDE_PROVIDER_ID || account.providerId === ANTIGRAVITY_PROVIDER_ID,
+        account.providerId === CLAUDE_PROVIDER_ID ||
+        account.providerId === ANTIGRAVITY_PROVIDER_ID ||
+        isOneActiveProvider(account.providerId),
     )
     .map((account) => ({ ...account, id: accountKeyOn(computer, account.id) }));
 }
@@ -119,7 +121,7 @@ export function startClaudeAccountCards(deps: {
   const target = claudeRunOutTarget(deps);
   const kept = new Map<string | null, ClaudeAccountsAt>();
   const open = (computer: string | null): ClaudeAccountsAt => {
-    const accounts = () => claudeAccountsAt(deps.computers(), computer) ?? [];
+    const claudeAccounts = () => claudeAccountsAt(deps.computers(), computer) ?? [];
     const cardAccounts = () => cardAccountsAt(deps.computers(), computer) ?? [];
     const account = (key: string) => cardAccounts().find((row) => row.id === key);
     const startedOn = (key: string) =>
@@ -129,7 +131,7 @@ export function startClaudeAccountCards(deps: {
           (record) => (record.deviceId ?? null) === computer && deps.boundAccount(record) === key,
         );
     const moves = new ClaudeRunoutMoves({
-      accounts,
+      accounts: claudeAccounts,
       spent: (key) => account(key)?.spent === true,
       tasksOn: startedOn,
       target,
@@ -151,10 +153,11 @@ export function startClaudeAccountCards(deps: {
           .filter((record) => !moves.movesByItself(record.id, key))
           .map((record) => ({ id: record.id, title: record.title, project: record.projectId })),
       roomElsewhere: (key, project) => {
+        const providerId = account(key)?.providerId ?? CLAUDE_PROVIDER_ID;
         const to = deps
           .selectors()
           .at(computer)
-          .roomElsewhere(CLAUDE_PROVIDER_ID, accountOnKey(key).accountId, project);
+          .roomElsewhere(providerId, accountOnKey(key).accountId, project);
         return to ? accountKeyOn(computer, to) : undefined;
       },
       cards: deps.cards,

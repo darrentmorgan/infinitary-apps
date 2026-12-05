@@ -537,8 +537,10 @@ export class TaskMoves {
   switchAccount(...move: SwitchMove): ReturnType<typeof switchTaskAccount> {
     const { options, host, moving } = this;
     const effortFor = this.effortFor.bind(this);
+    const providerName = this.providerName.bind(this);
+    const servedThere = this.servedThere.bind(this);
     return switchTaskAccount(
-      { options, host, moving, effortFor, providerName: this.providerName.bind(this) },
+      { options, host, moving, effortFor, providerName, servedThere },
       ...move,
     );
   }

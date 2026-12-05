@@ -251,6 +251,13 @@ export type AccountAttachment = {
    * from what that computer last said. Every move onto an account asks it.
    */
   allowsTask?(accountId: string, taskId: string): boolean;
+  /**
+   * If `accountId` (or `account@deviceId`) belongs to a one-active provider,
+   * set it as the provider's active account (pin) and rebind the first mate's
+   * seat at its next idle boundary when on that provider. Answers true when
+   * it belongs to a one-active provider.
+   */
+  activateOneActive?(accountId: string): Promise<boolean>;
 };
 
 export type CrewSupervisorOptions = {

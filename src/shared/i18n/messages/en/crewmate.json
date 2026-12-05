@@ -62,6 +62,7 @@
   "crewmateStoppedCaptain": "You stopped its turn.",
   "crewmateStoppedFirstmate": "Your first mate stopped its turn.",
   "crewmateStopping": "Stopping…",
+  "crewmateSwitchAfterTurn": "{task} will move once its turn ends.",
   "crewmateSwitchAlreadyThere": "{task} already runs on that account.",
   "crewmateSwitchBusy": "{task} is working, so it stays on its account until its turn ends.",
   "crewmateSwitchDone": "{task} moved to {account}; it keeps its conversation.",

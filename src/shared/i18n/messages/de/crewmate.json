@@ -62,6 +62,7 @@
   "crewmateStoppedCaptain": "Du hast seinen Durchgang gestoppt.",
   "crewmateStoppedFirstmate": "Dein erster Offizier hat seinen Durchgang gestoppt.",
   "crewmateStopping": "Wird gestoppt …",
+  "crewmateSwitchAfterTurn": "{task} wird verschoben, sobald sein Zug endet.",
   "crewmateSwitchAlreadyThere": "{task} läuft bereits mit diesem Konto.",
   "crewmateSwitchBusy": "{task} arbeitet gerade und bleibt deshalb bei seinem Konto, bis sein Zug endet.",
   "crewmateSwitchDone": "{task} wurde auf {account} verschoben; die Unterhaltung bleibt erhalten.",

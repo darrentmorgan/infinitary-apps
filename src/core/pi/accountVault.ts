@@ -32,14 +32,15 @@ import type {
   CustomHomeDefinition,
 } from "@shared/customApiFile";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
-import type { BackendId } from "@shared/providers";
 import {
+  type BackendId,
   BEDROCK_PROVIDER_ID,
   backendForProvider,
   CLAUDE_PROVIDER_ID,
   CODE_STEP_WORDS,
   githubEnterpriseHost,
   isOfferedProvider,
+  isOneActiveProvider,
   isRetiredProvider,
 } from "@shared/providers";
 import { allowanceProviderOf, CREDITS_SWITCH_PROVIDERS } from "@shared/quota";
@@ -325,7 +326,13 @@ export class AccountVault {
         createdAt: Date.now(),
         lastConnectedAt: Date.now(),
       };
+      const isFirstOfProvider = !this.registry.accounts.some(
+        (entry) => entry.providerId === providerId,
+      );
       this.registry.accounts.push(record);
+      if (isOneActiveProvider(providerId) && isFirstOfProvider && !this.registry.pins[providerId]) {
+        this.registry.pins[providerId] = record.id;
+      }
       this.saveRegistry();
       return { ...record };
     } catch (caught) {
@@ -1320,6 +1327,13 @@ export class AccountVault {
     const account = this.requireRegistryAccount(accountId);
     if (isCustomApiProvider(account.providerId)) this.pi.custom.setEnabled(accountId, enabled);
     account.enabled = enabled;
+    if (
+      !enabled &&
+      isOneActiveProvider(account.providerId) &&
+      this.registry.pins[account.providerId] === accountId
+    ) {
+      delete this.registry.pins[account.providerId];
+    }
     if (enabled && isCustomApiProvider(account.providerId))
       void this.runtimeFor(accountId).catch(() => undefined);
     this.saveRegistry();

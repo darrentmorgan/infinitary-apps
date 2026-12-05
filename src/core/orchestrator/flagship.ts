@@ -3,10 +3,12 @@ import { CLAUDE_ACCESS_PAUSED_SENTENCE, type ClaudeAccessSource } from "@shared/
 import { isClientIssueReason } from "@shared/claudeClient";
 import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import {
   type BackendId,
   backendForProvider,
   isOfferedProvider,
+  isOneActiveProvider,
   PROVIDER_CATALOG,
   providerServesRole,
 } from "@shared/providers";
@@ -74,6 +76,8 @@ export type FlagshipVaultView = {
   get(
     accountId: string,
   ): { id: string; providerId: string; label: string; enabled: boolean } | undefined;
+  /** The provider's active account (pin) for one-active providers (`AccountVault.pinnedAccount`). */
+  pinnedAccount?(providerId: string): string | undefined;
   connectedSync(accountId: string): boolean | undefined;
   /** The one serveability predicate, from the last read (undefined = unread). */
   servesSync(accountId: string): boolean | undefined;
@@ -176,8 +180,41 @@ export class Flagship {
     return this.binder.bind(accountId, this.providerOf(accountId));
   }
 
+  /** The active account of a one-active provider, or undefined for spread providers / when none is active. */
+  activeAccount(providerId: string): string | undefined {
+    return isOneActiveProvider(providerId)
+      ? this.options.vault.pinnedAccount?.(providerId)
+      : undefined;
+  }
+
   resolveAccountId(modelProvider: string | undefined): string | undefined {
     const persisted = this.options.settings.getFirstmateAccount();
+    if (modelProvider && isOneActiveProvider(modelProvider)) {
+      const active = this.options.vault.pinnedAccount?.(modelProvider);
+      if (!active) {
+        if (persisted) this.options.settings.setFirstmateAccount(null);
+        return undefined;
+      }
+      if (persisted === active && this.isEligible(active)) return active;
+      if (this.isEligible(active)) {
+        this.options.settings.setFirstmateAccount(active);
+        this.record(persisted && persisted !== active ? "rebound" : "derived", active, [
+          // i18n-exempt: internal seat decision ledger reason.
+          persisted && persisted !== active
+            ? `${this.labelOf(persisted) ?? persisted} is not the active ${modelProvider} account`
+            : `no account pinned for ${modelProvider}`,
+          // i18n-exempt: internal seat decision ledger reason.
+          `picked ${this.labelOf(active) ?? active}: active account`,
+        ]);
+        return active;
+      }
+      if (this.heldByFact(active)) {
+        if (persisted !== active) this.options.settings.setFirstmateAccount(active);
+        return active;
+      }
+      if (persisted) this.options.settings.setFirstmateAccount(null);
+      return undefined;
+    }
     if (persisted && this.isEligible(persisted) && this.providerOf(persisted) === modelProvider) {
       return persisted;
     }
@@ -234,6 +271,10 @@ export class Flagship {
 
   /** The best eligible account of a provider on All projects, by headroom at pin time. */
   deriveForProvider(providerId: string): string | undefined {
+    if (isOneActiveProvider(providerId)) {
+      const active = this.options.vault.pinnedAccount?.(providerId);
+      return active && this.isEligible(active) && this.onAllProjects(active) ? active : undefined;
+    }
     const candidates = this.options.vault
       .list(providerId)
       .filter((account) => this.isEligible(account.id) && this.onAllProjects(account.id));
@@ -254,6 +295,14 @@ export class Flagship {
    * the same predicate the routing pool reads.
    */
   isEligible(accountId: string): boolean {
+    const account = this.options.vault.get(accountId);
+    if (
+      account &&
+      isOneActiveProvider(account.providerId) &&
+      this.options.vault.pinnedAccount?.(account.providerId) !== accountId
+    ) {
+      return false;
+    }
     return this.seatable(accountId) && this.options.vault.servesSync(accountId) !== false;
   }
 
@@ -290,6 +339,10 @@ export class Flagship {
       const accountId = this.options.settings.getFirstmateAccount();
       return selected?.provider === providerId && Boolean(accountId && this.isEligible(accountId));
     }
+    if (isOneActiveProvider(providerId)) {
+      const active = this.options.vault.pinnedAccount?.(providerId);
+      return Boolean(active && this.isEligible(active));
+    }
     const accounts = this.options.vault.list(providerId);
     if (accounts.length === 0) return backendForProvider(providerId) === "pi";
     return accounts.some((account) => this.isEligible(account.id));
@@ -306,7 +359,13 @@ export class Flagship {
   standsOnCutOff(): boolean {
     return this.options.vault
       .list()
-      .some((account) => this.seatable(account.id) && this.options.vault.cutOff(account.id));
+      .some(
+        (account) =>
+          (!isOneActiveProvider(account.providerId) ||
+            this.options.vault.pinnedAccount?.(account.providerId) === account.id) &&
+          this.seatable(account.id) &&
+          this.options.vault.cutOff(account.id),
+      );
   }
 
   /**
@@ -321,6 +380,15 @@ export class Flagship {
       return `${this.providerNameOf(account.providerId)} accounts cannot run your first mate.`;
     }
     if (!account.enabled) return `${account.label} is paused.`;
+    if (
+      isOneActiveProvider(account.providerId) &&
+      this.options.vault.pinnedAccount?.(account.providerId) !== accountId
+    ) {
+      return m.settingsSubscriptionsAccountNotActive({
+        label: account.label,
+        provider: this.providerNameOf(account.providerId),
+      });
+    }
     const pause = this.pause(accountId);
     if (pause && pause.class !== "no_headroom" && pause.class !== "unavailable") {
       return this.pauseSentence(accountId, pause);
@@ -340,6 +408,12 @@ export class Flagship {
     const vault = this.options.vault;
     const account = vault.get(accountId);
     if (!account?.enabled) return { class: "unavailable" };
+    if (
+      isOneActiveProvider(account.providerId) &&
+      vault.pinnedAccount?.(account.providerId) !== accountId
+    ) {
+      return { class: "unavailable" };
+    }
     // A standing refusal outlives a lapsed sign-in: signing in again does not
     // clear it, so it is never read as a sign-in to ask for.
     if (vault.cutOff(accountId)?.class === "refused") return { class: "refused" };
@@ -560,6 +634,7 @@ export class Flagship {
   sibling(accountId: string, only?: "measured"): { id: string; label: string } | undefined {
     const account = this.options.vault.get(accountId);
     if (!account) return undefined;
+    if (isOneActiveProvider(account.providerId)) return undefined;
     const siblings = this.options.vault.list(account.providerId).filter(
       (entry) =>
         entry.id !== accountId &&
@@ -602,6 +677,11 @@ export class Flagship {
       // A rung the Firstmate cannot actually stand on is not a rung.
       if (!providerServesRole(entry.id, "firstmate")) continue;
       const hasHeadroom = this.options.vault.list(entry.id).some((account) => {
+        if (
+          isOneActiveProvider(entry.id) &&
+          this.options.vault.pinnedAccount?.(entry.id) !== account.id
+        )
+          return false;
         if (!this.isEligible(account.id) || !this.onAllProjects(account.id)) return false;
         const headroom = this.headroom(account.id);
         return typeof headroom === "number" && headroom > 0;

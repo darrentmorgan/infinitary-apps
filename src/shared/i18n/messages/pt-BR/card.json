@@ -1,4 +1,7 @@
 {
+  "cardAccountSwitchActiveMake": "Tornar {to} ativa",
+  "cardAccountSwitchActiveRoom": "{to} tem franquia agora. As tarefas movidas começam uma nova conversa lá.",
+  "cardAccountSwitchActiveTitle": "Tornar {to} a conta ativa do {provider}?",
   "cardAfterMergeDoerCrewmate": "Um tripulante faz isso em uma cópia de trabalho",
   "cardAfterMergeDoerFirstmate": "Seu imediato faz isso no app; nenhum tripulante inicia",
   "cardAfterMergeLead": "Depois da mesclagem, a tripulação inicia",

@@ -6,7 +6,7 @@ type Card = {
   id: string;
   title: string;
   body?: string;
-  actions?: { id: string; effect?: unknown }[];
+  actions?: { id: string; label?: string; default?: boolean; effect?: unknown }[];
 };
 
 function world() {
@@ -218,5 +218,58 @@ describe("the card offering to move waiting Claude work", () => {
     state.room.set("acct_max:site", "acct_seat");
     cards.sync();
     expect(state.up.size).toBe(0);
+  });
+
+  // INF-9071 part 1: generalized one-active switch card for Antigravity.
+  it("raises a Make active switch card for a spent one-active account, and none when signed out", () => {
+    const up = new Map<string, Card>();
+    const withdrawn: string[] = [];
+    const spent = new Set<string>();
+    const accounts = [
+      { id: "acct_ag1", label: "Personal", enabled: true, providerId: ANTIGRAVITY_PROVIDER_ID },
+      { id: "acct_ag2", label: "Work", enabled: true, providerId: ANTIGRAVITY_PROVIDER_ID },
+    ];
+    const cards = new ClaudeAccountCards({
+      accounts: () => accounts,
+      organization: () => undefined,
+      onTerminalLogin: () => false,
+      onAccess: () => false,
+      spent: (id) => spent.has(id),
+      waitingOn: (id) =>
+        id === "acct_ag1"
+          ? [{ id: "t-build", title: "Build the settings view", project: "site" }]
+          : [],
+      roomElsewhere: (from) => (from === "acct_ag1" ? "acct_ag2" : undefined),
+      cards: {
+        raiseHostCard: (card) => {
+          up.set(card.id, card);
+        },
+        withdrawHostCard: (id) => {
+          up.delete(id);
+          withdrawn.push(id);
+        },
+      },
+    });
+    // Signed-out active account (enabled, not spent): no switch card (keeps Sign in card).
+    cards.sync();
+    expect(up.size).toBe(0);
+
+    // Spent active account (no_headroom): raises "Make Work the active Antigravity account?".
+    spent.add("acct_ag1");
+    cards.sync();
+    const card = up.get("card-claude-switch-acct_ag1");
+    expect(card?.title).toBe("Make Work the active Antigravity account?");
+    expect(card?.body).toContain("Build the settings view");
+    expect(card?.body).toContain("start a new conversation");
+    expect(card?.actions?.map((a) => [a.id, a.label, a.default ?? false])).toEqual([
+      ["move", "Make Work active", true],
+      ["keep-waiting", "Keep waiting", false],
+    ]);
+
+    // Once active account serves again, card withdraws.
+    spent.delete("acct_ag1");
+    cards.sync();
+    expect(up.size).toBe(0);
+    expect(withdrawn).toEqual(["card-claude-switch-acct_ag1"]);
   });
 });

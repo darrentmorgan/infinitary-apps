@@ -41,6 +41,8 @@ function isRest(phase: Phase): phase is Extract<Phase, { kind: "idle" | "stopped
 /** One owner for a runtime's phase and the durable rows its current work carries. */
 export class CrewTurn {
   private phase: Phase;
+  /** An account switch asked for mid-turn, carried out at the turn's end. */
+  private pendingAccountSwitch: string | undefined;
 
   constructor(kind: "opening" | "idle") {
     this.phase = kind === "idle" ? { kind } : { kind, batch: { ids: [], steers: [], prompt: [] } };
@@ -147,6 +149,16 @@ export class CrewTurn {
 
   queueMove(move: MoveAsk): void {
     if (!isRest(this.phase)) this.phase.move = move;
+  }
+
+  queueAccountSwitch(accountId: string): void {
+    if (!isRest(this.phase)) this.pendingAccountSwitch = accountId;
+  }
+
+  takeAccountSwitch(): string | undefined {
+    const next = this.pendingAccountSwitch;
+    this.pendingAccountSwitch = undefined;
+    return next;
   }
 
   /** A numbered prompt can arrive after the client continuation it joined. */

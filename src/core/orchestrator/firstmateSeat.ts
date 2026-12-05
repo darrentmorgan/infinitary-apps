@@ -5,7 +5,7 @@ import { CLAUDE_ACCESS_RENEW_WORDS, claudeAccessRefusedText } from "@shared/clau
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
 import { isRunawayProviderError } from "@shared/plainProblem";
-import { backendForProvider, catalogEntry } from "@shared/providers";
+import { backendForProvider, catalogEntry, isOneActiveProvider } from "@shared/providers";
 import { clockTime, type QuotaSnapshotView } from "@shared/quota";
 import type { ServedSequences } from "../personal/sequencesSkill";
 import { firstmatePromptSha, toolsFingerprint } from "../pi/piResources";
@@ -671,13 +671,33 @@ export class FirstmateSeat {
     // An explicit pin change in Settings applies at this idle boundary.
     const persisted = this.options.settings.getFirstmateAccount();
     if (persisted && persisted !== this.boundAccountId && flagship.isEligible(persisted)) {
-      flagship.record("pinned", persisted, [
-        `the setting names ${flagship.labelOf(persisted) ?? persisted}`,
-      ]);
-      return this.rebind(persisted);
+      const persistedProvider = flagship.providerOf(persisted);
+      if (
+        !persistedProvider ||
+        !isOneActiveProvider(persistedProvider) ||
+        flagship.activeAccount(persistedProvider) === persisted
+      ) {
+        flagship.record("pinned", persisted, [
+          `the setting names ${flagship.labelOf(persisted) ?? persisted}`,
+        ]);
+        return this.rebind(persisted);
+      }
     }
     const accountId = this.boundAccountId;
     if (!accountId) return session;
+    const boundProvider = flagship.providerOf(accountId);
+    if (boundProvider && isOneActiveProvider(boundProvider)) {
+      const active = flagship.activeAccount(boundProvider);
+      if (active && active !== accountId && flagship.isEligible(active)) {
+        flagship.record("rebound", active, [
+          // i18n-exempt: internal seat decision ledger reason.
+          `${flagship.labelOf(accountId) ?? accountId} is not the active ${boundProvider} account`,
+          // i18n-exempt: internal seat decision ledger reason.
+          `picked ${flagship.labelOf(active) ?? active}: active account`,
+        ]);
+        return this.rebind(active);
+      }
+    }
     const pause = flagship.pause(accountId);
     if (!pause) {
       // Credits come after every included allowance: a seat on credits
