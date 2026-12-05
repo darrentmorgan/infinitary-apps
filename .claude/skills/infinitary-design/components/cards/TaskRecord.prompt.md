@@ -159,11 +159,11 @@ Each link is a tab stop in list order.
 **The Files tab** (INF-9315's plan, the captain's place: a tab).
 Its label is `Files`, with the count in mono, and it sits between Cards and Activity; it is absent until a card of the task held a file, picture, demo recording or sound clip.
 Open, it lists everything the task's cards hold now - each card's latest version, open and past, a merge card's files from its saved story - newest card first, each item once even when several cards held it, gathered under the newest card holding it.
-Two files or more across the task start the list with one row in the card files' grid: `FILE` in micro mono, `N files · size` in mono, and `Save all`, then `Open folder` once saved.
+Two files or more across the task start the list with the card files' counting row (`ResponseCard`, "Files for the captain") without Show all: `FILE` in micro mono, `N files · size` in mono, and `Save all`, then `Open folder` once saved.
 Each card is a group, `--space-4` apart: its title as a link in `--accent`, `--text-sm`, one line with an ellipsis, underlined on hover, that opens the card as a Cards row does; then its files as the card's own rows (`ResponseCard`, "Files for the captain"), with Save and then Open.
 Its pictures and recordings follow as 96 by 64 thumbnails, `--space-2` apart and wrapping, cropped to fill, `--line-1` border and `--radius-s`; a recording's thumbnail is its poster with a round play mark in its middle and its length in mono at the lower end corner.
 A thumbnail opens the picture viewer, whose arrows step through every picture in the list, and a recording opens there playing.
-A sound clip is a row like a file's: `SOUND` in micro mono, its caption in `--fg-1`, its length in mono `--fg-3`, and `Listen`, which plays it in the card sound strip beneath the row; leaving the tab stops it.
+A sound clip is a row like a file's: `SOUND` in micro mono, its caption in `--fg-1`, its length in mono `--fg-3`, and `Listen`, which plays it in the card sound strip beneath the row; leaving the tab, or the record leaving the front, stops it.
 With nothing in it, the view reads one line in `--text-sm` `--fg-3`: `No card of this task holds a file, picture, recording or sound clip yet.` Each link, file button, thumbnail and Listen is a tab stop in list order.
 
 **The Knowledge used row** (FI3-1150, the rest of the captain's approved FI3-1110 design; `../knowledge/KnowledgeBrowser`).

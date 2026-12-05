@@ -1,4 +1,3 @@
-import { fileSizeWords } from "@shared/attachments";
 import type { CardFile, SavedCardFiles, TaskFileRef } from "@shared/cardFiles";
 import { taskFileKey } from "@shared/cardFiles";
 import * as m from "@shared/i18n/messages.generated";
@@ -11,21 +10,19 @@ import {
   taskFilesOf,
 } from "@shared/taskFiles";
 import type { TaskDetail } from "@shared/tasks";
-import { type ComponentProps, useEffect, useMemo, useState } from "react";
+import { type ComponentProps, useEffect, useMemo, useRef, useState } from "react";
 import { Button, MicroLabel } from "../design";
-import { CardFileStrip } from "./CardFiles";
+import { CardFileStrip, CardFilesCount, useCardFileSaves } from "./CardFiles";
 import { CardSound, soundClock } from "./CardSound";
 import {
   CARD_FILE_WORDS,
   cardFileMissingWords,
   cardFileNotSavedWords,
   cardFileRevealedWords,
-  cardFilesAllWords,
-  cardFilesPartlySavedWords,
-  cardFilesSavedAllWords,
 } from "./cardFileWords";
 import type { HtmlCardBody } from "./PrototypeBody";
 import { playCardSound, stopCardSound, useCardSound } from "./playingSound";
+import { useStageRole } from "./SurfaceReveal";
 import "./taskFiles.css";
 
 type OnPicture = NonNullable<ComponentProps<typeof HtmlCardBody>["onPicture"]>;
@@ -93,7 +90,12 @@ export function TaskFilesView({
   const [saves, setSaves] = useState(0);
   const soundKey = `task-files ${detail.id}`;
   const sound = useCardSound((s) => (s.sound?.cardId === soundKey ? s.sound : null));
-  useEffect(() => () => stopCardSound(soundKey), [soundKey]);
+  // A clip plays only while the record is at the front, as a card's does.
+  const active = useStageRole() === "shown";
+  useEffect(() => {
+    if (!active) stopCardSound(soundKey);
+    return () => stopCardSound(soundKey);
+  }, [active, soundKey]);
 
   if (list.count === 0)
     return (
@@ -127,7 +129,7 @@ export function TaskFilesView({
             {group.card.title}
           </button>
           {group.files.length > 0 && (
-            <GroupFiles key={saves} cardId={group.card.id} files={group.files} />
+            <GroupFiles key={saves} card={group.card} files={group.files} />
           )}
           {group.pictures.length + group.recordings.length > 0 && (
             <div className="thumbs" data-task-files-thumbs="">
@@ -213,50 +215,8 @@ export function TaskFilesView({
 }
 
 /** A card's listed files: its own rows, with what this computer saved of them. */
-function GroupFiles({ cardId, files }: { cardId: string; files: CardFile[] }) {
-  const ids = useMemo(() => files.map((file) => file.id), [files]);
-  const [saved, setSaved] = useState<SavedCardFiles | null>(null);
-  const [pending, setPending] = useState<string | null>(null);
-  const [notices, setNotices] = useState<Record<string, string>>({});
-  useEffect(() => {
-    let live = true;
-    window.infinitary.cards.savedFiles(cardId, ids).then(
-      (snapshot) => live && setSaved(snapshot),
-      () => live && setSaved({ files: [], batch: null }),
-    );
-    return () => {
-      live = false;
-    };
-  }, [cardId, ids]);
-  const act = async (file: CardFile, opening: boolean, name: string) => {
-    const api = window.infinitary.cards;
-    const tell = (line: string) => setNotices((was) => ({ ...was, [file.id]: line }));
-    setPending(file.id);
-    tell("");
-    try {
-      if (opening) {
-        const result = await api.openSavedFile(cardId, file.id);
-        if (result === "missing") {
-          setSaved(await api.savedFiles(cardId, ids));
-          tell(cardFileMissingWords(name));
-        } else if (result === "revealed") tell(cardFileRevealedWords(name));
-        else if (result === "failed") tell(CARD_FILE_WORDS.openFailed);
-      } else {
-        await api.saveFile(cardId, file.id);
-        setSaved(await api.savedFiles(cardId, ids));
-      }
-    } catch (error) {
-      tell(
-        opening
-          ? CARD_FILE_WORDS.openFailed
-          : error instanceof Error && error.message
-            ? error.message
-            : cardFileNotSavedWords(name),
-      );
-    } finally {
-      setPending(null);
-    }
-  };
+function GroupFiles({ card, files }: { card: TaskFilesCard; files: CardFile[] }) {
+  const { saved, pending, notices, busy, act } = useCardFileSaves(card.id, files, card.title);
   return (
     <div className="files">
       {files.map((file) => {
@@ -266,10 +226,10 @@ function GroupFiles({ cardId, files }: { cardId: string; files: CardFile[] }) {
             key={file.id}
             file={file}
             saved={entry}
-            saving={pending === file.id && !entry}
-            busy={saved === null || pending !== null}
+            saving={pending?.id === file.id && pending.saving}
+            busy={busy}
             notice={notices[file.id]}
-            onPress={() => void act(file, !!entry, entry?.savedAs ?? file.name)}
+            onPress={() => void act(file.id, !!entry, entry?.savedAs ?? file.name)}
           />
         );
       })}
@@ -277,7 +237,11 @@ function GroupFiles({ cardId, files }: { cardId: string; files: CardFile[] }) {
   );
 }
 
-/** Save all across the task's cards: every listed file into one new Downloads folder. */
+/**
+ * Save all across the task's cards: every listed file into one new Downloads
+ * folder, on a card's own counting row. Each file goes by its task key
+ * (`taskFileKey`), which is also what a partly saved batch names.
+ */
 function TaskFilesSaveAll({
   taskId,
   files,
@@ -289,7 +253,13 @@ function TaskFilesSaveAll({
   folderName: string;
   onSaved: () => void;
 }) {
-  const refs = useMemo(() => files.map(({ ref }) => ref), [files]);
+  const keyed = files.map(({ file, ref }) => ({ ...file, id: taskFileKey(ref) }));
+  // A task key never holds a line break, so the joined keys name the list:
+  // the saved record is read again only when the listed files change.
+  const refsKey = keyed.map((file) => file.id).join("\n");
+  const refsNow = useRef(files);
+  refsNow.current = files;
+  const refs = useMemo(() => (refsKey ? refsNow.current.map(({ ref }) => ref) : []), [refsKey]);
   const [batch, setBatch] = useState<SavedCardFiles["batch"] | undefined>(undefined);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -328,49 +298,18 @@ function TaskFilesSaveAll({
       setSaving(false);
     }
   };
-  const bytes = files.reduce((sum, { file }) => sum + file.bytes, 0);
-  const failed = batch?.failed[0];
-  const problem =
-    notice ||
-    (batch && failed
-      ? cardFilesPartlySavedWords({
-          saved: batch.saved,
-          total: batch.saved + batch.failed.length,
-          folder: batch.savedAs,
-          name: files.find(({ ref }) => taskFileKey(ref) === failed.id)?.file.name ?? failed.id,
-          why: failed.why,
-        })
-      : null);
-  const line = problem || (batch ? cardFilesSavedAllWords(batch.savedAs) : null);
   return (
-    <div
-      className="save-all"
-      data-task-files-save-all=""
-      data-card-files-save-state={saving ? "saving" : batch ? "saved" : notice ? "refused" : "idle"}
-    >
-      <MicroLabel style={{ flexShrink: 0 }}>{CARD_FILE_WORDS.label}</MicroLabel>
-      <span className="save-all-line" title={line ?? undefined}>
-        {line ?? (
-          <>
-            <span className="count">{cardFilesAllWords(files.length)}</span> ·{" "}
-            {fileSizeWords(bytes)}
-          </>
-        )}
-      </span>
-      <Button
-        variant="secondary"
-        size="sm"
-        style={{ flexShrink: 0 }}
-        // Off, not disabled, while it saves: it keeps the focus a key press gave it.
-        off={batch === undefined || saving}
-        onClick={() => void press()}
-      >
-        {saving
-          ? CARD_FILE_WORDS.saving
-          : batch
-            ? CARD_FILE_WORDS.openFolder
-            : CARD_FILE_WORDS.saveAll}
-      </Button>
+    <div data-task-files-save-all="">
+      <CardFilesCount
+        files={keyed}
+        hidden={0}
+        open
+        saved={batch ?? undefined}
+        saving={saving}
+        busy={batch === undefined || saving}
+        notice={notice}
+        onPress={() => void press()}
+      />
     </div>
   );
 }

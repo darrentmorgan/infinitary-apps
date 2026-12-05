@@ -171,6 +171,19 @@ describe("the tab commands", () => {
     expect(tabKindOf("cards.show-files")).toBe("files");
   });
 
+  // Review finding: Show Files from a card opens the Files view of a task
+  // whose cards hold nothing; Info then must not read as shown.
+  it("reads no tab as shown when the shown view has none, so every tab is a place to go", () => {
+    const plain = taskTabsOf(undefined, { crewmate: true, cards: 1, files: 0, activity: true });
+    expect(plain.map((tab) => tab.kind)).toEqual(["info", "cards", "activity", "crewmate"]);
+    expect(shownTabIndex(plain, "files", undefined)).toBe(-1);
+    const none: TaskTabsHandle = { ...handle(-1), shown: "files", tabs: plain };
+    expect(tabTargetOf("cards.show-info", none)).toBe(0);
+    expect(tabTargetOf("cards.show-files", none)).toBeNull();
+    expect(tabTargetOf("cards.next-tab", none)).toBe(0);
+    expect(tabTargetOf("cards.previous-tab", none)).toBe(3);
+  });
+
   it("move to the next and previous tab, wrapping", () => {
     expect(tabTargetOf("cards.next-tab", handle(0))).toBe(1);
     expect(tabTargetOf("cards.next-tab", handle(1))).toBe(0);

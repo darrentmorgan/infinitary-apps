@@ -56,10 +56,11 @@ A row holds its card's files, a merge card's from its saved story; its pictures 
 The count on the tab is that list's length, and a task whose cards held none of them draws no Files tab.
 
 Items sit in one group per card, newest first, under a link with the card's title that opens it as a Cards row does: an open card comes up, a past card opens as a past card.
-A group shows its files as the card's own rows, with Save and then Open (`CardFileStrip`, `docs/card-authoring.md`, "Files"); two files or more across the task add one Save all row at the top, which saves every file into one Downloads folder named for the task and then opens it (`inf:cards:save-task-files`, `inf:cards:open-task-folder`).
-What a file was saved to is kept under the task in the saved-files record, so a row reads Open again after the record reopens (`inf:cards:saved-task-files`).
+A group shows its files as the card's own rows, with Save and then Open, read from and saved into that card's own saved-files record as on the card (`CardFileStrip`, `useCardFileSaves`, `inf:cards:saved-files`; `docs/card-authoring.md`, "Files for the captain").
+Two files or more across the task add the card's counting row at the top with Save all, which saves every file into one Downloads folder named for the task and then offers Open folder (`inf:cards:save-task-files`, `inf:cards:open-task-folder`).
+Only that folder is kept under the task in the saved-files record (`inf:cards:saved-task-files`); each file it saved is also recorded on its own card, so the file's row reads Open there and here.
 Pictures and recordings are thumbnails; one opens the picture viewer, whose arrows step through every picture in the list, and a recording opens playing.
-A sound clip is a row with its caption and length and a Listen button that plays it in a strip under the row; leaving the tab stops it.
+A sound clip is a row with its caption and length and a Listen button that plays it in a strip under the row; leaving the tab, or the record leaving the front, stops it, as a card's clip stops.
 The record's sandboxed body stays mounted but drawn at no height while Files shows, so returning to Info, Cards or Activity does not reload it.
 
 ## The Crewmate tab
@@ -169,6 +170,7 @@ While the shown view's own read has not answered it has no strip yet, so they ta
 They refuse in words when the shown card has no strip, no such tab, or no other tab to go to (`tabRefusal`, `src/renderer/src/app/commandRefusals.ts`).
 On a card about a task, each Show command opens that task's tab in front of the card ("From a card"); Show Crewmate refuses while no crewmate has run the task, and a card about no task refuses them all.
 A card does not know what the task's other cards hold, so Show Files from a card opens the record's Files view, which says when no card holds anything yet; on the task's own strip it refuses with "This card has no such tab" until a card held something.
+While the record shows a view the strip has no tab for, no tab reads as selected, the first tab holds the strip's Tab stop, and every tab, Info included, shows its view.
 Inside the Files tab each card link, file row button, thumbnail and Listen button is a Tab stop, and Enter or Space acts on it.
 Inside the Crewmate tab the transcript is one Tab stop that scrolls by keys, each fold, Show the card and Stop are Tab stops, and the prompt takes Enter to send and ⌃C to interrupt.
 

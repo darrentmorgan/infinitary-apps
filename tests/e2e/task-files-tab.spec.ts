@@ -195,7 +195,10 @@ test("a task's Files tab gathers what its cards hold, open and past, and opens, 
 
       const all = filesView(page).locator("[data-task-files-save-all]");
       await pressKey(all.getByRole("button", { name: CARD_FILE_WORDS.saveAll }), "Enter");
-      await expect(all).toHaveAttribute("data-card-files-save-state", "saved");
+      await expect(all.locator("[data-card-files-count]")).toHaveAttribute(
+        "data-card-files-save-state",
+        "saved",
+      );
       const folder = join(downloads, downloadsFolderName(TASK_FILES_PROMPT_MARKER));
       expect(readdirSync(folder).sort()).toEqual(
         [CARD_FILE_LETTER.name, TASK_FILES_FORM.name].sort(),
@@ -221,9 +224,17 @@ test("a task's Files tab gathers what its cards hold, open and past, and opens, 
         await showCard(page, TASK_FILES_PLAIN_TITLE);
         await expect(shownCard(page, TASK_FILES_PLAIN_TITLE)).toBeVisible({ timeout: 500 });
       }).toPass();
-      await runFromSearch(app, page, "cards.show-cards");
-      await expect(recordTab(page, "cards")).toHaveAttribute("aria-selected", "true");
+      // From the card, Show Files opens the record's Files view, which says
+      // nothing is held yet, with no tab reading as shown.
+      await runFromSearch(app, page, "cards.show-files");
+      await expect(filesView(page)).toHaveText(m.taskFilesNone());
       await expect(recordTab(page, "files")).toHaveCount(0);
+      await expect(recordCard(page).locator('[data-task-tab][aria-selected="true"]')).toHaveCount(
+        0,
+      );
+      await runFromSearch(app, page, "cards.show-info");
+      await expect(recordTab(page, "info")).toHaveAttribute("aria-selected", "true");
+      await expect(filesView(page)).toHaveCount(0);
       const search = commandSearch(page);
       await pressWindowKey(app, "k", ["meta"]);
       await expect(search.row("cards.show-files").locator("[data-command-refusal]")).toHaveText(

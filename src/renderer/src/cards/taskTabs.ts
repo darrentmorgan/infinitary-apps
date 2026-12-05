@@ -118,16 +118,17 @@ export function taskTabsOf(
   ];
 }
 
+/**
+ * The place of the tab whose view is shown, or -1 when the strip has none:
+ * Show Files from a card opens the record's Files view on a task whose cards
+ * hold nothing, and no other tab may read as shown then.
+ */
 export function shownTabIndex(
   tabs: readonly TaskTab[],
   shown: ShownTab,
   browser: TaskBrowserFact | undefined | null,
 ): number {
-  if (shown !== "browser")
-    return Math.max(
-      0,
-      tabs.findIndex((tab) => tab.kind === shown),
-    );
+  if (shown !== "browser") return tabs.findIndex((tab) => tab.kind === shown);
   const page = browser?.state === "open" ? (browser.page ?? 1) : 1;
   const at = tabs.findIndex((tab) => tab.kind === "browser" && tab.page === page);
   if (at >= 0) return at;
@@ -139,7 +140,8 @@ export function shownTabIndex(
 
 /**
  * The enabled tab `step` places from `from`, wrapping, or null with nowhere
- * to go. A tab that is not `enabled` is skipped.
+ * to go. A tab that is not `enabled` is skipped. From -1, no tab shown, every
+ * tab is a place to go: the first going forward, the last going back.
  */
 export function steppedTab(
   tabs: readonly TaskTab[],
@@ -147,8 +149,10 @@ export function steppedTab(
   step: 1 | -1,
   enabled: (tab: TaskTab) => boolean,
 ): number | null {
-  for (let n = 1; n < tabs.length; n++) {
-    const at = (((from + step * n) % tabs.length) + tabs.length) % tabs.length;
+  const origin = from >= 0 ? from : step === 1 ? -1 : tabs.length;
+  const places = from >= 0 ? tabs.length - 1 : tabs.length;
+  for (let n = 1; n <= places; n++) {
+    const at = (((origin + step * n) % tabs.length) + tabs.length) % tabs.length;
     const tab = tabs[at];
     if (tab && enabled(tab)) return at;
   }
@@ -219,7 +223,7 @@ export function shownTaskTabs(taskId: string, shown: ShownTab): TaskTabsHandle |
   return {
     ...other,
     shown,
-    selected: Math.max(0, first),
+    selected: first,
     go: (index) => {
       const tab = other.tabs[index];
       if (!tab || index === first || !other.enabled(tab)) return;

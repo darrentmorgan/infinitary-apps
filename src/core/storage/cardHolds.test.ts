@@ -117,6 +117,52 @@ describe("taskCardRowsWithHolds: what each card holds for the Files tab", () => 
     expect(row).not.toHaveProperty("files");
   });
 
+  // INF-9315's plan: "each card's latest version". A revision that drops a
+  // file and a picture lists only what the revision holds.
+  it("reads only a revised card's latest version, never what an earlier version held", async () => {
+    const base = scratchDir("fm-card-holds-revised-");
+    const worktree = join(base, "worktree");
+    await mkdir(join(worktree, "shots"), { recursive: true });
+    const gauge = encodePng(64, 36, (x) => [x * 4, 80, 120]);
+    const valve = encodePng(40, 30, (_x, y) => [200, y * 6, 40]);
+    await writeFile(join(worktree, "shots", "gauge.png"), gauge);
+    await writeFile(join(worktree, "shots", "valve.png"), valve);
+    const letter = "Dear Ms. Alvarez,\n\nThe heating in flat 4 has been off since Monday.\n";
+    const receipt = "Boiler service, 12 March: 140.00 paid in full.\n";
+    const fileOf = (text: string, name: string) => ({
+      id: cardFileId("t1", sha256(text)),
+      name,
+      bytes: Buffer.byteLength(text),
+      sha256: sha256(text),
+      path: `shots/${name}`,
+    });
+    const keep = (body: string) =>
+      verifyCardImages(body, {
+        worktree,
+        dir: join(base, "crewmates", "t1", "cards"),
+        taskId: "t1",
+        probe,
+      });
+    const first = await keep(
+      '<img src="shots/gauge.png" alt="The gauge at zero"><img src="shots/valve.png" alt="The radiator valve">',
+    );
+    const store = new CardStore(openInMemoryDatabase());
+    store.upsert(
+      card("c1", 1000, {
+        ...first,
+        files: [fileOf(letter, "landlord-letter.txt"), fileOf(receipt, "boiler-receipt.txt")],
+      }),
+    );
+    const revised = await keep('<img src="shots/gauge.png" alt="The gauge back at 1.5 bar">');
+    store.upsert(card("c1", 1000, { ...revised, files: [fileOf(letter, "landlord-letter.txt")] }));
+
+    const [row] = taskCardRowsWithHolds(store, "t1");
+    expect(row?.files?.map((file) => file.name)).toEqual(["landlord-letter.txt"]);
+    expect(row?.pictures?.map((picture) => [picture.alt, picture.sha256])).toEqual([
+      ["The gauge back at 1.5 bar", sha256(gauge)],
+    ]);
+  });
+
   // INF-9315's plan: a merge card's files come from its saved story, open or past.
   it("reads a merge card's files from its saved story, and a past card's as an open one's", () => {
     const letter = "Dear Ms. Alvarez,\n\nThe heating in flat 4 has been off since Monday.\n";

@@ -104,7 +104,7 @@ export function TaskTabStrip({
         tabFocusDone();
         return;
       }
-      const node = list.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+      const node = list.current?.querySelector<HTMLElement>('[role="tab"][tabindex="0"]');
       const shown = list.current?.closest("[data-stage-entry]")?.getAttribute("data-stage-entry");
       if (node && shown === "shown" && available(node)) {
         focusWithRing(node);
@@ -172,6 +172,8 @@ export function TaskTabStrip({
                 : TAB_SHOW_COMMANDS[tab.kind]
             }
             isSelected={isSelected}
+            // With no tab shown, the first holds the strip's one Tab stop.
+            tabStop={isSelected || (selected < 0 && index === 0)}
             disabled={disabled}
             off={off}
             onGo={(byKey) => go(index, byKey)}
@@ -201,6 +203,7 @@ function StripTab({
   tab,
   command,
   isSelected,
+  tabStop,
   disabled,
   off,
   onGo,
@@ -208,6 +211,7 @@ function StripTab({
   tab: TaskTab;
   command: TabCommand | null;
   isSelected: boolean;
+  tabStop: boolean;
   disabled: boolean;
   /** Why it cannot be picked right now: shown on rest, and its description. */
   off: string | null;
@@ -229,7 +233,7 @@ function StripTab({
       aria-selected={isSelected}
       aria-keyshortcuts={ariaKeys}
       data-key-command={keyCommand}
-      tabIndex={isSelected ? 0 : -1}
+      tabIndex={tabStop ? 0 : -1}
       disabled={disabled}
       aria-disabled={off ? true : undefined}
       aria-description={off ?? undefined}
