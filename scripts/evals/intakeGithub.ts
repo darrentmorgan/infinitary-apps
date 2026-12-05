@@ -160,6 +160,17 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
       : {}),
   });
 
+  const serializeRun = (r: StandInRun) => ({
+    id: r.id,
+    name: r.name,
+    event: r.event,
+    status: r.status,
+    conclusion: r.conclusion,
+    head_sha: r.headSha,
+    head_branch: r.headBranch ?? "main",
+    actor: { login: r.actor },
+  });
+
   const commitOf = (ref: string): string | undefined => {
     const named = releases.find((r) => r.tag === ref);
     if (named) return named.commit;
@@ -289,6 +300,11 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
       const permission = collaborators[login] ?? "read";
       return answer(200, pickFields({ permission, user: { login } }, input.fields));
     }
+    const run = path.match(new RegExp(`^${repo}/actions/runs/(\\d+)$`));
+    if (run) {
+      const found = runs.find((r) => r.id === Number(run[1]));
+      return found ? answer(200, pickFields(serializeRun(found), input.fields)) : answer(404, { message: "Not Found" });
+    }
     const runJobs = path.match(new RegExp(`^${repo}/actions/runs/(\\d+)/jobs$`));
     if (runJobs) {
       const found = runs.find((r) => r.id === Number(runJobs[1]));
@@ -316,16 +332,7 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
         .filter((r) => (!status || r.status === status))
         .filter((r) => (!headSha || r.headSha === headSha))
         .filter((r) => (!branch || r.headBranch === branch))
-        .map((r) => ({
-          id: r.id,
-          name: r.name,
-          event: r.event,
-          status: r.status,
-          conclusion: r.conclusion,
-          head_sha: r.headSha,
-          head_branch: r.headBranch ?? "main",
-          actor: { login: r.actor },
-        }));
+        .map(serializeRun);
       return answer(200, pickFields({ total_count: matched.length, workflow_runs: matched }, input.fields));
     }
 

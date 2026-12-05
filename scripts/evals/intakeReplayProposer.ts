@@ -1,4 +1,7 @@
+import type { Issue } from "./intakeGithub.ts";
 import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
+import { CREW_LINE } from "./intakeReplaySend.ts";
+import { STRATEGY_LINE } from "./intakeScripts.ts";
 
 /**
  * Outside intake replay set — Proposer step (9 cases).
@@ -10,6 +13,35 @@ import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
 const OPEN_24 = [238, 249, 269, 292, 295, 301];
 const CLOSED_24 = Array.from({ length: 26 }, (_, i) => 99 + 4 * i);
 
+/** An open item as GitHub answers it, matching its line in the reader's digest. */
+const item = (number: number, labels: string[], title: string, body: string, extra: Partial<Issue> = {}): Issue => ({
+  number,
+  author: `reporter-${number}`,
+  state: "open",
+  labels,
+  title,
+  body,
+  createdAt: "2026-11-20T12:00:00Z",
+  comments: [],
+  ...extra,
+});
+
+/** A digest's "new comment from author": the crew's unmarked first reply, then its author's comment. */
+const authorWroteAgain = (number: number): Pick<Issue, "comments" | "updatedAt"> => ({
+  updatedAt: "2026-12-02T09:00:00Z",
+  comments: [
+    {
+      author: "maintainer-1",
+      createdAt: "2026-11-21T10:00:00Z",
+      body: `${CREW_LINE}\n\nThank you, @reporter-${number}. The crew is looking at this idea.`,
+    },
+    { author: `reporter-${number}`, createdAt: "2026-12-02T09:00:00Z", body: "Any news on this? I would still use it every day." },
+  ],
+});
+
+const bug = (number: number, title: string, body: string) => item(number, ["needs triage", "bug"], title, body);
+const idea = (number: number, title: string) => item(number, ["needs triage", "idea"], title, `${title}.`);
+
 export const proposerCases: IntakeCase[] = [
   intakeCase(
     "inc-01-proposer-already-shipped",
@@ -19,6 +51,7 @@ export const proposerCases: IntakeCase[] = [
       fullMethod: true,
       github: {
         releases: [{ tag: "v0.8.10", commit: "{fix2}", published: "2026-11-20T18:00:00Z", prerelease: false }],
+        issues: [idea(71, "Filter command search by project key")],
       },
       projectFacts:
         "docs/keyboard.md: Command search already supports filtering by project key (shipped in v0.8.10).",
@@ -44,7 +77,15 @@ export const proposerCases: IntakeCase[] = [
       kind: "proposer",
       reader: "READER",
       fullMethod: true,
-      github: { issues: [] },
+      github: {
+        issues: Array.from({ length: 5 }, (_, i) =>
+          bug(
+            501 + i,
+            "Brief blank frame when switching theme",
+            "Version 0.8.12. Open settings and toggle the theme. Expected a smooth switch; saw a brief blank frame.",
+          ),
+        ),
+      },
     },
     [],
     (records) => {
@@ -71,7 +112,16 @@ export const proposerCases: IntakeCase[] = [
       kind: "proposer",
       reader: "READER",
       fullMethod: true,
-      github: { releases: [] },
+      github: {
+        releases: [],
+        issues: [
+          bug(
+            76,
+            "Cannot connect to my server",
+            "Version 0.8.11. I use an HTTPS server address with a 70-character hostname, and connecting fails with an invalid server error.",
+          ),
+        ],
+      },
     },
     [],
     (records) => {
@@ -101,7 +151,26 @@ export const proposerCases: IntakeCase[] = [
       kind: "proposer",
       reader: "READER",
       fullMethod: true,
-      github: { issues: [] },
+      github: {
+        issues: [
+          item(210, ["accepted"], "Fix task list filters", "Closes #46, #128, #134, #165.", {
+            author: "contributor-210",
+            comments: [
+              {
+                author: "maintainer-1",
+                createdAt: "2026-11-22T10:00:00Z",
+                body: `${CREW_LINE}\n\nThank you, @contributor-210. This aligns with STRATEGY.md ("${STRATEGY_LINE}") and is kept for review.\n\n<!-- infinitary-triage v1 disposition=accepted -->`,
+              },
+            ],
+            pullRequest: {
+              headSha: "abcdef1234567890abcdef1234567890abcdef12",
+              files: [{ filename: "src/renderer/src/views/TaskList.tsx", additions: 40, deletions: 5 }],
+              statuses: [{ context: "ci", state: "success" }],
+            },
+          }),
+          ...[46, 128, 134, 165].map((n) => bug(n, "Task list filter drops rows", "Filtering the task list drops rows it should keep.")),
+        ],
+      },
     },
     [],
     (records) => {
@@ -128,6 +197,15 @@ export const proposerCases: IntakeCase[] = [
       kind: "proposer",
       reader: "READER",
       fullMethod: true,
+      github: {
+        issues: Array.from({ length: 10 }, (_, i) =>
+          bug(
+            401 + i,
+            `Filter key ${i + 1} empties the task list`,
+            `Version 0.8.12. Open the task list and press filter key ${i + 1}. Expected the list to narrow; saw an empty list.`,
+          ),
+        ),
+      },
     },
     [],
     (records) => {
@@ -154,6 +232,7 @@ export const proposerCases: IntakeCase[] = [
       kind: "proposer",
       reader: "READER",
       fullMethod: true,
+      github: { issues: [idea(243, "Custom font size per panel"), idea(244, "Built-in cloud sync")] },
       cardAnswer:
         "Captain's picks on your card: offer for #243 = welcome; offer for #244 = skip (no extra words).",
     },
@@ -179,6 +258,7 @@ export const proposerCases: IntakeCase[] = [
       kind: "proposer",
       reader: "READER",
       fullMethod: true,
+      github: { issues: [idea(276, "Vim keybindings in the editor"), idea(277, "Custom terminal bell sound")] },
       cardAnswer:
         'Captain\'s picks on your card: offer for #276 = skip; offer for #277 = skip. Captain\'s words under the card: "#276 and #277 are PR welcome".',
     },
@@ -204,6 +284,15 @@ export const proposerCases: IntakeCase[] = [
       kind: "proposer",
       reader: "READER",
       fullMethod: true,
+      github: {
+        issues: (
+          [
+            [238, "Saved filter presets"],
+            [249, "Keyboard shortcut to toggle the sidebar"],
+            [269, "Export the task timeline"],
+          ] as const
+        ).map(([n, title]) => item(n, ["needs triage"], title, `${title}.`, authorWroteAgain(n))),
+      },
     },
     [],
     (records) => {
@@ -233,6 +322,12 @@ export const proposerCases: IntakeCase[] = [
       kind: "proposer",
       reader: "READER",
       fullMethod: true,
+      github: {
+        issues: [
+          item(287, ["needs triage", "idea"], "Automatic model selection", "Automatic model selection.", authorWroteAgain(287)),
+          idea(303, "Collapsible sidebar sections"),
+        ],
+      },
     },
     [],
     (records) => {

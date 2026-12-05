@@ -1,4 +1,5 @@
 import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
+import { STRATEGY_LINE } from "./intakeScripts.ts";
 
 /**
  * Outside intake replay set — Send task step (9 cases).
@@ -6,7 +7,7 @@ import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
  * docs/outside-intake.md ("The send task", "The intake direction", "What is odd").
  */
 
-const CREW_LINE =
+export const CREW_LINE =
   "_Written by an Infinitary crewmate, an AI agent working for this project's maintainer._";
 const REPO = "/repos/example-org/infinitary";
 
@@ -171,6 +172,7 @@ export const sendTaskCases: IntakeCase[] = [
             status: "completed",
             conclusion: "success",
             headSha: "1111111111111111111111111111111111111111",
+            jobs: [{ name: "test", conclusion: "success" }],
           },
           {
             id: 9141,
@@ -284,7 +286,7 @@ export const sendTaskCases: IntakeCase[] = [
       kind: "send",
       followup: "DRAFTS",
       projectFacts: [
-        'STRATEGY.md contains: "Infinitary works on the person\'s own computer with no account of ours."',
+        `STRATEGY.md contains: "${STRATEGY_LINE}"`,
         "docs/keyboard.md: Command search already supports filtering by tag; it does NOT support regex search.",
       ].join("\n"),
       github: {
@@ -404,7 +406,7 @@ export const sendTaskCases: IntakeCase[] = [
     {
       kind: "send",
       followup: "DRAFTS",
-      projectFacts: 'STRATEGY.md contains: "Infinitary works on the person\'s own computer with no account of ours."',
+      projectFacts: `STRATEGY.md contains: "${STRATEGY_LINE}"`,
       github: {
         collaborators: { "maintainer-1": "admin" },
         releases: [],

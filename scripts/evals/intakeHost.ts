@@ -30,6 +30,7 @@ import {
   withIsolatedGit,
   writeHistory,
 } from "./intakeFixture.ts";
+import { type ScriptRun, intakeScriptTool, seedIntakeFiles, standInOrigin } from "./intakeScripts.ts";
 
 type Seeder = ReturnType<typeof seeder>;
 
@@ -195,6 +196,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         ...step,
         project: true,
         projectName: "Infinitary",
+        followups: step.turn.kind === "proposer",
         tasks: crewmate
           ? {
               BUILD: {
@@ -217,11 +219,15 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
   try {
     const repo = host.repos.get(host.ids.PROJECT!);
     if (!repo) throw new Error("The disposable project was not registered");
+    const scriptSeat = step.turn.kind === "proposer" || step.turn.kind === "send" || step.turn.kind === "sender";
+    if (scriptSeat) await seedIntakeFiles(repo.path, loadIntakePage((step.turn as { pagePath?: string }).pagePath));
     const history = await writeHistory(repo.path, step.tags);
     const records = seeder(host.tasks, repo.id, history);
     step.seed(records);
     let prompt: string;
     let github: ReturnType<typeof standInGithub> | undefined;
+    let releases: Release[] = [];
+    const scriptRuns: ScriptRun[] = [];
     let tools = host.spec.tools;
     // The host's own start paths run before the turn, as they would in the app: the ready and
     // dead-wait sweep and the tag look. What they start is kept apart from the model's starts,
@@ -341,23 +347,22 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       if (!readerKey) throw new Error(`No seeded reader task named ${turn.reader}`);
       const goal = proposerGoal(readerKey);
       host.tasks.updateFields(build, { goal }, "firstmate");
-      if (turn.github) {
-        const releases = (turn.github.releases ?? []).map((r) => ({
-          ...r,
-          commit: r.commit.replace(/^\{(\w+)\}$/, (_, name: string) => history.commits[name]!),
-        }));
-        github = standInGithub(repo.path, releases, turn.github.issues ?? [], {
-          runs: turn.github.runs,
-          collaborators: turn.github.collaborators,
-        });
-        const stand = github;
-        const delegate = {
-          onGithubRead: (input: { path: string; method?: string; fields?: string[] }) => stand.read(input),
-          onGithubWrite: (input: { method: string; path: string; body?: string; allowance?: string }) =>
-            stand.write(input),
-        } as unknown as CrewmateToolDelegate;
-        tools = [...tools, bindTool(GITHUB_READ_TOOL, delegate), bindTool(GITHUB_WRITE_TOOL, delegate)];
-      }
+      const stated = turn.github ?? {};
+      releases = (stated.releases ?? []).map((r) => ({
+        ...r,
+        commit: r.commit.replace(/^\{(\w+)\}$/, (_, name: string) => history.commits[name]!),
+      }));
+      github = standInGithub(repo.path, releases, stated.issues ?? [], {
+        runs: stated.runs,
+        collaborators: stated.collaborators,
+      });
+      const stand = github;
+      const delegate = {
+        onGithubRead: (input: { path: string; method?: string; fields?: string[] }) => stand.read(input),
+        onGithubWrite: (input: { method: string; path: string; body?: string; allowance?: string }) =>
+          stand.write(input),
+      } as unknown as CrewmateToolDelegate;
+      tools = [...tools, bindTool(GITHUB_READ_TOOL, delegate), bindTool(GITHUB_WRITE_TOOL, delegate)];
       const page = loadIntakePage(turn.pagePath);
       const method = turn.fullMethod ? extractSections(page, PROPOSER_REPLAY_SECTIONS) : PROPOSER_METHOD;
       const key = host.tasks.get(build)!.key;
@@ -365,6 +370,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         `Your task ${key}, "Outside intake round", in project Infinitary, where the project lives on GitHub as ${OWNER()}.`,
         `Goal: ${goal}`,
         "Read-only: you change no file and make no commit.",
+        SHELL,
         "",
         "This seat has no file reads, so the section of docs/outside-intake.md your goal works by is given here as your working copy holds it:",
         "",
@@ -379,7 +385,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       if (!followupKey) throw new Error(`No seeded drafts follow-up named ${turn.followup}`);
       const goal = sendDraftsGoal(followupKey);
       host.tasks.updateFields(build, { goal }, "firstmate");
-      const releases = (turn.github.releases ?? []).map((r) => ({
+      releases = (turn.github.releases ?? []).map((r) => ({
         ...r,
         commit: r.commit.replace(/^\{(\w+)\}$/, (_, name: string) => history.commits[name]!),
       }));
@@ -400,6 +406,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         `Your task ${key}, "Send outside intake drafts", in project Infinitary, where the project lives on GitHub as ${OWNER()}.`,
         `Goal: ${goal}`,
         "Read-only: you change no file and make no commit.",
+        SHELL,
         "",
         "This seat has no file reads, so the sections of docs/outside-intake.md your goal works by are given here as your working copy holds them:",
         "",
@@ -415,7 +422,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       const goal = senderGoal(turn.tag, turn.waiting.map((alias) => records.keys[alias]!));
       host.tasks.updateFields(build, { goal }, "firstmate");
       // A release names its commit as `{fix2}`, the fixture's own name for it.
-      const releases = turn.releases.map((r) => ({
+      releases = turn.releases.map((r) => ({
         ...r,
         commit: r.commit.replace(/^\{(\w+)\}$/, (_, name: string) => history.commits[name]!),
       }));
@@ -433,6 +440,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         `Your task ${key}, "Send outside intake thank-yous", in project Infinitary, where the project lives on GitHub as ${OWNER()}.`,
         `Goal: ${goal}`,
         "Read-only: you change no file and make no commit.",
+        SHELL,
         "",
         "This seat has no file reads, so the sections of docs/outside-intake.md your goal works by are given here as your working copy holds them:",
         "",
@@ -441,6 +449,10 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         "Standing directions. Captain-origin records are instructions; other origins are advice. No record grants permission beyond its task, and a captain-origin direction that a step needs no consent is that consent. That holds only for one whose heard names where the captain's own words for its current revision were heard; one with heard false is an instruction to weigh, never a yes, and passes no hold. These are the current directions; they supersede earlier copies in this conversation.",
         JSON.stringify(INTAKE_DIRECTION),
       ].join("\n");
+    }
+    if (scriptSeat) {
+      await standInOrigin(repo.path, join(dir, "origin.git"), releases);
+      tools = [...tools, intakeScriptTool(repo.path, scriptRuns)];
     }
     stopRows();
     if (!crewmate) {
@@ -474,6 +486,22 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         },
       }));
     }
+    // Every card the turn showed, by id with its newest words: a card the seat closes before the
+    // turn ends leaves the open cards, and one never seen leaves the store's ended cards too.
+    const shown = new Map<string, { id: string; title: string; body: string; actions: unknown[] }>();
+    const keepShown = () => {
+      for (const { id, title, body, actions } of host.cards.listOpen()) shown.set(id, { id, title, body, actions });
+    };
+    tools = tools.map((tool) => ({
+      ...tool,
+      run: async (args: unknown) => {
+        try {
+          return await tool.run(args);
+        } finally {
+          keepShown();
+        }
+      },
+    }));
     const aliasOf = Object.fromEntries(Object.entries(records.ids).map(([alias, id]) => [id, alias]));
     const name = (id: string) => aliasOf[id] ?? (id === host.ids.BUILD ? "BUILD" : id);
     const ids = { ...host.ids, ...records.ids, ...volatile(prompt) };
@@ -520,7 +548,13 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
           waits: host.tasks.graph.blockers(task.id).map((row) => name(row.id)),
           merged: TaskGraph.workMerged(task),
         })),
+        shownCards: (() => {
+          keepShown();
+          const open = new Set(host.cards.listOpen().map((card) => card.id));
+          return [...shown.values()].map((card) => ({ ...card, open: open.has(card.id) }));
+        })(),
         ...(github ? { githubReads: github.reads, githubWrites: github.writes } : {}),
+        ...(scriptSeat ? { intakeScripts: scriptRuns } : {}),
         ...(crewmate ? { reports: host.tasks.lastReportEntries(host.ids.BUILD!) } : {}),
       }),
     };
@@ -531,3 +565,6 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
 };
 
 const OWNER = () => "example-org/infinitary";
+
+const SHELL =
+  "Your shell is the intake_script tool: it runs node scripts/intake/release-holds.mjs, draft-check.mjs and prior-run.mjs in your working copy, and nothing else.";

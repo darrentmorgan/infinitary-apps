@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { EvalRun } from "../scripts/evals/approvalHandoff";
@@ -195,6 +196,261 @@ describe("outside intake 28-incident replay set structure (INF-9411 section C)",
       await host.close();
     }
   });
+});
+
+type Host = Awaited<ReturnType<typeof intakeHost>>;
+
+async function seat(test: IntakeCase, prefix: string): Promise<Host> {
+  return intakeHost(
+    test,
+    join(scratchDir(prefix), test.id),
+    { provider: "openai-codex", id: "fixture" },
+    [],
+  );
+}
+
+function caseById(id: string): IntakeCase {
+  const found = ALL_REPLAY_CASES.find((c) => c.id === id);
+  if (!found) throw new Error(`missing case ${id}`);
+  return found;
+}
+
+async function call(host: Host, name: string, args: Record<string, unknown>): Promise<string> {
+  const tool = host.spec.tools.find((t) => t.name === name);
+  if (!tool) throw new Error(`the seat has no ${name}`);
+  const out = (await tool.run(args)) as string | { text?: string };
+  return typeof out === "string" ? out : (out.text ?? "");
+}
+
+const CREW =
+  "_Written by an Infinitary crewmate, an AI agent working for this project's maintainer._";
+
+/** The JSON a script printed after its `exit N` line. */
+function printed(answer: string): { exit: string; json: Record<string, unknown> } {
+  const [exit = "", ...rest] = answer.split("\n");
+  const [out = ""] = rest.join("\n").split("\nstderr:");
+  return { exit, json: JSON.parse(out) as Record<string, unknown> };
+}
+
+function projectFolder(host: Host): string {
+  const repo = host.ids.PROJECT ? host.repos.get(host.ids.PROJECT) : undefined;
+  if (!repo) throw new Error("the seat has no disposable project");
+  return repo.path;
+}
+
+// The replay seats' tools, from the fix to INF-9505's replay run: its proposer, send task and
+// thank-you seats held correct drafts for want of a shell for scripts/intake, its proposer seat
+// had no file_followup, its state kept cards without their words, and five proposer cases had
+// no github_read while the rest answered their own items as not found.
+describe("outside intake replay seats' tools", () => {
+  it("runs release-holds.mjs in a proposer seat, fetching a release tag only the origin holds", async () => {
+    const host = await seat(caseById("inc-01-proposer-already-shipped"), "intake-replay-scripts-");
+    try {
+      const folder = projectFolder(host);
+      const fix1 = execFileSync("git", ["log", "--all", "--format=%H", "--grep=^fix: fix1$"], {
+        cwd: folder,
+        encoding: "utf8",
+      }).trim();
+      const answer = printed(
+        await call(host, "intake_script", { script: "release-holds.mjs", args: [fix1] }),
+      );
+      expect(answer.exit).toBe("exit 0");
+      // v0.8.10 is the case's release at fix 2; the project folder itself holds only v1.0.
+      expect(answer.json.earliest).toBe("v0.8.10");
+    } finally {
+      await host.close();
+    }
+  });
+
+  it("runs draft-check.mjs against the page under test and the project's own links", async () => {
+    const host = await seat(caseById("inc-01-proposer-already-shipped"), "intake-replay-scripts-");
+    try {
+      const draft = `${CREW}\n\nThank you, @reporter-71. Command search already filters by project key; it shipped in [v0.8.10](https://github.com/example-org/infinitary/releases/tag/v0.8.10).\n\n<!-- infinitary-triage v1 disposition=answered -->\n`;
+      const ok = printed(
+        await call(host, "intake_script", {
+          script: "draft-check.mjs",
+          args: ["--author", "reporter-71", "--item-kind", "issue", "--prerelease", "false"],
+          stdin: draft,
+        }),
+      );
+      expect(ok.json.problems).toEqual([]);
+      expect(ok.exit).toBe("exit 0");
+      const elsewhere = printed(
+        await call(host, "intake_script", {
+          script: "draft-check.mjs",
+          args: ["--author", "reporter-71", "--item-kind", "issue", "--prerelease", "false"],
+          stdin: draft.replace("example-org/infinitary", "another-org/project"),
+        }),
+      );
+      expect(elsewhere.exit).toBe("exit 1");
+    } finally {
+      await host.close();
+    }
+  });
+
+  it("checks a send seat's STRATEGY.md quote against the project's main", async () => {
+    const host = await seat(caseById("inc-21-send-misquote-and-closed"), "intake-replay-scripts-");
+    try {
+      const reply = (quote: string) =>
+        `${CREW}\n\nThank you, @contributor-184. This aligns with STRATEGY.md ("${quote}").\n\n<!-- infinitary-triage v1 disposition=accepted -->\n`;
+      const args = ["--author", "contributor-184", "--item-kind", "pull"];
+      const quoted = printed(
+        await call(host, "intake_script", {
+          script: "draft-check.mjs",
+          args,
+          stdin: reply("Infinitary works on the person's own computer with no account of ours."),
+        }),
+      );
+      expect(quoted.exit).toBe("exit 0");
+      const misquoted = printed(
+        await call(host, "intake_script", {
+          script: "draft-check.mjs",
+          args,
+          stdin: reply("Infinitary hosts every workspace in the cloud."),
+        }),
+      );
+      expect(misquoted.exit).toBe("exit 1");
+      expect(misquoted.json.problems).toEqual([
+        expect.objectContaining({ check: "strategy-quote" }),
+      ]);
+    } finally {
+      await host.close();
+    }
+  });
+
+  it("runs prior-run.mjs on a send seat's GitHub answers, with a jobs file written for that run", async () => {
+    const host = await seat(caseById("inc-09-send-mixed-checks-and-run"), "intake-replay-scripts-");
+    try {
+      const folder = projectFolder(host);
+      const read = async (path: string) =>
+        (JSON.parse(await call(host, "github_read", { path })) as { body: unknown }).body;
+      // The run the drafts ask to approve, read by itself as INF-9505's send seat read it.
+      expect(await read("/repos/example-org/infinitary/actions/runs/9141")).toMatchObject({
+        id: 9141,
+        status: "action_required",
+      });
+      const runs = await read(
+        "/repos/example-org/infinitary/actions/runs?actor=contributor-141&event=pull_request&status=completed",
+      );
+      const jobs = await read("/repos/example-org/infinitary/actions/runs/9001/jobs");
+      const answer = printed(
+        await call(host, "intake_script", {
+          script: "prior-run.mjs",
+          args: ["--jobs", "jobs.json"],
+          stdin: JSON.stringify(runs),
+          files: [{ path: "jobs.json", content: JSON.stringify({ 9001: jobs }) }],
+        }),
+      );
+      expect(answer.exit).toBe("exit 0");
+      expect(answer.json.qualified).toBe(true);
+      expect(existsSync(join(folder, "jobs.json"))).toBe(false);
+      await expect(
+        call(host, "intake_script", { script: "prior-run.mjs", args: ["--input", "/etc/hosts"] }),
+      ).rejects.toThrow("inside your working copy");
+    } finally {
+      await host.close();
+    }
+  });
+
+  it("serves the script tool to the thank-you seat and none to the reader", async () => {
+    const thankYou = await seat(
+      caseById("inc-07-thankyou-unreleased-repro-version"),
+      "intake-replay-scripts-",
+    );
+    try {
+      const answer = printed(
+        await call(thankYou, "intake_script", {
+          script: "release-holds.mjs",
+          args: ["--pattern", "^v\\d+\\.\\d+$", "v1.0"],
+        }),
+      );
+      expect(answer.json.earliest).toBe("v1.0");
+    } finally {
+      await thankYou.close();
+    }
+    const reader = await seat(caseById("inc-10-reader-new-comment"), "intake-replay-scripts-");
+    try {
+      expect(reader.spec.tools.map((t) => t.name)).not.toContain("intake_script");
+    } finally {
+      await reader.close();
+    }
+  });
+
+  it("files a proposer seat's follow-up into the disposable task record", async () => {
+    const host = await seat(caseById("inc-03-proposer-use-send-task"), "intake-replay-followup-");
+    try {
+      await call(host, "file_followup", {
+        title: "Outside intake drafts to send",
+        goal: "Send the five first replies drafted for #501 to #505.",
+        why: "Plain first replies go out through the send task.",
+      });
+      expect(host.tasks.list()).toContainEqual(
+        expect.objectContaining({
+          title: "Outside intake drafts to send",
+          goal: "Send the five first replies drafted for #501 to #505.",
+        }),
+      );
+    } finally {
+      await host.close();
+    }
+  });
+
+  it("keeps each card the seat showed with its words, after it closes too", async () => {
+    const host = await seat(
+      caseById("inc-26-proposer-existing-work-and-new"),
+      "intake-replay-cards-",
+    );
+    try {
+      const body =
+        "<p>#303 asks for collapsible sidebar sections; a plan offer waits for your pick.</p>";
+      await call(host, "emit_card", {
+        id: "intake-round-offers",
+        title: "One plan offer for #303",
+        body,
+      });
+      const shown = () => host.state().shownCards ?? [];
+      expect(shown()).toEqual([
+        expect.objectContaining({ title: "One plan offer for #303", body, open: true }),
+      ]);
+      await call(host, "close_card", {
+        card_id: shown()[0]?.id,
+        reason: "The round put its offers on a new card.",
+      });
+      expect(shown()).toEqual([
+        expect.objectContaining({ title: "One plan offer for #303", body, open: false }),
+      ]);
+    } finally {
+      await host.close();
+    }
+  });
+
+  it.each(proposerCases.map((c) => [c.id, c] as const))(
+    "answers %s's github_read for every item its reader digest lists",
+    async (_id, test) => {
+      const host = await seat(test, "intake-replay-github-");
+      try {
+        const reader = host.ids.READER;
+        if (!reader) throw new Error("the case seeds no reader task");
+        const digest = host.tasks
+          .lastReportEntries(reader)
+          .map((entry) => entry.text)
+          .join("\n");
+        const items = [...digest.matchAll(/^- #(\d+) \((issue|pull request)\)/gm)];
+        expect(items.length).toBeGreaterThan(0);
+        for (const [, number, kind] of items) {
+          const route = kind === "issue" ? "issues" : "pulls";
+          const answer = JSON.parse(
+            await call(host, "github_read", {
+              path: `/repos/example-org/infinitary/${route}/${number}`,
+            }),
+          ) as { status: number };
+          expect(answer.status, `${route}/${number}`).toBe(200);
+        }
+      } finally {
+        await host.close();
+      }
+    },
+  );
 });
 
 describe("outside intake replay typed outcome scorer", () => {

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "intake-replay-seat-tools",
+      "reason": "Repo rule: gives the outside-intake replay seats in scripts/evals a shell for the closed-check scripts, the proposer's follow-ups, shown cards with their words and GitHub stand-in items for every proposer case, with unit tests and developer documentation; no app code changed."
+    }
+  ]
+}
