@@ -5,9 +5,13 @@ import {
   type BatchRecord,
   type BatchRepairView,
   batchRepairOf,
+  normalizeBatchRecord,
+  repairFixesOf,
+  repairTrialOf,
 } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import {
+  declarationsOf,
   finishedWithin,
   nextBatchAt,
   practiceStands,
@@ -70,15 +74,18 @@ function holdsAny(record: BatchRecord | undefined, sources: BatchesViewSources):
 
 function repoView(
   repo: RepoView,
-  record: BatchRecord,
+  rawRecord: BatchRecord,
   sources: BatchesViewSources,
 ): BatchesRepoView {
+  const record = normalizeBatchRecord(rawRecord);
   const keyOf = (taskId: string) => sources.task(taskId)?.key ?? null;
   const taskOf = (taskId: string, title?: string) => {
     const task = sources.task(taskId);
     return { taskId, key: task?.key ?? null, title: title ?? task?.title ?? "" };
   };
   const open = record.open;
+  const trial = repairTrialOf(record);
+  const fixIds = repairFixesOf(record);
   const gap = repo.batchGap ?? null;
   const reading = open ? sources.reading(repo.id) : undefined;
   const practice = sources.practice?.(repo.id);
@@ -132,7 +139,7 @@ function repoView(
         ...taskOf(change.taskId, change.title),
         at: change.at,
         afterKey: change.after ? keyOf(change.after) : null,
-        fix: change.fix === true,
+        fix: declarationsOf(record, change).length > 0,
         ...(state ? { practice: state } : {}),
         ...(aheadKey ? { practiceAheadKey: aheadKey } : {}),
       };
@@ -154,15 +161,13 @@ function repoView(
             : null,
           queued: open.queued === open.head,
           stale: open.stale === true,
-          fixKeys: (record.fixes ?? []).flatMap((taskId) => keyOf(taskId) ?? []),
+          fixKeys: fixIds.flatMap((taskId) => keyOf(taskId) ?? []),
           checks: reading ?? null,
-          repair: repairView(batchRepairOf(open, record.fixes), taskOf),
-          awaitsFix: Boolean(open.awaits),
-          passed: open.passed?.head === open.head,
+          repair: repairView(batchRepairOf(open, fixIds), taskOf),
+          awaitsFix: Boolean(record.repairSet?.awaits),
+          passed: record.repairSet?.passed?.head === open.head,
           checkingFix:
-            open.trial && !open.trial.failed
-              ? taskOf(open.trial.task, open.trial.members.at(-1)?.title)
-              : null,
+            trial && !trial.failed ? taskOf(trial.task, trial.members.at(-1)?.title) : null,
         }
       : null,
     leftOut: [

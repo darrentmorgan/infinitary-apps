@@ -1,9 +1,11 @@
 import {
   type BatchAnswer,
+  type BatchRepairSet,
   batchHoldState,
   batchRepairOf,
   crewHolds,
   type OpenBatch,
+  repairRefusalsOf,
 } from "@shared/batches";
 import { changeNumberLabel, forgePlace } from "@shared/forge";
 import { formatTime } from "@shared/i18n/format";
@@ -32,24 +34,28 @@ export function BatchHoldPanel({
   repo,
   batch,
   fixes,
+  repairSet,
 }: {
   repo: Pick<RepoView, "id" | "host">;
   batch: OpenBatch & { hold: NonNullable<OpenBatch["hold"]> };
-  /** The project's declared fixes (`BatchRecord.fixes`), which mark a repair fixing it. */
+  /** The project's declared fixes (`repairSet.fixes`), which mark a repair fixing it. */
   fixes: readonly string[] | undefined;
+  /** The held batch's repair set (`BatchRecord.repairSet`), holding awaits, passed, trial and refusals. */
+  repairSet?: BatchRepairSet | undefined;
 }) {
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [chosen, setChosen] = useState<string[]>([]);
   const { busy, error, setError, done, send } = useBatchAnswer(repo.id);
   const board = useBoardTasks();
   const hold = batch.hold;
-  const repair = batchRepairOf(batch, fixes);
+  const declaredFixes = repairSet ? repairSet.fixes.map((fix) => fix.taskId) : fixes;
+  const repair = batchRepairOf(batch, declaredFixes);
   const row = repair ? board.find((task) => task.id === repair.taskId) : undefined;
   const state = batchHoldState({
     reason: hold.reason,
     repair: repair ?? null,
-    awaitsFix: Boolean(batch.awaits),
-    passed: batch.passed?.head === batch.head,
+    awaitsFix: Boolean(repairSet?.awaits ?? batch.awaits),
+    passed: (repairSet?.passed?.head ?? batch.passed?.head) === batch.head,
     task: row
       ? {
           status: row.status,
@@ -59,11 +65,24 @@ export function BatchHoldPanel({
       : null,
   });
   const key = row?.key ?? null;
-  const trial = batch.trial && !batch.trial.failed ? batch.trial : undefined;
+  const activeTrial = repairSet?.fixes.find((fix) => fix.trial)?.trial ?? batch.trial;
+  const trial = activeTrial && !activeTrial.failed ? activeTrial : undefined;
   const fixRow = trial ? board.find((task) => task.id === trial.task) : undefined;
   const checkingFix = trial
     ? BATCH_HOLD_WORDS.checkingFix(fixRow?.key ?? trial.members.at(-1)?.title ?? "")
     : null;
+  const refusals = repairRefusalsOf(repairSet).map((entry) => {
+    const taskRow = board.find((task) => task.id === entry.taskId);
+    const member = batch.members.find((item) => item.taskId === entry.taskId);
+    const name = taskRow?.key ?? member?.title ?? entry.taskId;
+    return {
+      taskId: entry.taskId,
+      text:
+        entry.kind === "fix"
+          ? BATCH_HOLD_WORDS.fixRefused(name, entry.reason)
+          : BATCH_HOLD_WORDS.memberRefused(name, entry.reason),
+    };
+  });
   const who = BATCH_HOLD_WORDS.who(state, key);
   const report =
     row?.outcomeSummary && crewHolds(state) && state !== "passed" ? row.outcomeSummary : null;
@@ -203,6 +222,15 @@ export function BatchHoldPanel({
           </span>
         )}
         {checkingFix && <span data-batch-hold-trial>{checkingFix}</span>}
+        {refusals.map((refusal) => (
+          <span
+            key={refusal.taskId}
+            data-batch-hold-refusal={refusal.taskId}
+            style={{ fontSize: "var(--text-sm)", color: "var(--danger)" }}
+          >
+            {refusal.text}
+          </span>
+        ))}
         {report && <span data-batch-hold-report>{BATCH_HOLD_WORDS.latestReport(report)}</span>}
         <span data-batch-hold-summary>{summary}</span>
       </div>

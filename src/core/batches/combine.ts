@@ -100,6 +100,8 @@ export type CombineInput = {
    * that version, so it can change lines a member added or changed.
    */
   held?: readonly string[];
+  /** Tasks carrying a declared fix from `repairSet`, so `combine` resolves their held base without `change.fix`. */
+  fixTasks?: ReadonlySet<string>;
   /**
    * The approved version of a task's change that merged, with a batch or
    * otherwise; absent while it has not. A change rebuilt on an open batch's
@@ -431,7 +433,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
     // and once verified that version goes with it: a branch that lost it, or a version that
     // can no longer be read, is never carried whole.
     const found =
-      change.fix || change.heldBase
+      change.fix || change.heldBase || input.fixTasks?.has(change.taskId)
         ? await fixBase(input.repoDir, change.head, change.heldBase, input.held)
         : undefined;
     if (found && "lost" in found) {

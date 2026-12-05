@@ -123,7 +123,9 @@ export function home(
             git.combine({
               ...input,
               changes: input.changes.map((change) =>
-                change.fix ? { ...change, heldBase: input.held?.at(-1) as string } : change,
+                change.fix || input.fixTasks?.has(change.taskId)
+                  ? { ...change, heldBase: input.held?.at(-1) as string }
+                  : change,
               ),
             }),
         }

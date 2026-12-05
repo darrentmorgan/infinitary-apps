@@ -1160,6 +1160,7 @@
   "settingsProjectsBatchAnswerYourself": "أجب بنفسك",
   "settingsProjectsBatchChanges": "التغييرات المراد إرجاعها",
   "settingsProjectsBatchCheckingFix": "تعمل فحوصاتها الآن مع التصحيح من {key}، قبل أن توافق على ذلك التصحيح. إذا نجحت، فإن الموافقة عليه تدمج الدفعة كما هي.",
+  "settingsProjectsBatchFixRefused": "تعذّر تضمين إصلاح {key}: {reason}. لم يُدفع شيء وتبقى الدفعة معلّقة.",
   "settingsProjectsBatchGap": "متى تبدأ الدفعة",
   "settingsProjectsBatchGapDescription": "كلما طال الفاصل دخلت تغييرات موافق عليها أكثر في كل دفعة، فتعمل فحوصاتها مرات أقل. إصلاح الدفعة المعلّقة لا ينتظره أبدًا.",
   "settingsProjectsBatchGapHours": {
@@ -1222,6 +1223,7 @@
   "settingsProjectsBatchHeldWhoRepairing": "{key} يصلحها وسيتولى التعليق بنفسه. لا شيء مطلوب منك.",
   "settingsProjectsBatchHeldWhoSentBack": "{key} أرجع تغييرات ويصلح الباقي، والدفعة تنتظر تصحيحه. لا شيء مطلوب منك.",
   "settingsProjectsBatchLatestReport": "آخر تقرير منه: {report}",
+  "settingsProjectsBatchMemberRefused": "تعذّر تضمين {key}: {reason}. لم يُدفع شيء وتبقى الدفعة معلّقة.",
   "settingsProjectsBatchNeedsChange": "اختر أولًا التغييرات المراد إرجاعها.",
   "settingsProjectsBatchNeedsReason": "اذكر أولًا سبب إرجاع كل تغيير اخترته.",
   "settingsProjectsBatchNoHost": "طلبات السحب المجمّعة غير متاحة هنا: لا يستطيع Infinitary فتح طلب سحب مجمّع ودمجه حيث يُستضاف هذا المشروع.",

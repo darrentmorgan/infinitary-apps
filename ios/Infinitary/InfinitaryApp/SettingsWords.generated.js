@@ -16341,6 +16341,56 @@ ${events}` : prompt;
      */
     notRun: array(string()).optional()
   });
+  const batchTrialSchema = object({
+    /** The fix's task, whose story was confirmed. */
+    task: string(),
+    /** The fix's confirmed version on its own branch. */
+    version: string(),
+    head: string(),
+    base: string(),
+    /** The held members, then the fix, each with its commit at `head`. */
+    members: array(batchMemberSchema),
+    at: number(),
+    /** The checks that failed at `head` as last read; gone once they read otherwise. */
+    failed: array(string()).optional(),
+    /**
+     * The commit of generated files the project's checks added on the run, written again
+     * on it and pushed: `head` then names it (docs/forge.md, "A generated commit").
+     */
+    generated: string().optional()
+  });
+  const batchRepairRefusalSchema = object({
+    head: string(),
+    reason: string(),
+    at: number()
+  });
+  const batchRepairFixSchema = object({
+    taskId: string(),
+    /** The exact commit its task had committed as it declared it. */
+    boundCommit: string().optional(),
+    /** The held version it builds on, once verified by an approval or combine. */
+    base: string().optional(),
+    /** The approved version of the fix, when approved in line or promoted. */
+    approved: string().optional(),
+    /** The batch's early run with this fix before approval. */
+    trial: batchTrialSchema.optional(),
+    /** Why this fix could not be carried by a combine or early run; clears on a new version. */
+    refusal: batchRepairRefusalSchema.optional()
+  });
+  const batchRepairMemberSchema = object({
+    taskId: string(),
+    head: string(),
+    /** Why this member could not be carried (for example, its approval ended while held). */
+    refusal: batchRepairRefusalSchema.optional()
+  });
+  const batchRepairSetSchema = object({
+    held: array(string()),
+    members: array(batchRepairMemberSchema),
+    sentBack: array(string()),
+    fixes: array(batchRepairFixSchema),
+    awaits: string().optional(),
+    passed: object({ head: string(), checks: array(string()) }).optional()
+  });
   const openBatchSchema = object({
     /** Approved repository address when this batch branch was first pushed. */
     origin: string().nullable().optional(),
@@ -16406,34 +16456,8 @@ ${events}` : prompt;
      * then `head`. Taken once per combine; the next combine starts without it.
      */
     generated: string().optional(),
-    /**
-     * The batch's own checks run early on a held batch's declared fix
-     * (docs/forge.md, "A held batch"): once the fix's story is confirmed on
-     * its own branch at `version`, built on the newest held version, the held
-     * members plus the fix's own difference are combined at `head` and pushed
-     * to the batch's branch and pull request, while `head` and `members` above
-     * stay the held version. The fix is no member until approved; approved at
-     * `version` with the checks at `head` passed, the batch merges `head` as it
-     * is. `failed` names the checks that failed there.
-     */
-    trial: object({
-      /** The fix's task, whose story was confirmed. */
-      task: string(),
-      /** The fix's confirmed version on its own branch. */
-      version: string(),
-      head: string(),
-      base: string(),
-      /** The held members, then the fix, each with its commit at `head`. */
-      members: array(batchMemberSchema),
-      at: number(),
-      /** The checks that failed at `head` as last read; gone once they read otherwise. */
-      failed: array(string()).optional(),
-      /**
-       * The commit of generated files the project's checks added on the run, written again
-       * on it and pushed: `head` then names it (docs/forge.md, "A generated commit").
-       */
-      generated: string().optional()
-    }).optional()
+    /** Legacy read-only field mapped into `BatchRecord.repairSet.fixes[].trial` on read. */
+    trial: batchTrialSchema.optional()
   });
   const batchReceiptSchema = object({
     taskId: string(),
@@ -16573,31 +16597,21 @@ ${events}` : prompt;
     leftOut: array(batchLeftOutSchema),
     /** The merges the project allows, as last read where it lives. */
     ways: mergeWaysSchema.optional(),
-    /** Tasks whose change a repair declared the held batch's fix. */
+    /**
+     * The held batch's one repair set (`BatchRepairSet`): replaces `fixes`, `held`, `fixBases`,
+     * `fixHeads`, `open.awaits`, `open.trial`, `open.passed` and `line[].fix`, and outlives the
+     * batch while a declared fix is outstanding.
+     */
+    repairSet: batchRepairSetSchema.optional(),
+    /** Legacy read-only field mapped into `repairSet` on read. */
     fixes: array(string()).optional(),
     /** Every send-back of an open task's change, oldest first (`BatchSendBack`). */
     sentBack: array(batchSendBackSchema).optional(),
-    /**
-     * Every version of the project's batch that held, newest first, kept
-     * while a declared fix is outstanding and otherwise until a batch merges
-     * or ends, through each combine and a batch closed and put back in line:
-     * a declared fix built on one of them
-     * combines as its own difference from that version, so it can change what
-     * members wrote, and never carries a change sent back.
-     */
+    /** Legacy read-only field mapped into `repairSet` on read. */
     held: array(string()).optional(),
-    /**
-     * The held version each declared fix was verified to build on, by task,
-     * kept with its repair, not with the change in line or in the batch, until
-     * a batch merges with the fix or its task closes: every later version of
-     * the fix is carried from it, or left out when it no longer builds on it.
-     */
+    /** Legacy read-only field mapped into `repairSet` on read. */
     fixBases: record(string(), string()).optional(),
-    /**
-     * The exact commit each declared fix's task had committed as it declared
-     * it, by task, kept as long as the declaration: another task's change
-     * approved at that commit, and no other, carries the same declaration.
-     */
+    /** Legacy read-only field mapped into `repairSet` on read. */
     fixHeads: record(string(), string()).optional(),
     /**
      * When the project's last batch formed from the line (epoch ms): a

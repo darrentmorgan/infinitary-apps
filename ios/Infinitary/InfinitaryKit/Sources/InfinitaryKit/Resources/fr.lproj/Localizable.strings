@@ -4476,6 +4476,7 @@
 "settingsProjectsBatchAnswerYourself" = "Répondre vous-même";
 "settingsProjectsBatchChanges" = "Modifications à renvoyer";
 "settingsProjectsBatchCheckingFix" = "Ses vérifications tournent maintenant avec le correctif de %1$@, avant que vous l’approuviez. Si elles réussissent, l’approuver fusionne le lot tel quel.";
+"settingsProjectsBatchFixRefused" = "Le correctif de %1$@ n’a pas pu être repris : %2$@. Rien n’a été poussé et le lot reste en attente.";
 "settingsProjectsBatchGap" = "Quand un lot démarre";
 "settingsProjectsBatchGapDescription" = "Un intervalle plus long met plus de modifications approuvées dans chaque lot, donc ses vérifications s’exécutent moins souvent. La réparation d’un lot retenu n’attend jamais.";
 "settingsProjectsBatchGapNow" = "Dès qu’une modification est approuvée";
@@ -4502,6 +4503,7 @@
 "settingsProjectsBatchHeldWhoRepairing" = "%1$@ le répare et lèvera la retenue lui-même. Rien n’est attendu de vous.";
 "settingsProjectsBatchHeldWhoSentBack" = "%1$@ a renvoyé des modifications et corrige le reste, et le lot attend son correctif. Rien n’est attendu de vous.";
 "settingsProjectsBatchLatestReport" = "Son dernier rapport : %1$@";
+"settingsProjectsBatchMemberRefused" = "%1$@ n’a pas pu être repris : %2$@. Rien n’a été poussé et le lot reste en attente.";
 "settingsProjectsBatchNeedsChange" = "Choisissez d’abord les modifications à renvoyer.";
 "settingsProjectsBatchNeedsReason" = "Indiquez d’abord pourquoi chaque modification choisie est renvoyée.";
 "settingsProjectsBatchNoHost" = "Les demandes de tirage groupées ne sont pas proposées ici : Infinitary ne peut pas ouvrir ni fusionner une demande de tirage groupée chez l’hébergeur de ce projet.";

@@ -331,6 +331,23 @@ export type DeliveryFacts =
     }
   | {
       /**
+       * A held batch's declared fix or member could not be carried by a combine
+       * or early run (INF-5323): nothing was pushed, the batch stays held, and
+       * the change's crewmate and the batch's repair hear it once.
+       */
+      kind: "batch-repair-refused";
+      role: "fix" | "member";
+      head: string;
+      held: string;
+      reason: string;
+      change?: string;
+      url?: string;
+      trial?: true;
+      /** Named by key when sent to the batch's repair for another task's fix or member. */
+      other?: string;
+    }
+  | {
+      /**
        * The task's change clashes with the project's open batch, left out of
        * it or waiting in line, and its own crewmate rebuilds it on that
        * batch's version now rather than after the batch merges (docs/forge.md,
@@ -529,6 +546,38 @@ function renderBatchTrialFailed(facts: Extract<WakeFacts, { kind: "batch-trial-f
     : `Read those checks on that pull request at ${facts.trial}, repair the fix on your branch, still built on ${facts.held}, push and confirm its story with open_change again: the batch runs its checks with the new version.`;
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
   return `${whose} at ${facts.head} ran in its held batch${batch} before approval, and the batch's checks at ${facts.trial}, its held version ${facts.held} plus the fix, failed${failed}. The batch stays held at ${facts.held}, and nothing merged. ${next} An approval of ${facts.head} leaves the batch held.`;
+}
+
+/**
+ * A held batch's declared fix or member could not be carried by a combine or early run
+ * (INF-5323): nothing was pushed and the batch stays held until answered.
+ */
+function renderBatchRepairRefused(
+  facts: Extract<WakeFacts, { kind: "batch-repair-refused" }>,
+): string {
+  const batch = facts.change ? ` ${facts.change}${facts.url ? ` (${facts.url})` : ""}` : "";
+  // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+  const what = facts.trial ? "the early run with " : "";
+  // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+  const subject =
+    facts.role === "fix"
+      ? facts.other
+        ? `${facts.other}'s declared fix`
+        : "Your declared fix"
+      : facts.other
+        ? `Held batch member ${facts.other}`
+        : "Your change in the held batch";
+  // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+  const answers =
+    facts.role === "fix"
+      ? facts.other
+        ? `${facts.other}'s crewmate can rebuild the fix on ${facts.held} and confirm or approve a new version, or you can withdraw the declaration with check_change batch.fix false or answer the hold another way.`
+        : `Rebuild your fix on ${facts.held}, push and confirm or approve a new version, or withdraw the declaration with check_change batch.fix false.`
+      : facts.other
+        ? `${facts.other}'s crewmate can put up a new merge card to restore its approval, or you can send ${facts.other} back from the held batch with check_change batch.sendBack.`
+        : `Put up a new merge card with show_merge_card to restore your approval, or let the batch's repair send your change back from the held batch.`;
+  // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+  return `${subject} at ${facts.head} could not be carried in ${what}the held batch${batch}: ${facts.reason}. Nothing was pushed and the batch stays held at ${facts.held}. ${answers}`;
 }
 
 /**
@@ -1165,6 +1214,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
   "batch-sent-back": (facts) => renderBatchSentBack(facts),
   "batch-rebuild": (facts) => renderBatchRebuild(facts),
   "batch-trial-failed": (facts) => renderBatchTrialFailed(facts),
+  "batch-repair-refused": (facts) => renderBatchRepairRefused(facts),
   "approval-left-line": (facts) => renderApprovalLeftLine(facts),
   "batch-clash-merged": (facts) => renderBatchClashMerged(facts),
   "merge-card-behind": (facts) => renderMergeCardBehind(facts),

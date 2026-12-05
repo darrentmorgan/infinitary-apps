@@ -4476,6 +4476,7 @@
 "settingsProjectsBatchAnswerYourself" = "Responder tú mismo";
 "settingsProjectsBatchChanges" = "Cambios para devolver";
 "settingsProjectsBatchCheckingFix" = "Sus comprobaciones se están ejecutando ahora con la corrección de %1$@, antes de que la apruebes. Si se superan, al aprobarla el lote se fusiona tal como está.";
+"settingsProjectsBatchFixRefused" = "No se pudo incluir la corrección de %1$@: %2$@. No se envió nada y el lote sigue retenido.";
 "settingsProjectsBatchGap" = "Cuándo empieza un lote";
 "settingsProjectsBatchGapDescription" = "Un intervalo más largo pone más cambios aprobados en cada lote, así que sus comprobaciones se ejecutan menos a menudo. La reparación de un lote retenido nunca espera.";
 "settingsProjectsBatchGapNow" = "En cuanto se aprueba un cambio";
@@ -4502,6 +4503,7 @@
 "settingsProjectsBatchHeldWhoRepairing" = "%1$@ lo está reparando y resolverá la retención por sí mismo. No se necesita nada de ti.";
 "settingsProjectsBatchHeldWhoSentBack" = "%1$@ devolvió cambios y está corrigiendo el resto, y el lote espera su corrección. No se necesita nada de ti.";
 "settingsProjectsBatchLatestReport" = "Su último informe: %1$@";
+"settingsProjectsBatchMemberRefused" = "No se pudo incluir %1$@: %2$@. No se envió nada y el lote sigue retenido.";
 "settingsProjectsBatchNeedsChange" = "Primero elige los cambios que quieres devolver.";
 "settingsProjectsBatchNeedsReason" = "Primero di por qué se devuelve cada cambio elegido.";
 "settingsProjectsBatchNoHost" = "Aquí no se ofrecen solicitudes de incorporación de cambios por lotes: Infinitary no puede abrir ni fusionar una solicitud de incorporación de cambios por lotes en el sitio que aloja este proyecto.";

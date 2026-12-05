@@ -1,4 +1,9 @@
-import type { BatchChange, BatchControl, BatchRecord } from "@shared/batches";
+import {
+  type BatchChange,
+  type BatchControl,
+  type BatchRecord,
+  repairFixesOf,
+} from "@shared/batches";
 import { describe, expect, it } from "vitest";
 import { failed, passed, REPO, running, setup } from "../../../tests/helpers/batchesHarness";
 
@@ -222,5 +227,235 @@ describe("batch controls, across seeded sequences", () => {
     for (let n = 0; n < CASES; n++) stops += (await runCase(SEED + n)).stops;
     // The sequences reach a successful Stop, so rule 3 is checked on real stops, not vacuously.
     expect(stops).toBeGreaterThan(0);
+  });
+});
+
+// Intent: INF-9435 approved plan part 2 (held-repair-set), formal verification rule:
+// Every version pushed for a held batch carries exactly its repair set's approved members
+// less those sent back plus its approved fixes, and only an answer changes the set.
+const HELD_SEED = 0x9435;
+const HELD_CASES = 25;
+const HELD_STEPS = 30;
+
+const FIX_CHANGES: BatchChange[] = [
+  ["fix-a", "fix(parser): repair held batch collision A"],
+  ["fix-b", "fix(export): repair held batch collision B"],
+].map(([name, title], index) => ({
+  taskId: `t-${name}`,
+  branch: `fm/task-${name}`,
+  head: `${(index + 0xa).toString(16)}`.repeat(40),
+  title: title as string,
+  body: `- ${title}`,
+  at: (index + 10) * 1_000,
+}));
+
+type HeldStep =
+  | { kind: "approve-waiting"; index: number }
+  | { kind: "declare-fix"; index: number }
+  | { kind: "withdraw-fix"; index: number }
+  | { kind: "approve-fix"; index: number; conflicting: boolean }
+  | { kind: "send-back"; memberIndex: number; withFix: boolean }
+  | { kind: "try-again" }
+  | { kind: "behind" }
+  | { kind: "reword"; memberIndex: number }
+  | { kind: "move-branch" }
+  | { kind: "revoke-member"; memberIndex: number }
+  | { kind: "checks"; state: "failed" | "running" | "passed" }
+  | { kind: "pass" }
+  | { kind: "restart" };
+
+function heldStepOf(next: () => number): HeldStep {
+  const roll = next();
+  if (roll < 0.1) return { kind: "approve-waiting", index: 2 + Math.floor(next() * 3) };
+  if (roll < 0.22) return { kind: "declare-fix", index: Math.floor(next() * 2) };
+  if (roll < 0.28) return { kind: "withdraw-fix", index: Math.floor(next() * 2) };
+  if (roll < 0.4)
+    return { kind: "approve-fix", index: Math.floor(next() * 2), conflicting: next() < 0.25 };
+  if (roll < 0.5)
+    return { kind: "send-back", memberIndex: Math.floor(next() * 2), withFix: next() < 0.5 };
+  if (roll < 0.58) return { kind: "try-again" };
+  if (roll < 0.66) return { kind: "behind" };
+  if (roll < 0.74) return { kind: "reword", memberIndex: Math.floor(next() * 2) };
+  if (roll < 0.8) return { kind: "move-branch" };
+  if (roll < 0.86) return { kind: "revoke-member", memberIndex: Math.floor(next() * 2) };
+  if (roll < 0.92) {
+    const states = ["failed", "running", "passed"] as const;
+    return { kind: "checks", state: states[Math.floor(next() * 3)] as (typeof states)[number] };
+  }
+  if (roll < 0.96) return { kind: "restart" };
+  return { kind: "pass" };
+}
+
+async function runHeldCase(seed: number) {
+  const next = random(seed);
+  const home = setup(undefined, {
+    moreBranchNames: Array.from({ length: HELD_STEPS }, (_, n) => `infinitary-batch/h${seed}-${n}`),
+  });
+  // Start with a 2-change batch held on failed checks.
+  home.approve(CHANGES[0] as BatchChange);
+  home.approve(CHANGES[1] as BatchChange);
+  await home.pass();
+  home.host.report([failed("unit-tests")]);
+  await home.pass();
+  const heldBranch = home.open().branch;
+  let heldPushes = 0;
+  let rewordCount = 0;
+
+  for (let n = 0; n < HELD_STEPS; n++) {
+    const before = structuredClone(home.record());
+    if (!before.open || before.open.branch !== heldBranch) break;
+    const pushesBefore = home.heard.pushes.length;
+    const step = heldStepOf(next);
+    const where = `held seed ${seed}, step ${n}: ${JSON.stringify(step)}`;
+    const isAnswer =
+      step.kind === "declare-fix" ||
+      step.kind === "withdraw-fix" ||
+      step.kind === "send-back" ||
+      step.kind === "try-again";
+
+    switch (step.kind) {
+      case "approve-waiting": {
+        const waiting = CHANGES[step.index] as BatchChange;
+        if (!home.approvals.has(waiting.taskId)) home.approve(waiting);
+        await home.pass();
+        break;
+      }
+      case "declare-fix": {
+        const fix = FIX_CHANGES[step.index] as BatchChange;
+        await home.batches.declareFix(REPO, fix.taskId, fix.head);
+        await home.pass();
+        break;
+      }
+      case "withdraw-fix": {
+        const fix = FIX_CHANGES[step.index] as BatchChange;
+        await home.batches.withdrawFix(REPO, fix.taskId);
+        await home.pass();
+        break;
+      }
+      case "approve-fix": {
+        const fix = FIX_CHANGES[step.index] as BatchChange;
+        if (step.conflicting) home.conflicting.add(fix.taskId);
+        else home.conflicting.delete(fix.taskId);
+        home.approve(fix);
+        await home.pass();
+        break;
+      }
+      case "send-back": {
+        const member = before.open.members[step.memberIndex];
+        if (member && before.open.hold) {
+          await home.batches.answer(
+            REPO,
+            {
+              action: "send-back",
+              head: before.open.hold.head,
+              changes: [{ taskId: member.taskId, reason: "broke unit-tests" }],
+            },
+            step.withFix ? FIX_CHANGES[0]?.taskId : undefined,
+          );
+          await home.pass();
+        }
+        break;
+      }
+      case "try-again": {
+        if (before.open.hold) {
+          await home.batches.answer(REPO, { action: "try-again", head: before.open.hold.head });
+          await home.pass();
+        }
+        break;
+      }
+      case "behind": {
+        home.host.ready("behind");
+        await home.pass();
+        break;
+      }
+      case "reword": {
+        const member = before.open.members[step.memberIndex];
+        if (member) {
+          rewordCount += 1;
+          await home.batches.revise(REPO, {
+            taskId: member.taskId,
+            head: member.head,
+            title: `${member.title} (${rewordCount})`,
+            body: member.body,
+          });
+          await home.pass();
+        }
+        break;
+      }
+      case "move-branch": {
+        home.host.branches.set(heldBranch, `${((n % 9) + 1).toString(16)}`.repeat(40));
+        await home.pass();
+        break;
+      }
+      case "revoke-member": {
+        const member = before.open.members[step.memberIndex];
+        if (member) {
+          home.approvals.delete(member.taskId);
+          await home.pass();
+        }
+        break;
+      }
+      case "checks": {
+        home.host.report([
+          step.state === "failed"
+            ? failed("unit-tests")
+            : step.state === "running"
+              ? running("unit-tests")
+              : passed("unit-tests"),
+        ]);
+        await home.pass();
+        break;
+      }
+      case "restart": {
+        await home.restart();
+        break;
+      }
+      case "pass": {
+        await home.pass();
+        break;
+      }
+    }
+
+    const after = home.record();
+    const pushedNow = home.heard.pushes.length > pushesBefore;
+    const sameBatch = after.open?.branch === heldBranch;
+
+    if (pushedNow && sameBatch && after.open) {
+      heldPushes += 1;
+      const carriedIds = after.open.members.map((m) => m.taskId);
+      const declaredFixIds = new Set(repairFixesOf(after));
+      // Every non-fix waiting change (CHANGES[2..4]) must never appear in a held batch's push.
+      for (const waiting of CHANGES.slice(2)) {
+        expect(carriedIds, where).not.toContain(waiting.taskId);
+      }
+      // Every approved, non-refused declared fix that was in line before a non-withdrawal combine
+      // must be carried in the pushed version (never dropped by a `none` join).
+      const beforeFixes = new Set(repairFixesOf(before));
+      for (const entry of before.line) {
+        if (
+          beforeFixes.has(entry.taskId) &&
+          declaredFixIds.has(entry.taskId) &&
+          !home.conflicting.has(entry.taskId) &&
+          home.approvals.get(entry.taskId) === entry.head &&
+          step.kind !== "withdraw-fix"
+        ) {
+          expect(carriedIds, where).toContain(entry.taskId);
+        }
+      }
+    }
+
+    // Only an answer changes the repair set's declared fix list while the same batch stays open.
+    if (!isAnswer && sameBatch && after.open?.hold) {
+      expect(repairFixesOf(after), where).toEqual(repairFixesOf(before));
+    }
+  }
+  return heldPushes;
+}
+
+describe("a held batch's repair set, across seeded sequences", () => {
+  it("carries only approved held members less sent-back plus approved fixes on every push, and only an answer changes the set", async () => {
+    let pushes = 0;
+    for (let n = 0; n < HELD_CASES; n++) pushes += await runHeldCase(HELD_SEED + n);
+    expect(pushes).toBeGreaterThan(0);
   });
 });

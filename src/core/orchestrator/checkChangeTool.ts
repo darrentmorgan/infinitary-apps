@@ -36,7 +36,10 @@ export const BATCH_DECLARATION_WORDS = {
   none: "Batch declaration refused: no batch of approved changes is held in this task's project, so there is nothing to answer.",
   evidence:
     "Batch declaration refused: evidence is empty. Say how you accounted for every failed test against every change in the batch.",
-  one: "Batch declaration refused: give fix true, sendBack, passed, or fix true with one of them.",
+  one: "Batch declaration refused: give fix true, fix false, sendBack, passed, or fix true with one of them.",
+  // i18n-exempt: a tool answer served to the agent, not shown to a person
+  fixWithdrawn:
+    "Recorded: this task's fix declaration was withdrawn from the held batch's repair set.",
   // i18n-exempt: a tool answer served to the agent, not shown to a person
   passedSentBack:
     "Batch declaration refused: passed goes without sendBack, since the held version carries the changes sent back. Send them back, or declare passed alone.",
@@ -408,7 +411,23 @@ export class CheckChangeTool {
     if (!batch.evidence.trim()) return BATCH_DECLARATION_WORDS.evidence;
     const back = batch.sendBack ?? [];
     const passed = batch.passed?.trim();
-    if (batch.fix !== true && back.length === 0 && !passed) return BATCH_DECLARATION_WORDS.one;
+    if (batch.fix !== true && batch.fix !== false && back.length === 0 && !passed)
+      return BATCH_DECLARATION_WORDS.one;
+    if (batch.fix === false && back.length === 0 && !passed) {
+      const refused = await batches.withdrawFix(repoId, record.id);
+      // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+      if (refused) return `Batch declaration refused: ${refused}`;
+      this.options.tasks.note(
+        record.id,
+        // i18n-exempt: internal task timeline note for crewmate tool action
+        `Withdrew this task's fix declaration from the held batch: ${batch.evidence.trim()}`,
+        { news: true },
+      );
+      return BATCH_DECLARATION_WORDS.fixWithdrawn;
+    }
+    if (batch.fix === false) {
+      await batches.withdrawFix(repoId, record.id);
+    }
     // A declared fix is bound to the exact commit its task has committed now, so another task
     // that delivers that commit carries the declaration; one that cannot be read binds none.
     const at = batch.fix === true ? await this.context.ownCommit(record) : undefined;

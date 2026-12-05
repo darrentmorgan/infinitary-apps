@@ -8,6 +8,7 @@ import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { BRANCH, HEAD, home, REPO, STORY, TASK } from "../../../tests/helpers/ownBatchChangeHome";
 import { insertTask } from "../../../tests/helpers/prCiHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { repairFixesOf, repairTrialOf } from "../../shared/batches";
 import type { ChangePresentation } from "../../shared/changePresentation";
 import { BATCH_WORDS } from "../batches/batches";
 import { BATCH_OPEN_WORDS } from "./changePublication";
@@ -59,8 +60,8 @@ describe("a repair's answer to its project's held batch", () => {
     await at.confirmed();
     await at.pass();
 
-    expect(at.open()?.trial).toMatchObject({ task: TASK, version: HEAD });
-    expect(at.forge.batchHead).toBe(at.open()?.trial?.head);
+    expect(repairTrialOf(at.batches.record(REPO))).toMatchObject({ task: TASK, version: HEAD });
+    expect(at.forge.batchHead).toBe(repairTrialOf(at.batches.record(REPO))?.head);
     expect(at.open()).toMatchObject({ head: version, hold: { head: version } });
     expect(at.open()?.members.map((member) => member.taskId)).toEqual([
       "parser01",
@@ -111,7 +112,7 @@ describe("a repair's answer to its project's held batch", () => {
       BATCH_OPEN_WORDS.confirmed(BRANCH),
     );
     await at.pass();
-    const run = at.open()?.trial;
+    const run = repairTrialOf(at.batches.record(REPO));
     expect(run).toMatchObject({ task: TASK, version: head });
     expect(at.forge.batchHead).toBe(run?.head);
 
@@ -127,7 +128,7 @@ describe("a repair's answer to its project's held batch", () => {
       BATCH_OPEN_WORDS.confirmed(BRANCH),
     );
     await at.pass();
-    expect(at.open()?.trial).toEqual(run);
+    expect(repairTrialOf(at.batches.record(REPO))).toEqual(run);
     expect(at.forge.batchHead).toBe(run?.head);
   });
 
@@ -195,7 +196,7 @@ describe("a repair's answer to its project's held batch", () => {
         absentChecks: { headSha: HEAD, evidence: "none run", localGate: "passed" },
       }),
     ).toBe("Batch declaration refused: send batch on its own, not beside absentChecks.");
-    expect(at.batches.record(REPO).fixes).toBeUndefined();
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([]);
     expect(at.open()?.hold).toBeDefined();
   });
 
@@ -218,7 +219,7 @@ describe("a repair's answer to its project's held batch", () => {
     expect(at.batches.standing(REPO, "parser01", PARSER_HEAD)).toMatchObject({
       state: "sent-back",
     });
-    expect(at.batches.record(REPO).fixes).toEqual([TASK]);
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([TASK]);
     await at.pass();
     expect(at.open()?.hold).toBeDefined();
     expect(at.forge.batchHead).toBe(before);
@@ -306,7 +307,9 @@ describe("a repair's answer to its project's held batch", () => {
     expect(
       await at.service.checkTool.checkForCrew(REPAIR, { batch: { fix: true, evidence } }),
     ).toBe(BATCH_DECLARATION_WORDS.fix);
-    expect(at.batches.record(REPO).fixHeads).toEqual({ [REPAIR]: repair.head });
+    expect(
+      at.batches.record(REPO).repairSet?.fixes.find((f) => f.taskId === REPAIR)?.boundCommit,
+    ).toBe(repair.head);
 
     at.other("earlier05", STORY.title, repair.earlier);
     await at.pass();
@@ -324,7 +327,7 @@ describe("a repair's answer to its project's held batch", () => {
     expect(at.line().map((change) => change.taskId)).toEqual(["earlier05"]);
     expect(at.open()?.hold).toBeUndefined();
     expect(at.forge.batchHead).not.toBe(before);
-    expect(at.batches.record(REPO).fixes).toEqual([REPAIR]);
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([REPAIR]);
   });
 
   // Intent: the same issue's reviews: every declaration of a fix binds that commit, and one
@@ -351,16 +354,22 @@ describe("a repair's answer to its project's held batch", () => {
       const repair = repairCopy(at);
       // An earlier declaration bound the commit the repair had committed then.
       await at.service.checkTool.checkForCrew(REPAIR, { batch: { fix: true, evidence } });
-      expect(at.batches.record(REPO).fixHeads).toEqual({ [REPAIR]: repair.head });
+      expect(
+        at.batches.record(REPO).repairSet?.fixes.find((f) => f.taskId === REPAIR)?.boundCommit,
+      ).toBe(repair.head);
       writeFileSync(join(repair.dir, "scale.ts"), "export const scale = 1;\n");
       await at.service.checkTool.checkForCrew(REPAIR, { batch: batch(at.forge.batchHead) });
-      expect(at.batches.record(REPO).fixes).toEqual([REPAIR]);
-      expect(at.batches.record(REPO).fixHeads).toBeUndefined();
+      expect(repairFixesOf(at.batches.record(REPO))).toEqual([REPAIR]);
+      expect(
+        at.batches.record(REPO).repairSet?.fixes.find((f) => f.taskId === REPAIR)?.boundCommit,
+      ).toBeUndefined();
 
       const again = await held();
       const committed = repairCopy(again);
       await again.service.checkTool.checkForCrew(REPAIR, { batch: batch(again.forge.batchHead) });
-      expect(again.batches.record(REPO).fixHeads).toEqual({ [REPAIR]: committed.head });
+      expect(
+        again.batches.record(REPO).repairSet?.fixes.find((f) => f.taskId === REPAIR)?.boundCommit,
+      ).toBe(committed.head);
     },
   );
 
@@ -388,8 +397,10 @@ describe("a repair's answer to its project's held batch", () => {
     expect(
       await at.service.checkTool.checkForCrew(REPAIR, { batch: { fix: true, evidence } }),
     ).toBe(BATCH_DECLARATION_WORDS.fix);
-    expect(at.batches.record(REPO).fixes).toEqual([REPAIR]);
-    expect(at.batches.record(REPO).fixHeads).toBeUndefined();
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([REPAIR]);
+    expect(
+      at.batches.record(REPO).repairSet?.fixes.find((f) => f.taskId === REPAIR)?.boundCommit,
+    ).toBeUndefined();
   });
 
   // Intent: the same finding, where the repair runs on another computer: the commit is the
@@ -406,8 +417,10 @@ describe("a repair's answer to its project's held batch", () => {
       const at = await held({ checkedOut: async () => there });
       insertTask(at.tasks, { id: REPAIR, repoId: REPO, branch: REPAIR_BRANCH, deviceId: "mini" });
       await at.service.checkTool.checkForCrew(REPAIR, { batch: { fix: true, evidence } });
-      expect(at.batches.record(REPO).fixes).toEqual([REPAIR]);
-      expect(at.batches.record(REPO).fixHeads).toEqual(bound ? { [REPAIR]: HEAD } : undefined);
+      expect(repairFixesOf(at.batches.record(REPO))).toEqual([REPAIR]);
+      expect(
+        at.batches.record(REPO).repairSet?.fixes.find((f) => f.taskId === REPAIR)?.boundCommit,
+      ).toBe(bound ? HEAD : undefined);
     },
   );
 
@@ -438,7 +451,7 @@ describe("a repair's answer to its project's held batch", () => {
     expect(at.open()?.hold?.head).toBe(at.forge.batchHead);
     expect(at.forge.batchHead).not.toBe(read);
     expect(at.open()?.repair).toBeUndefined();
-    expect(at.batches.record(REPO).fixes).toBeUndefined();
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([]);
   });
 
   it("declares its own change the batch's fix: once approved it joins the held batch and ends the hold", async () => {
@@ -447,7 +460,7 @@ describe("a repair's answer to its project's held batch", () => {
     expect(await at.service.checkTool.checkForCrew(TASK, { batch: { fix: true, evidence } })).toBe(
       BATCH_DECLARATION_WORDS.fix,
     );
-    expect(at.batches.record(REPO).fixes).toEqual([TASK]);
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([TASK]);
     // Declared, not yet approved: the batch stays held.
     await at.pass();
     expect(at.open()?.hold).toBeDefined();
@@ -521,7 +534,7 @@ describe("a repair's answer to its project's held batch", () => {
         batch: { passed: version, fix: true, evidence },
       }),
     ).toBe(BATCH_DECLARATION_WORDS.passedRecorded(true));
-    expect(at.batches.record(REPO).fixes).toEqual([TASK]);
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([TASK]);
     (at.forge.batch as NonNullable<BatchHostForge["batch"]>).readiness = "clean";
     await at.pass();
     expect(at.open()).toBeUndefined();
@@ -534,7 +547,8 @@ describe("a repair's answer to its project's held batch", () => {
     await at.confirmed();
     await at.service.merges.merge(TASK, at.guard());
     await at.pass();
-    expect(at.open()?.members).toMatchObject([{ taskId: TASK, fix: true }]);
+    expect(at.open()?.members).toMatchObject([{ taskId: TASK }]);
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([TASK]);
   });
 
   it("refuses passed for a version the batch is not held at, or beside a send-back", async () => {
@@ -552,8 +566,27 @@ describe("a repair's answer to its project's held batch", () => {
         },
       }),
     ).toBe(BATCH_DECLARATION_WORDS.passedSentBack);
-    expect(at.open()?.passed).toBeUndefined();
+    expect(at.batches.record(REPO).repairSet?.passed).toBeUndefined();
     expect(at.open()?.members).toHaveLength(3);
-    expect(at.batches.record(REPO).fixes).toBeUndefined();
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([]);
+  });
+
+  // Intent: INF-9435 approved plan part 2: batch.fix false withdraws a repair's own fix declaration.
+  it("withdraws a repair's own fix declaration when check_change receives batch.fix false", async () => {
+    const at = await held();
+    const tool = at.service.checkTool;
+    expect(await tool.checkForCrew(TASK, { batch: { fix: true, evidence } })).toBe(
+      BATCH_DECLARATION_WORDS.fix,
+    );
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([TASK]);
+
+    expect(await tool.checkForCrew(TASK, { batch: { fix: false, evidence } })).toBe(
+      BATCH_DECLARATION_WORDS.fixWithdrawn,
+    );
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([]);
+
+    expect(await tool.checkForCrew(TASK, { batch: { fix: false, evidence } })).toContain(
+      "Batch declaration refused",
+    );
   });
 });

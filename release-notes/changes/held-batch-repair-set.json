@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "held-batch-repair-set",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Held batches keep declared fixes in one repair set and stop when a fix cannot be carried",
+      "body": "A held batch now keeps its held versions, members, sent-back changes, declared fixes, early run and declared pass in one repair set, so every combine carries the approved fixes and never drops one. If a fix or a held member whose approval ended cannot be carried, Infinitary pushes nothing, keeps the batch held, shows the reason in Settings → Projects, and wakes the repair and change owner once.",
+      "noPicture": "The change adds one inline refusal line inside the existing held-batch box in Settings → Projects when a fix or member cannot be carried, leaving the layout unchanged otherwise.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -1097,6 +1097,7 @@
   "settingsProjectsBatchAnswerYourself": "Responder você mesmo",
   "settingsProjectsBatchChanges": "Alterações para devolver",
   "settingsProjectsBatchCheckingFix": "As verificações estão rodando agora com a correção de {key}, antes de você aprová-la. Se passarem, aprovar a correção mescla o lote como está.",
+  "settingsProjectsBatchFixRefused": "A correção de {key} não pôde ser incluída: {reason}. Nada foi enviado e o lote continua retido.",
   "settingsProjectsBatchGap": "Quando um lote começa",
   "settingsProjectsBatchGapDescription": "Um intervalo maior coloca mais alterações aprovadas em cada lote, então as verificações rodam com menos frequência. O reparo de um lote retido nunca espera.",
   "settingsProjectsBatchGapHours": {
@@ -1147,6 +1148,7 @@
   "settingsProjectsBatchHeldWhoRepairing": "{key} está reparando e resolve a retenção sozinho. Nada é preciso de você.",
   "settingsProjectsBatchHeldWhoSentBack": "{key} devolveu alterações e está corrigindo o resto, e o lote aguarda a correção. Nada é preciso de você.",
   "settingsProjectsBatchLatestReport": "Último relatório: {report}",
+  "settingsProjectsBatchMemberRefused": "{key} não pôde ser incluído: {reason}. Nada foi enviado e o lote continua retido.",
   "settingsProjectsBatchNeedsChange": "Primeiro escolha as alterações para devolver.",
   "settingsProjectsBatchNeedsReason": "Primeiro diga por que cada alteração escolhida volta.",
   "settingsProjectsBatchNoHost": "Solicitações de pull em lote não são oferecidas aqui: o Infinitary não consegue abrir e mesclar uma solicitação de pull em lote onde este projeto fica.",

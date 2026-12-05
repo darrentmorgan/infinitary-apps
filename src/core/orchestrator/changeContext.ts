@@ -453,8 +453,9 @@ export class ChangeContext {
     );
     // Another task's branch at the exact commit a repair declared carries that repair's
     // declaration, and is measured from the version that repair was verified on.
+    const hasBound = Boolean(record?.repairSet?.fixes.some((f) => f.boundCommit));
     const at =
-      record?.fixHeads || kept.length
+      hasBound || kept.length
         ? await git(dir, ["rev-parse", "--verify", "--quiet", `${head}^{commit}`]).catch(() => head)
         : head;
     const repair = record && fixOf ? declarationOf(record, { taskId: fixOf, head: at }) : undefined;
@@ -462,7 +463,7 @@ export class ChangeContext {
     // as the combine reads it (`carried`): another version of the task lends it none.
     const verified =
       kept.find((change) => change.head === at)?.heldBase ??
-      (repair ? record?.fixBases?.[repair] : undefined);
+      (repair ? record?.repairSet?.fixes.find((f) => f.taskId === repair)?.base : undefined);
     const found =
       record && (repair || verified)
         ? await fixBase(dir, head, verified, heldVersions(record))

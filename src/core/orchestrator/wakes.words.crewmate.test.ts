@@ -1047,6 +1047,40 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "Your conversation has restarted: your task moved to this computer while Mac mini, where it ran, was out of reach, so nothing came from Mac mini. Your working copy starts at commit 9f2c1e4, the newest of your commits that the computer the first mate lives on held, and your task folders hold only what that computer had of them. What only Mac mini held stays there: commits after that one, edits you had not committed, files git did not track, and the evidence and card bodies you wrote there. Check your working copy against your record before you act, and redo what it lacks. When Mac mini is back, the app keeps that copy and tells you where it is. Paths in your earlier messages and your brief name the folders on Mac mini, so use the ones your instructions name now. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done.\n\nThe message that brought you back follows.",
     },
   ],
+  "batch-repair-refused": [
+    {
+      name: "declared fix could not be carried in the held batch",
+      wake: {
+        facts: {
+          kind: "batch-repair-refused",
+          role: "fix",
+          head: "1111111111111111111111111111111111111111",
+          held: "2222222222222222222222222222222222222222",
+          reason: "conflicts with the held batch",
+          change: "PR #12",
+          url: "https://example.test/pull/12",
+        },
+      },
+      words:
+        "Your declared fix at 1111111111111111111111111111111111111111 could not be carried in the held batch PR #12 (https://example.test/pull/12): conflicts with the held batch. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. Rebuild your fix on 2222222222222222222222222222222222222222, push and confirm or approve a new version, or withdraw the declaration with check_change batch.fix false.",
+    },
+    {
+      name: "held member approval ended, told to the batch's repair",
+      wake: {
+        facts: {
+          kind: "batch-repair-refused",
+          role: "member",
+          other: "INF-42",
+          head: "3333333333333333333333333333333333333333",
+          held: "2222222222222222222222222222222222222222",
+          reason: "its approval ended while the batch was held",
+          trial: true,
+        },
+      },
+      words:
+        "Held batch member INF-42 at 3333333333333333333333333333333333333333 could not be carried in the early run with the held batch: its approval ended while the batch was held. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. INF-42's crewmate can put up a new merge card to restore its approval, or you can send INF-42 back from the held batch with check_change batch.sendBack.",
+    },
+  ],
 };
 
 pinWakeWords("every wake a crewmate hears, byte for byte", CASES);

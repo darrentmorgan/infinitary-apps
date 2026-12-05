@@ -4476,6 +4476,7 @@
 "settingsProjectsBatchAnswerYourself" = "自己回答";
 "settingsProjectsBatchChanges" = "要退回的改动";
 "settingsProjectsBatchCheckingFix" = "在你批准 %1$@ 的修正之前，检查正在带上这个修正运行。若检查通过，批准该修正即会按原样合并这批改动。";
+"settingsProjectsBatchFixRefused" = "无法带入 %1$@ 的修正：%2$@。未推送任何内容，这批改动保持暂缓。";
 "settingsProjectsBatchGap" = "何时开始一批改动";
 "settingsProjectsBatchGapDescription" = "间隔越长，每批包含的已批准改动越多，检查运行得越少。暂缓的这批改动，其修复从不等待。";
 "settingsProjectsBatchGapNow" = "改动一获批准就开始";
@@ -4502,6 +4503,7 @@
 "settingsProjectsBatchHeldWhoRepairing" = "%1$@ 正在修复，并会自行处理暂缓。无需你做什么。";
 "settingsProjectsBatchHeldWhoSentBack" = "%1$@ 退回了一些改动，正在修正其余部分，这批改动在等它的修正。无需你做什么。";
 "settingsProjectsBatchLatestReport" = "它的最新报告：%1$@";
+"settingsProjectsBatchMemberRefused" = "无法带入 %1$@：%2$@。未推送任何内容，这批改动保持暂缓。";
 "settingsProjectsBatchNeedsChange" = "请先选择要退回的改动。";
 "settingsProjectsBatchNeedsReason" = "请先说明每个所选改动退回的原因。";
 "settingsProjectsBatchNoHost" = "这里不提供批量拉取请求：Infinitary 无法在这个项目的托管平台上创建并合并批量拉取请求。";

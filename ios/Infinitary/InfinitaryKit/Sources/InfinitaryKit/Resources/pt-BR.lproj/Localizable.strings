@@ -4476,6 +4476,7 @@
 "settingsProjectsBatchAnswerYourself" = "Responder você mesmo";
 "settingsProjectsBatchChanges" = "Alterações para devolver";
 "settingsProjectsBatchCheckingFix" = "As verificações estão rodando agora com a correção de %1$@, antes de você aprová-la. Se passarem, aprovar a correção mescla o lote como está.";
+"settingsProjectsBatchFixRefused" = "A correção de %1$@ não pôde ser incluída: %2$@. Nada foi enviado e o lote continua retido.";
 "settingsProjectsBatchGap" = "Quando um lote começa";
 "settingsProjectsBatchGapDescription" = "Um intervalo maior coloca mais alterações aprovadas em cada lote, então as verificações rodam com menos frequência. O reparo de um lote retido nunca espera.";
 "settingsProjectsBatchGapNow" = "Assim que uma alteração é aprovada";
@@ -4502,6 +4503,7 @@
 "settingsProjectsBatchHeldWhoRepairing" = "%1$@ está reparando e resolve a retenção sozinho. Nada é preciso de você.";
 "settingsProjectsBatchHeldWhoSentBack" = "%1$@ devolveu alterações e está corrigindo o resto, e o lote aguarda a correção. Nada é preciso de você.";
 "settingsProjectsBatchLatestReport" = "Último relatório: %1$@";
+"settingsProjectsBatchMemberRefused" = "%1$@ não pôde ser incluído: %2$@. Nada foi enviado e o lote continua retido.";
 "settingsProjectsBatchNeedsChange" = "Primeiro escolha as alterações para devolver.";
 "settingsProjectsBatchNeedsReason" = "Primeiro diga por que cada alteração escolhida volta.";
 "settingsProjectsBatchNoHost" = "Solicitações de pull em lote não são oferecidas aqui: o Infinitary não consegue abrir e mesclar uma solicitação de pull em lote onde este projeto fica.";
