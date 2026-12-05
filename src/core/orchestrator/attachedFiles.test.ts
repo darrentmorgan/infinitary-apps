@@ -281,8 +281,10 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
       const originA = turnOriginOf(
         {
           id: 1,
+          v: 1,
           recipient: "firstmate",
           origin: "captain",
+          ref: null,
           text: "",
           createdAt: 1_000,
           attempts: 0,
@@ -299,8 +301,10 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
       const originB = turnOriginOf(
         {
           id: 2,
+          v: 1,
           recipient: "firstmate",
           origin: "agent",
+          ref: null,
           text: "",
           createdAt: 1_001,
           attempts: 0,
