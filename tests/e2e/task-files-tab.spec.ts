@@ -87,6 +87,20 @@ test("a task's Files tab gathers what its cards hold, open and past, and opens, 
       );
     });
 
+    await test.step("the strip's arrows reach the Files tab and Enter shows it", async () => {
+      await pressKey(recordTab(page, "files"), "ArrowLeft");
+      await expect(recordTab(page, "cards")).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(recordTab(page, "cards")).toHaveAttribute("aria-selected", "true");
+      await expect(filesView(page)).toHaveCount(0);
+      await expect(recordTab(page, "cards")).toBeFocused();
+      await page.keyboard.press("ArrowRight");
+      await expect(recordTab(page, "files")).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(recordTab(page, "files")).toHaveAttribute("aria-selected", "true");
+      await expect(filesView(page)).toBeVisible();
+    });
+
     const groups = filesView(page).locator("[data-task-files-card]");
     await test.step("each item once, newest card first, under a link to its card", async () => {
       await expect(groups).toHaveCount(2);
