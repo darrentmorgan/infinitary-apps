@@ -66,7 +66,7 @@ export const batchChangeSchema = z.object({
         .optional(),
     })
     .optional(),
-  /** Declared the held batch's fix: it joins that batch and ends the hold. */
+  /** Legacy read-only field mapped into `BatchRecord.repairSet.fixes` on load. */
   fix: z.literal(true).optional(),
   /**
    * The held batch version a fix was built on, once its approval or a combine
@@ -180,6 +180,8 @@ export const batchRepairRefusalSchema = z.object({
   head: z.string(),
   reason: z.string(),
   at: z.number(),
+  /** Whether the refusal came from an ended approval or from a combine failure. */
+  cause: z.enum(["approval", "combine"]).optional(),
 });
 export type BatchRepairRefusal = z.infer<typeof batchRepairRefusalSchema>;
 
@@ -261,20 +263,9 @@ export const openBatchSchema = z.object({
     .optional(),
   /** Its members, or the words of one, changed since it was pushed: the next pass combines it again. */
   stale: z.literal(true).optional(),
-  /**
-   * The repair whose declaration sent changes back beside its own fix: the
-   * batch stays held at its version until that task's change is approved,
-   * even once every member has left. Empty once that task closed first: the
-   * batch stays held until another declared fix is approved or Try again.
-   */
+  /** Legacy read-only field mapped into `BatchRecord.repairSet.awaits` on load. */
   awaits: z.string().optional(),
-  /**
-   * Its repair's judgment that the held version passed on a rerun of its
-   * failed checks, such as the project's own rerun of the failed tests: at
-   * `head`, the failed checks named in `checks` are answered, and the batch
-   * merges once every other check passed. A fix declared meanwhile goes to
-   * the next batch. A combine at a new version drops it.
-   */
+  /** Legacy read-only field mapped into `BatchRecord.repairSet.passed` on load. */
   passed: z.object({ head: z.string(), checks: z.array(z.string()) }).optional(),
   /** How many times it was held, counted at each fresh hold; absent before its first. */
   holds: z.number().int().positive().optional(),
@@ -679,19 +670,14 @@ export function normalizeBatchRecord(record: BatchRecord): BatchRecord {
 
 /** The active early run (`BatchTrial`) in a batch record's repair set, if any. */
 export function repairTrialOf(
-  record: Pick<BatchRecord, "repairSet" | "open"> | undefined,
+  record: Pick<BatchRecord, "repairSet"> | undefined,
 ): BatchTrial | undefined {
-  if (!record) return undefined;
-  return record.repairSet?.fixes.find((fix) => fix.trial)?.trial ?? record.open?.trial;
+  return record?.repairSet?.fixes.find((fix) => fix.trial)?.trial;
 }
 
 /** Declared fix task IDs in a batch record's repair set. */
-export function repairFixesOf(
-  record: Pick<BatchRecord, "repairSet" | "fixes"> | undefined,
-): string[] {
-  if (!record) return [];
-  if (record.repairSet) return record.repairSet.fixes.map((fix) => fix.taskId);
-  return record.fixes ?? [];
+export function repairFixesOf(record: Pick<BatchRecord, "repairSet"> | undefined): string[] {
+  return record?.repairSet?.fixes.map((fix) => fix.taskId) ?? [];
 }
 
 /** One active refusal in a held batch's repair set (fix or member). */

@@ -589,4 +589,51 @@ describe("a repair's answer to its project's held batch", () => {
       "Batch declaration refused",
     );
   });
+
+  // Intent: R6 — batch.fix false beside a refused passed or sendBack declaration does not
+  // withdraw the fix, and returns the withdrawal refusal when no fix was declared.
+  it("does not withdraw a declared fix when batch.fix false is sent beside a refused passed or sendBack", async () => {
+    const at = await held();
+    const tool = at.service.checkTool;
+    expect(await tool.checkForCrew(TASK, { batch: { fix: true, evidence } })).toBe(
+      BATCH_DECLARATION_WORDS.fix,
+    );
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([TASK]);
+
+    // Refused because passed is beside sendBack -> fix stays declared.
+    expect(
+      await tool.checkForCrew(TASK, {
+        batch: {
+          fix: false,
+          passed: at.forge.batchHead,
+          sendBack: [{ task: "parser01", reason: "failed" }],
+          evidence,
+        },
+      }),
+    ).toBe(BATCH_DECLARATION_WORDS.passedSentBack);
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([TASK]);
+
+    // Refused because passed names another version -> fix stays declared.
+    expect(
+      await tool.checkForCrew(TASK, {
+        batch: { fix: false, passed: PARSER_HEAD, evidence },
+      }),
+    ).toBe(BATCH_DECLARATION_WORDS.passed["other-version"]);
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([TASK]);
+
+    // Valid passed + fix false -> records passed and withdraws the fix.
+    expect(
+      await tool.checkForCrew(TASK, {
+        batch: { fix: false, passed: at.forge.batchHead, evidence },
+      }),
+    ).toBe(BATCH_DECLARATION_WORDS.passedRecorded(false));
+    expect(repairFixesOf(at.batches.record(REPO))).toEqual([]);
+
+    // With no fix declared, passed + fix false returns the withdrawal refusal without mutating.
+    expect(
+      await tool.checkForCrew(TASK, {
+        batch: { fix: false, passed: at.forge.batchHead, evidence },
+      }),
+    ).toContain("Batch declaration refused");
+  });
 });

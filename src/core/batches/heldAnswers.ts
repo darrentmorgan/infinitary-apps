@@ -6,6 +6,7 @@
  */
 import {
   type BatchAnswer,
+  type BatchChange,
   type BatchMember,
   type BatchRecord,
   type BatchSendBack,
@@ -17,14 +18,18 @@ import type { RepoView } from "@shared/repos";
 import type { Forge } from "../forge";
 import type { Combined, pushBatch } from "./combine";
 import {
+  clearMemberRefusal,
   declarationOf,
   declared,
+  type LinePlace,
+  placeOf,
   repaired,
   sendBack,
   sentBackOf,
   setFixRefusal,
   setMemberRefusal,
   withBases,
+  withdraw,
   withdrawnFix,
 } from "./line";
 import { BATCH_WORDS } from "./words";
@@ -305,6 +310,7 @@ export function recordHeldRefusals(
         head: left.change.head,
         reason: left.reason,
         at,
+        cause: "combine",
       });
       stopped = res.record;
       if (res.fresh) {
@@ -323,6 +329,7 @@ export function recordHeldRefusals(
         head: left.change.head,
         reason: left.reason,
         at,
+        cause: "combine",
       });
       stopped = res.record;
       if (res.fresh) {
@@ -341,4 +348,88 @@ export function recordHeldRefusals(
   const saved = owner.save(repo.id, stopped);
   if (toSettle.length) owner.settle(toSettle);
   return saved;
+}
+
+/**
+ * Check every waiting and open-batch change against its current approval:
+ * held members whose approval ended stay held with an `"approval"` refusal
+ * instead of triggering a silent push dropping them (INF-5323), while a
+ * stale line entry for a held member at another version leaves only the line
+ * (R1), and a still-approved member clears only an `"approval"` refusal (R2).
+ */
+export function reconcileCurrentApprovals(
+  owner: Pick<HeldAnswersOwner, "now" | "taskNote" | "settle" | "repairRefused"> & {
+    approved: (taskId: string, head: string, repo: RepoView) => boolean | "former-address";
+    leftLine?: (left: LinePlace) => void;
+    addressMoved: (change: BatchChange, reason: string) => void;
+  },
+  repo: RepoView,
+  record: BatchRecord,
+): BatchRecord {
+  let next = record;
+  const heldOpen = record.open?.hold ? record.open : undefined;
+  const toSettle: string[] = [];
+  for (const entry of [...record.line, ...(record.open?.members ?? [])]) {
+    const approved = owner.approved(entry.taskId, entry.head, repo);
+    const isHeldMember =
+      heldOpen?.members.some((m) => m.taskId === entry.taskId && m.head === entry.head) &&
+      !next.repairSet?.sentBack.includes(entry.taskId);
+    if (approved === true) {
+      // R2: clear only an approval-ended refusal here; a combine refusal stays until a combine or answer ends it.
+      if (isHeldMember) next = clearMemberRefusal(next, entry.taskId, "approval");
+      continue;
+    }
+    // Stop rule (INF-5323): a held batch's member whose approval ended while held does not
+    // trigger a silent push dropping it. Keep the batch held, record the refusal and wake once.
+    if (isHeldMember && approved === false && heldOpen) {
+      // i18n-exempt: batch refusal reason shared with host check, crewmate wake, and Settings hold-box detail (like host refusal detail)
+      const reason = "its approval ended while the batch was held";
+      const refused = setMemberRefusal(next, entry.taskId, {
+        head: entry.head,
+        reason,
+        at: owner.now(),
+        cause: "approval",
+      });
+      next = refused.record;
+      if (refused.fresh) {
+        owner.repairRefused?.({
+          repo,
+          open: heldOpen,
+          kind: "member",
+          taskId: entry.taskId,
+          head: entry.head,
+          reason,
+        });
+        toSettle.push(entry.taskId);
+      }
+      continue;
+    }
+    // A stale waiting line entry for a task that also stands as a held member at another version
+    // leaves the line alone without withdrawing the held member from the held batch (R1).
+    if (
+      !isHeldMember &&
+      approved === false &&
+      heldOpen?.members.some((m) => m.taskId === entry.taskId && m.head !== entry.head)
+    ) {
+      next = {
+        ...next,
+        line: next.line.filter(
+          (item) => !(item.taskId === entry.taskId && item.head === entry.head),
+        ),
+      };
+      continue;
+    }
+    const left = placeOf(next, entry.taskId);
+    next = withdraw(next, entry.taskId);
+    if (left && approved === false) owner.leftLine?.(left);
+    if (approved === "former-address") {
+      // i18n-exempt: batch send-back reason shared with host check and crewmate wake
+      const reason =
+        "its approval belongs to the project's former address; confirm the change at the approved address and request fresh approval";
+      owner.taskNote(entry.taskId, BATCH_WORDS.sentBackTask(reason));
+      owner.addressMoved(entry, reason);
+    }
+  }
+  if (toSettle.length) owner.settle(toSettle);
+  return next;
 }

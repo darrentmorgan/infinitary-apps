@@ -256,33 +256,46 @@ type HeldStep =
   | { kind: "approve-fix"; index: number; conflicting: boolean }
   | { kind: "send-back"; memberIndex: number; withFix: boolean }
   | { kind: "try-again" }
+  | { kind: "declare-passed" }
+  | { kind: "rules-hold" }
   | { kind: "behind" }
   | { kind: "reword"; memberIndex: number }
   | { kind: "move-branch" }
   | { kind: "revoke-member"; memberIndex: number }
+  | { kind: "reapprove-member"; memberIndex: number; sameVersion: boolean }
+  | { kind: "conflict-member"; memberIndex: number }
   | { kind: "checks"; state: "failed" | "running" | "passed" }
   | { kind: "pass" }
   | { kind: "restart" };
 
 function heldStepOf(next: () => number): HeldStep {
   const roll = next();
-  if (roll < 0.1) return { kind: "approve-waiting", index: 2 + Math.floor(next() * 3) };
-  if (roll < 0.22) return { kind: "declare-fix", index: Math.floor(next() * 2) };
-  if (roll < 0.28) return { kind: "withdraw-fix", index: Math.floor(next() * 2) };
-  if (roll < 0.4)
+  if (roll < 0.08) return { kind: "approve-waiting", index: 2 + Math.floor(next() * 3) };
+  if (roll < 0.18) return { kind: "declare-fix", index: Math.floor(next() * 2) };
+  if (roll < 0.24) return { kind: "withdraw-fix", index: Math.floor(next() * 2) };
+  if (roll < 0.34)
     return { kind: "approve-fix", index: Math.floor(next() * 2), conflicting: next() < 0.25 };
-  if (roll < 0.5)
+  if (roll < 0.42)
     return { kind: "send-back", memberIndex: Math.floor(next() * 2), withFix: next() < 0.5 };
-  if (roll < 0.58) return { kind: "try-again" };
+  if (roll < 0.48) return { kind: "try-again" };
+  if (roll < 0.54) return { kind: "declare-passed" };
+  if (roll < 0.6) return { kind: "rules-hold" };
   if (roll < 0.66) return { kind: "behind" };
-  if (roll < 0.74) return { kind: "reword", memberIndex: Math.floor(next() * 2) };
-  if (roll < 0.8) return { kind: "move-branch" };
-  if (roll < 0.86) return { kind: "revoke-member", memberIndex: Math.floor(next() * 2) };
-  if (roll < 0.92) {
+  if (roll < 0.72) return { kind: "reword", memberIndex: Math.floor(next() * 2) };
+  if (roll < 0.77) return { kind: "move-branch" };
+  if (roll < 0.83) return { kind: "revoke-member", memberIndex: Math.floor(next() * 2) };
+  if (roll < 0.89)
+    return {
+      kind: "reapprove-member",
+      memberIndex: Math.floor(next() * 2),
+      sameVersion: next() < 0.5,
+    };
+  if (roll < 0.93) return { kind: "conflict-member", memberIndex: Math.floor(next() * 2) };
+  if (roll < 0.96) {
     const states = ["failed", "running", "passed"] as const;
     return { kind: "checks", state: states[Math.floor(next() * 3)] as (typeof states)[number] };
   }
-  if (roll < 0.96) return { kind: "restart" };
+  if (roll < 0.98) return { kind: "restart" };
   return { kind: "pass" };
 }
 
@@ -300,18 +313,22 @@ async function runHeldCase(seed: number) {
   const heldBranch = home.open().branch;
   let heldPushes = 0;
   let rewordCount = 0;
+  let reapproveVersion = 0;
+  const seenCombineRefusals = new Set<string>();
 
   for (let n = 0; n < HELD_STEPS; n++) {
     const before = structuredClone(home.record());
     if (!before.open || before.open.branch !== heldBranch) break;
     const pushesBefore = home.heard.pushes.length;
+    const refusedBefore = home.heard.repairRefused.length;
     const step = heldStepOf(next);
     const where = `held seed ${seed}, step ${n}: ${JSON.stringify(step)}`;
     const isAnswer =
       step.kind === "declare-fix" ||
       step.kind === "withdraw-fix" ||
       step.kind === "send-back" ||
-      step.kind === "try-again";
+      step.kind === "try-again" ||
+      step.kind === "declare-passed";
 
     switch (step.kind) {
       case "approve-waiting": {
@@ -363,6 +380,19 @@ async function runHeldCase(seed: number) {
         }
         break;
       }
+      case "declare-passed": {
+        if (before.open.hold?.reason === "checks") {
+          await home.batches.declarePassed(REPO, before.open.hold.head);
+          await home.pass();
+        }
+        break;
+      }
+      case "rules-hold": {
+        home.host.ready("blocked");
+        await home.pass();
+        home.host.ready("clean");
+        break;
+      }
       case "behind": {
         home.host.ready("behind");
         await home.pass();
@@ -395,6 +425,31 @@ async function runHeldCase(seed: number) {
         }
         break;
       }
+      case "reapprove-member": {
+        const member = before.open.members[step.memberIndex];
+        if (member) {
+          if (step.sameVersion) {
+            await home.approve(member);
+          } else {
+            reapproveVersion += 1;
+            const head = `e${reapproveVersion.toString(16).padStart(39, "0")}`;
+            await home.approve({ ...member, head });
+          }
+          await home.pass();
+        }
+        break;
+      }
+      case "conflict-member": {
+        const member = before.open.members[step.memberIndex];
+        if (member) {
+          home.conflicting.add(member.taskId);
+          await home.pass();
+          // A second pass must not re-wake on the same combine refusal (R2).
+          await home.pass();
+          home.conflicting.delete(member.taskId);
+        }
+        break;
+      }
       case "checks": {
         home.host.report([
           step.state === "failed"
@@ -420,6 +475,31 @@ async function runHeldCase(seed: number) {
     const pushedNow = home.heard.pushes.length > pushesBefore;
     const sameBatch = after.open?.branch === heldBranch;
 
+    // R2: a combine refusal for the same (kind, taskId, head, reason) must not wake twice
+    // while the held batch has not pushed a new version carrying it.
+    if (pushedNow) seenCombineRefusals.clear();
+    for (const ev of home.heard.repairRefused.slice(refusedBefore)) {
+      if (ev.reason !== "its approval ended while the batch was held") {
+        const key = `${ev.kind}:${ev.taskId}:${ev.head}:${ev.reason}`;
+        expect(seenCombineRefusals.has(key), `${where} duplicate combine refusal wake ${key}`).toBe(
+          false,
+        );
+        seenCombineRefusals.add(key);
+      }
+    }
+
+    // R1: no member with an active refusal in repairSet may be absent from open.members.
+    if (sameBatch && after.open && after.repairSet) {
+      const openIds = new Set(after.open.members.map((m) => m.taskId));
+      for (const m of after.repairSet.members) {
+        if (m.refusal && !after.repairSet.sentBack.includes(m.taskId)) {
+          expect(openIds.has(m.taskId), `${where} orphan member refusal for ${m.taskId}`).toBe(
+            true,
+          );
+        }
+      }
+    }
+
     if (pushedNow && sameBatch && after.open) {
       heldPushes += 1;
       const carriedIds = after.open.members.map((m) => m.taskId);
@@ -427,6 +507,22 @@ async function runHeldCase(seed: number) {
       // Every non-fix waiting change (CHANGES[2..4]) must never appear in a held batch's push.
       for (const waiting of CHANGES.slice(2)) {
         expect(carriedIds, where).not.toContain(waiting.taskId);
+      }
+      // Every approved held member from before (less those sent back or whose approval ended)
+      // must be carried in the pushed version.
+      const sentBackNow = new Set(after.repairSet?.sentBack ?? []);
+      const sentBackStep =
+        step.kind === "send-back" ? before.open.members[step.memberIndex]?.taskId : undefined;
+      for (const member of before.open.members) {
+        if (
+          member.taskId !== sentBackStep &&
+          !sentBackNow.has(member.taskId) &&
+          !declaredFixIds.has(member.taskId) &&
+          home.approvals.get(member.taskId) === member.head &&
+          !home.conflicting.has(member.taskId)
+        ) {
+          expect(carriedIds, where).toContain(member.taskId);
+        }
       }
       // Every approved, non-refused declared fix that was in line before a non-withdrawal combine
       // must be carried in the pushed version (never dropped by a `none` join).
@@ -444,9 +540,16 @@ async function runHeldCase(seed: number) {
       }
     }
 
-    // Only an answer changes the repair set's declared fix list while the same batch stays open.
+    // Only an answer changes the repair set's fixes, sentBack, members or declared pass
+    // while the same batch stays held at the same version (R3, R4).
     if (!isAnswer && sameBatch && after.open?.hold) {
       expect(repairFixesOf(after), where).toEqual(repairFixesOf(before));
+      if (before.open.hold && after.open.hold.head === before.open.hold.head) {
+        expect(after.repairSet?.sentBack ?? [], where).toEqual(before.repairSet?.sentBack ?? []);
+        if (before.repairSet?.passed?.head === after.open.hold.head) {
+          expect(after.repairSet?.passed, where).toEqual(before.repairSet.passed);
+        }
+      }
     }
   }
   return heldPushes;

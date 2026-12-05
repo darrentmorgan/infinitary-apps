@@ -54,8 +54,8 @@ export function BatchHoldPanel({
   const state = batchHoldState({
     reason: hold.reason,
     repair: repair ?? null,
-    awaitsFix: Boolean(repairSet?.awaits ?? batch.awaits),
-    passed: (repairSet?.passed?.head ?? batch.passed?.head) === batch.head,
+    awaitsFix: Boolean(repairSet?.awaits),
+    passed: repairSet?.passed?.head === batch.head,
     task: row
       ? {
           status: row.status,
@@ -65,7 +65,7 @@ export function BatchHoldPanel({
       : null,
   });
   const key = row?.key ?? null;
-  const activeTrial = repairSet?.fixes.find((fix) => fix.trial)?.trial ?? batch.trial;
+  const activeTrial = repairSet?.fixes.find((fix) => fix.trial)?.trial;
   const trial = activeTrial && !activeTrial.failed ? activeTrial : undefined;
   const fixRow = trial ? board.find((task) => task.id === trial.task) : undefined;
   const checkingFix = trial

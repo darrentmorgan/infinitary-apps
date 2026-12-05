@@ -14,6 +14,9 @@ import {
   type StandInPull,
   setup,
 } from "../../../tests/helpers/batchesHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { openDatabase } from "../storage/db";
+import { RepoRegistry } from "../workspace/repoRegistry";
 import { BATCH_WORDS } from "./batches";
 import { LEFT_OUT_WORDS } from "./combine";
 
@@ -1280,5 +1283,173 @@ describe("a held batch", () => {
     expect(await home.batches.withdrawFix(REPO, FIX.taskId)).toBeUndefined();
     expect(repairFixesOf(home.record())).toEqual([]);
     expect(await home.batches.withdrawFix(REPO, FIX.taskId)).toContain("no declared fix");
+  });
+
+  // Intent: R1 — re-approving a refused held member at a new version keeps it in the held batch
+  // so send-back can still answer it, and re-approving at the same version clears its refusal.
+  it("keeps a refused held member answerable by send-back when re-approved at a new version, and clears it at the same version", async () => {
+    const home = await heldBatch();
+    const held = home.open();
+
+    // End EXPORT's approval while held -> refusal recorded.
+    home.approvals.delete(EXPORT.taskId);
+    await home.pass();
+    expect(
+      home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId)?.refusal,
+    ).toBeDefined();
+
+    // Re-approving EXPORT at a NEW version must not withdraw it from open.members with an orphan refusal.
+    const nextExport: BatchChange = { ...EXPORT, head: "e".repeat(40) };
+    home.approve(nextExport);
+    await home.pass();
+    expect(home.open().members.map((m) => m.taskId)).toContain(EXPORT.taskId);
+    expect(home.open().hold?.head).toBe(held.head);
+
+    // Send-back answers it cleanly and combines the remaining member.
+    expect(
+      await home.batches.answer(REPO, {
+        action: "send-back",
+        head: held.head,
+        changes: [{ taskId: EXPORT.taskId, reason: "old version lost approval" }],
+      }),
+    ).toBeUndefined();
+    expect(home.members()).toEqual(["t-parser"]);
+    expect(home.open().hold).toBeUndefined();
+
+    // Same-version re-approval path: revoke PARSER on a fresh held batch, then re-approve same version.
+    const home2 = await heldBatch();
+    home2.approvals.delete(PARSER.taskId);
+    await home2.pass();
+    expect(
+      home2.record().repairSet?.members.find((m) => m.taskId === PARSER.taskId)?.refusal?.cause,
+    ).toBe("approval");
+    home2.approve(PARSER);
+    await home2.pass();
+    expect(
+      home2.record().repairSet?.members.find((m) => m.taskId === PARSER.taskId)?.refusal,
+    ).toBeUndefined();
+  });
+
+  // Intent: R2 — a combine refusal on a still-approved held member is not cleared by
+  // withCurrentApprovals and wakes the crewmate and repair only once across repeated passes.
+  it("keeps a combine refusal on a still-approved held member across passes without waking again", async () => {
+    const home = await heldBatch();
+    const held = home.open();
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    home.approve(FIX);
+    home.conflicting.add(EXPORT.taskId);
+    const pushesBefore = home.heard.pushes.length;
+
+    await home.pass();
+    await home.pass();
+    await home.pass();
+
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().head).toBe(held.head);
+    expect(
+      home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId)?.refusal,
+    ).toMatchObject({ head: EXPORT.head, cause: "combine" });
+    expect(home.heard.repairRefused.filter((ev) => ev.taskId === EXPORT.taskId)).toHaveLength(1);
+  });
+
+  // Intent: R3 — a declared pass survives a fresh hold of the same version for branch rules.
+  it("preserves repairSet.passed when the same version holds for branch rules", async () => {
+    const home = await heldBatch();
+    const held = home.open();
+    expect(await home.batches.declarePassed(REPO, held.head)).toBeUndefined();
+    expect(home.record().repairSet?.passed).toEqual({
+      head: held.head,
+      checks: ["unit-tests", "lint"],
+    });
+
+    // Branch rules hold the same version after the declared pass; passed must survive.
+    home.host.ready("blocked");
+    await home.pass();
+    expect(home.open().hold?.reason).toBe("rules");
+    expect(home.record().repairSet?.passed).toEqual({
+      head: held.head,
+      checks: ["unit-tests", "lint"],
+    });
+
+    // Once rules clear, the answered checks still read as passed and the batch merges.
+    home.host.ready("clean");
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(home.record().receipts.map((r) => r.taskId)).toEqual(["t-parser", "t-export"]);
+  });
+
+  // Intent: R5 — loading a legacy repos.batch_json row through RepoRegistry maps scattered
+  // held-batch fields into repairSet at the store boundary and strips legacy keys on save.
+  it("normalizes a legacy batch_json row into repairSet when loaded through RepoRegistry", () => {
+    const dir = scratchDir("infinitary-legacy-batch-");
+    const db = openDatabase(dir);
+    try {
+      const legacy = {
+        line: [{ ...FIX, fix: true }],
+        open: {
+          branch: "infinitary-batch/legacy",
+          base: "0".repeat(40),
+          head: "9".repeat(40),
+          since: 1_000,
+          number: 7,
+          url: "https://example.test/pull/7",
+          members: [{ ...PARSER, commit: "a".repeat(40) }],
+          hold: { reason: "checks", head: "9".repeat(40), checks: ["unit-tests"], at: 2_000 },
+          holds: 1,
+          awaits: FIX.taskId,
+          passed: { head: "9".repeat(40), checks: ["unit-tests"] },
+        },
+        fixes: [FIX.taskId],
+        fixHeads: { [FIX.taskId]: FIX.head },
+        fixBases: { [FIX.taskId]: "9".repeat(40) },
+        held: ["9".repeat(40)],
+        receipts: [],
+        leftOut: [],
+      };
+      db.prepare(
+        `INSERT INTO repos (id, name, path, kind, delivery, rigor, batch_json, added_at)
+         VALUES (?, ?, ?, 'project', 'queue-pr', 'quick', ?, 1000)`,
+      ).run("repo-legacy", "legacy", dir, JSON.stringify(legacy));
+
+      const registry = new RepoRegistry(db, dir);
+      const loaded = registry.get("repo-legacy")?.batch;
+      expect(loaded?.repairSet).toEqual({
+        held: ["9".repeat(40)],
+        members: [{ taskId: PARSER.taskId, head: PARSER.head }],
+        sentBack: [],
+        fixes: [
+          {
+            taskId: FIX.taskId,
+            boundCommit: FIX.head,
+            base: "9".repeat(40),
+            approved: FIX.head,
+          },
+        ],
+        awaits: FIX.taskId,
+        passed: { head: "9".repeat(40), checks: ["unit-tests"] },
+      });
+      expect(loaded?.fixes).toBeUndefined();
+      expect(loaded?.fixHeads).toBeUndefined();
+      expect(loaded?.fixBases).toBeUndefined();
+      expect(loaded?.held).toBeUndefined();
+      expect(loaded?.open?.awaits).toBeUndefined();
+      expect(loaded?.open?.passed).toBeUndefined();
+      expect(loaded?.line[0]?.fix).toBeUndefined();
+
+      // The next write through RepoRegistry persists repairSet and strips legacy fields on disk.
+      if (!loaded) throw new Error("expected normalized batch record");
+      registry.recordBatch("repo-legacy", { ...loaded, paused: { at: 3_000 } });
+      const raw = db.prepare("SELECT batch_json FROM repos WHERE id = ?").get("repo-legacy") as {
+        batch_json: string;
+      };
+      const saved = JSON.parse(raw.batch_json) as Record<string, unknown>;
+      expect(saved.repairSet).toBeDefined();
+      expect(saved.fixes).toBeUndefined();
+      expect(saved.fixHeads).toBeUndefined();
+      expect(saved.fixBases).toBeUndefined();
+      expect(saved.held).toBeUndefined();
+    } finally {
+      db.close();
+    }
   });
 });

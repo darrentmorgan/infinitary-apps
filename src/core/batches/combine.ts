@@ -95,7 +95,7 @@ export type CombineInput = {
    */
   mergedBase?: (change: BatchChange) => MergedBase | undefined;
   /**
-   * The project's batch versions that held, newest first (`BatchRecord.held`). A
+   * The project's batch versions that held, newest first (`repairSet.held`). A
    * declared fix built on one of them combines as its own difference from
    * that version, so it can change lines a member added or changed.
    */
@@ -443,7 +443,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
     }
     const heldOn = found?.held;
     // The version is verified now, whether its difference applies or not: it goes with the
-    // fix, left out or joined, so its repair keeps it (`fixBases`).
+    // fix, left out or joined, so its repair keeps it (`repairSet.fixes[].base`).
     if (heldOn) change = { ...change, heldBase: heldOn };
     const from = heldOn ?? stackFrom ?? (based === "own" ? builtOn : undefined);
     const tree = from

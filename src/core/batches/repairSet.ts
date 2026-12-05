@@ -1,7 +1,8 @@
 /**
  * Pure transitions on a held batch's one repair set (`BatchRecord.repairSet`,
- * `docs/forge.md`, "A held batch"). Re-exported from `line.ts` so callers
- * share one entry point for batch-record state transitions.
+ * `docs/forge.md`, "A held batch"). Assumes records were normalized once at the
+ * store boundary (`RepoRegistry`). Re-exported from `line.ts` so callers share
+ * one entry point for batch-record state transitions.
  */
 import {
   type BatchChange,
@@ -9,7 +10,6 @@ import {
   type BatchRepairFix,
   type BatchRepairRefusal,
   type BatchTrial,
-  normalizeBatchRecord,
   repairTrialOf,
 } from "@shared/batches";
 
@@ -21,17 +21,12 @@ import {
  * change's own approval puts it in line.
  */
 export function declarationsOf(
-  rawRecord: Pick<BatchRecord, "repairSet" | "fixes" | "fixHeads">,
+  record: Pick<BatchRecord, "repairSet">,
   change: Pick<BatchChange, "taskId" | "head">,
 ): string[] {
-  if (rawRecord.repairSet) {
-    return rawRecord.repairSet.fixes
-      .filter((fix) => fix.taskId === change.taskId || fix.boundCommit === change.head)
-      .map((fix) => fix.taskId);
-  }
-  return (rawRecord.fixes ?? []).filter(
-    (taskId) => taskId === change.taskId || rawRecord.fixHeads?.[taskId] === change.head,
-  );
+  return (record.repairSet?.fixes ?? [])
+    .filter((fix) => fix.taskId === change.taskId || fix.boundCommit === change.head)
+    .map((fix) => fix.taskId);
 }
 
 /**
@@ -41,11 +36,11 @@ export function declarationsOf(
  * declared the fix too, then its own task's, then another's.
  */
 export function declarationOf(
-  rawRecord: Pick<BatchRecord, "repairSet" | "fixes" | "fixHeads" | "open">,
+  record: Pick<BatchRecord, "repairSet">,
   change: Pick<BatchChange, "taskId" | "head">,
 ): string | undefined {
-  const carried = declarationsOf(rawRecord, change);
-  const awaits = rawRecord.repairSet?.awaits ?? rawRecord.open?.awaits;
+  const carried = declarationsOf(record, change);
+  const awaits = record.repairSet?.awaits;
   if (awaits && carried.includes(awaits)) return awaits;
   return carried.includes(change.taskId) ? change.taskId : carried[0];
 }
@@ -55,8 +50,7 @@ export function declarationOf(
  * a declared fix: a fix is carried from the held version it builds on, never
  * as a change rebuilt on a batch. Also records `approved` on its repair set fix.
  */
-export function markFix(rawRecord: BatchRecord, taskId: string): BatchRecord {
-  const record = normalizeBatchRecord(rawRecord);
+export function markFix(record: BatchRecord, taskId: string): BatchRecord {
   const entry = record.line.find((item) => item.taskId === taskId);
   if (!entry) return record;
   const line = entry.onBatch
@@ -94,8 +88,7 @@ export function markFix(rawRecord: BatchRecord, taskId: string): BatchRecord {
  * so it outlives the batch until it merges or its task closes; once no fix
  * is left and no batch is held, `repairSet` goes too.
  */
-export function unfixed(rawRecord: BatchRecord, joined: readonly string[]): BatchRecord {
-  const record = normalizeBatchRecord(rawRecord);
+export function unfixed(record: BatchRecord, joined: readonly string[]): BatchRecord {
   const rs = record.repairSet;
   if (!rs) return record;
   const left = rs.fixes.filter((fix) => !joined.includes(fix.taskId));
@@ -131,8 +124,7 @@ export function unfixed(rawRecord: BatchRecord, joined: readonly string[]): Batc
  * Declared again, the commit it names now is the one bound, and none when none
  * can be read: a change at the earlier one carries it no more.
  */
-export function declared(rawRecord: BatchRecord, taskId: string, at?: string): BatchRecord {
-  const record = normalizeBatchRecord(rawRecord);
+export function declared(record: BatchRecord, taskId: string, at?: string): BatchRecord {
   const head = record.open?.hold?.head;
   const existing = record.repairSet;
   const held = head
@@ -178,10 +170,9 @@ export function declared(rawRecord: BatchRecord, taskId: string, at?: string): B
  * the batch waited for it, and drops `repairSet` if nothing remains.
  */
 export function withdrawnFix(
-  rawRecord: BatchRecord,
+  record: BatchRecord,
   taskId: string,
 ): { record: BatchRecord; removed: boolean; droppedTrial?: BatchTrial } {
-  const record = normalizeBatchRecord(rawRecord);
   const rs = record.repairSet;
   const found = rs?.fixes.find((fix) => fix.taskId === taskId);
   if (!rs || !found) return { record, removed: false };
@@ -208,8 +199,7 @@ export function withdrawnFix(
  * The versions of the project's batch that held, newest first, with the
  * open batch's own held version when absent.
  */
-export function heldVersions(rawRecord: BatchRecord): string[] {
-  const record = normalizeBatchRecord(rawRecord);
+export function heldVersions(record: BatchRecord): string[] {
   const held = record.repairSet?.held ?? [];
   const head = record.open?.hold?.head;
   return head && !held.includes(head) ? [head, ...held] : held;
@@ -229,11 +219,22 @@ export function isRefusedFix(
   );
 }
 
-/** Whether the repair set has an active refusal on any member still in the set. */
-export function hasMemberRefusal(rawRecord: BatchRecord): boolean {
-  const rs = normalizeBatchRecord(rawRecord).repairSet;
-  if (!rs) return false;
-  return rs.members.some((m) => m.refusal !== undefined && !rs.sentBack.includes(m.taskId));
+/**
+ * Whether the repair set has an active refusal on any member still in the open
+ * batch and not sent back. When `cause` is given, matches only refusals with
+ * that cause (defaulting unlabelled refusals to `"combine"`).
+ */
+export function hasMemberRefusal(record: BatchRecord, cause?: "approval" | "combine"): boolean {
+  const rs = record.repairSet;
+  const open = record.open;
+  if (!rs || !open) return false;
+  return rs.members.some(
+    (m) =>
+      m.refusal !== undefined &&
+      !rs.sentBack.includes(m.taskId) &&
+      open.members.some((member) => member.taskId === m.taskId) &&
+      (cause === undefined || (m.refusal.cause ?? "combine") === cause),
+  );
 }
 
 /**
@@ -242,8 +243,7 @@ export function hasMemberRefusal(rawRecord: BatchRecord): boolean {
  * another task's that carries that same declaration (`declarationsOf`), or,
  * once that repair's task closed (`awaits` empty), any declared fix is.
  */
-export function awaitedJoins(rawRecord: BatchRecord): boolean {
-  const record = normalizeBatchRecord(rawRecord);
+export function awaitedJoins(record: BatchRecord): boolean {
   const awaits = record.repairSet?.awaits;
   if (!awaits) return fixWaits(record);
   return record.line.some(
@@ -253,8 +253,7 @@ export function awaitedJoins(rawRecord: BatchRecord): boolean {
   );
 }
 
-export function fixWaits(rawRecord: BatchRecord): boolean {
-  const record = normalizeBatchRecord(rawRecord);
+export function fixWaits(record: BatchRecord): boolean {
   if (!record.open?.hold) return false;
   return record.line.some(
     (entry) => declarationsOf(record, entry).length > 0 && !isRefusedFix(record, entry),
@@ -267,8 +266,7 @@ export function fixWaits(rawRecord: BatchRecord): boolean {
  * passed there and no merge sent, and carrying the same members, at the same versions and
  * words, as the run was combined from. Otherwise the batch combines as it would without one.
  */
-export function trialStands(rawRecord: BatchRecord): boolean {
-  const record = normalizeBatchRecord(rawRecord);
+export function trialStands(record: BatchRecord): boolean {
   const open = record.open;
   const trial = repairTrialOf(record);
   if (!open || !trial || open.hold?.reason !== "checks" || open.hold.head !== open.head)
@@ -290,8 +288,7 @@ export function trialStands(rawRecord: BatchRecord): boolean {
 }
 
 /** The record with no early run on its held batch's repair set. */
-export function withoutTrial(rawRecord: BatchRecord): BatchRecord {
-  const record = normalizeBatchRecord(rawRecord);
+export function withoutTrial(record: BatchRecord): BatchRecord {
   const rs = record.repairSet;
   if (!rs?.fixes.some((fix) => fix.trial)) return record;
   return {
@@ -304,8 +301,7 @@ export function withoutTrial(rawRecord: BatchRecord): BatchRecord {
 }
 
 /** Store or update an early run (`trial`) on the fix entry for `repair` in `repairSet`. */
-export function setTrial(rawRecord: BatchRecord, repair: string, trial: BatchTrial): BatchRecord {
-  const record = normalizeBatchRecord(rawRecord);
+export function setTrial(record: BatchRecord, repair: string, trial: BatchTrial): BatchRecord {
   const rs = record.repairSet;
   if (!rs) return record;
   return {
@@ -326,11 +322,10 @@ export function setTrial(rawRecord: BatchRecord, repair: string, trial: BatchTri
 
 /** Record a refusal on the declared fix `repair` in `repairSet`; `fresh` when new or changed. */
 export function setFixRefusal(
-  rawRecord: BatchRecord,
+  record: BatchRecord,
   repair: string,
   refusal: BatchRepairRefusal,
 ): { record: BatchRecord; fresh: boolean } {
-  const record = normalizeBatchRecord(rawRecord);
   const rs = record.repairSet;
   if (!rs) return { record, fresh: false };
   const prev = rs.fixes.find((fix) => fix.taskId === repair)?.refusal;
@@ -350,11 +345,10 @@ export function setFixRefusal(
 
 /** Record a refusal on a held member `taskId` in `repairSet`; `fresh` when new or changed. */
 export function setMemberRefusal(
-  rawRecord: BatchRecord,
+  record: BatchRecord,
   taskId: string,
   refusal: BatchRepairRefusal,
 ): { record: BatchRecord; fresh: boolean } {
-  const record = normalizeBatchRecord(rawRecord);
   const rs = record.repairSet;
   if (!rs) return { record, fresh: false };
   const existing = rs.members.find((entry) => entry.taskId === taskId);
@@ -370,17 +364,27 @@ export function setMemberRefusal(
   };
 }
 
-/** Clear any refusal on a held member `taskId` in `repairSet`. */
-export function clearMemberRefusal(rawRecord: BatchRecord, taskId: string): BatchRecord {
-  const record = normalizeBatchRecord(rawRecord);
+/**
+ * Clear a refusal on a held member `taskId` in `repairSet`. When `cause` is
+ * given, clears only a refusal of that cause so an approval check never clears
+ * a combine refusal (R2).
+ */
+export function clearMemberRefusal(
+  record: BatchRecord,
+  taskId: string,
+  cause?: "approval" | "combine",
+): BatchRecord {
   const rs = record.repairSet;
-  if (!rs?.members.some((entry) => entry.taskId === taskId && entry.refusal)) return record;
+  const matches = (refusal: BatchRepairRefusal | undefined) =>
+    refusal !== undefined && (cause === undefined || (refusal.cause ?? "combine") === cause);
+  if (!rs?.members.some((entry) => entry.taskId === taskId && matches(entry.refusal)))
+    return record;
   return {
     ...record,
     repairSet: {
       ...rs,
       members: rs.members.map((entry) => {
-        if (entry.taskId !== taskId) return entry;
+        if (entry.taskId !== taskId || !matches(entry.refusal)) return entry;
         const { refusal: _r, ...rest } = entry;
         return rest;
       }),
@@ -396,8 +400,7 @@ export function clearMemberRefusal(rawRecord: BatchRecord, taskId: string): Batc
  * version. A hold for the project's merge setting or a rule where it lives
  * asks nothing of a repair, and a batch no longer held owes nothing.
  */
-export function repairUnanswered(rawRecord: BatchRecord, taskId: string): boolean {
-  const record = normalizeBatchRecord(rawRecord);
+export function repairUnanswered(record: BatchRecord, taskId: string): boolean {
   const open = record.open;
   const hold = open?.hold;
   const rs = record.repairSet;

@@ -639,7 +639,7 @@ function RepositorySettings({
         <BatchHoldPanel
           repo={repo}
           batch={{ ...held, hold: held.hold }}
-          fixes={repo.batch?.repairSet?.fixes.map((fix) => fix.taskId) ?? repo.batch?.fixes}
+          fixes={repo.batch?.repairSet?.fixes.map((fix) => fix.taskId)}
           repairSet={repo.batch?.repairSet}
         />
       )}

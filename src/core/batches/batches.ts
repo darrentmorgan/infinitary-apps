@@ -17,7 +17,6 @@ import {
   keepsCommits,
   type MergeWays,
   mergeWayFor,
-  normalizeBatchRecord,
   type OpenBatch,
   repairFixesOf,
   repairTrialOf,
@@ -70,6 +69,7 @@ import {
   declarePassedAnswer,
   type HeldAnswersOwner,
   markRepairAnswer,
+  reconcileCurrentApprovals,
   recordHeldRefusals,
   withdrawFixAnswer,
 } from "./heldAnswers";
@@ -79,7 +79,6 @@ import {
   batchStatus,
   carried,
   clashesEnded,
-  clearMemberRefusal,
   combined,
   declarationsOf,
   type EndedClash,
@@ -102,7 +101,6 @@ import {
   reworded,
   type Standing,
   sentBackOf,
-  setMemberRefusal,
   standing,
   unfixed,
   withBases,
@@ -409,7 +407,7 @@ export class Batches {
   }
 
   record(repoId: string): BatchRecord {
-    return normalizeBatchRecord(this.options.repos.get(repoId)?.batch ?? EMPTY_BATCH_RECORD);
+    return this.options.repos.get(repoId)?.batch ?? EMPTY_BATCH_RECORD;
   }
 
   /** What a change's own merge reads of its place; undefined when it has none at that version. */
@@ -561,12 +559,6 @@ export class Batches {
     };
   }
 
-  /**
-   * A repair declares its own change the held batch's fix: approved, it joins that batch's held
-   * changes alone and ends the hold; the changes waiting in line form the next batch. One already waiting in line is marked now
-   * and joins on this pass; one approved later, as it goes in line (`at`: its commit as
-   * declared). Refused in words when no batch is held, or not at the version its task read.
-   */
   private get heldAnswers(): HeldAnswersOwner {
     return {
       repo: (repoId) => this.options.repos.get(repoId),
@@ -595,6 +587,13 @@ export class Batches {
     };
   }
 
+  /**
+   * A repair declares its own change the held batch's fix: approved, it joins that batch's held
+   * changes alone and ends the hold; the changes waiting in line form the next batch. One already
+   * waiting in line is marked now and joins on this pass; one approved later, as it goes in line
+   * (`at`: its commit as declared). Refused in words when no batch is held, or not at the version
+   * its task read.
+   */
   async declareFix(
     repoId: string,
     taskId: string,
@@ -640,7 +639,7 @@ export class Batches {
     fix?: string,
     /** The task that declared it, recorded as the hold's repair (`OpenBatch.repair`). */
     by?: string,
-    /** The commit `fix` had committed as it declared it (`fixHeads`). */
+    /** The commit `fix` had committed as it declared it (`repairSet.fixes[].boundCommit`). */
     at?: string,
   ): Promise<BatchPassedRefusal | undefined> {
     return declarePassedAnswer(this.heldAnswers, repoId, head, fix, by, at);
@@ -878,54 +877,16 @@ export class Batches {
 
   /** A kept approval covers a version only at its approved repository. */
   private withCurrentApprovals(repo: RepoView, record: BatchRecord): BatchRecord {
-    let next = record;
-    const heldOpen = record.open?.hold ? record.open : undefined;
-    const toSettle: string[] = [];
-    for (const entry of [...record.line, ...(record.open?.members ?? [])]) {
-      const approved = this.options.approved(entry.taskId, entry.head, repo);
-      const isHeldMember =
-        heldOpen?.members.some((m) => m.taskId === entry.taskId && m.head === entry.head) &&
-        !next.repairSet?.sentBack.includes(entry.taskId);
-      if (approved === true) {
-        if (isHeldMember) next = clearMemberRefusal(next, entry.taskId);
-        continue;
-      }
-      // Stop rule (INF-5323): a held batch's member whose approval ended while held does not
-      // trigger a silent push dropping it. Keep the batch held, record the refusal and wake once.
-      if (isHeldMember && approved === false && heldOpen) {
-        // i18n-exempt: batch refusal reason for host check and crewmate wake
-        const reason = "its approval ended while the batch was held";
-        const refused = setMemberRefusal(next, entry.taskId, {
-          head: entry.head,
-          reason,
-          at: this.options.now(),
-        });
-        next = refused.record;
-        if (refused.fresh) {
-          this.options.repairRefused?.({
-            repo,
-            open: heldOpen,
-            kind: "member",
-            taskId: entry.taskId,
-            head: entry.head,
-            reason,
-          });
-          toSettle.push(entry.taskId);
-        }
-        continue;
-      }
-      const left = placeOf(next, entry.taskId);
-      next = withdraw(next, entry.taskId);
-      if (left && approved === false) this.options.leftLine?.(left);
-      if (approved === "former-address") {
-        const reason =
-          "its approval belongs to the project's former address; confirm the change at the approved address and request fresh approval";
-        this.options.taskNote(entry.taskId, BATCH_WORDS.sentBackTask(reason));
-        this.options.addressMoved(entry, reason);
-      }
-    }
-    if (toSettle.length) this.options.settle(toSettle);
-    return next;
+    return reconcileCurrentApprovals(
+      {
+        ...this.heldAnswers,
+        approved: this.options.approved,
+        ...(this.options.leftLine ? { leftLine: this.options.leftLine } : {}),
+        addressMoved: this.options.addressMoved,
+      },
+      repo,
+      record,
+    );
   }
 
   /**
@@ -1523,7 +1484,7 @@ export class Batches {
         url: open.url ?? null,
       });
     await forge.deleteBranch?.(open.branch).catch(() => {});
-    const saved = this.save(repo.id, abandoned(unfixed(record, []), this.options.now()));
+    const saved = this.save(repo.id, abandoned(record, this.options.now()));
     this.rebuilds.settleTold(saved, open.branch);
     return saved;
   }
@@ -1549,8 +1510,14 @@ export class Batches {
     const wasHeld = Boolean(
       record.open && (record.open.hold !== undefined || record.open.holds !== undefined),
     );
-    // Stop rule (INF-5323): a held batch with a refused member pushes nothing and stays held.
-    if (wasHeld && hasMemberRefusal(record)) return record;
+    // Stop rule (INF-5323): a held batch with an unapproved member pushes nothing even on retry;
+    // an automatic pass also stops on a combine refusal so it does not spin and re-wake (R2).
+    if (
+      wasHeld &&
+      (hasMemberRefusal(record, "approval") ||
+        (join !== "retry" && hasMemberRefusal(record, "combine")))
+    )
+      return record;
     const { merged, unmergedBase, mergedBase } = this.options;
     // A change waits for its base while that task is live; once it closed, merged or not, the combine decides.
     const changes = carried(

@@ -14,6 +14,7 @@ import {
   asChange,
   declarationOf,
   declarationsOf,
+  hasMemberRefusal,
   heldVersions,
   promoted,
   setFixRefusal,
@@ -28,7 +29,7 @@ import { BATCH_WORDS } from "./words";
 
 /**
  * A held batch's early run with its declared fix (docs/forge.md, "A held
- * batch"; `OpenBatch.trial`): once the fix's story is confirmed on its own
+ * batch"; `repairSet.fixes[].trial`): once the fix's story is confirmed on its own
  * branch, the batch's own checks run at the held version plus the fix, so
  * a passing run merges at the fix's approval as it is, with no run after it.
  * `Batches` owns the record and its passes; these are the steps it hands over.
@@ -77,6 +78,8 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
   if (hold.reason !== "checks" || hold.head !== open.head || !owner.atBatchAddress(repo, open))
     return;
   if (rs?.passed?.head === open.head || open.unconfirmed || open.queued) return;
+  // R2: do not re-run early combine while a held member already holds an active refusal.
+  if (hasMemberRefusal(record)) return;
   const repair = declarationOf(record, fix);
   if (!repair || !options.live(fix.taskId)) return;
   if (rs?.awaits && !declarationsOf(record, fix).includes(rs.awaits)) return;
@@ -128,6 +131,7 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
         head: memberLeft.change.head,
         reason: memberLeft.reason,
         at,
+        cause: "combine",
       });
       if (refused.record !== record) owner.save(repoId, refused.record);
       if (refused.fresh) {
@@ -148,7 +152,12 @@ export async function startTrial(owner: TrialOwner, repoId: string, fix: Confirm
       ? fixLeft.reason
       : // i18n-exempt: batch refusal reason for host check and crewmate wake
         `it could not be carried with the held batch at ${hold.head}`;
-    const refused = setFixRefusal(based, repair, { head: fix.head, reason, at });
+    const refused = setFixRefusal(based, repair, {
+      head: fix.head,
+      reason,
+      at,
+      cause: "combine",
+    });
     if (refused.record !== record) owner.save(repoId, refused.record);
     if (refused.fresh) {
       options.repairRefused?.({

@@ -1055,7 +1055,7 @@
   "settingsProjectsBatchAnswerYourself": "自分で回答する",
   "settingsProjectsBatchChanges": "差し戻す変更",
   "settingsProjectsBatchCheckingFix": "{key} の修正を承認する前に、その修正を含めてチェックを実行しています。合格すれば、修正を承認するとこの一括プルリクエストがそのままマージされます。",
-  "settingsProjectsBatchFixRefused": "{key} の修正を取り込めませんでした: {reason}。何もプッシュされておらず、バッチは保留のままです。",
+  "settingsProjectsBatchFixRefused": "{key} の修正を取り込めませんでした：{reason}。何も送信されておらず、一括プルリクエストは保留のままです。",
   "settingsProjectsBatchGap": "一括プルリクエストを始めるタイミング",
   "settingsProjectsBatchGapDescription": "間隔を長くすると、1つの一括プルリクエストに入る承認済みの変更が増え、チェックの実行回数が減ります。保留中の一括プルリクエストの修正は待ちません。",
   "settingsProjectsBatchGapHours": {
@@ -1098,7 +1098,7 @@
   "settingsProjectsBatchHeldWhoRepairing": "{key} が修復しており、保留への対応も行います。あなたの対応は不要です。",
   "settingsProjectsBatchHeldWhoSentBack": "{key} が変更を差し戻して残りを修正しており、一括プルリクエストはその修正を待っています。あなたの対応は不要です。",
   "settingsProjectsBatchLatestReport": "最新の報告：{report}",
-  "settingsProjectsBatchMemberRefused": "{key} を取り込めませんでした: {reason}。何もプッシュされておらず、バッチは保留のままです。",
+  "settingsProjectsBatchMemberRefused": "{key} を取り込めませんでした：{reason}。何も送信されておらず、一括プルリクエストは保留のままです。",
   "settingsProjectsBatchNeedsChange": "先に、差し戻す変更を選んでください。",
   "settingsProjectsBatchNeedsReason": "先に、選んだ変更ごとに差し戻す理由を入力してください。",
   "settingsProjectsBatchNoHost": "ここでは一括プルリクエストは使えません：このプロジェクトの保管先では、Infinitary が一括プルリクエストを開いてマージできません。",

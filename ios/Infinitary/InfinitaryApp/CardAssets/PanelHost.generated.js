@@ -107993,23 +107993,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const reason = input2.reason;
     switch (currentLanguage()) {
       case "ar":
-        return `تعذّر تضمين إصلاح ${key}: ${reason}. لم يُدفع شيء وتبقى الدفعة معلّقة.`;
+        return `تعذّر تضمين التصحيح من ${key}: ${reason}. لم يُرسل شيء وتبقى الدفعة معلّقة.`;
       case "de":
-        return `Der Fix von ${key} konnte nicht übernommen werden: ${reason}. Es wurde nichts gepusht und der Batch bleibt angehalten.`;
+        return `Die Korrektur aus ${key} konnte nicht übernommen werden: ${reason}. Es wurde nichts gesendet und das Bündel bleibt angehalten.`;
       case "es":
         return `No se pudo incluir la corrección de ${key}: ${reason}. No se envió nada y el lote sigue retenido.`;
       case "fr":
         return `Le correctif de ${key} n’a pas pu être repris : ${reason}. Rien n’a été poussé et le lot reste en attente.`;
       case "ja":
-        return `${key} の修正を取り込めませんでした: ${reason}。何もプッシュされておらず、バッチは保留のままです。`;
+        return `${key} の修正を取り込めませんでした：${reason}。何も送信されておらず、一括プルリクエストは保留のままです。`;
       case "ko":
-        return `${key}의 수정 사항을 반영할 수 없었습니다: ${reason}. 아무것도 푸시되지 않았으며 배치는 보류 상태로 유지됩니다.`;
+        return `${key}의 수정을 포함할 수 없었어요: ${reason}. 아무것도 보내지 않았고, 일괄 끌어오기 요청은 보류 상태로 유지돼요.`;
       case "pt-BR":
         return `A correção de ${key} não pôde ser incluída: ${reason}. Nada foi enviado e o lote continua retido.`;
       case "zh-Hans":
         return `无法带入 ${key} 的修正：${reason}。未推送任何内容，这批改动保持暂缓。`;
       case "zh-Hant":
-        return `無法帶入 ${key} 的修正：${reason}。未推送任何內容，這批改動保持暫緩。`;
+        return `無法帶入 ${key} 的修正：${reason}。沒有傳送任何內容，批次保持暫緩。`;
       case "en-XA":
         return `[${key}’š ƒîẋ çöûļð ñöţ ƀé çáŕŕîéð: ${reason}. Ñöţĥîñĝ ŵáš þûšĥéð áñð ţĥé ƀáţçĥ šţáýš ĥéļð. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
@@ -109110,23 +109110,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const reason = input2.reason;
     switch (currentLanguage()) {
       case "ar":
-        return `تعذّر تضمين ${key}: ${reason}. لم يُدفع شيء وتبقى الدفعة معلّقة.`;
+        return `تعذّر تضمين ${key}: ${reason}. لم يُرسل شيء وتبقى الدفعة معلّقة.`;
       case "de":
-        return `${key} konnte nicht übernommen werden: ${reason}. Es wurde nichts gepusht und der Batch bleibt angehalten.`;
+        return `${key} konnte nicht übernommen werden: ${reason}. Es wurde nichts gesendet und das Bündel bleibt angehalten.`;
       case "es":
         return `No se pudo incluir ${key}: ${reason}. No se envió nada y el lote sigue retenido.`;
       case "fr":
         return `${key} n’a pas pu être repris : ${reason}. Rien n’a été poussé et le lot reste en attente.`;
       case "ja":
-        return `${key} を取り込めませんでした: ${reason}。何もプッシュされておらず、バッチは保留のままです。`;
+        return `${key} を取り込めませんでした：${reason}。何も送信されておらず、一括プルリクエストは保留のままです。`;
       case "ko":
-        return `${key}을(를) 반영할 수 없었습니다: ${reason}. 아무것도 푸시되지 않았으며 배치는 보류 상태로 유지됩니다.`;
+        return `${key}을(를) 포함할 수 없었어요: ${reason}. 아무것도 보내지 않았고, 일괄 끌어오기 요청은 보류 상태로 유지돼요.`;
       case "pt-BR":
         return `${key} não pôde ser incluído: ${reason}. Nada foi enviado e o lote continua retido.`;
       case "zh-Hans":
         return `无法带入 ${key}：${reason}。未推送任何内容，这批改动保持暂缓。`;
       case "zh-Hant":
-        return `無法帶入 ${key}：${reason}。未推送任何內容，這批改動保持暫緩。`;
+        return `無法帶入 ${key}：${reason}。沒有傳送任何內容，批次保持暫緩。`;
       case "en-XA":
         return `[${key} çöûļð ñöţ ƀé çáŕŕîéð: ${reason}. Ñöţĥîñĝ ŵáš þûšĥéð áñð ţĥé ƀáţçĥ šţáýš ĥéļð. ~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
@@ -167835,7 +167835,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         base: string()
       }).optional()
     }).optional(),
-    /** Declared the held batch's fix: it joins that batch and ends the hold. */
+    /** Legacy read-only field mapped into `BatchRecord.repairSet.fixes` on load. */
     fix: literal(true).optional(),
     /**
      * The held batch version a fix was built on, once its approval or a combine
@@ -167907,7 +167907,9 @@ ${FRAME_KEYBOARD_SCRIPT}
   const batchRepairRefusalSchema = object({
     head: string(),
     reason: string(),
-    at: number()
+    at: number(),
+    /** Whether the refusal came from an ended approval or from a combine failure. */
+    cause: _enum(["approval", "combine"]).optional()
   });
   const batchRepairFixSchema = object({
     taskId: string(),
@@ -167969,20 +167971,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     unconfirmed: object({ head: string(), mergeTask: string().optional(), pending: number().optional() }).optional(),
     /** Its members, or the words of one, changed since it was pushed: the next pass combines it again. */
     stale: literal(true).optional(),
-    /**
-     * The repair whose declaration sent changes back beside its own fix: the
-     * batch stays held at its version until that task's change is approved,
-     * even once every member has left. Empty once that task closed first: the
-     * batch stays held until another declared fix is approved or Try again.
-     */
+    /** Legacy read-only field mapped into `BatchRecord.repairSet.awaits` on load. */
     awaits: string().optional(),
-    /**
-     * Its repair's judgment that the held version passed on a rerun of its
-     * failed checks, such as the project's own rerun of the failed tests: at
-     * `head`, the failed checks named in `checks` are answered, and the batch
-     * merges once every other check passed. A fix declared meanwhile goes to
-     * the next batch. A combine at a new version drops it.
-     */
+    /** Legacy read-only field mapped into `BatchRecord.repairSet.passed` on load. */
     passed: object({ head: string(), checks: array(string()) }).optional(),
     /** How many times it was held, counted at each fresh hold; absent before its first. */
     holds: number().int().positive().optional(),

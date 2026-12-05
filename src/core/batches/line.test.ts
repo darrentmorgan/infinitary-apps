@@ -169,7 +169,7 @@ describe("the batch gap", () => {
       reason: "checks",
       checks: ["typecheck-lint-build"],
     }).record;
-    const fixed = enqueue(held, { ...LEGEND, fix: true, at: 7_000 });
+    const fixed = enqueue(declared(held, LEGEND.taskId), { ...LEGEND, at: 7_000 });
     // The repair answers the open batch, which the gap never holds: its fix joins at once.
     expect(fixWaits(fixed)).toBe(true);
     const again = combined(
@@ -358,9 +358,8 @@ describe("a held batch", () => {
       taskId: "t-fix",
       title: "fix(parser): keep the renamed column for the export",
       at: 4_000,
-      fix: true as const,
     };
-    const withLine = enqueue(enqueue(held, LEGEND), fix);
+    const withLine = enqueue(enqueue(declared(held, fix.taskId), LEGEND), fix);
     expect(fixWaits(withLine)).toBe(true);
     expect(fixWaits(enqueue(held, LEGEND))).toBe(false);
     expect(carried(withLine, "fixes").map((change) => change.taskId)).toEqual([
@@ -682,7 +681,12 @@ describe("a change built on another change's approved version", () => {
                 : {}),
             },
             line: [waitingOrdinary, waitingRebuilt, declaredFix],
-            fixes: [declaredFix.taskId],
+            repairSet: {
+              held: [heldBase],
+              members: heldOpen.members.map(({ taskId, head }) => ({ taskId, head })),
+              sentBack: [],
+              fixes: [{ taskId: declaredFix.taskId }],
+            },
           };
           const out = carried(record, join).map((entry) => entry.taskId);
           expect(out).not.toContain(waitingOrdinary.taskId);
@@ -873,12 +877,10 @@ describe("a change rebuilt on an open batch", () => {
     expect(carried(held).map((entry) => entry.taskId)).toEqual(["t-parser", "t-export"]);
     // Its hold ended by a rerun or Try again, it has still held.
     expect(carried(release(held)).map((entry) => entry.taskId)).toEqual(["t-parser", "t-export"]);
-    const fix = { ...LEGEND, taskId: "t-fix", fix: true as const, at: 9_000 };
-    expect(carried(enqueue(held, fix), "fixes").map((entry) => entry.taskId)).toEqual([
-      "t-parser",
-      "t-export",
-      "t-fix",
-    ]);
+    const fix = { ...LEGEND, taskId: "t-fix", at: 9_000 };
+    expect(
+      carried(enqueue(declared(held, fix.taskId), fix), "fixes").map((entry) => entry.taskId),
+    ).toEqual(["t-parser", "t-export", "t-fix"]);
     // Once the held batch merged, it goes first in the next batch.
     expect(carried(merged(held, new Map(), 9_500)).map((entry) => entry.taskId)).toEqual([
       "t-axis",

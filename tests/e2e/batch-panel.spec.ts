@@ -108,7 +108,15 @@ function batchesPanel(page: Page) {
  * before approval (`OpenBatch.trial`): the pull request sits at that run's
  * commit, its checks still running.
  */
-async function launchHeld({ repair, trial = false }: { repair: boolean; trial?: boolean }) {
+async function launchHeld({
+  repair,
+  trial = false,
+  refusal,
+}: {
+  repair: boolean;
+  trial?: boolean;
+  refusal?: { kind: "fix" | "member"; reason: string };
+}) {
   const userDataDir = scratchDir("infinitary-batch-panel-");
   const { repoDir } = seedRepo(userDataDir);
   const github = await startGitHubStub();
@@ -208,35 +216,71 @@ async function launchHeld({ repair, trial = false }: { repair: boolean; trial?: 
       hold: { reason: "checks", head: HEAD, checks: ["unit-tests"], at: now - 4 * 60_000 },
       holds: 1,
       ...(repair ? { repair: "t-repair" } : {}),
-      ...(trial
-        ? {
-            trial: {
-              task: "t-repair",
-              version: FIX_HEAD,
-              head: TRIAL_HEAD,
-              base: "0000000000000000000000000000000000000000",
-              members: [
-                { ...change("parser"), commit: "a".repeat(40) },
-                { ...change("export"), commit: HEAD },
-                {
-                  taskId: "t-repair",
-                  branch: "inf/repair",
-                  head: FIX_HEAD,
-                  title: "Repair the held batch",
-                  body: "",
-                  at: now - 2 * 60_000,
-                  fix: true,
-                  heldBase: HEAD,
-                  commit: TRIAL_HEAD,
-                },
-              ],
-              at: now - 2 * 60_000,
-            },
-          }
-        : {}),
     },
-    ...(trial ? { fixes: ["t-repair"] } : {}),
-    held: [HEAD],
+    repairSet: {
+      held: [HEAD],
+      members: [
+        {
+          taskId: "t-parser",
+          head: HEADS.parser,
+          ...(refusal?.kind === "member"
+            ? {
+                refusal: {
+                  head: HEADS.parser,
+                  reason: refusal.reason,
+                  at: now - 60_000,
+                  cause: "approval" as const,
+                },
+              }
+            : {}),
+        },
+        { taskId: "t-export", head: HEADS.export },
+      ],
+      sentBack: [],
+      fixes:
+        trial || refusal?.kind === "fix"
+          ? [
+              {
+                taskId: "t-repair",
+                ...(trial
+                  ? {
+                      trial: {
+                        task: "t-repair",
+                        version: FIX_HEAD,
+                        head: TRIAL_HEAD,
+                        base: "0000000000000000000000000000000000000000",
+                        members: [
+                          { ...change("parser"), commit: "a".repeat(40) },
+                          { ...change("export"), commit: HEAD },
+                          {
+                            taskId: "t-repair",
+                            branch: "inf/repair",
+                            head: FIX_HEAD,
+                            title: "Repair the held batch",
+                            body: "",
+                            at: now - 2 * 60_000,
+                            heldBase: HEAD,
+                            commit: TRIAL_HEAD,
+                          },
+                        ],
+                        at: now - 2 * 60_000,
+                      },
+                    }
+                  : {}),
+                ...(refusal?.kind === "fix"
+                  ? {
+                      refusal: {
+                        head: FIX_HEAD,
+                        reason: refusal.reason,
+                        at: now - 60_000,
+                        cause: "combine" as const,
+                      },
+                    }
+                  : {}),
+              },
+            ]
+          : [],
+    },
     receipts: [],
     leftOut: [
       {
@@ -339,9 +383,10 @@ test("the Batches panel shows a held batch, its line and its last day, and point
       await expect
         .poll(() => held.evaluate((node) => node.contains(node.ownerDocument.activeElement)))
         .toBe(true);
-      // With no repair at work, Try again and Send back lead, unfolded.
+      // With no repair at work, Try again and Send back lead, unfolded, and no refusal line shows.
       await expect(held).toHaveAttribute("data-batch-hold-state", "none");
       await expect(held.locator("[data-batch-hold-answers]")).toHaveCount(0);
+      await expect(held.locator("[data-batch-hold-refusal]")).toHaveCount(0);
       await expect(held.getByRole("button", { name: BATCH_HOLD_WORDS.tryAgain })).toBeVisible();
       await leaveSettings(page);
     });
@@ -419,6 +464,7 @@ test("a held batch whose repair is working names it and asks nothing of the capt
       await expect(held.locator("[data-batch-hold-report]")).toHaveText(
         BATCH_HOLD_WORDS.latestReport(REPAIR_REPORT),
       );
+      await expect(held.locator("[data-batch-hold-refusal]")).toHaveCount(0);
       const answers = held.locator("[data-batch-hold-answers]");
       await expect(answers).not.toHaveAttribute("open", "");
       await expect(held.getByRole("button", { name: BATCH_HOLD_WORDS.tryAgain })).toBeHidden();
@@ -1112,6 +1158,38 @@ test("a mouse press on Resume or Start now counts after command search closes ba
       await expect.poll(() => github.pulls().length, { timeout: 30_000 }).toBe(1);
       await expect(refused).toHaveCount(0);
     });
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
+// INF-5323 / INF-9435 part 2: a held batch whose repair set recorded a refusal shows the
+// refusal line inside Settings → Projects' hold box.
+test("Settings hold box shows a repair-set refusal line when a fix could not be carried", async () => {
+  test.setTimeout(3 * 60_000);
+  const reason = "it conflicts with the held batch";
+  const { launched, github, keys } = await launchHeld({
+    repair: true,
+    refusal: { kind: "fix", reason },
+  });
+  const { page } = launched;
+  try {
+    const panel = batchesPanel(page);
+    await expect(panel).toBeAttached({ timeout: 30_000 });
+    await runFromSearch(launched.app, page, panelCommandId(PANEL, "open"));
+    const card = shownPanelCardBody(page, PANEL, "details");
+    await pressKeyTakingFrame(
+      card.getByRole("button", { name: words.batchesPanelOpenSettings() }),
+      "Enter",
+    );
+    const held = settingsSection(page, "projects").locator(`[data-batch-hold="${REPO}"]`);
+    await expect(held).toBeVisible();
+    const refusalLine = held.locator('[data-batch-hold-refusal="t-repair"]');
+    await expect(refusalLine).toBeVisible();
+    await expect(refusalLine).toHaveText(
+      BATCH_HOLD_WORDS.fixRefused(keys.repair as string, reason),
+    );
   } finally {
     await launched.close();
     await github.close();

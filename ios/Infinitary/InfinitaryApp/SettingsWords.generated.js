@@ -16290,7 +16290,7 @@ ${events}` : prompt;
         base: string()
       }).optional()
     }).optional(),
-    /** Declared the held batch's fix: it joins that batch and ends the hold. */
+    /** Legacy read-only field mapped into `BatchRecord.repairSet.fixes` on load. */
     fix: literal(true).optional(),
     /**
      * The held batch version a fix was built on, once its approval or a combine
@@ -16362,7 +16362,9 @@ ${events}` : prompt;
   const batchRepairRefusalSchema = object({
     head: string(),
     reason: string(),
-    at: number()
+    at: number(),
+    /** Whether the refusal came from an ended approval or from a combine failure. */
+    cause: _enum(["approval", "combine"]).optional()
   });
   const batchRepairFixSchema = object({
     taskId: string(),
@@ -16424,20 +16426,9 @@ ${events}` : prompt;
     unconfirmed: object({ head: string(), mergeTask: string().optional(), pending: number().optional() }).optional(),
     /** Its members, or the words of one, changed since it was pushed: the next pass combines it again. */
     stale: literal(true).optional(),
-    /**
-     * The repair whose declaration sent changes back beside its own fix: the
-     * batch stays held at its version until that task's change is approved,
-     * even once every member has left. Empty once that task closed first: the
-     * batch stays held until another declared fix is approved or Try again.
-     */
+    /** Legacy read-only field mapped into `BatchRecord.repairSet.awaits` on load. */
     awaits: string().optional(),
-    /**
-     * Its repair's judgment that the held version passed on a rerun of its
-     * failed checks, such as the project's own rerun of the failed tests: at
-     * `head`, the failed checks named in `checks` are answered, and the batch
-     * merges once every other check passed. A fix declared meanwhile goes to
-     * the next batch. A combine at a new version drops it.
-     */
+    /** Legacy read-only field mapped into `BatchRecord.repairSet.passed` on load. */
     passed: object({ head: string(), checks: array(string()) }).optional(),
     /** How many times it was held, counted at each fresh hold; absent before its first. */
     holds: number().int().positive().optional(),

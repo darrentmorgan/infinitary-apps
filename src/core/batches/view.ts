@@ -5,7 +5,6 @@ import {
   type BatchRecord,
   type BatchRepairView,
   batchRepairOf,
-  normalizeBatchRecord,
   repairFixesOf,
   repairTrialOf,
 } from "@shared/batches";
@@ -74,10 +73,9 @@ function holdsAny(record: BatchRecord | undefined, sources: BatchesViewSources):
 
 function repoView(
   repo: RepoView,
-  rawRecord: BatchRecord,
+  record: BatchRecord,
   sources: BatchesViewSources,
 ): BatchesRepoView {
-  const record = normalizeBatchRecord(rawRecord);
   const keyOf = (taskId: string) => sources.task(taskId)?.key ?? null;
   const taskOf = (taskId: string, title?: string) => {
     const task = sources.task(taskId);
