@@ -194,7 +194,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
       const handle = await supervisor.intake.commission({
         ...input,
         ...(origin ? { origin } : {}),
-        messageFiles: host.asks.current()?.messageFiles ?? [],
+        messageFiles: host.asks.current()?.messageFiles ?? host.asks.actionFiles(),
         ...(attachments.length > 0 ? { attachments } : {}),
       });
       // Attach first (P1): the ask that caused the spawn is about the new task.

@@ -11,9 +11,11 @@ import { openDatabase } from "../storage/db";
 import { askFiles } from "../storage/sentFiles";
 import { TaskEventStore } from "../storage/taskEventStore";
 import { TaskService } from "../tasks/taskService";
+import { AskCapture, type TurnOrigin } from "./askCapture";
 import { keepCarried } from "./cardSubmissionValue";
 import { CrewBrief } from "./crewBrief";
 import { HANDOVER_UPDATE_REFUSAL, handOverFiles } from "./pictureHandover";
+import { turnOriginOf } from "./turnOrigins";
 import { renderWake, withAttachmentsKept, withHandedNamed } from "./wakes";
 
 describe("any file attached to a message (INF-8893 part 1)", () => {
@@ -259,6 +261,81 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
       });
 
       expect(tasks.capture.messageFiles(task.id)).toEqual([askKept, choiceKept]);
+    } finally {
+      db.close();
+    }
+  });
+
+  it("carries kept files from a first-mate card-choice or answer-closed wake into AskCapture.actionFiles", () => {
+    const dir = scratchDir("infinitary-any-file-choice-origin-");
+    initAttachmentsDir(join(dir, "attachments"));
+    const db = openDatabase(join(dir, "db"));
+    try {
+      const tasks = new TaskService({ db, strict: true });
+      const carriedA = keepCarried({
+        attachedFiles: [{ name: "brief-a.pdf", data: Buffer.from("%PDF-A").toString("base64") }],
+      });
+      const carriedB = keepCarried({
+        attachedFiles: [{ name: "brief-b.pdf", data: Buffer.from("%PDF-B").toString("base64") }],
+      });
+      const originA = turnOriginOf(
+        {
+          id: 1,
+          recipient: "firstmate",
+          origin: "captain",
+          text: "",
+          createdAt: 1_000,
+          attempts: 0,
+          facts: {
+            kind: "card-choice",
+            to: "firstmate",
+            source: "chrome",
+            card: { id: "card-fm-a", title: "Pick an option" },
+            choice: { id: "go", label: "Go", carried: carriedA.record },
+          },
+        },
+        () => undefined,
+      );
+      const originB = turnOriginOf(
+        {
+          id: 2,
+          recipient: "firstmate",
+          origin: "agent",
+          text: "",
+          createdAt: 1_001,
+          attempts: 0,
+          facts: {
+            kind: "answer-closed",
+            handoff: {
+              version: 1,
+              event: "answer_task_closed",
+              task: { id: "t-plan", key: "INF-1", title: "Plan" },
+              card: { id: "card-plan-b", title: "Approve plan" },
+              choice: { id: "approve", label: "Approve", effect: null },
+              close: { status: "done", reason: "answered", actor: "captain" },
+            },
+            carried: carriedB.record,
+          },
+        },
+        () => undefined,
+      );
+      expect(originA?.files).toEqual(carriedA.record.keptFiles);
+      expect(originB?.files).toEqual(carriedB.record.keptFiles);
+
+      let read: TurnOrigin[] = originA ? [originA] : [];
+      const capture = new AskCapture(tasks, undefined, () => read);
+      // Solo first-mate card-choice wake: actionFiles() carries its kept files for spawn and steer.
+      expect(capture.current()).toBeUndefined();
+      expect(capture.actionFiles()).toEqual(carriedA.record.keptFiles);
+
+      // Two unrelated choices without naming an origin: never guesses, returns [].
+      read = [originA, originB].filter((o): o is TurnOrigin => o !== undefined);
+      expect(capture.actionFiles()).toEqual([]);
+
+      // Naming an explicit origin pins that choice's kept files alone.
+      expect(capture.withAsk(undefined, () => capture.actionFiles(), originB)).toEqual(
+        carriedB.record.keptFiles,
+      );
     } finally {
       db.close();
     }

@@ -37,6 +37,7 @@ export function turnOriginOf(
     case "card-choice": {
       if (facts.to !== "firstmate" || facts.source === "frame") return undefined;
       const written = anythingElseOf(facts.choice.answers);
+      const files = facts.choice.carried?.keptFiles;
       return {
         origin: {
           kind: "chose",
@@ -46,13 +47,16 @@ export function turnOriginOf(
           ...(written ? { written } : {}),
         },
         refs: facts.card.id ? [facts.card.id] : [],
+        ...(files?.length ? { files } : {}),
       };
     }
     case "answer-closed": {
       const { card, choice } = facts.handoff;
+      const files = facts.carried?.keptFiles;
       return {
         origin: { kind: "chose", cardId: card.id, card: card.title, choice: choice.label },
         refs: [card.id],
+        ...(files?.length ? { files } : {}),
       };
     }
     case "report": {

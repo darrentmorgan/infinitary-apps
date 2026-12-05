@@ -95,7 +95,12 @@ export function askTitle(text: string, images: AskImage[] = []): string {
  * an action may declare it by: the automation's id, the card's id, the
  * reporting task's id and key.
  */
-export type TurnOrigin = { origin: SavedOrigin; refs: readonly string[] };
+export type TurnOrigin = {
+  origin: SavedOrigin;
+  refs: readonly string[];
+  /** Kept non-text or >5 MB files carried by a card-choice or answer-closed wake. */
+  files?: readonly MessageFile[];
+};
 
 export class AskCapture {
   /** The latest read ask, used only when an action omits its own selection. */
@@ -333,11 +338,11 @@ export class AskCapture {
    * read exactly one; with several and none named, none (INF-2326: the
    * first mate names which, and the host never guesses).
    */
-  private actionOrigin(): SavedOrigin | undefined {
+  private actionOriginEntry(): TurnOrigin | undefined {
     const named = this.actionAsk.getStore()?.origin;
-    if (named) return named.origin;
+    if (named) return named;
     const read = this.readOrigins();
-    if (read.length === 1) return read[0]?.origin;
+    if (read.length === 1) return read[0];
     // Several reads that all stand for one run, such as the run, a notice
     // about work it led to and a report of such work, answer that run; one
     // report among them is kept as the origin, its run beside it (INF-7712
@@ -347,7 +352,11 @@ export class AskCapture {
     if (!first || runs.some((run) => !run || !sameRun(run, first))) return undefined;
     const reports = read.filter(({ origin }) => origin.kind === "report");
     if (reports.length > 1) return undefined;
-    return (reports[0] ?? read[0])?.origin;
+    return reports[0] ?? read[0];
+  }
+
+  private actionOrigin(): SavedOrigin | undefined {
+    return this.actionOriginEntry()?.origin;
   }
 
   /**
@@ -401,17 +410,21 @@ export class AskCapture {
 
   /**
    * The copies of the attached non-text or >5 MB files of every message the
-   * action acts on, in order, each file once by its digest.
+   * action acts on (or of the card-choice / answer-closed wake origin when no
+   * ask is active), in order, each file once by its digest.
    */
   actionFiles(): MessageFile[] {
     const seen = new Set<string>();
-    return this.actionAsks()
-      .flatMap((ask) => ask.messageFiles ?? [])
-      .filter((file) => {
-        if (file.kind !== "file" || seen.has(file.sha256)) return false;
-        seen.add(file.sha256);
-        return true;
-      });
+    const asks = this.actionAsks();
+    const sources =
+      asks.length > 0
+        ? asks.flatMap((ask) => ask.messageFiles ?? [])
+        : [...(this.actionOriginEntry()?.files ?? [])];
+    return sources.filter((file) => {
+      if (file.kind !== "file" || seen.has(file.sha256)) return false;
+      seen.add(file.sha256);
+      return true;
+    });
   }
 
   /** The task the current ask's card or panel pointed at, if it still exists. */
