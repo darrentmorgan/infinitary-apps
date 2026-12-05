@@ -61,7 +61,10 @@ function destination(over: Partial<FileDestination> = {}) {
     takesFiles: () => true,
     applyImages: (items) => log.images.push(...items),
     applyText: (text, name) => log.texts.push({ text, name }),
-    applyFiles: (items) => log.files.push(...items),
+    applyFiles: (items) => {
+      log.files.push(...items);
+      return [];
+    },
     notice: (notice) => log.notices.push(notice),
     insertPaths: (paths) => log.paths.push(paths),
     ...over,

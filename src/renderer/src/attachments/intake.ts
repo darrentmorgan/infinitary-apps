@@ -57,7 +57,7 @@ export type FileDestination = {
   takesFiles?: () => boolean;
   applyImages: (items: ImageAttachment[]) => void;
   applyText: (text: string, name: string) => void;
-  applyFiles?: (items: AttachedFile[]) => AttachedFile[] | void;
+  applyFiles?: (items: AttachedFile[]) => AttachedFile[];
   notice: (notice: ComposerNotice) => void;
   insertPaths: (paths: string[]) => void;
   /**
