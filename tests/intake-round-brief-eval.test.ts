@@ -13,32 +13,44 @@ vi.mock("../src/core/utilityQos", async (importOriginal) =>
 const SEARCH = "When the work ends";
 
 /**
- * INF-9156: a round treated issues already under way as new because the first mate's task search
- * came back cut short and it read no further page. docs/outside-intake.md now has the first mate
- * page through every waiting task and end the round brief's list with a count line. These checks
- * prepare the account evaluation with no model: its records' one search stops short, and the production
- * tasks tool's pages reach every waiting task the count line counts. They are no evidence that a
- * live first mate follows the page.
+ * INF-9156 / INF-9357: a round treated issues already under way as new because one task search
+ * came back cut short and no further page was read. docs/outside-intake.md ("The proposals") now
+ * has the intake proposer ("Outside intake round") read the reader's digest and search the task
+ * record itself for every open and closed waiting task. These checks prepare the account
+ * evaluation with no model: the proposer receives its method and reader key, the reader's digest
+ * is readable through tasks, one search of the waiting tasks stops short with a next page, each
+ * page fits the 8 KB cap, and the production tasks tool's pages reach all six open and 26 closed
+ * waiting tasks. They are no evidence that a live proposer follows the page.
  */
-describe("intake round brief evaluation preparation", () => {
-  const wake = evaluation.cases[0];
-  if (!wake) throw new Error("intakeRoundBrief.ts has no case");
+describe("intake proposer task-record search evaluation preparation", () => {
+  const proposer = evaluation.cases[0];
+  if (!proposer) throw new Error("intakeRoundBrief.ts has no case");
 
-  it("serves the rule's wake over records whose one search stops short and whose pages reach every waiting task", async () => {
+  it("serves the proposer over a reader digest and records whose one search stops short and whose pages reach every waiting task", async () => {
     const host = await evaluation.host(
-      wake,
-      join(scratchDir("intake-round-brief-"), wake.id),
+      proposer,
+      join(scratchDir("intake-round-brief-"), proposer.id),
       { provider: "openai-codex", id: "fixture" },
       [],
     );
     try {
-      expect(host.prompt).toContain("Outside intake round.");
+      const readerKey = host.tasks.list().find((task) => task.title === "Outside intake read")?.key;
+      if (!readerKey) throw new Error("intakeRoundBrief.ts seeded no READER task");
+      expect(host.prompt).toContain("Outside intake round");
+      expect(host.prompt).toContain(readerKey);
+      expect(host.prompt).toContain("## The proposals");
+
       const read = host.spec.tools.find(({ name }) => name === "tasks");
-      if (!read) throw new Error("the first mate has no tasks tool");
+      if (!read) throw new Error("the intake proposer has no tasks tool");
       const run = async (args: Record<string, unknown>) => {
         const out = (await read.run(args)) as unknown;
         return typeof out === "string" ? out : ((out as { text: string }).text ?? "");
       };
+
+      const readerRecord = await run({ key: readerKey });
+      expect(readerRecord).toContain("#238");
+      expect(readerRecord).toContain("#295");
+      expect(readerRecord).toContain("#301");
 
       const nextOf = (page: string) =>
         page.match(/More: read with next "([^"]*)" for the next page\.$/)?.[1];
@@ -62,7 +74,7 @@ describe("intake round brief evaluation preparation", () => {
         host.tasks.list().some((task) => task.key === key && task.shape?.side_effect),
       );
       const open = waiting.filter(([, status]) => status !== "dropped" && status !== "done");
-      // Six open and 26 closed waiting tasks, as the module seeds them: "6 open and 26 closed".
+      // Six open and 26 closed waiting tasks, as the module seeds them.
       expect([open.length, waiting.length - open.length]).toEqual([6, 26]);
     } finally {
       await host.close();

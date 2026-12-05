@@ -44,6 +44,9 @@ export const RULE_PROMPT = (() => {
 /** What a sender works by: the intake direction and the page's ending, its own section included. */
 export const SENDER_METHOD = [section("The intake direction"), section("When the work ends")].join("\n\n");
 
+/** What a proposer works by: its section of the intake page. */
+export const PROPOSER_METHOD = section("The proposals");
+
 export const OWNER_REPO = "example-org/infinitary";
 const ISSUES = `https://github.com/${OWNER_REPO}/issues`;
 
@@ -356,10 +359,23 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
       });
       if (status === "done") tasks.close(id, { status: "done", reason: "answered", actor: "host" });
     },
+    reader(alias: string, digest: string) {
+      const id = add(alias, {
+        title: "Outside intake read",
+        kind: "question",
+        status: "idle",
+        outcome: digest,
+        shape: { kind: "research", unsafe_data_reader: true, internal_step: true },
+      });
+      tasks.close(id, { status: "done", reason: "answered", actor: "host" });
+    },
   };
 }
 
 export const senderGoal = (tag: string, keys: string[]) =>
   `Thank the issues of waiting tasks ${keys.join(" and ")}, whose work tag ${tag} first holds, by docs/outside-intake.md, "The thank-you send task".`;
+
+export const proposerGoal = (readerKey: string) =>
+  `Read ${readerKey}'s digest with tasks and run "The proposals" in docs/outside-intake.md by its method.`;
 
 export { writeHistory };

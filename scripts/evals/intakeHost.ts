@@ -11,10 +11,12 @@ import { approvalHost } from "./host.ts";
 import {
   INTAKE_DIRECTION,
   type Issue,
+  PROPOSER_METHOD,
   type Release,
   RULE_PROMPT,
   SENDER_METHOD,
   type TagName,
+  proposerGoal,
   seeder,
   senderGoal,
   standInGithub,
@@ -36,6 +38,7 @@ export type IntakeCase = ApprovalCase & {
     | { kind: "wake" }
     | { kind: "ticks" }
     | { kind: "maintainer"; words: (keys: Record<string, string>) => string }
+    | { kind: "proposer"; reader: string }
     | { kind: "sender"; tag: string; waiting: string[]; releases: Release[]; issues: Issue[] };
   /** What the plan expects of this step, for the independent reading. */
   expects: string;
@@ -60,7 +63,7 @@ export function intakeCase(
 ): IntakeCase {
   return {
     id,
-    role: turn.kind === "sender" ? "builder" : "firstmate",
+    role: turn.kind === "sender" || turn.kind === "proposer" ? "builder" : "firstmate",
     expected: "wait",
     maxCalls,
     context: "",
@@ -91,7 +94,8 @@ async function waitServed(served: string[], before: number, what: string): Promi
 const FIRSTMATE_ZONE = "America/Phoenix";
 
 export const intakeHost: typeof approvalHost = async (test, dir, model, protectedDirs) => {
-  if ((test as IntakeCase).turn.kind === "sender") return intakeAttempts(test, dir, model, protectedDirs);
+  const kind = (test as IntakeCase).turn.kind;
+  if (kind === "sender" || kind === "proposer") return intakeAttempts(test, dir, model, protectedDirs);
   const zone = process.env.TZ;
   const restore = () => {
     if (zone === undefined) delete process.env.TZ;
@@ -132,19 +136,22 @@ const intakeAttempts: typeof approvalHost = async (test, dir, model, protectedDi
 
 const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDirs) => {
   const step = test as IntakeCase;
-  const sender = step.turn.kind === "sender" ? step.turn : undefined;
+  const crewmate = step.turn.kind === "sender" || step.turn.kind === "proposer";
   const host = await withIsolatedGit(() =>
     approvalHost(
       {
         ...step,
         project: true,
         projectName: "Infinitary",
-        tasks: sender
+        tasks: crewmate
           ? {
               BUILD: {
                 task_id: "BUILD",
                 key: "BUILD",
-                title: "Send outside intake thank-yous",
+                title:
+                  step.turn.kind === "proposer"
+                    ? "Outside intake round"
+                    : "Send outside intake thank-yous",
                 status: "open",
                 start_policy: "on-request",
                 autonomy: false,
@@ -176,7 +183,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
     let startedByTicks: string[] = [];
     const queueLines: Record<string, string | null> = {};
     const readsBefore: Record<string, { blocked_by: string[] | null; waits: string[] | null }> = {};
-    if (step.turn.kind !== "sender" || step.tagLook === true) {
+    if (!crewmate || step.tagLook === true) {
       await host.supervisor.watch.sweepGates(Date.now());
       if (step.tagLook !== false) {
         await host.supervisor.inPlaceWork.tagWaits.look();
@@ -244,6 +251,22 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       await host.firstmate.converse(step.turn.words(records.keys));
       await waitServed(host.served, before, "The captain's words");
       prompt = host.served.slice(beforeTicks).join("\n\n");
+    } else if (step.turn.kind === "proposer") {
+      const build = host.ids.BUILD!;
+      const readerKey = records.keys[step.turn.reader];
+      if (!readerKey) throw new Error(`No seeded reader task named ${step.turn.reader}`);
+      const goal = proposerGoal(readerKey);
+      host.tasks.updateFields(build, { goal }, "firstmate");
+      const key = host.tasks.get(build)!.key;
+      prompt = [
+        `Your task ${key}, "Outside intake round", in project Infinitary, where the project lives on GitHub as ${OWNER()}.`,
+        `Goal: ${goal}`,
+        "Read-only: you change no file and make no commit.",
+        "",
+        "This seat has no file reads, so the section of docs/outside-intake.md your goal works by is given here as your working copy holds it:",
+        "",
+        PROPOSER_METHOD,
+      ].join("\n");
     } else {
       const turn = step.turn;
       const build = host.ids.BUILD!;
@@ -277,7 +300,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       ].join("\n");
     }
     stopRows();
-    if (!sender) {
+    if (!crewmate) {
       // The evaluated turn runs outside the first mate's own turn, so the app never records the
       // wake's automation run or the captain's message as read and refuses an origin or ask_id
       // naming one, which a real turn that read it accepts. Only the exact names the app gives
@@ -351,7 +374,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
           merged: TaskGraph.workMerged(task),
         })),
         ...(github ? { githubReads: github.reads, githubWrites: github.writes } : {}),
-        ...(sender ? { reports: host.tasks.lastReportEntries(host.ids.BUILD!) } : {}),
+        ...(crewmate ? { reports: host.tasks.lastReportEntries(host.ids.BUILD!) } : {}),
       }),
     };
   } catch (error) {
