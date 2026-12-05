@@ -544,6 +544,7 @@ public enum PhoneMessages {
     public static func `cardAccountSwitchActiveMake`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveMake", [`to`]) }
     public static func `cardAccountSwitchActiveRoom`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveRoom", [`to`]) }
     public static func `cardAccountSwitchActiveTitle`(`provider`: String, `to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveTitle", [`provider`, `to`]) }
+    public static func `cardAccountSwitchNoneActiveBody`(`provider`: String) -> String { PhoneWords.format("cardAccountSwitchNoneActiveBody", [`provider`]) }
     public static func `cardAccountSwitchPausedBody`(`from`: String) -> String { PhoneWords.format("cardAccountSwitchPausedBody", [`from`]) }
     public static func `cardAccountSwitchRemovedBody`(`provider`: String) -> String { PhoneWords.format("cardAccountSwitchRemovedBody", [`provider`]) }
     public static func `cardAfterMergeDoerCrewmate`() -> String { PhoneWords.format("cardAfterMergeDoerCrewmate", []) }
@@ -6691,6 +6692,7 @@ extension PhoneWords {
         "cardAccountSwitchActiveMake": ["to"],
         "cardAccountSwitchActiveRoom": ["to"],
         "cardAccountSwitchActiveTitle": ["provider", "to"],
+        "cardAccountSwitchNoneActiveBody": ["provider"],
         "cardAccountSwitchPausedBody": ["from"],
         "cardAccountSwitchRemovedBody": ["provider"],
         "cardAfterMergeDoerCrewmate": [],

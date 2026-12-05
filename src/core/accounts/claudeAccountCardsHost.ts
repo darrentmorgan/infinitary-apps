@@ -152,33 +152,40 @@ export function startClaudeAccountCards(deps: {
         startedOn(key)
           .filter((record) => !moves.movesByItself(record.id, key))
           .map((record) => ({ id: record.id, title: record.title, project: record.projectId })),
-      roomElsewhere: (key, project, explicitProviderId) => {
-        const providerId = explicitProviderId ?? account(key)?.providerId ?? CLAUDE_PROVIDER_ID;
-        const to = deps
-          .selectors()
-          .at(computer)
-          .roomElsewhere(providerId, accountOnKey(key).accountId, project);
+      roomElsewhere: (key, project, opts) => {
+        const providerId = opts?.providerId ?? account(key)?.providerId ?? CLAUDE_PROVIDER_ID;
+        const exclude = opts?.includeSelf ? undefined : accountOnKey(key).accountId;
+        const to = deps.selectors().at(computer).roomElsewhere(providerId, exclude, project);
         return to ? accountKeyOn(computer, to) : undefined;
       },
+      activeAccount: (providerId) => {
+        const active = deps.selectors().at(computer).activeAccount(providerId);
+        return active ? accountKeyOn(computer, active) : undefined;
+      },
       removedWaiting: () => {
+        const selector = deps.selectors().at(computer);
         const current = new Set(accounts().map((row) => row.id));
         const byFrom = new Map<
           string,
           {
             from: string;
             providerId: string;
+            reason: "removed" | "none_active";
             tasks: { id: string; title: string; project: string | null }[];
           }
         >();
         for (const record of deps.tasks.listActive()) {
           if ((record.deviceId ?? null) !== computer) continue;
           const bound = deps.boundAccount(record);
-          if (!bound || current.has(bound)) continue;
           const providerId = deps.servedModel(record.id)?.provider;
           if (!providerId || !isOneActiveProvider(providerId)) continue;
-          const group = byFrom.get(bound) ?? { from: bound, providerId, tasks: [] };
+          if (bound && current.has(bound)) continue;
+          if (!bound && selector.activeAccount(providerId) !== undefined) continue;
+          const from = bound ?? accountKeyOn(computer, providerId);
+          const reason: "removed" | "none_active" = bound ? "removed" : "none_active";
+          const group = byFrom.get(from) ?? { from, providerId, reason, tasks: [] };
           group.tasks.push({ id: record.id, title: record.title, project: record.projectId });
-          byFrom.set(bound, group);
+          byFrom.set(from, group);
         }
         return [...byFrom.values()];
       },

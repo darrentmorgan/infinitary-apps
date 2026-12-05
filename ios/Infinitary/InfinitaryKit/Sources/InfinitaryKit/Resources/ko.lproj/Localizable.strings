@@ -515,6 +515,7 @@
 "cardAccountSwitchActiveMake" = "%1$@ 활성화";
 "cardAccountSwitchActiveRoom" = "%1$@에는 지금 사용 한도가 남아 있어요. 옮긴 작업은 그곳에서 새 대화를 시작해요.";
 "cardAccountSwitchActiveTitle" = "%2$@을(를) 활성 %1$@ 계정으로 설정할까요?";
+"cardAccountSwitchNoneActiveBody" = "활성 %1$@ 계정이 없어 이 작업이 대기 중입니다:";
 "cardAccountSwitchPausedBody" = "%1$@이(가) 일시 중지되어 이 작업이 기다리고 있어요:";
 "cardAccountSwitchRemovedBody" = "활성 %1$@ 계정이 삭제되어 이 작업이 기다리고 있어요:";
 "cardAfterMergeDoerCrewmate" = "선원이 작업 사본에서 해요";

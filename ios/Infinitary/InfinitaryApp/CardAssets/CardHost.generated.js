@@ -18345,6 +18345,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Make ${to} the active ${provider} account?`;
   }
+  function cardAccountSwitchNoneActiveBody(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد حساب ${provider} نشط، لذا فإن هذا العمل بانتظار التفعيل:`;
+      case "de":
+        return `Kein ${provider}-Konto ist aktiv, daher wartet diese Arbeit:`;
+      case "es":
+        return `No hay ninguna cuenta de ${provider} activa, por lo que este trabajo está esperando:`;
+      case "fr":
+        return `Aucun compte ${provider} n'est actif, ce travail est donc en attente :`;
+      case "ja":
+        return `アクティブな ${provider} アカウントがないため、この作業は待機しています：`;
+      case "ko":
+        return `활성 ${provider} 계정이 없어 이 작업이 대기 중입니다:`;
+      case "pt-BR":
+        return `Nenhuma conta ${provider} está ativa, então este trabalho está aguardando:`;
+      case "zh-Hans":
+        return `当前没有活跃的 ${provider} 账户，因此以下工作正在等待：`;
+      case "zh-Hant":
+        return `目前沒有使用中的 ${provider} 帳戶，因此以下工作正在等待：`;
+      case "en-XA":
+        return `[Ñö ${provider} áççöûñţ îš áçţîṽé, šö ţĥîš ŵöŕķ îš ŵáîţîñĝ: ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No ‬${provider}‮ account is active, so this work is waiting:‬`;
+    }
+    return `No ${provider} account is active, so this work is waiting:`;
+  }
   function cardAccountSwitchPausedBody(input2) {
     const from = input2.from;
     switch (currentLanguage()) {
@@ -151337,6 +151365,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAccountSwitchActiveMake,
     cardAccountSwitchActiveRoom,
     cardAccountSwitchActiveTitle,
+    cardAccountSwitchNoneActiveBody,
     cardAccountSwitchPausedBody,
     cardAccountSwitchRemovedBody,
     cardAfterMergeDoerCrewmate,
@@ -156250,6 +156279,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAccountSwitchActiveMake": ["to"],
     "cardAccountSwitchActiveRoom": ["to"],
     "cardAccountSwitchActiveTitle": ["provider", "to"],
+    "cardAccountSwitchNoneActiveBody": ["provider"],
     "cardAccountSwitchPausedBody": ["from"],
     "cardAccountSwitchRemovedBody": ["provider"],
     "cardAfterMergeDoerCrewmate": [],

@@ -515,6 +515,7 @@
 "cardAccountSwitchActiveMake" = "%1$@ をアクティブにする";
 "cardAccountSwitchActiveRoom" = "%1$@ には利用枠があります。移動したタスクはそこで新しい会話を始めます。";
 "cardAccountSwitchActiveTitle" = "%2$@ をアクティブな %1$@ アカウントにしますか？";
+"cardAccountSwitchNoneActiveBody" = "アクティブな %1$@ アカウントがないため、この作業は待機しています：";
 "cardAccountSwitchPausedBody" = "%1$@ は一時停止中のため、この作業は待機しています:";
 "cardAccountSwitchRemovedBody" = "アクティブな %1$@ アカウントが削除されたため、この作業は待機しています:";
 "cardAfterMergeDoerCrewmate" = "担当の乗組員が作業コピーで行います";

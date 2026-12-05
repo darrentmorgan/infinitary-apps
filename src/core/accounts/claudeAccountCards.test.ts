@@ -311,4 +311,63 @@ describe("the card offering to move waiting Claude work", () => {
     );
     expect(removedCard?.body).not.toContain("is paused");
   });
+
+  // INF-9078 captain choice (resumed-none-active): whenever work waits on a
+  // one-active provider with no active account (e.g. after pausing and resuming
+  // the only account), raise the switch card offering any account with room,
+  // including the resumed one, and withdraw once an account is active again.
+  it("raises a Make active card when work waits with no active one-active account, including a resumed sole account", () => {
+    const up = new Map<string, Card>();
+    const withdrawn: string[] = [];
+    let activeId: string | undefined;
+    let enabled = false;
+    const cards = new ClaudeAccountCards({
+      accounts: () => [
+        { id: "acct_ag1", label: "Personal", enabled, providerId: ANTIGRAVITY_PROVIDER_ID },
+      ],
+      organization: () => undefined,
+      onTerminalLogin: () => false,
+      onAccess: () => false,
+      spent: () => false,
+      activeAccount: () => activeId,
+      waitingOn: (id) =>
+        id === "acct_ag1"
+          ? [{ id: "t-build", title: "Build the settings view", project: "site" }]
+          : [],
+      roomElsewhere: (from, _project, opts) => {
+        if (!enabled) return undefined;
+        return opts?.includeSelf || from !== "acct_ag1" ? "acct_ag1" : undefined;
+      },
+      cards: {
+        raiseHostCard: (card) => {
+          up.set(card.id, card);
+        },
+        withdrawHostCard: (id) => {
+          up.delete(id);
+          withdrawn.push(id);
+        },
+      },
+    });
+    // While paused and sole account, no account has room -> no card.
+    cards.sync();
+    expect(up.size).toBe(0);
+
+    // Captain resumes the sole account (still none active): card offers Personal itself.
+    enabled = true;
+    cards.sync();
+    const card = up.get("card-claude-switch-acct_ag1");
+    expect(card?.title).toBe("Make Personal the active Antigravity account?");
+    expect(card?.body).toContain("No Antigravity account is active, so this work is waiting:");
+    expect(card?.body).toContain("Build the settings view");
+    expect(card?.actions?.map((a) => [a.id, a.label, a.default ?? false])).toEqual([
+      ["move", "Make Personal active", true],
+      ["keep-waiting", "Keep waiting", false],
+    ]);
+
+    // Once Personal becomes active again, the card withdraws.
+    activeId = "acct_ag1";
+    cards.sync();
+    expect(up.size).toBe(0);
+    expect(withdrawn).toEqual(["card-claude-switch-acct_ag1"]);
+  });
 });

@@ -2,6 +2,7 @@
   "cardAccountSwitchActiveMake": "{to} をアクティブにする",
   "cardAccountSwitchActiveRoom": "{to} には利用枠があります。移動したタスクはそこで新しい会話を始めます。",
   "cardAccountSwitchActiveTitle": "{to} をアクティブな {provider} アカウントにしますか？",
+  "cardAccountSwitchNoneActiveBody": "アクティブな {provider} アカウントがないため、この作業は待機しています：",
   "cardAccountSwitchPausedBody": "{from} は一時停止中のため、この作業は待機しています:",
   "cardAccountSwitchRemovedBody": "アクティブな {provider} アカウントが削除されたため、この作業は待機しています:",
   "cardAfterMergeDoerCrewmate": "担当の乗組員が作業コピーで行います",

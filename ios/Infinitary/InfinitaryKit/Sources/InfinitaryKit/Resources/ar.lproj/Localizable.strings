@@ -515,6 +515,7 @@
 "cardAccountSwitchActiveMake" = "جعل %1$@ نشطًا";
 "cardAccountSwitchActiveRoom" = "لدى %1$@ حصة الآن. تبدأ المهام المنقولة محادثة جديدة هناك.";
 "cardAccountSwitchActiveTitle" = "هل تجعل %2$@ حساب %1$@ النشط؟";
+"cardAccountSwitchNoneActiveBody" = "لا يوجد حساب %1$@ نشط، لذا فإن هذا العمل بانتظار التفعيل:";
 "cardAccountSwitchPausedBody" = "%1$@ متوقف مؤقتًا، لذا هذا العمل في الانتظار:";
 "cardAccountSwitchRemovedBody" = "تمت إزالة حساب %1$@ النشط، لذا هذا العمل في الانتظار:";
 "cardAfterMergeDoerCrewmate" = "يتولى فرد الطاقم هذا في نسخة عمل";

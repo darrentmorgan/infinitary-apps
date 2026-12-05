@@ -515,6 +515,7 @@
 "cardAccountSwitchActiveMake" = "Activer %1$@";
 "cardAccountSwitchActiveRoom" = "%1$@ a de l'allocation maintenant. Les tâches déplacées commencent une nouvelle conversation là-bas.";
 "cardAccountSwitchActiveTitle" = "Faire de %2$@ le compte %1$@ actif ?";
+"cardAccountSwitchNoneActiveBody" = "Aucun compte %1$@ n'est actif, ce travail est donc en attente :";
 "cardAccountSwitchPausedBody" = "%1$@ est en pause, donc ce travail attend :";
 "cardAccountSwitchRemovedBody" = "Le compte %1$@ actif a été supprimé, donc ce travail attend :";
 "cardAfterMergeDoerCrewmate" = "Un équipier s’en charge dans une copie de travail";

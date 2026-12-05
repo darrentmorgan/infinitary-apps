@@ -515,6 +515,7 @@
 "cardAccountSwitchActiveMake" = "Tornar %1$@ ativa";
 "cardAccountSwitchActiveRoom" = "%1$@ tem franquia agora. As tarefas movidas começam uma nova conversa lá.";
 "cardAccountSwitchActiveTitle" = "Tornar %2$@ a conta ativa do %1$@?";
+"cardAccountSwitchNoneActiveBody" = "Nenhuma conta %1$@ está ativa, então este trabalho está aguardando:";
 "cardAccountSwitchPausedBody" = "%1$@ está em pausa, então este trabalho está aguardando:";
 "cardAccountSwitchRemovedBody" = "A conta ativa do %1$@ foi removida, então este trabalho está aguardando:";
 "cardAfterMergeDoerCrewmate" = "Um tripulante faz isso em uma cópia de trabalho";

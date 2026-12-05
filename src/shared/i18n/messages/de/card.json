@@ -2,6 +2,7 @@
   "cardAccountSwitchActiveMake": "{to} aktivieren",
   "cardAccountSwitchActiveRoom": "{to} hat jetzt Kontingent. Verschobene Aufgaben beginnen dort eine neue Unterhaltung.",
   "cardAccountSwitchActiveTitle": "{to} zum aktiven {provider}-Konto machen?",
+  "cardAccountSwitchNoneActiveBody": "Kein {provider}-Konto ist aktiv, daher wartet diese Arbeit:",
   "cardAccountSwitchPausedBody": "{from} ist pausiert, daher wartet diese Arbeit:",
   "cardAccountSwitchRemovedBody": "Das aktive {provider}-Konto wurde entfernt, daher wartet diese Arbeit:",
   "cardAfterMergeDoerCrewmate": "Ein Crewmitglied erledigt das in einer Arbeitskopie",

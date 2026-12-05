@@ -389,11 +389,11 @@ export class AccountSelector {
    */
   roomElsewhere(
     piProviderId: string,
-    fromAccountId: string,
+    fromAccountId: string | undefined,
     project: string | null,
   ): string | undefined {
     const candidates = this.candidatesFor(piProviderId, undefined, undefined, project).filter(
-      (row) => row.accountId !== fromAccountId,
+      (row) => fromAccountId === undefined || row.accountId !== fromAccountId,
     );
     if (candidates.length === 0) return undefined;
     const flagship = this.options.flagshipAccountId();

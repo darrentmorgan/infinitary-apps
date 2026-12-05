@@ -515,6 +515,7 @@
 "cardAccountSwitchActiveMake" = "将 %1$@ 设为当前账户";
 "cardAccountSwitchActiveRoom" = "%1$@ 现在有额度。移过去的任务会在那里开始新对话。";
 "cardAccountSwitchActiveTitle" = "要将 %2$@ 设为当前 %1$@ 账户吗？";
+"cardAccountSwitchNoneActiveBody" = "当前没有活跃的 %1$@ 账户，因此以下工作正在等待：";
 "cardAccountSwitchPausedBody" = "%1$@ 已暂停，因此这些工作正在等待：";
 "cardAccountSwitchRemovedBody" = "当前的 %1$@ 账户已被移除，因此这些工作正在等待：";
 "cardAfterMergeDoerCrewmate" = "由一名船员在工作副本中完成";

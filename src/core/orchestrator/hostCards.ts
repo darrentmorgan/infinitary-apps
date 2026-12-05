@@ -994,7 +994,7 @@ export function claudeSwitchCard(input: {
    * Set for a one-active provider (e.g. Antigravity): the card asks to make
    * `to` the provider's active account rather than moving Claude work alone.
    */
-  oneActive?: { providerName: string; reason?: "spent" | "paused" | "removed" };
+  oneActive?: { providerName: string; reason?: "spent" | "paused" | "removed" | "none_active" };
 }): HostCard {
   const from = input.from.label;
   const to = input.to.label;
@@ -1004,7 +1004,9 @@ export function claudeSwitchCard(input: {
       ? m.cardAccountSwitchPausedBody({ from })
       : oneActive?.reason === "removed"
         ? m.cardAccountSwitchRemovedBody({ provider: oneActive.providerName })
-        : m.cardClaudeSwitchBody({ from });
+        : oneActive?.reason === "none_active"
+          ? m.cardAccountSwitchNoneActiveBody({ provider: oneActive.providerName })
+          : m.cardClaudeSwitchBody({ from });
   return hostCard({
     id: claudeSwitchCardId(input.from.id),
     title: oneActive
