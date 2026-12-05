@@ -25,6 +25,7 @@ import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { type DeviceSignIns, signInPlace, wordedPlace } from "@shared/signIns";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
+import { closeReaderSheet, useReaderSheet } from "../settings/AllowanceReaderSheet";
 import { useDeviceSignIns } from "../settings/useDeviceSignIns";
 import { CustomApiFileRow, FileApproval, FileConnectionRow, FileWarnings } from "./CustomApiFile";
 import { type FirstmateModel, FirstmateRadio } from "./CustomApiFirstmate";
@@ -431,6 +432,12 @@ export function CustomApiAccountsSection() {
   const [chosen, setChosen] = useState<FirstmateModel>(null);
   // A choice in flight is shown at once; the poll does not put the old one back meanwhile.
   const choosing = useRef(false);
+  const [editing, setEditing] = useState<CustomApiView>();
+  const [editingReaderDraft, setEditingReaderDraft] = useState<{ draft?: string; fill: number }>();
+  const handledReader = useRef<{ accountId: string; fill: number } | null>(null);
+  const readerOpen = useReaderSheet((state) => state.open);
+  const readerDraft = useReaderSheet((state) => state.draft);
+  const readerFill = useReaderSheet((state) => state.fill);
   const [approving, setApproving] = useState<CustomApiView>();
   // One of these connections being used on a computer that runs work.
   const [using, setUsing] = useState<{
@@ -468,6 +475,29 @@ export function CustomApiAccountsSection() {
       off();
     };
   }, [refresh]);
+  useEffect(() => {
+    if (!readerOpen) {
+      handledReader.current = null;
+      return;
+    }
+    if (
+      handledReader.current?.accountId === readerOpen &&
+      handledReader.current.fill === readerFill
+    )
+      return;
+    const target = views.find((view) => view.accountId === readerOpen && view.tokenCommand);
+    if (!target || target.file?.state === "changed") return;
+    handledReader.current = { accountId: readerOpen, fill: readerFill };
+    setEditing(target);
+    setEditingReaderDraft({ draft: readerDraft, fill: readerFill });
+  }, [readerOpen, readerDraft, readerFill, views]);
+  const closeEditing = () => {
+    if (editing && useReaderSheet.getState().open === editing.accountId) closeReaderSheet();
+    handledReader.current = null;
+    setEditing(undefined);
+    setEditingReaderDraft(undefined);
+    refresh();
+  };
   const failed = (fallback: string) => (caught: unknown) =>
     setError(caught instanceof Error ? caught.message : fallback);
   const fileConnection = (view: CustomApiView) =>
@@ -664,6 +694,20 @@ export function CustomApiAccountsSection() {
             </CustomApiDialog>
           );
         })()}
+      {editing && (
+        <CustomApiDialog
+          label={m.accountsCustomApiEditTitle({ name: editing.label })}
+          onClose={closeEditing}
+        >
+          <CustomApiForm
+            key={`${editing.accountId ?? editing.label}-${editingReaderDraft?.fill ?? 0}`}
+            original={editing}
+            readerDraft={editingReaderDraft?.draft}
+            onClose={closeEditing}
+            onSaved={refresh}
+          />
+        </CustomApiDialog>
+      )}
       {error && (
         <p role="alert" className="fm-custom-field-error">
           {error}

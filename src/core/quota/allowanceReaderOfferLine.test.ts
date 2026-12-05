@@ -1,9 +1,13 @@
+import type { AllowanceReaderOfferState } from "@shared/allowanceReader";
+import { allowanceReaderOfferLines } from "@shared/allowanceReaderOfferActions";
 import { CLAUDE_ACCESS_ALLOWANCE_TEXT, CLAUDE_ACCESS_REASON } from "@shared/claudeAccess";
+import type { CustomApiView } from "@shared/customApi";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
+import type { AccountRecord } from "../pi/accountVault";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
-import { quotaContextLine } from "./homeQuota";
+import { customTokenConnectionsWithoutReader, quotaContextLine } from "./homeQuota";
 
 /**
  * INF-8894's approved plan, part 3 (docs/quota.md, "Offering a reader"): the
@@ -80,5 +84,113 @@ describe("the allowance line's fact for a reader offer", () => {
     expect(quotaContextLine(SNAPSHOT, { offers, limitRefusedAt: () => undefined })).toBe(
       "claude/Claude Code access not measured (account acct_claude_hub: Claude Code access with no allowance reader, reader offer declined; offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; app_state with area intelligence lists the allowance-reader-offer action, whose line says how to offer and keep it)",
     );
+  });
+
+  it("lists an enabled custom connection with a token command and no reader even when the snapshot is empty", () => {
+    const custom = {
+      accountId: "acct_custom_hub",
+      providerId: "fm-custom-0123456789abcdef",
+      label: "Company Hub",
+    };
+    expect(
+      quotaContextLine(undefined, {
+        offers: {},
+        limitRefusedAt: (id) => (id === custom.accountId ? REFUSED_AT : undefined),
+        customTokenConnections: [custom],
+      }),
+    ).toBe(
+      "fm-custom-0123456789abcdef/Company Hub not measured (account acct_custom_hub: custom connection with a token command and no allowance reader, refused for its limit at 2026-12-04T17:40:00.000Z, reader offer none; offer a reader for it once, on a card, when this line shows it refused for its limit or the captain asks about limits, allowance or routing; once its reader offer is offered, started or declined, offer again only when the captain asks for a reader, with no button or draft inviting the ask; app_state with area intelligence lists the allowance-reader-offer action, whose line says how to offer and keep it)",
+    );
+  });
+
+  it("includes only enabled custom connections with a token command and no reader across every combination", () => {
+    // Bounded check (INF-9086): every combination of enabled (2) x account kind (3)
+    // x reader set (2) x offer state (4) x limit refusal (2) = 96 cases.
+    const offerStates: readonly ("none" | AllowanceReaderOfferState)[] = [
+      "none",
+      "offered",
+      "started",
+      "declined",
+    ];
+    let checked = 0;
+    for (const enabled of [true, false]) {
+      for (const kind of ["custom-token", "custom-key", "claude"] as const) {
+        for (const hasReader of [false, true]) {
+          const account: AccountRecord = {
+            id: "acct_case",
+            providerId: kind === "claude" ? "anthropic-claude" : "fm-custom-0123456789abcdef",
+            kind: "api_key",
+            label: "Company Hub",
+            enabled,
+            createdAt: 0,
+            ...(hasReader ? { allowanceReader: "hub-usage" } : {}),
+          };
+          const customView: CustomApiView = {
+            accountId: account.id,
+            label: account.label,
+            baseUrl: "https://hub.example.test/v1",
+            mode: "public",
+            protocol: "openai-completions",
+            keyPresent: kind === "custom-key",
+            noKey: false,
+            headers: [],
+            enabled,
+            allowStorageDefault: false,
+            certificates: [],
+            models: [],
+            ...(kind === "custom-token"
+              ? { tokenCommand: { command: "printf token", refreshSeconds: 300 } }
+              : {}),
+            ...(hasReader ? { allowanceReader: "hub-usage" } : {}),
+          };
+          const connections = customTokenConnectionsWithoutReader({
+            list: () => [account],
+            customViews: () => (kind === "claude" ? [] : [customView]),
+          });
+          const expected = enabled && kind === "custom-token" && !hasReader;
+          for (const offer of offerStates) {
+            for (const refused of [false, true]) {
+              checked += 1;
+              const line = quotaContextLine(
+                { generatedAt: SNAPSHOT.generatedAt, fetchedAt: SNAPSHOT.fetchedAt, providers: [] },
+                {
+                  offers:
+                    offer === "none" ? {} : { [account.id]: { state: offer, at: REFUSED_AT } },
+                  limitRefusedAt: (id) => (refused && id === account.id ? REFUSED_AT : undefined),
+                  customTokenConnections: connections,
+                },
+              );
+              if (!expected) {
+                expect(connections).toEqual([]);
+                expect(line).toBe("unknown");
+                continue;
+              }
+              expect(connections).toEqual([
+                {
+                  accountId: "acct_case",
+                  providerId: "fm-custom-0123456789abcdef",
+                  label: "Company Hub",
+                },
+              ]);
+              expect(line).toContain(
+                "fm-custom-0123456789abcdef/Company Hub not measured (account acct_case: custom connection with a token command and no allowance reader",
+              );
+              expect(line).toContain(`reader offer ${offer};`);
+              if (refused)
+                expect(line).toContain("refused for its limit at 2026-12-04T17:40:00.000Z");
+              else expect(line).not.toContain("refused for its limit at");
+            }
+          }
+        }
+      }
+    }
+    expect(checked).toBe(2 * 3 * 2 * 4 * 2);
+  });
+
+  it("tells the first mate the allowance-reader-offer catalog line covers custom connections too", () => {
+    const line = allowanceReaderOfferLines["allowance-reader-offer"].line;
+    expect(line).toContain("custom connection with a token command");
+    expect(line).toContain("label after /");
+    expect(line).toContain("fm-custom-");
   });
 });

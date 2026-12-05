@@ -36,7 +36,11 @@ import { FirstmateChoice } from "./CustomApiFirstmate";
 import { CustomCheckedOnHome } from "./CustomCheckedOnHome";
 import { CustomListedModels } from "./CustomModelPicker";
 import { CustomModelPrice, type PriceText, priceText, typedCost } from "./CustomModelPrice";
-import { CustomReaderApproval, CustomReaderField } from "./CustomReaderField";
+import {
+  CustomReaderApproval,
+  CustomReaderField,
+  useFocusReaderOnArrival,
+} from "./CustomReaderField";
 import {
   CustomListedLevels,
   CustomReasoningDetail,
@@ -167,6 +171,7 @@ const aroundPart = (text: string): [string, string] => {
  */
 export function CustomApiForm({
   original,
+  readerDraft,
   fromFile,
   fromHome,
   firstSetup = false,
@@ -176,6 +181,8 @@ export function CustomApiForm({
   place,
 }: {
   original?: CustomApiView;
+  /** A command to review in place of the saved allowance reader; nothing saves it until Save and approval. */
+  readerDraft?: string;
   /**
    * A connection the connection file defines, approved here: the file sets its
    * name, address, protocol, visible headers and models, so those stay locked,
@@ -241,7 +248,12 @@ export function CustomApiForm({
   const [refreshSeconds, setRefreshSeconds] = useState(
     original?.tokenCommand?.refreshSeconds ?? 300,
   );
-  const [reader, setReader] = useState(original?.allowanceReader ?? "");
+  const [reader, setReader] = useState(
+    original?.tokenCommand && readerDraft !== undefined
+      ? readerDraft
+      : (original?.allowanceReader ?? ""),
+  );
+  useFocusReaderOnArrival(id, Boolean(original?.tokenCommand && readerDraft !== undefined));
   const [headers, setHeaders] = useState<FormHeader[]>(
     (defined?.headers ?? original?.headers)?.map((header) => ({
       ...emptyHeader(),

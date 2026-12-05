@@ -187,7 +187,7 @@ An allowance reader is a command the person gives the account that asks their hu
 The first mate offers, once per account, to have a crewmate write an account's allowance reader (INF-8894's approved plan, with the captain's offer answer: on the first refusal for the limit, and when asked about limits).
 
 - **The fact.**
-  The first mate's allowance line (`quotaContextLine` in `src/core/quota/homeQuota.ts`) lists each account whose row is `not_measured` with the reason `claude_access`, which is Claude Code access with no reader, by its account id.
+  The first mate's allowance line (`quotaContextLine` in `src/core/quota/homeQuota.ts`) lists each account whose row is `not_measured` with the reason `claude_access` (Claude Code access with no reader) and each enabled custom connection on the home that connects with a token command and has no allowance reader (`customTokenConnectionsWithoutReader`), by its account id.
   Beside it are the time of the last refusal for the limit on the home, while this run lasts (`limitRefused`), and the first mate's allowance reader offer for that account.
   The line lists only the home's own accounts, so an account kept on a computer that runs work is never listed or offered a reader.
   The same line says when to offer (`READER_OFFER_WHEN`): once, when it shows a refusal for the limit or the captain asks about limits, allowance or routing, and after that only when asked for a reader.
@@ -204,8 +204,9 @@ The first mate offers, once per account, to have a crewmate write an account's a
   When the hub reports no allowance, the crewmate says so and sets nothing.
 - **The sheet, filled in.**
   The crewmate's card shows the reading and the whole command, which the closed card keeps after a Cancel, and its button is an open effect with `reader_account` and `reader_command` (`readerFill` in `src/core/pi/cardTool.ts`), which become the Intelligence item `reader:<account id>` and `readerCommand`.
-  The click opens that account's sheet with the command in its field (`openReaderSheet` in `src/renderer/src/settings/AllowanceReaderSheet.tsx`); it saves nothing, and only Run it and save sets the reader, as for a command the person typed.
-  The first mate's `show-settings` opens the same sheet with the item alone.
+  For Claude Code access, the click opens that account's sheet with the command in its field (`openReaderSheet` in `src/renderer/src/settings/AllowanceReaderSheet.tsx`); for a custom connection with a token command, it opens that connection's Edit dialog with its Allowance reader field filled in (`CustomApiAccountsSection` in `src/renderer/src/accounts/CustomApiConnections.tsx`).
+  Neither saves anything: only Run it and save in the sheet, or Save and command approval in Edit, sets the reader, as for a command the person typed.
+  The first mate's `show-settings` opens the same sheet or Edit dialog with the item alone.
 
 ## Typed cut-offs
 

@@ -1,8 +1,33 @@
 import { ALLOWANCE_READER_COMMAND_MAX } from "@shared/allowanceReader";
 import { currentLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
+import { useEffect } from "react";
+import { focusWithRing } from "../design/focus";
 import { readerFormatPage } from "../settings/AllowanceReaderSheet";
 import { FormInput } from "./FormInput";
+
+/**
+ * When a card's reader button opened Edit with a draft command, land keyboard
+ * focus on the reader field after CustomApiDialog's useModalKeys effect runs.
+ */
+export function useFocusReaderOnArrival(id: string, focus: boolean): void {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: focus once on arrival, never while typing.
+  useEffect(() => {
+    if (!focus) return;
+    let live = true;
+    queueMicrotask(() => {
+      if (!live) return;
+      const field = document.getElementById(`${id}-reader`);
+      if (field instanceof HTMLElement) {
+        field.scrollIntoView({ block: "nearest" });
+        focusWithRing(field);
+      }
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+}
 
 /**
  * A custom connection's allowance reader, under its token command

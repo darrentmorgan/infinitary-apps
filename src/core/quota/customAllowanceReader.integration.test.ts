@@ -122,6 +122,10 @@ describe("an allowance reader on a custom connection", () => {
     expect(run.row(account.id)).toBeUndefined();
     expect(run.catalogRow(account.providerId)).toBeUndefined();
     expect(run.runs()).toBe(0);
+    // INF-9086: still listed on the first mate's allowance line so it can offer a reader.
+    expect(run.homeQuota.contextLine()).toContain(
+      `${account.providerId}/Team hub not measured (account ${account.id}: custom connection with a token command and no allowance reader, reader offer none;`,
+    );
   });
 
   it("reads the connection's allowance once it is saved with the token command, and its model joins the catalog as measured", async () => {
@@ -138,6 +142,8 @@ describe("an allowance reader on a custom connection", () => {
       }),
     );
     expect(run.catalogRow(account.providerId)).toMatchObject({ effectivePercentRemaining: 62 });
+    expect(run.homeQuota.contextLine()).toContain(`${account.providerId}/Team hub 62%`);
+    expect(run.homeQuota.contextLine()).not.toContain("no allowance reader");
   });
 
   it("refuses a reader on a connection with no token command", async () => {

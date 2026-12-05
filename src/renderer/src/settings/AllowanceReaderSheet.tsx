@@ -42,7 +42,7 @@ export function openReaderSheet(accountId: string, draft?: string): void {
   }));
 }
 
-function closeReaderSheet(): void {
+export function closeReaderSheet(): void {
   useReaderSheet.setState({ open: null, draft: undefined });
 }
 
