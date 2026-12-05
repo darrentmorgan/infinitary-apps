@@ -16,8 +16,11 @@ import { placedCutOffStartRefusal } from "./taskPlacement";
  * about a task that is still there.
  */
 export class StartFailure extends Error {
-  constructor(readonly reason: string) {
-    super(`Could not commission a crewmate: ${reason}`);
+  constructor(
+    readonly reason: string,
+    options?: ErrorOptions,
+  ) {
+    super(`Could not commission a crewmate: ${reason}`, options);
   }
 }
 

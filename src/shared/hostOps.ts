@@ -74,6 +74,7 @@ export const HOST_OPS = [
   "backlog-task",
   "move-task",
   "switch-claude-account",
+  "spent-start-answer",
   "stop-task",
   "start-task",
   "ask-again",

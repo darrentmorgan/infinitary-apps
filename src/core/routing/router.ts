@@ -29,6 +29,7 @@ import {
   type RoutingInput,
   route,
 } from "./routingEngine";
+import { type SpentAllowance, spentAllowanceOf } from "./spentAllowance";
 
 /** What the supervisor consumes: the choice plus the fallback signals (P7). */
 export type RouteResult = {
@@ -73,6 +74,12 @@ export type RouteResult = {
    * name can be a whole key on one provider and an own id on another.
    */
   named?: boolean;
+  /**
+   * Set when nothing could serve and a spent allowance at the level asked
+   * for is why, on this Mac's own sign-ins or one computer that runs work's:
+   * a failed start names it (`spentStartError`).
+   */
+  spent?: SpentAllowance;
 };
 
 /** A model a withheld account would serve, with why it is withheld (`AccountVault.withheldModels`). */
@@ -403,15 +410,12 @@ export class Router {
         ? (model: CatalogModelView, placed: PlacedWorkData) =>
             crewAccount(servedProviderOf(model.provider), model.id, placed, options.taskId)
         : undefined;
+    const readings =
+      options.placed?.readings ??
+      (pool ? (pool.readings ?? []) : (this.options.quota.latest()?.providers ?? []));
     const catalog =
-      this.options.placedWork?.catalog(
-        rawCatalog,
-        options.placed?.readings ??
-          (pool ? (pool.readings ?? []) : (this.options.quota.latest()?.providers ?? [])),
-        Date.now(),
-        bound,
-        options.placed,
-      ) ?? rawCatalog;
+      this.options.placedWork?.catalog(rawCatalog, readings, Date.now(), bound, options.placed) ??
+      rawCatalog;
     const pooled = (options.pool?.available ?? this.options.availableModels()).filter(
       (model) => !without || model.provider !== without,
     );
@@ -479,6 +483,7 @@ export class Router {
       input,
       pins,
       catalog,
+      readings,
       pool,
       tier,
       modelId,
@@ -490,8 +495,19 @@ export class Router {
   }
 
   private evaluate(prompt: string, shape: WorkShape, options: PreparedRouteOptions): RoutePreview {
-    const { input, pins, catalog, pool, tier, modelId, askPin, without, useOnOnly, preferMissing } =
-      this.inputFor(prompt, shape, options);
+    const {
+      input,
+      pins,
+      catalog,
+      readings,
+      pool,
+      tier,
+      modelId,
+      askPin,
+      without,
+      useOnOnly,
+      preferMissing,
+    } = this.inputFor(prompt, shape, options);
     const decision = route(input);
     if (preferMissing) {
       decision.preferPassed = "no sign-in serves it here";
@@ -534,6 +550,15 @@ export class Router {
       ...(options.pool ? [`routed among ${options.pool.note}`] : []),
       ...(without ? [`left out ${without}, the provider the task moved off`] : []),
     );
+    const spentAt = spentAtLevel(decision, options.pool);
+    const spent = decision.choice
+      ? undefined
+      : spentAllowanceOf(
+          spentAtLevel(decision, options.pool, "ladder").spentAt,
+          catalog as RankedModel[],
+          input.available,
+          readings,
+        );
     const result: RouteResult = {
       bucket: decision.bucket,
       rule,
@@ -545,6 +570,7 @@ export class Router {
       ...(decision.choice ? { choice: decision.choice } : {}),
       ...(decision.preferPassed ? { preferPassed: decision.preferPassed } : {}),
       ...(useOnOnly ? { useOnOnly: true as const } : {}),
+      ...(spent ? { spent } : {}),
     };
     // A named model first, then saved pins in their order, then the existing
     // slot ladder. Do not infer quality by parsing the reasons or model name.
@@ -575,7 +601,7 @@ export class Router {
       preferenceRank,
       ...(modelId ? { named: { model: modelId, served: servesNamed, exact } } : {}),
       requiresReasoningWait: requiresReasoningWait(shape, result),
-      ...spentAtLevel(decision, options.pool),
+      ...spentAt,
       ...creditsAtLevel(decision, catalog as RankedModel[], options.pool),
       candidates: decision.candidates.map((candidate) => {
         const ranked = (catalog as RankedModel[]).find(
@@ -788,22 +814,29 @@ export class Router {
 /**
  * The providers whose spent allowance at the asked level made a decision on
  * this Mac's own sign-ins, or on one computer that runs work's, drop a level
- * or find nothing.
+ * or find nothing. With `ladder`, those skipped as spent at any level the
+ * decision tried: a candidate's status names the last level it was tried at,
+ * so a hard task's spent Claude reads "exhausted at medium".
  */
 function spentAtLevel(
   decision: ReturnType<typeof route>,
   pool: RoutingPool | undefined,
+  within: "level" | "ladder" = "level",
 ): { spentAt?: string[]; spentOn?: string } {
   if (pool && !pool.deviceId) return {};
   const dropped =
     !decision.choice ||
     (decision.servedBucket !== undefined && isDowngrade(decision.bucket, decision.servedBucket));
   if (!dropped) return {};
-  const status = `skipped: exhausted at ${decision.bucket}`;
+  // i18n-exempt: the routing engine's status for a spent candidate, never shown
+  const status =
+    within === "ladder" ? "skipped: exhausted at " : `skipped: exhausted at ${decision.bucket}`;
   const providers = [
     ...new Set(
       decision.candidates
-        .filter((candidate) => candidate.status === status)
+        .filter((candidate) =>
+          within === "ladder" ? candidate.status.startsWith(status) : candidate.status === status,
+        )
         .map((candidate) => candidate.provider),
     ),
   ];

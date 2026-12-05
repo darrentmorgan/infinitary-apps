@@ -19,7 +19,12 @@ import type {
 import { QUEUED_GUIDANCE_LINE } from "@core/orchestrator/crewTurns";
 import type { AccountServeability } from "@core/orchestrator/idleLadder";
 import type { SpawnIntent } from "@core/orchestrator/intentBrief";
-import { renderWake, type WakeBody, type WakeFacts } from "@core/orchestrator/wakes";
+import {
+  renderWake,
+  type TypedWake,
+  type WakeBody,
+  type WakeFacts,
+} from "@core/orchestrator/wakes";
 import { type AppPaths, appPathsFor } from "@core/paths";
 import { PI_CONTROL_PROFILE } from "@core/pi/controlProfile";
 import type { AutomaticPlacement } from "@core/placed/automaticPlacement";
@@ -56,6 +61,7 @@ import { namesOffering, offeringKey, type Slot } from "@shared/modelSlots";
 import type { RequiredAction } from "@shared/requiredActions";
 import type { RiskDeclaration } from "@shared/risk";
 import type { WorkShape } from "@shared/routingPolicy";
+import type { ServedWakeOrigin } from "@shared/servedFrame";
 import { signInPlace } from "@shared/signIns";
 import { afterEach, beforeEach, type Mock, vi } from "vitest";
 import { completionCardBody } from "./completionCard";
@@ -457,6 +463,12 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   const paths = appPathsFor(scratchDir("infinitary-crew-"));
   const events: FmEvent[] = [];
   const ops: string[] = [];
+  /**
+   * Each wake `notifyOp` was handed, with the line it served, so a test can
+   * pass them through the first mate's real inbox, which drops repeats
+   * (`InboxStore.enqueueWake`). Captain-choice wakes are in `ops` only.
+   */
+  const opWakes: { wake: TypedWake; origin: ServedWakeOrigin; ref?: string; line: string }[] = [];
   const sorts: { taskId: string; verdict: "routine" | "captain"; rule: string }[] = [];
   /** The text each ledger row records, in order (what the replay scorer matches). */
   const ledger: string[] = [];
@@ -736,7 +748,11 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     },
   });
   const hooks: FirstmateHooks = {
-    notifyOp: (wake) => ops.push(served(wake)),
+    notifyOp: (wake, origin, ref) => {
+      const line = served(wake);
+      opWakes.push({ wake, origin, ...(ref ? { ref } : {}), line });
+      return ops.push(line);
+    },
     notifyCaptainChoice: (wake) => ops.push(served(wake)),
     retryConverse: vi.fn(),
   };
@@ -745,6 +761,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     supervisor,
     events,
     ops,
+    opWakes,
     sorts,
     ledger,
     ledgerFacts,

@@ -80,6 +80,36 @@ export type StartFacts =
     }
   | {
       /**
+       * Starts a spent allowance stopped on one computer at one level, told
+       * once for the group (`SpentStarts`): the app's own card asks the
+       * captain. `reset` is the one word when that allowance reset while
+       * the tasks still waited on the captain's answer.
+       */
+      kind: "spent-start";
+      /** When the group opened, or for `left` when this start stopped: tells one telling from the next. */
+      at: number;
+      /** The computer, as a sentence names it. */
+      who: string;
+      /** The spent providers as the captain names them. */
+      providers: string;
+      /** The level in a sentence's words: hard, normal, simple, premium. */
+      level: string;
+      resetsAt?: number;
+      /** The models signed in there with room, by label. */
+      room: string[];
+      tasks: WakeKeyedTask[];
+      reset?: true;
+      /** The captain chose Leave them on the app's card: one later start it stopped, told on its own. */
+      left?: true;
+      /**
+       * The captain chose Run on this model, by label, and these listed
+       * tasks' own stops found no room on it, such as when their project's
+       * Use on leaves its account out: they stay on their usual route.
+       */
+      notOn?: string;
+    }
+  | {
+      /**
        * A start the first mate asked for, answered before it ran (INF-3060),
        * ended in a wait its task's tile does not name: `words` say it.
        */
@@ -403,6 +433,29 @@ export const START_WORDS: KindWords<StartFacts> = {
           ? `[fm-op] task ${facts.task.id} "${facts.task.title}", which you started, could not start: ${facts.error.replace(/[.\s]+$/, "")}. It is still open with nothing running, so spawn no replacement: update_task start_now tries it again, or update_task drop removes it.`
           : `[fm-op] task ${facts.task.id} "${facts.task.title}", which you started, could not start: ${facts.error}`
         : `[fm-op] queued task ${facts.task.id} "${facts.task.title}" could not start: ${facts.error}`,
+  "spent-start": (facts) => {
+    const tasks = facts.tasks.map((task) => `${task.key} "${task.title}"`).join(", ");
+    // i18n-exempt: a wake served to the first mate's model
+    const allowance = `${facts.who}'s ${facts.providers} allowance for ${facts.level} tasks`;
+    // i18n-exempt: a wake served to the first mate's model
+    if (facts.reset)
+      return `[fm-op] ${allowance} reset. These tasks it stopped are still open with nothing running: ${tasks}. update_task start_now starts each one you still want.`;
+    // i18n-exempt: a wake served to the first mate's model
+    const resets =
+      facts.resetsAt !== undefined ? ` until ${new Date(facts.resetsAt).toISOString()}` : "";
+    // i18n-exempt: a wake served to the first mate's model
+    if (facts.left)
+      return `[fm-op] ${allowance} is spent${resets}, so this task could not start and is open with nothing running: ${tasks}. The captain chose Leave them on the app's card for the work it stops there until the reset, so raise no card of your own about it and start it again only if the captain asks you to.`;
+    // i18n-exempt: a wake served to the first mate's model
+    if (facts.notOn)
+      return `[fm-op] The captain chose Run on ${facts.notOn} on the app's card for ${allowance}, which is spent${resets}, but these tasks it stopped found no room on ${facts.notOn} where they run, such as when their project does not use that model's account, so the app left them on their usual route, open with nothing running: ${tasks}. ${facts.resetsAt !== undefined ? "The app tells you once the allowance resets; raise no card of your own about them, and start none of them again before then unless the captain asks you to." : "No reading says when it resets; raise no card of your own about them, and start one again with update_task start_now only if the captain asks you to."}`;
+    // i18n-exempt: a wake served to the first mate's model
+    const room =
+      facts.room.length > 0
+        ? `The app put up its own card asking the captain whether to run them on ${facts.room.join(" or ")}${facts.resetsAt !== undefined ? " until the reset; the captain's choice there also starts later work it stops" : "; no reading says when it resets, so the captain's choice there covers only these tasks"}, so raise no card of your own about it, and start none of them again unless the captain asks you to.`
+        : `No other model signed in there has room, and the app's own note says so; raise no card of your own about it. ${facts.resetsAt !== undefined ? "The app tells you once the allowance resets." : "No reading says when it resets; update_task start_now tries one again."}`;
+    return `[fm-op] ${allowance} is spent${resets}, so these tasks could not start and are open with nothing running: ${tasks}. ${room}`;
+  },
   "asked-start-waits": (facts) =>
     `[fm-op] task ${facts.task.id} "${facts.task.title}", which you started, has not started yet. ${facts.words}`,
   "captain-start": (facts) =>

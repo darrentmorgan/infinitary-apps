@@ -12,6 +12,7 @@ import {
   validationRevision,
   validationStateRevision,
 } from "@shared/liveValidation";
+import type { Slot } from "@shared/modelSlots";
 import { REVIEW_VERDICT_OF_CODE, renderFinding } from "@shared/rigor";
 import { RISK_DIMENSIONS, RISK_WORDS } from "@shared/risk";
 import { shortTaskTitle } from "@shared/taskTitle";
@@ -21,6 +22,7 @@ import { crewmateCardPicturesDir, crewmateEvidenceDir, crewmateSourceCardsDir } 
 import { verifyKeptValidationEvidence } from "../pi/validationEvidence";
 import { tierFor } from "../routing/policy";
 import type { RouteResult } from "../routing/router";
+import { LOCAL_MACHINE_ID } from "../session/session";
 import { storyLedgerOf } from "../storage/changeProjection";
 import type {
   MergeAuthorization,
@@ -54,6 +56,7 @@ import { readingBasesOf, reviewCoversHead, sameFilesOf } from "./reviewCarry";
 import { earlierHistory, isCaptainAnswer, reviewHistory } from "./reviewHistory";
 import { type ReviewPick, reviewPick, reviewPickLine } from "./reviewPick";
 import type { SettleOwners } from "./settleOwners";
+import { decideHeld } from "./spentStarts";
 import type { TypedWake } from "./wakes";
 import { withBasisVerdict } from "./workShape";
 
@@ -77,6 +80,8 @@ export type ReviewsHost = {
   }): Promise<unknown>;
   /** The builder a review task reads: its parent, the one stored join. */
   reviewBuilderOf(record: TaskRecord | undefined): TaskRecord | undefined;
+  /** The captain's model for a computer and level a spent allowance stopped, while it holds (`SpentStarts.held`). */
+  heldModel(deviceId: string, bucket: Slot): string | undefined;
 };
 
 /**
@@ -405,7 +410,11 @@ export class Reviews {
           )
             return;
           routed =
-            router && prepared ? router.decide(assessorId, brief, shape, prepared) : undefined;
+            router && prepared
+              ? decideHeld(router, assessorId, brief, shape, prepared, (bucket) =>
+                  this.host.heldModel(LOCAL_MACHINE_ID, bucket),
+                )
+              : undefined;
           this.options.tasks.create({
             id: assessorId,
             kind: "work",

@@ -90,6 +90,118 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         '[fm-op] task 479823ee "Restructure the wakes file", which you started, has not started yet. It waits for Builder, which is out of reach. It never runs on this Mac instead.',
     },
   ],
+  // INF-8950 finding 2: one wake per computer and level a spent allowance stopped starts on.
+  "spent-start": [
+    {
+      name: "a model signed in there has room",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5", "GPT-5.5"],
+          tasks: [
+            { ...TASK, key: "INF-2604" },
+            { id: "5e1f0a2c", key: "INF-2605", title: "Port the settings screen" },
+          ],
+        },
+      },
+      words:
+        '[fm-op] Mac mini\'s Claude allowance for hard tasks is spent until 2026-11-05T20:32:08.000Z, so these tasks could not start and are open with nothing running: INF-2604 "Restructure the wakes file", INF-2605 "Port the settings screen". The app put up its own card asking the captain whether to run them on Claude Haiku 5.5 or GPT-5.5 until the reset; the captain\'s choice there also starts later work it stops, so raise no card of your own about it, and start none of them again unless the captain asks you to.',
+    },
+    {
+      // INF-9185 F2, the captain's pick b: with no reset reading, the choice covers only the listed tasks.
+      name: "a model has room and no reading says when it resets",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2604" }],
+        },
+      },
+      words:
+        "[fm-op] Mac mini's Claude allowance for hard tasks is spent, so these tasks could not start and are open with nothing running: INF-2604 \"Restructure the wakes file\". The app put up its own card asking the captain whether to run them on Claude Haiku 5.5; no reading says when it resets, so the captain's choice there covers only these tasks, so raise no card of your own about it, and start none of them again unless the captain asks you to.",
+    },
+    {
+      name: "nothing signed in there has room",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "This computer",
+          providers: "Claude",
+          level: "hard",
+          room: [],
+          tasks: [{ ...TASK, key: "INF-2604" }],
+        },
+      },
+      words:
+        "[fm-op] This computer's Claude allowance for hard tasks is spent, so these tasks could not start and are open with nothing running: INF-2604 \"Restructure the wakes file\". No other model signed in there has room, and the app's own note says so; raise no card of your own about it. No reading says when it resets; update_task start_now tries one again.",
+    },
+    {
+      name: "the allowance reset before the captain answered",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2604" }],
+          reset: true,
+        },
+      },
+      words:
+        '[fm-op] Mac mini\'s Claude allowance for hard tasks reset. These tasks it stopped are still open with nothing running: INF-2604 "Restructure the wakes file". update_task start_now starts each one you still want.',
+    },
+    {
+      // INF-9185 F4: a later start after Leave them is told on its own, naming the captain's choice.
+      name: "a later start after the captain chose Leave them",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2606" }],
+          left: true,
+        },
+      },
+      words:
+        "[fm-op] Mac mini's Claude allowance for hard tasks is spent until 2026-11-05T20:32:08.000Z, so this task could not start and is open with nothing running: INF-2606 \"Restructure the wakes file\". The captain chose Leave them on the app's card for the work it stops there until the reset, so raise no card of your own about it and start it again only if the captain asks you to.",
+    },
+    {
+      // INF-9362 F34, the captain's pick b: Run on starts only the listed tasks that may use the model.
+      name: "listed tasks the captain's Run on model did not fit",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2607" }],
+          notOn: "Claude Haiku 5.5",
+        },
+      },
+      words:
+        "[fm-op] The captain chose Run on Claude Haiku 5.5 on the app's card for Mac mini's Claude allowance for hard tasks, which is spent until 2026-11-05T20:32:08.000Z, but these tasks it stopped found no room on Claude Haiku 5.5 where they run, such as when their project does not use that model's account, so the app left them on their usual route, open with nothing running: INF-2607 \"Restructure the wakes file\". The app tells you once the allowance resets; raise no card of your own about them, and start none of them again before then unless the captain asks you to.",
+    },
+  ],
   "queued-started": [
     {
       // A start behind the first mate's answer (INF-3060).

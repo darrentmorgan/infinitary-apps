@@ -872,6 +872,25 @@ public enum PhoneMessages {
     public static func `cardSinceSeenSaw`(`when`: String) -> String { PhoneWords.format("cardSinceSeenSaw", [`when`]) }
     public static func `cardSoundUnplayable`() -> String { PhoneWords.format("cardSoundUnplayable", []) }
     public static func `cardSoundWord`() -> String { PhoneWords.format("cardSoundWord", []) }
+    public static func `cardSpentStartAgain`() -> String { PhoneWords.format("cardSpentStartAgain", []) }
+    public static func `cardSpentStartBody`(`level`: String, `provider`: String, `where`: String) -> String { PhoneWords.format("cardSpentStartBody", [`level`, `provider`, `where`]) }
+    public static func `cardSpentStartBodyNone`(`level`: String, `provider`: String, `where`: String) -> String { PhoneWords.format("cardSpentStartBodyNone", [`level`, `provider`, `where`]) }
+    public static func `cardSpentStartHere`() -> String { PhoneWords.format("cardSpentStartHere", []) }
+    public static func `cardSpentStartLeave`() -> String { PhoneWords.format("cardSpentStartLeave", []) }
+    public static func `cardSpentStartMeta`() -> String { PhoneWords.format("cardSpentStartMeta", []) }
+    public static func `cardSpentStartNoRoom`() -> String { PhoneWords.format("cardSpentStartNoRoom", []) }
+    public static func `cardSpentStartNoRoomUnread`() -> String { PhoneWords.format("cardSpentStartNoRoomUnread", []) }
+    public static func `cardSpentStartReset`() -> String { PhoneWords.format("cardSpentStartReset", []) }
+    public static func `cardSpentStartResets`(`time`: String) -> String { PhoneWords.format("cardSpentStartResets", [`time`]) }
+    public static func `cardSpentStartRestarted`() -> String { PhoneWords.format("cardSpentStartRestarted", []) }
+    public static func `cardSpentStartRoom`(`models`: String) -> String { PhoneWords.format("cardSpentStartRoom", [`models`]) }
+    public static func `cardSpentStartRoomAsk`(`models`: String) -> String { PhoneWords.format("cardSpentStartRoomAsk", [`models`]) }
+    public static func `cardSpentStartRoomNext`(`models`: String) -> String { PhoneWords.format("cardSpentStartRoomNext", [`models`]) }
+    public static func `cardSpentStartRoomUnread`(`models`: String) -> String { PhoneWords.format("cardSpentStartRoomUnread", [`models`]) }
+    public static func `cardSpentStartRun`(`model`: String) -> String { PhoneWords.format("cardSpentStartRun", [`model`]) }
+    public static func `cardSpentStartTitle`(`where`: String) -> String { PhoneWords.format("cardSpentStartTitle", [`where`]) }
+    public static func `cardSpentStartTitleNext`(`where`: String) -> String { PhoneWords.format("cardSpentStartTitleNext", [`where`]) }
+    public static func `cardSpentStartTitleNoRoom`(`provider`: String, `where`: String) -> String { PhoneWords.format("cardSpentStartTitleNoRoom", [`provider`, `where`]) }
     public static func `cardSpentTryOnce`(`provider`: String) -> String { PhoneWords.format("cardSpentTryOnce", [`provider`]) }
     public static func `cardStandingStripLead`(`button`: String) -> String { PhoneWords.format("cardStandingStripLead", [`button`]) }
     public static func `cardStandingStripNote`() -> String { PhoneWords.format("cardStandingStripNote", []) }
@@ -6955,6 +6974,25 @@ extension PhoneWords {
         "cardSinceSeenSaw": ["when"],
         "cardSoundUnplayable": [],
         "cardSoundWord": [],
+        "cardSpentStartAgain": [],
+        "cardSpentStartBody": ["level", "provider", "where"],
+        "cardSpentStartBodyNone": ["level", "provider", "where"],
+        "cardSpentStartHere": [],
+        "cardSpentStartLeave": [],
+        "cardSpentStartMeta": [],
+        "cardSpentStartNoRoom": [],
+        "cardSpentStartNoRoomUnread": [],
+        "cardSpentStartReset": [],
+        "cardSpentStartResets": ["time"],
+        "cardSpentStartRestarted": [],
+        "cardSpentStartRoom": ["models"],
+        "cardSpentStartRoomAsk": ["models"],
+        "cardSpentStartRoomNext": ["models"],
+        "cardSpentStartRoomUnread": ["models"],
+        "cardSpentStartRun": ["model"],
+        "cardSpentStartTitle": ["where"],
+        "cardSpentStartTitleNext": ["where"],
+        "cardSpentStartTitleNoRoom": ["provider", "where"],
         "cardSpentTryOnce": ["provider"],
         "cardStandingStripLead": ["button"],
         "cardStandingStripNote": [],

@@ -29360,6 +29360,535 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Sound`;
   }
+  function cardSpentStartAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعض العمل المتوقف غير مدرج هنا: ابدأه من جديد بعد أن تختار، وسيعمل على ذلك النموذج.`;
+      case "de":
+        return `Manche angehaltene Arbeit ist hier nicht aufgeführt: Starte sie nach deiner Wahl erneut, dann läuft sie mit diesem Modell.`;
+      case "es":
+        return `Parte del trabajo detenido no aparece aquí: inícialo de nuevo después de elegir y se ejecutará con ese modelo.`;
+      case "fr":
+        return `Une partie du travail arrêté n’est pas listée ici : relancez-la après avoir choisi, et elle s’exécutera avec ce modèle.`;
+      case "ja":
+        return `止まった作業の一部はここに挙がっていません。選んだあとでもう一度始めると、そのモデルで実行されます。`;
+      case "ko":
+        return `멈춘 작업 중 일부는 여기에 나열되지 않았어요. 선택한 뒤 다시 시작하면 그 모델로 실행돼요.`;
+      case "pt-BR":
+        return `Parte do trabalho parado não está listada aqui: inicie-a de novo depois de escolher, e ela roda nesse modelo.`;
+      case "zh-Hans":
+        return `有些停下的工作没有列在这里：选择之后请重新开始，它会在那个模型上运行。`;
+      case "zh-Hant":
+        return `有些停下的工作沒有列在這裡：選擇之後請重新開始，它會在那個模型上執行。`;
+      case "en-XA":
+        return `[Šöɱé šţöþþéð ŵöŕķ îš ñöţ ļîšţéð ĥéŕé: šţáŕţ îţ áĝáîñ áƒţéŕ ýöû çĥööšé, áñð îţ ŕûñš öñ ţĥáţ ɱöðéļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Some stopped work is not listed here: start it again after you choose, and it runs on that model.‬`;
+    }
+    return `Some stopped work is not listed here: start it again after you choose, and it runs on that model.`;
+  }
+  function cardSpentStartBody(input2) {
+    const level = input2.level;
+    const provider = input2.provider;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نفدت حصة ${provider} لمهام المستوى ${level} على ${where}، لذا لم تتمكن هذه المهام من البدء:`;
+      case "de":
+        return `${provider} hat sein Kontingent für Aufgaben der Stufe ${level} auf ${where} aufgebraucht, daher konnten diese Aufgaben nicht starten:`;
+      case "es":
+        return `${provider} agotó su asignación para tareas de nivel ${level} en ${where}, así que estas tareas no pudieron empezar:`;
+      case "fr":
+        return `${provider} a épuisé son allocation pour les tâches de niveau ${level} sur ${where}, ces tâches n’ont donc pas pu démarrer :`;
+      case "ja":
+        return `${where} の ${provider} が ${level} のタスク向けの利用枠を使い切ったため、これらのタスクは始められませんでした：`;
+      case "ko":
+        return `${where}의 ${provider}가 ${level} 작업용 사용 한도를 다 써서 이 작업들을 시작하지 못했어요:`;
+      case "pt-BR":
+        return `${provider} esgotou a franquia para tarefas de nível ${level} em ${where}, então estas tarefas não puderam começar:`;
+      case "zh-Hans":
+        return `${where} 上的 ${provider} 已用完 ${level} 任务的额度，所以这些任务没能开始：`;
+      case "zh-Hant":
+        return `${where} 上的 ${provider} 已用完 ${level} 任務的額度，所以這些任務沒能開始：`;
+      case "en-XA":
+        return `[${provider} ĥáš ûšéð ûþ îţš áļļöŵáñçé ƒöŕ ${level} ţášķš öñ ${where}, šö ţĥéšé ţášķš çöûļð ñöţ šţáŕţ: ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ has used up its allowance for ‬${level}‮ tasks on ‬${where}‮, so these tasks could not start:‬`;
+    }
+    return `${provider} has used up its allowance for ${level} tasks on ${where}, so these tasks could not start:`;
+  }
+  function cardSpentStartBodyNone(input2) {
+    const level = input2.level;
+    const provider = input2.provider;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نفدت حصة ${provider} لمهام المستوى ${level} على ${where}، لذا لم يتمكن العمل من البدء هناك.`;
+      case "de":
+        return `${provider} hat sein Kontingent für Aufgaben der Stufe ${level} auf ${where} aufgebraucht, daher konnte dort keine Arbeit starten.`;
+      case "es":
+        return `${provider} agotó su asignación para tareas de nivel ${level} en ${where}, así que el trabajo no pudo empezar allí.`;
+      case "fr":
+        return `${provider} a épuisé son allocation pour les tâches de niveau ${level} sur ${where}, le travail n’a donc pas pu démarrer là-bas.`;
+      case "ja":
+        return `${where} の ${provider} が ${level} のタスク向けの利用枠を使い切ったため、そこで作業を始められませんでした。`;
+      case "ko":
+        return `${where}의 ${provider}가 ${level} 작업용 사용 한도를 다 써서 그곳에서 작업을 시작하지 못했어요.`;
+      case "pt-BR":
+        return `${provider} esgotou a franquia para tarefas de nível ${level} em ${where}, então o trabalho não pôde começar lá.`;
+      case "zh-Hans":
+        return `${where} 上的 ${provider} 已用完 ${level} 任务的额度，所以那里的工作没能开始。`;
+      case "zh-Hant":
+        return `${where} 上的 ${provider} 已用完 ${level} 任務的額度，所以那裡的工作沒能開始。`;
+      case "en-XA":
+        return `[${provider} ĥáš ûšéð ûþ îţš áļļöŵáñçé ƒöŕ ${level} ţášķš öñ ${where}, šö ŵöŕķ çöûļð ñöţ šţáŕţ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ has used up its allowance for ‬${level}‮ tasks on ‬${where}‮, so work could not start there.‬`;
+    }
+    return `${provider} has used up its allowance for ${level} tasks on ${where}, so work could not start there.`;
+  }
+  function cardSpentStartHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الكمبيوتر`;
+      case "de":
+        return `diesem Computer`;
+      case "es":
+        return `esta computadora`;
+      case "fr":
+        return `cet ordinateur`;
+      case "ja":
+        return `このコンピュータ`;
+      case "ko":
+        return `이 컴퓨터`;
+      case "pt-BR":
+        return `este computador`;
+      case "zh-Hans":
+        return `这台电脑`;
+      case "zh-Hant":
+        return `這台電腦`;
+      case "en-XA":
+        return `[ţĥîš çöɱþûţéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮this computer‬`;
+    }
+    return `this computer`;
+  }
+  function cardSpentStartLeave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تركها كما هي`;
+      case "de":
+        return `So lassen`;
+      case "es":
+        return `Dejarlas así`;
+      case "fr":
+        return `Les laisser`;
+      case "ja":
+        return `そのままにする`;
+      case "ko":
+        return `그대로 두기`;
+      case "pt-BR":
+        return `Deixar assim`;
+      case "zh-Hans":
+        return `保持原样`;
+      case "zh-Hant":
+        return `保持原樣`;
+      case "en-XA":
+        return `[Ļéáṽé ţĥéɱ ~~~~]`;
+      case "ar-XB":
+        return `‮Leave them‬`;
+    }
+    return `Leave them`;
+  }
+  function cardSpentStartMeta() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عمل الطاقم`;
+      case "de":
+        return `Crew-Arbeit`;
+      case "es":
+        return `Trabajo de la tripulación`;
+      case "fr":
+        return `Travail de l’équipage`;
+      case "ja":
+        return `乗組員の作業`;
+      case "ko":
+        return `선원들의 작업`;
+      case "pt-BR":
+        return `Trabalho da tripulação`;
+      case "zh-Hans":
+        return `船员的工作`;
+      case "zh-Hant":
+        return `船員的工作`;
+      case "en-XA":
+        return `[Çŕéŵ ŵöŕķ ~~~]`;
+      case "ar-XB":
+        return `‮Crew work‬`;
+    }
+    return `Crew work`;
+  }
+  function cardSpentStartNoRoom() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يملك أي نموذج آخر مسجّل الدخول هناك حصة. يعلم نائب القبطان عند إعادة تعيينها.`;
+      case "de":
+        return `Kein anderes dort angemeldetes Modell hat Kontingent. Dein Erster Offizier erfährt, wann es zurückgesetzt wird.`;
+      case "es":
+        return `Ningún otro modelo con sesión iniciada allí tiene asignación. Tu primer oficial se entera cuando se restablezca.`;
+      case "fr":
+        return `Aucun autre modèle connecté là-bas n’a d’allocation. Votre second est prévenu à la réinitialisation.`;
+      case "ja":
+        return `そこでサインイン済みのほかのモデルにも利用枠がありません。リセットされると航海士に伝わります。`;
+      case "ko":
+        return `그곳에 로그인된 다른 모델에도 한도가 남아 있지 않아요. 재설정되면 일등항해사가 알게 돼요.`;
+      case "pt-BR":
+        return `Nenhum outro modelo conectado lá tem franquia. Seu imediato fica sabendo quando ela renovar.`;
+      case "zh-Hans":
+        return `在那里已登录的其他模型也没有额度。额度重置时你的大副会收到通知。`;
+      case "zh-Hant":
+        return `在那裡已登入的其他模型也沒有額度。額度重設時你的大副會收到通知。`;
+      case "en-XA":
+        return `[Ñö öţĥéŕ ɱöðéļ šîĝñéð îñ ţĥéŕé ĥáš ŕööɱ. Ýöûŕ ƒîŕšţ ɱáţé ĥéáŕš ŵĥéñ îţ ŕéšéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No other model signed in there has room. Your first mate hears when it resets.‬`;
+    }
+    return `No other model signed in there has room. Your first mate hears when it resets.`;
+  }
+  function cardSpentStartNoRoomUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يملك أي نموذج آخر مسجّل الدخول هناك حصة، ولا توجد قراءة تحدد موعد إعادة تعيينها.`;
+      case "de":
+        return `Kein anderes dort angemeldetes Modell hat Kontingent, und keine Messung sagt, wann es zurückgesetzt wird.`;
+      case "es":
+        return `Ningún otro modelo con sesión iniciada allí tiene asignación, y ninguna lectura indica cuándo se restablece.`;
+      case "fr":
+        return `Aucun autre modèle connecté là-bas n’a d’allocation, et aucune mesure n’indique quand elle se réinitialise.`;
+      case "ja":
+        return `そこでサインイン済みのほかのモデルにも利用枠がなく、リセットの時刻もわかりません。`;
+      case "ko":
+        return `그곳에 로그인된 다른 모델에도 한도가 남아 있지 않고, 언제 재설정되는지도 알 수 없어요.`;
+      case "pt-BR":
+        return `Nenhum outro modelo conectado lá tem franquia, e nenhuma leitura diz quando ela renova.`;
+      case "zh-Hans":
+        return `在那里已登录的其他模型也没有额度，也没有读数说明额度何时重置。`;
+      case "zh-Hant":
+        return `在那裡已登入的其他模型也沒有額度，也沒有讀數說明額度何時重設。`;
+      case "en-XA":
+        return `[Ñö öţĥéŕ ɱöðéļ šîĝñéð îñ ţĥéŕé ĥáš ŕööɱ, áñð ñö ŕéáðîñĝ šáýš ŵĥéñ îţ ŕéšéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No other model signed in there has room, and no reading says when it resets.‬`;
+    }
+    return `No other model signed in there has room, and no reading says when it resets.`;
+  }
+  function cardSpentStartReset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُعيد تعيين حصتها`;
+      case "de":
+        return `Sein Kontingent wurde zurückgesetzt`;
+      case "es":
+        return `Su asignación se restableció`;
+      case "fr":
+        return `Son allocation s’est réinitialisée`;
+      case "ja":
+        return `利用枠がリセットされました`;
+      case "ko":
+        return `사용 한도가 재설정되었어요`;
+      case "pt-BR":
+        return `A franquia renovou`;
+      case "zh-Hans":
+        return `额度已重置`;
+      case "zh-Hant":
+        return `額度已重設`;
+      case "en-XA":
+        return `[Îţš áļļöŵáñçé ŕéšéţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its allowance reset‬`;
+    }
+    return `Its allowance reset`;
+  }
+  function cardSpentStartResets(input2) {
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُعاد تعيينها في ${time2}.`;
+      case "de":
+        return `Es wird um ${time2} zurückgesetzt.`;
+      case "es":
+        return `Se restablece a las ${time2}.`;
+      case "fr":
+        return `Elle se réinitialise à ${time2}.`;
+      case "ja":
+        return `${time2} にリセットされます。`;
+      case "ko":
+        return `${time2}에 재설정돼요.`;
+      case "pt-BR":
+        return `Ela renova às ${time2}.`;
+      case "zh-Hans":
+        return `额度将在 ${time2} 重置。`;
+      case "zh-Hant":
+        return `額度將在 ${time2} 重設。`;
+      case "en-XA":
+        return `[Îţ ŕéšéţš áţ ${time2}. ~~~~~]`;
+      case "ar-XB":
+        return `‮It resets at ‬${time2}‮.‬`;
+    }
+    return `It resets at ${time2}.`;
+  }
+  function cardSpentStartRestarted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُعيد تشغيل التطبيق؛ سيُسأل مجددًا عند توقف البدء التالي`;
+      case "de":
+        return `Die App wurde neu gestartet; der nächste angehaltene Start fragt erneut`;
+      case "es":
+        return `La app se reinició; el próximo inicio detenido volverá a preguntar`;
+      case "fr":
+        return `L’app a redémarré ; le prochain démarrage bloqué redemandera`;
+      case "ja":
+        return `アプリが再起動しました。次に止まった開始で改めて確認します`;
+      case "ko":
+        return `앱이 다시 시작되었어요. 다음에 멈춘 시작에서 다시 물어봐요`;
+      case "pt-BR":
+        return `O app reiniciou; o próximo início interrompido pergunta de novo`;
+      case "zh-Hans":
+        return `应用已重启；下次启动受阻时会再次询问`;
+      case "zh-Hant":
+        return `App 已重新啟動；下次啟動受阻時會再次詢問`;
+      case "en-XA":
+        return `[Ţĥé áþþ ŕéšţáŕţéð; ţĥé ñéẋţ šţöþþéð šţáŕţ ášķš áĝáîñ ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app restarted; the next stopped start asks again‬`;
+    }
+    return `The app restarted; the next stopped start asks again`;
+  }
+  function cardSpentStartRoom(input2) {
+    const models = input2.models;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول هناك ولديه حصة: ${models}. يشمل اختيارك أيضًا العمل اللاحق الذي توقفه هناك، حتى إعادة التعيين.`;
+      case "de":
+        return `Dort angemeldet und mit Kontingent: ${models}. Deine Wahl gilt bis zum Zurücksetzen auch für spätere Arbeit, die es dort anhält.`;
+      case "es":
+        return `Con sesión iniciada allí y con asignación: ${models}. Tu elección también cubre el trabajo posterior que se detenga allí, hasta el restablecimiento.`;
+      case "fr":
+        return `Connectés là-bas avec de l’allocation : ${models}. Votre choix couvre aussi le travail qu’elle arrête là-bas ensuite, jusqu’à la réinitialisation.`;
+      case "ja":
+        return `そこでサインイン済みで利用枠があるモデル：${models}。あなたの選択は、リセットまでそこで止まる後の作業にも適用されます。`;
+      case "ko":
+        return `그곳에 로그인되어 있고 한도가 남은 모델: ${models}. 선택한 내용은 재설정될 때까지 그곳에서 멈추는 이후 작업에도 적용돼요.`;
+      case "pt-BR":
+        return `Conectados lá e com franquia: ${models}. Sua escolha também vale para trabalho que ela parar lá depois, até a renovação.`;
+      case "zh-Hans":
+        return `在那里已登录且有额度的模型：${models}。在重置之前，你的选择也适用于之后在那里因此停下的工作。`;
+      case "zh-Hant":
+        return `在那裡已登入且有額度的模型：${models}。在重設之前，你的選擇也適用於之後在那裡因此停下的工作。`;
+      case "en-XA":
+        return `[Šîĝñéð îñ ţĥéŕé ŵîţĥ ŕööɱ: ${models}. Ýöûŕ çĥöîçé áļšö çöṽéŕš ļáţéŕ ŵöŕķ îţ šţöþš ţĥéŕé, ûñţîļ ţĥé ŕéšéţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signed in there with room: ‬${models}‮. Your choice also covers later work it stops there, until the reset.‬`;
+    }
+    return `Signed in there with room: ${models}. Your choice also covers later work it stops there, until the reset.`;
+  }
+  function cardSpentStartRoomAsk(input2) {
+    const models = input2.models;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول هناك ولديه حصة: ${models}. لا توجد قراءة تحدد موعد إعادة التعيين، لذا اطلب من نائب القبطان أن يبدأ العمل المتوقف على أحدها.`;
+      case "de":
+        return `Dort angemeldet und mit Kontingent: ${models}. Keine Messung sagt, wann es zurückgesetzt wird, also bitte deinen Ersten Offizier, die angehaltene Arbeit auf einem davon zu starten.`;
+      case "es":
+        return `Con sesión iniciada allí y con asignación: ${models}. Ninguna lectura indica cuándo se restablece, así que pide a tu primer oficial que inicie el trabajo detenido en uno de ellos.`;
+      case "fr":
+        return `Connectés là-bas avec de l’allocation : ${models}. Aucune mesure n’indique quand elle se réinitialise, alors demandez à votre second de lancer le travail arrêté sur l’un d’eux.`;
+      case "ja":
+        return `そこでサインイン済みで利用枠があるモデル：${models}。リセットの時刻がわからないため、止まった作業をそのいずれかで始めるよう航海士に頼んでください。`;
+      case "ko":
+        return `그곳에 로그인되어 있고 한도가 남은 모델: ${models}. 언제 재설정되는지 알 수 없으니, 멈춘 작업을 그중 하나로 시작해 달라고 일등항해사에게 요청하세요.`;
+      case "pt-BR":
+        return `Conectados lá e com franquia: ${models}. Nenhuma leitura diz quando ela renova, então peça ao seu imediato para iniciar o trabalho parado em um deles.`;
+      case "zh-Hans":
+        return `在那里已登录且有额度的模型：${models}。没有读数说明额度何时重置，所以请让你的大副在其中一个模型上开始停下的工作。`;
+      case "zh-Hant":
+        return `在那裡已登入且有額度的模型：${models}。沒有讀數說明額度何時重設，所以請讓你的大副在其中一個模型上開始停下的工作。`;
+      case "en-XA":
+        return `[Šîĝñéð îñ ţĥéŕé ŵîţĥ ŕööɱ: ${models}. Ñö ŕéáðîñĝ šáýš ŵĥéñ îţ ŕéšéţš, šö ášķ ýöûŕ ƒîŕšţ ɱáţé ţö šţáŕţ ţĥé šţöþþéð ŵöŕķ öñ öñé öƒ ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signed in there with room: ‬${models}‮. No reading says when it resets, so ask your first mate to start the stopped work on one of them.‬`;
+    }
+    return `Signed in there with room: ${models}. No reading says when it resets, so ask your first mate to start the stopped work on one of them.`;
+  }
+  function cardSpentStartRoomNext(input2) {
+    const models = input2.models;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول هناك ولديه حصة: ${models}. يشمل اختيارك العمل الذي توقفه هناك من الآن حتى إعادة التعيين، لذا ابدأ العمل المتوقف من جديد بعد أن تختار.`;
+      case "de":
+        return `Dort angemeldet und mit Kontingent: ${models}. Deine Wahl gilt von jetzt bis zum Zurücksetzen für Arbeit, die es dort anhält, also starte die angehaltene Arbeit nach deiner Wahl erneut.`;
+      case "es":
+        return `Con sesión iniciada allí y con asignación: ${models}. Tu elección cubre el trabajo que se detenga allí desde ahora hasta el restablecimiento, así que inicia de nuevo el trabajo detenido después de elegir.`;
+      case "fr":
+        return `Connectés là-bas avec de l’allocation : ${models}. Votre choix couvre le travail qu’elle arrête là-bas d’ici la réinitialisation, alors relancez le travail arrêté après avoir choisi.`;
+      case "ja":
+        return `そこでサインイン済みで利用枠があるモデル：${models}。あなたの選択は、今からリセットまでそこで止まる作業に適用されます。選んだあとで、止まった作業をもう一度始めてください。`;
+      case "ko":
+        return `그곳에 로그인되어 있고 한도가 남은 모델: ${models}. 선택한 내용은 지금부터 재설정될 때까지 그곳에서 멈추는 작업에 적용되니, 선택한 뒤 멈춘 작업을 다시 시작하세요.`;
+      case "pt-BR":
+        return `Conectados lá e com franquia: ${models}. Sua escolha vale para o trabalho que ela parar lá de agora até a renovação, então inicie de novo o trabalho parado depois de escolher.`;
+      case "zh-Hans":
+        return `在那里已登录且有额度的模型：${models}。你的选择适用于从现在到重置之前在那里因此停下的工作，所以选择之后请重新开始停下的工作。`;
+      case "zh-Hant":
+        return `在那裡已登入且有額度的模型：${models}。你的選擇適用於從現在到重設之前在那裡因此停下的工作，所以選擇之後請重新開始停下的工作。`;
+      case "en-XA":
+        return `[Šîĝñéð îñ ţĥéŕé ŵîţĥ ŕööɱ: ${models}. Ýöûŕ çĥöîçé çöṽéŕš ŵöŕķ îţ šţöþš ţĥéŕé ƒŕöɱ ñöŵ ûñţîļ ţĥé ŕéšéţ, šö šţáŕţ ţĥé šţöþþéð ŵöŕķ áĝáîñ áƒţéŕ ýöû çĥööšé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signed in there with room: ‬${models}‮. Your choice covers work it stops there from now until the reset, so start the stopped work again after you choose.‬`;
+    }
+    return `Signed in there with room: ${models}. Your choice covers work it stops there from now until the reset, so start the stopped work again after you choose.`;
+  }
+  function cardSpentStartRoomUnread(input2) {
+    const models = input2.models;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجّل الدخول هناك ولديه حصة: ${models}. لا توجد قراءة تحدد موعد إعادة التعيين، لذا يشمل اختيارك المهام المدرجة هنا فقط.`;
+      case "de":
+        return `Dort angemeldet und mit Kontingent: ${models}. Keine Messung sagt, wann es zurückgesetzt wird, daher gilt deine Wahl nur für die hier aufgeführten Aufgaben.`;
+      case "es":
+        return `Con sesión iniciada allí y con asignación: ${models}. Ninguna lectura indica cuándo se restablece, así que tu elección cubre solo las tareas listadas aquí.`;
+      case "fr":
+        return `Connectés là-bas avec de l’allocation : ${models}. Aucune mesure n’indique quand elle se réinitialise, votre choix couvre donc seulement les tâches listées ici.`;
+      case "ja":
+        return `そこでサインイン済みで利用枠があるモデル：${models}。リセットの時刻がわからないため、あなたの選択はここに挙げたタスクだけに適用されます。`;
+      case "ko":
+        return `그곳에 로그인되어 있고 한도가 남은 모델: ${models}. 언제 재설정되는지 알 수 없어서, 선택한 내용은 여기 나열된 작업에만 적용돼요.`;
+      case "pt-BR":
+        return `Conectados lá e com franquia: ${models}. Nenhuma leitura diz quando ela renova, então sua escolha vale só para as tarefas listadas aqui.`;
+      case "zh-Hans":
+        return `在那里已登录且有额度的模型：${models}。没有读数说明额度何时重置，所以你的选择只适用于这里列出的任务。`;
+      case "zh-Hant":
+        return `在那裡已登入且有額度的模型：${models}。沒有讀數說明額度何時重設，所以你的選擇只適用於這裡列出的任務。`;
+      case "en-XA":
+        return `[Šîĝñéð îñ ţĥéŕé ŵîţĥ ŕööɱ: ${models}. Ñö ŕéáðîñĝ šáýš ŵĥéñ îţ ŕéšéţš, šö ýöûŕ çĥöîçé çöṽéŕš öñļý ţĥé ţášķš ļîšţéð ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signed in there with room: ‬${models}‮. No reading says when it resets, so your choice covers only the tasks listed here.‬`;
+    }
+    return `Signed in there with room: ${models}. No reading says when it resets, so your choice covers only the tasks listed here.`;
+  }
+  function cardSpentStartRun(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `التشغيل على ${model}`;
+      case "de":
+        return `Auf ${model} ausführen`;
+      case "es":
+        return `Ejecutar en ${model}`;
+      case "fr":
+        return `Exécuter sur ${model}`;
+      case "ja":
+        return `${model} で実行`;
+      case "ko":
+        return `${model}에서 실행`;
+      case "pt-BR":
+        return `Executar em ${model}`;
+      case "zh-Hans":
+        return `改用 ${model} 运行`;
+      case "zh-Hant":
+        return `改用 ${model} 執行`;
+      case "en-XA":
+        return `[Ŕûñ öñ ${model} ~~~]`;
+      case "ar-XB":
+        return `‮Run on ‬${model}`;
+    }
+    return `Run on ${model}`;
+  }
+  function cardSpentStartTitle(input2) {
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تبدأ العمل المتوقف على ${where} بنموذج آخر؟`;
+      case "de":
+        return `Die angehaltene Arbeit auf ${where} mit einem anderen Modell starten?`;
+      case "es":
+        return `¿Iniciar el trabajo detenido en ${where} con otro modelo?`;
+      case "fr":
+        return `Démarrer le travail arrêté sur ${where} avec un autre modèle ?`;
+      case "ja":
+        return `${where} で止まった作業を別のモデルで始めますか？`;
+      case "ko":
+        return `${where}에서 멈춘 작업을 다른 모델로 시작할까요?`;
+      case "pt-BR":
+        return `Iniciar o trabalho parado em ${where} com outro modelo?`;
+      case "zh-Hans":
+        return `用另一个模型开始 ${where} 上停下的工作？`;
+      case "zh-Hant":
+        return `用另一個模型開始 ${where} 上停下的工作？`;
+      case "en-XA":
+        return `[Šţáŕţ ţĥé šţöþþéð ŵöŕķ öñ ${where} öñ áñöţĥéŕ ɱöðéļ? ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Start the stopped work on ‬${where}‮ on another model?‬`;
+    }
+    return `Start the stopped work on ${where} on another model?`;
+  }
+  function cardSpentStartTitleNext(input2) {
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تشغّل العمل التالي على ${where} بنموذج آخر؟`;
+      case "de":
+        return `Die nächste Arbeit auf ${where} mit einem anderen Modell ausführen?`;
+      case "es":
+        return `¿Ejecutar el siguiente trabajo en ${where} con otro modelo?`;
+      case "fr":
+        return `Exécuter le prochain travail sur ${where} avec un autre modèle ?`;
+      case "ja":
+        return `${where} の次の作業を別のモデルで実行しますか？`;
+      case "ko":
+        return `${where}의 다음 작업을 다른 모델로 실행할까요?`;
+      case "pt-BR":
+        return `Executar o próximo trabalho em ${where} com outro modelo?`;
+      case "zh-Hans":
+        return `用另一个模型运行 ${where} 上接下来的工作？`;
+      case "zh-Hant":
+        return `用另一個模型執行 ${where} 上接下來的工作？`;
+      case "en-XA":
+        return `[Ŕûñ ţĥé ñéẋţ ŵöŕķ öñ ${where} öñ áñöţĥéŕ ɱöðéļ? ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run the next work on ‬${where}‮ on another model?‬`;
+    }
+    return `Run the next work on ${where} on another model?`;
+  }
+  function cardSpentStartTitleNoRoom(input2) {
+    const provider = input2.provider;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تعد لدى ${provider} على ${where} حصة لهذا العمل`;
+      case "de":
+        return `${provider} auf ${where} hat kein Kontingent mehr für diese Arbeit`;
+      case "es":
+        return `${provider} en ${where} ya no tiene asignación para este trabajo`;
+      case "fr":
+        return `${provider} sur ${where} n’a plus d’allocation pour ce travail`;
+      case "ja":
+        return `${where} の ${provider} にはこの作業に使える利用枠が残っていません`;
+      case "ko":
+        return `${where}의 ${provider}에 이 작업에 쓸 사용 한도가 남아 있지 않아요`;
+      case "pt-BR":
+        return `${provider} em ${where} não tem mais franquia para este trabalho`;
+      case "zh-Hans":
+        return `${where} 上的 ${provider} 已没有可用于这些工作的额度`;
+      case "zh-Hant":
+        return `${where} 上的 ${provider} 已沒有可用於這些工作的額度`;
+      case "en-XA":
+        return `[${provider} öñ ${where} ĥáš ñö áļļöŵáñçé ļéƒţ ƒöŕ ţĥîš ŵöŕķ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ on ‬${where}‮ has no allowance left for this work‬`;
+    }
+    return `${provider} on ${where} has no allowance left for this work`;
+  }
   function cardSpentTryOnce(input2) {
     const provider = input2.provider;
     switch (currentLanguage()) {
@@ -150054,6 +150583,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSinceSeenSaw,
     cardSoundUnplayable,
     cardSoundWord,
+    cardSpentStartAgain,
+    cardSpentStartBody,
+    cardSpentStartBodyNone,
+    cardSpentStartHere,
+    cardSpentStartLeave,
+    cardSpentStartMeta,
+    cardSpentStartNoRoom,
+    cardSpentStartNoRoomUnread,
+    cardSpentStartReset,
+    cardSpentStartResets,
+    cardSpentStartRestarted,
+    cardSpentStartRoom,
+    cardSpentStartRoomAsk,
+    cardSpentStartRoomNext,
+    cardSpentStartRoomUnread,
+    cardSpentStartRun,
+    cardSpentStartTitle,
+    cardSpentStartTitleNext,
+    cardSpentStartTitleNoRoom,
     cardSpentTryOnce,
     cardStandingStripLead,
     cardStandingStripNote,
@@ -154903,6 +155451,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSinceSeenSaw": ["when"],
     "cardSoundUnplayable": [],
     "cardSoundWord": [],
+    "cardSpentStartAgain": [],
+    "cardSpentStartBody": ["level", "provider", "where"],
+    "cardSpentStartBodyNone": ["level", "provider", "where"],
+    "cardSpentStartHere": [],
+    "cardSpentStartLeave": [],
+    "cardSpentStartMeta": [],
+    "cardSpentStartNoRoom": [],
+    "cardSpentStartNoRoomUnread": [],
+    "cardSpentStartReset": [],
+    "cardSpentStartResets": ["time"],
+    "cardSpentStartRestarted": [],
+    "cardSpentStartRoom": ["models"],
+    "cardSpentStartRoomAsk": ["models"],
+    "cardSpentStartRoomNext": ["models"],
+    "cardSpentStartRoomUnread": ["models"],
+    "cardSpentStartRun": ["model"],
+    "cardSpentStartTitle": ["where"],
+    "cardSpentStartTitleNext": ["where"],
+    "cardSpentStartTitleNoRoom": ["provider", "where"],
     "cardSpentTryOnce": ["provider"],
     "cardStandingStripLead": ["button"],
     "cardStandingStripNote": [],
@@ -161290,6 +161857,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "backlog-task",
     "move-task",
     "switch-claude-account",
+    "spent-start-answer",
     "stop-task",
     "start-task",
     "ask-again",

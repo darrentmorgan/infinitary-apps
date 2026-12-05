@@ -455,6 +455,7 @@ export class CrewSupervisor {
         await this.starts.dispatchQueuedTask(taskId);
       },
       disposed: () => this.disposed,
+      heldModel: (deviceId, bucket) => this.starts.spent.held(deviceId, bucket),
     });
     this.moves = new TaskMoves(options, {
       now: this.now,
@@ -646,6 +647,7 @@ export class CrewSupervisor {
       steer: (taskId, wake) => this.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),
       startTask: (spec) => this.starts.startTask(spec),
       reviewBuilderOf: (record) => this.reviewReads.reviewBuilderOf(record),
+      heldModel: (deviceId, bucket) => this.starts.spent.held(deviceId, bucket),
     });
     this.crewmateCards = new CrewmateCards(options, {
       now: this.now,
@@ -822,6 +824,7 @@ export class CrewSupervisor {
       outsideOwner: (record) => this.ladder.declaredOutside(record),
     });
     this.holdReadable = true;
+    this.starts.spent.withdrawLeftovers();
     this.cards.recheckHeld("restart");
   }
 

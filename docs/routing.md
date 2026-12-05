@@ -133,6 +133,33 @@ An older computer, one that cannot be asked only to reattach (`reattach-only-ope
 The wait ends when the task's routing choice, the levels, the pins, the slot record, whether this Mac's pool was read, any account's allowance - each of its scopes spent or not, or on credits, as the account pick reads it - the models this Mac's accounts list, what that computer last said of its sign-ins or a cut-off there whose reset passed, whether it opens only what it holds, or whether it holds the task's conversation open change, or when the task closes, and the next message or sweep tries again; a waiting restart is delivered then even with no crewmate held.
 A move, a stop, a quit or a close that takes the task while it routes supersedes the reopen: it opens nothing, and the account it picked is recorded only with a move it commits.
 
+## A start a spent allowance stops
+
+A start whose level found nothing because an allowance at that level is spent where the task runs - this Mac, or a computer that runs work - fails with words naming the cause (`SpentStart`, `src/core/orchestrator/spentStarts.ts`): that computer, the spent provider, the level, when the first spent allowance resets, and up to three models signed in there whose allowance is not spent, which the level's ladder never reached ("Mac mini's Claude allowance for hard tasks is spent; it resets 11pm.
+Signed in there with room: GPT-6.2 Sol.").
+The routing decision carries those facts as `RouteResult.spent` (`spentAllowanceOf`, read from the same catalog and served models it weighed), only when it chose nothing and a provider was skipped as spent at the level.
+A provider the catalog cannot name, such as a custom connection with an allowance reader, is named by its reading's label, the name the person gave the connection, never its internal id.
+Any other cause keeps its words: a computer holding no sign-in that can take the work is still told to sign one in.
+A premium ask or an escalation still waits on its level's reset instead, with the first mate's `reasoning-wait` wake; an ordinary start never begins to wait silently.
+
+Such failures are grouped by computer and level until the allowance resets (`SpentStarts`), whatever started them: a queued start, the first mate's spawn or a Review carefully press, whose failed record goes and whose card then lists no task.
+The first one raises one card of the app's own, revised in place as later failures join it, listing the stopped tasks, when the allowance resets and a button for each of the first two models with room, "Run on GPT-6.2 Sol", beside Leave them, and says the choice covers later work it stops there until the reset; with no model that has room it is a note.
+With no reading of when the allowance resets, the card says so and the choice covers only the tasks it lists; a note with no reset to wait for ends its group once the first mate hears, so a later stop, even of the same task, is told again.
+A card that lists no task asks about the next starts there and says to start the stopped work again after choosing; with no reset to hold that choice until, it is a note naming the models with room.
+A card that lists tasks beside such a start, in either order, adds that line when it reads a reset, since its choice cannot start what it does not list.
+A card with nothing to choose sits at a note's priority, below every decision.
+The first mate hears once per group (`spent-start`, docs/inbox.md), a few seconds after its first failure so starts the queue makes one after another are listed together, and no failure in the group sends its own `queued-start-failed`.
+The captain's model is kept as the group's typed answer: every listed task still open with nothing running whose own stop found room on that model, among all its models with room and not only the three it names, is named it on its record, as the captain's, and started as the captain's Start.
+A listed task whose own stop did not, such as one whose project's Use on leaves out the account serving that model (`docs/subscriptions-tab.md`, "Use on"), stays on its usual route, unnamed, and the same wake with `notOn` tells the Firstmate which tasks those are and that it hears again at the reset.
+Until the reset, model selection holds that answer for every later start the allowance would stop there (`decideHeld`): a queued start, a spawn, a Review carefully press and a repair's assessment route to the captain's model, as a one-off pin, without a card.
+A premium ask or an escalation keeps its own route and waits for its level's reset, as above.
+Work that names a model keeps its own route too and waits for that model, as a named model does (below), since a pin to the captain's model would read as the named one served.
+After Leave them, each later start the allowance stops there is told on its own (`spent-start` with `left`), naming the captain's choice so the first mate neither asks again nor retries it before the reset; no start begins to wait silently.
+A start already on the captain's model that still found nothing is told one by one, as before.
+At the reset the card goes; when the captain never answered, the first mate hears once more which stopped tasks are still open with nothing running, and starts the ones still wanted.
+The card names the reset in the app's language: the time on the same day, the weekday within a week, the date past it.
+The group and its answer are kept in memory: a restart withdraws the card it left, and the next stopped start asks again.
+
 ## A level's words
 
 A level names how hard a task is, so a person never reads it as the reasoning, whose words are Low, Medium, High, Extra high and Max.
