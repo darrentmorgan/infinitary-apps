@@ -197,6 +197,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | the checks | các kiểm tra | "Các kiểm tra đã đạt", "Các kiểm tra thất bại", "Các kiểm tra đang chạy". |
 | the project's host | máy chủ dự án | |
 | the record (a task's record) | hồ sơ (tác vụ) | "Hồ sơ tác vụ" as a label. |
+| the version (instead of SHA, hash or head) | phiên bản | Used for a commit or branch version (never "SHA", "hash" or "head"); shares the word with "revision (of a knowledge record)", so keep both senses clear from context. |
 | Theme: Device / Dark / Light | Chủ đề: Theo thiết bị / Tối / Sáng | Kept apart from Appearance ("Giao diện"). |
 | this computer | máy tính này | |
 | thread (a card's) | chuỗi trao đổi | "chuỗi trao đổi của thẻ". |
