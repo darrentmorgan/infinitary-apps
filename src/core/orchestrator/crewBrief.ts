@@ -28,6 +28,7 @@ import { otherCheckedOutBranch } from "./checkedOutHead";
 import { programsWithheld } from "./crewmatePrograms";
 import { type CrewmateProcedureFacts, crewmateProcedureFor } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { handedFilesLines } from "./handedPictures";
 import {
   type BasisBriefFacts,
   type BriefPart,
@@ -51,7 +52,6 @@ import {
   withApprovalWords,
   withoutOriginReadLine,
 } from "./intentBrief";
-import { handedFilesLines } from "./handedPictures";
 import { lostComputer, SourceOutOfReach } from "./lostStarts";
 import {
   HANDOVER_UPDATE_REFUSAL,

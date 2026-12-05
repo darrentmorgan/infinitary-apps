@@ -153,7 +153,10 @@ describe("a file the captain chose", () => {
       "over-cap.bin",
       Buffer.concat([Buffer.from([0, 1, 2, 3]), Buffer.alloc(MESSAGE_FILES_MAX_BYTES)]),
     );
-    expect(await importChosenFile(justOver)).toEqual({ kind: "file-too-big", name: "over-cap.bin" });
+    expect(await importChosenFile(justOver)).toEqual({
+      kind: "file-too-big",
+      name: "over-cap.bin",
+    });
 
     // A 3 GiB sparse file exceeds Node's 2 GiB Buffer allocation limit, so trying to read it
     // in full would throw instead of refusing after inspecting the head and stat size.

@@ -19900,7 +19900,7 @@ ${events}` : prompt;
       name: string().max(120),
       data: _instanceof(Uint8Array)
     }),
-    /** An unsupported format: only its path comes back, for an older caller. */
+    /** A file returned by path rather than bytes. */
     object({
       kind: literal("unsupported"),
       name: string().max(120),
