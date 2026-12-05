@@ -69,6 +69,7 @@ import {
   declarePassedAnswer,
   type HeldAnswersOwner,
   markRepairAnswer,
+  NO_DECLARED_FIX_REFUSAL,
   reconcileCurrentApprovals,
   recordHeldRefusals,
   withdrawFixAnswer,
@@ -120,7 +121,7 @@ import {
 } from "./trial";
 import { BATCH_WORDS } from "./words";
 
-export { BATCH_WORDS, type BatchPassedRefusal, batchTitle };
+export { BATCH_WORDS, type BatchPassedRefusal, batchTitle, NO_DECLARED_FIX_REFUSAL };
 
 const TIME_OF_DAY: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 
@@ -653,7 +654,7 @@ export class Batches {
   async answer(
     repoId: string,
     answer: BatchAnswer,
-    fix?: string,
+    fix?: string | { withdraw: string },
     /** A repair's own task, when its declaration sent changes back: recorded as the hold's repair. */
     by?: string,
     at?: string,
@@ -1105,6 +1106,13 @@ export class Batches {
       if (held.fresh) this.heldNow(repo, this.save(repo.id, held.record));
       else if (held.record !== record) this.save(repo.id, held.record);
       return held.record;
+    }
+    // N2: never release a hold on a declared pass or green rerun while a held member's
+    // approval ended (releasing would let the merge's last look withdraw it and push without it).
+    if (open.hold) {
+      const checked = this.withCurrentApprovals(repo, record);
+      if (checked !== record) record = this.save(repo.id, checked);
+      if (hasMemberRefusal(record, "approval")) return record;
     }
     // Checks that run again end a hold of failed checks: the repair judged a flake.
     if (open.hold?.reason === "checks") record = this.save(repo.id, release(record));

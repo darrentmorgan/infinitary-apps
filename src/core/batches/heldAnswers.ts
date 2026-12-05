@@ -96,6 +96,11 @@ export async function declareFixAnswer(
   return refused;
 }
 
+/** Refusal when `batch.fix` false names a task with no declared fix on the held batch. */
+// i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+export const NO_DECLARED_FIX_REFUSAL =
+  "This task has no declared fix on the held batch to withdraw.";
+
 /**
  * Withdraw a repair's own fix declaration (`batch.fix` false). If its early run
  * still sits on the batch's branch, puts the held version back there. Refused in
@@ -112,8 +117,7 @@ export async function withdrawFixAnswer(
     const record = owner.record(repoId);
     const { record: next, removed, droppedTrial } = withdrawnFix(record, taskId);
     if (!removed) {
-      // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-      refused = "This task has no declared fix on the held batch to withdraw.";
+      refused = NO_DECLARED_FIX_REFUSAL;
       return;
     }
     const open = record.open;
@@ -192,10 +196,12 @@ export async function answerHeldBatch(
   owner: HeldAnswersOwner,
   repoId: string,
   answer: BatchAnswer,
-  fix?: string,
+  fix?: string | { withdraw: string },
   by?: string,
   at?: string,
 ): Promise<string | Said | undefined> {
+  const declareFix = typeof fix === "string" ? fix : undefined;
+  const withdrawFix = typeof fix === "object" ? fix.withdraw : undefined;
   const refused = await owner.serial(repoId, async (): Promise<string | Said | undefined> => {
     const repo = owner.repo(repoId);
     let record = owner.record(repoId);
@@ -243,8 +249,27 @@ export async function answerHeldBatch(
         answer.changes.findIndex((each) => each.taskId === change.taskId) !== index,
     );
     if (twice) return BATCH_WORDS.namedTwice(twice.taskId);
-    // The repair whose declaration this is stays the batch's repair through the combine.
+    // N4: validate and withdraw `batch.fix` false atomically only once hold, membership and
+    // duplicate checks all passed, so a refused send-back changes nothing.
     let next = by ? repaired(record, by) : record;
+    if (withdrawFix) {
+      const done = withdrawnFix(next, withdrawFix);
+      if (!done.removed) return NO_DECLARED_FIX_REFUSAL;
+      if (done.droppedTrial && owner.atBatchAddress(repo, open)) {
+        const forge = owner.forgeFor(repo);
+        const headAt = await owner.pushedHead(forge, open.branch);
+        if (headAt === done.droppedTrial.head && owner.stillAt(repo)) {
+          await owner.push({
+            repoDir: repo.path,
+            branch: open.branch,
+            ...(repo.origin ? { remote: repo.origin } : {}),
+            head: open.head,
+            expected: headAt,
+          });
+        }
+      }
+      next = done.record;
+    }
     const sent: { member: BatchMember; entry: BatchSendBack; earlier: BatchSendBack[] }[] = [];
     for (const change of answer.changes) {
       const member = open.members.find((entry) => entry.taskId === change.taskId) as BatchMember;
@@ -256,11 +281,11 @@ export async function answerHeldBatch(
     // Held for the fix: the next pass combines once it is approved (`follow`).
     owner.save(
       repoId,
-      fix
+      declareFix
         ? (() => {
-            const withFix = declared(next, fix, at);
+            const withFix = declared(next, declareFix, at);
             return withFix.repairSet
-              ? { ...withFix, repairSet: { ...withFix.repairSet, awaits: fix } }
+              ? { ...withFix, repairSet: { ...withFix.repairSet, awaits: declareFix } }
               : withFix;
           })()
         : next,
@@ -271,13 +296,16 @@ export async function answerHeldBatch(
       owner.sentBack(member, entry, earlier);
     }
     // Each kept approval reads its version sent back, as a failed batch of one's does.
-    owner.settle(sent.map(({ member }) => member.taskId));
-    if (fix) return undefined;
+    owner.settle([
+      ...sent.map(({ member }) => member.taskId),
+      ...(withdrawFix ? [withdrawFix] : []),
+    ]);
+    if (declareFix) return undefined;
     await owner.recombine(repo, next, "fixes");
     owner.clashesEnded(repoId);
     return undefined;
   });
-  if (!refused && fix) void owner.pass(repoId);
+  if (!refused && declareFix) void owner.pass(repoId);
   return refused;
 }
 

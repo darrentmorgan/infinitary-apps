@@ -122,6 +122,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, page, fix],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
     });
@@ -163,6 +164,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, fix],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
     });
@@ -195,6 +197,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, fix],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
     });
@@ -224,6 +227,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, fix],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
     });
@@ -284,6 +288,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, fix],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
     });
@@ -304,6 +309,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, replaced],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 120_000,
       held: [held],
     });
@@ -609,6 +615,7 @@ describe("a held batch's fix built on the version that held", () => {
       repoDir: at.home,
       defaultBranch: "main",
       changes: [column, page, fix],
+      fixTasks: new Set(["task-fix"]),
       at: AT + 60_000,
       held: [held],
     });

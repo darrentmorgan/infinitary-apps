@@ -350,16 +350,13 @@ export function enqueue(record: BatchRecord, rawApproved: BatchChange): BatchRec
       return heldBase ? { ...marked, line: marked.line.map(based) } : marked;
     }
   }
-  // R1: a refused held member re-approved at a new version stays in the held batch so send-back
-  // can still answer it; the new version waits in line for the next batch.
-  const refusedHeldMember =
+  // R1/N5: a non-fix held member re-approved at a new version stays in the held batch so
+  // held members change only on answers (send-back can still answer it); the new version waits in line.
+  const heldMember =
     !isFix &&
     bound.open?.hold !== undefined &&
-    bound.open.members.some((entry) => entry.taskId === approved.taskId) &&
-    bound.repairSet?.members.some(
-      (entry) => entry.taskId === approved.taskId && entry.refusal !== undefined,
-    );
-  if (refusedHeldMember) {
+    bound.open.members.some((entry) => entry.taskId === approved.taskId);
+  if (heldMember) {
     return {
       ...bound,
       line: [...bound.line.filter((entry) => entry.taskId !== approved.taskId), approved].sort(

@@ -1452,4 +1452,71 @@ describe("a held batch", () => {
       db.close();
     }
   });
+
+  // Intent: N2 — a declared pass or green rerun must not release a hold and silently drop
+  // a held member whose approval ended while held.
+  it("keeps the batch held without pushing on a declared pass or green rerun while an approval refusal stands", async () => {
+    const home = await heldBatch();
+    const held = home.open();
+    const pushesBefore = home.heard.pushes.length;
+
+    home.approvals.delete(EXPORT.taskId);
+    await home.pass();
+    expect(
+      home.record().repairSet?.members.find((m) => m.taskId === EXPORT.taskId)?.refusal?.cause,
+    ).toBe("approval");
+
+    // A declared pass must not release the hold or silently push without EXPORT.
+    expect(await home.batches.declarePassed(REPO, held.head)).toBeUndefined();
+    await home.pass();
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().hold?.head).toBe(held.head);
+    expect(home.open().members.map((m) => m.taskId)).toEqual(["t-parser", "t-export"]);
+
+    // A green rerun on the host must likewise keep the batch held and push nothing.
+    home.host.report([passed("unit-tests"), passed("lint")]);
+    await home.pass();
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().hold?.head).toBe(held.head);
+    expect(home.open().members.map((m) => m.taskId)).toEqual(["t-parser", "t-export"]);
+
+    // Re-approving the held version clears the approval refusal and lets the green batch merge.
+    home.host.ready("clean");
+    await home.approve(EXPORT);
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(home.record().receipts.map((r) => r.taskId)).toEqual(["t-parser", "t-export"]);
+  });
+
+  // Intent: N1 — a declared fix outliving its merged held batch is not clash-probed or told
+  // to rebuild against the next open batch by tryLine.
+  it("does not clash-probe a declared fix waiting beside the next open batch", async () => {
+    const home = setup(undefined, { rebuilding: true });
+    home.clashingOpen.add(FIX.head);
+    home.approve(PARSER);
+    home.approve(EXPORT);
+    await home.pass();
+    home.host.report([failed("unit-tests"), failed("lint")]);
+    await home.pass();
+
+    // Declare FIX, then let the held batch merge on a green rerun without FIX.
+    expect(await home.batches.declareFix(REPO, FIX.taskId, FIX.head)).toBeUndefined();
+    home.host.ready("clean");
+    home.host.report([passed("unit-tests"), passed("lint")]);
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(repairFixesOf(home.record())).toEqual([FIX.taskId]);
+
+    // Form a new unheld batch with LEGEND, then approve FIX into line beside it.
+    await home.approve(LEGEND);
+    await home.pass();
+    expect(home.open().members.map((m) => m.taskId)).toEqual([LEGEND.taskId]);
+    home.host.report([running("unit-tests")]);
+    await home.approve(FIX);
+    await home.pass();
+
+    // tryLine must skip FIX because declarationsOf identifies it as a declared fix.
+    expect(home.heard.tried.filter((t) => t.head === FIX.head)).toEqual([]);
+    expect(home.heard.rebuilds.filter((r) => r.taskId === FIX.taskId)).toEqual([]);
+  });
 });

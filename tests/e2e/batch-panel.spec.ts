@@ -1168,6 +1168,7 @@ test("a mouse press on Resume or Start now counts after command search closes ba
 // refusal line inside Settings → Projects' hold box.
 test("Settings hold box shows a repair-set refusal line when a fix could not be carried", async () => {
   test.setTimeout(3 * 60_000);
+  const evidence = process.env.INFINITARY_E2E_EVIDENCE;
   const reason = "it conflicts with the held batch";
   const { launched, github, keys } = await launchHeld({
     repair: true,
@@ -1190,6 +1191,7 @@ test("Settings hold box shows a repair-set refusal line when a fix could not be 
     await expect(refusalLine).toHaveText(
       BATCH_HOLD_WORDS.fixRefused(keys.repair as string, reason),
     );
+    if (evidence) await regionShot(held, join(evidence, "settings-hold-box-after.png"));
   } finally {
     await launched.close();
     await github.close();

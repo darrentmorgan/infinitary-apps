@@ -303,7 +303,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
       based === "behind" &&
       ahead &&
       change.admission &&
-      !change.fix &&
+      !input.fixTasks?.has(change.taskId) &&
       !change.onBatch &&
       !change.heldBase &&
       change.admission.base !== ahead.head
@@ -433,7 +433,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
     // and once verified that version goes with it: a branch that lost it, or a version that
     // can no longer be read, is never carried whole.
     const found =
-      change.fix || change.heldBase || input.fixTasks?.has(change.taskId)
+      change.heldBase || input.fixTasks?.has(change.taskId)
         ? await fixBase(input.repoDir, change.head, change.heldBase, input.held)
         : undefined;
     if (found && "lost" in found) {

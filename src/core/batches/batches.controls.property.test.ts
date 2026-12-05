@@ -508,11 +508,31 @@ async function runHeldCase(seed: number) {
       for (const waiting of CHANGES.slice(2)) {
         expect(carriedIds, where).not.toContain(waiting.taskId);
       }
-      // Every approved held member from before (less those sent back or whose approval ended)
-      // must be carried in the pushed version.
+      // N5: sent-back members and approval-refused members must never appear in a push.
       const sentBackNow = new Set(after.repairSet?.sentBack ?? []);
       const sentBackStep =
         step.kind === "send-back" ? before.open.members[step.memberIndex]?.taskId : undefined;
+      for (const id of sentBackNow) {
+        expect(carriedIds, `${where} sent-back member ${id} in push`).not.toContain(id);
+      }
+      if (sentBackStep) {
+        expect(carriedIds, `${where} sent-back member ${sentBackStep} in push`).not.toContain(
+          sentBackStep,
+        );
+      }
+      for (const m of before.repairSet?.members ?? []) {
+        if (
+          m.refusal?.cause === "approval" &&
+          home.approvals.get(m.taskId) !== m.head &&
+          m.taskId !== sentBackStep
+        ) {
+          expect(carriedIds, `${where} approval-refused member ${m.taskId} in push`).not.toContain(
+            m.taskId,
+          );
+        }
+      }
+      // Every approved held member from before (less those sent back or whose approval ended)
+      // must be carried in the pushed version.
       for (const member of before.open.members) {
         if (
           member.taskId !== sentBackStep &&
@@ -537,6 +557,18 @@ async function runHeldCase(seed: number) {
         ) {
           expect(carriedIds, where).toContain(entry.taskId);
         }
+      }
+    }
+
+    // N5: while a held batch stays open on a non-answer step without an approved fix joining,
+    // its member list changes only on answers (catches N2 silent drop on green rerun / passed).
+    if (!isAnswer && sameBatch && after.open && before.open.hold) {
+      const beforeFixJoining = step.kind === "approve-fix";
+      if (!beforeFixJoining) {
+        expect(
+          after.open.members.map((m) => [m.taskId, m.head]),
+          `${where} held members changed without an answer`,
+        ).toEqual(before.open.members.map((m) => [m.taskId, m.head]));
       }
     }
 

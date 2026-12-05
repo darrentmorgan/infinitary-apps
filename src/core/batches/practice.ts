@@ -14,7 +14,14 @@ import {
   readable,
   versionsClash,
 } from "./combine";
-import { carried, practiceTold, rebuildStands, rebuildTold, toldPractice } from "./line";
+import {
+  carried,
+  declarationsOf,
+  practiceTold,
+  rebuildStands,
+  rebuildTold,
+  toldPractice,
+} from "./line";
 import { tellStackMain } from "./rebuild";
 import { type StackDisposition, stackPracticeKey, stackStands } from "./stackPractice";
 import { stackRefsStand } from "./stackReplay";
@@ -138,7 +145,7 @@ export class BatchPractice {
     if (
       !child?.admission?.parent ||
       child.after !== parentId ||
-      child.fix ||
+      declarationsOf(record, child).length > 0 ||
       child.onBatch ||
       child.fork ||
       child.heldBase
@@ -217,7 +224,7 @@ export class BatchPractice {
     // The line as the next batch takes it once the open batch is done; a declared fix is the
     // held batch's own, and a clashing version whose rebuild stands goes in no batch.
     const line = carried({ ...record, open: undefined }, "none", closed).filter(
-      (change) => !change.fix,
+      (change) => declarationsOf(record, change).length === 0,
     );
     if (line.length === 0) {
       if (this.snapshots.delete(repo.id)) this.host.onPracticed?.(repo.id);

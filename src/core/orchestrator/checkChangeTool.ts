@@ -1,6 +1,6 @@
 import type { CheckChangeInput } from "@shared/checkRepair";
 import { checksThatRan } from "@shared/checkSnapshot";
-import type { BatchPassedRefusal } from "../batches/batches";
+import { type BatchPassedRefusal, NO_DECLARED_FIX_REFUSAL } from "../batches/batches";
 import { type Forge, type ForgeChange, isSignInForgeFailure } from "../forge";
 import type { TaskRecord } from "../storage/taskRecords";
 import { readChangeReading } from "../workspace/changeReading";
@@ -430,14 +430,14 @@ export class CheckChangeTool {
     const at = batch.fix === true ? await this.context.ownCommit(record) : undefined;
     if (passed) {
       if (back.length) return BATCH_DECLARATION_WORDS.passedSentBack;
-      // R6: when withdrawing beside `passed`, check the withdrawal precondition before mutating
-      // and withdraw only once `declarePassed` is accepted.
+      // R6/N4: when withdrawing beside `passed`, check the withdrawal precondition before mutating
+      // and withdraw only once `declarePassed` is accepted, reusing `withdrawFix`'s refusal words.
       if (
         batch.fix === false &&
         !batches.record(repoId).repairSet?.fixes.some((fix) => fix.taskId === record.id)
       ) {
         // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-        return "Batch declaration refused: This task has no declared fix on the held batch to withdraw.";
+        return `Batch declaration refused: ${NO_DECLARED_FIX_REFUSAL}`;
       }
       const refused = await batches.declarePassed(
         repoId,
@@ -480,29 +480,10 @@ export class CheckChangeTool {
       if (!reason) return BATCH_DECLARATION_WORDS.reason(item.task);
       changes.push({ taskId: named.id, reason });
     }
-    if (batch.fix === false) {
-      const twice = changes.find(
-        (change, index) => changes.findIndex((each) => each.taskId === change.taskId) !== index,
-      );
-      if (twice) {
-        const refused = await batches.answer(
-          repoId,
-          { action: "send-back", head: open.hold.head, changes },
-          undefined,
-          record.id,
-          at,
-        );
-        // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-        if (refused) return `Batch declaration refused: ${refused}`;
-      }
-      const withdrawRefused = await batches.withdrawFix(repoId, record.id);
-      // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
-      if (withdrawRefused) return `Batch declaration refused: ${withdrawRefused}`;
-    }
     const refused = await batches.answer(
       repoId,
       { action: "send-back", head: open.hold.head, changes },
-      batch.fix === true ? record.id : undefined,
+      batch.fix === true ? record.id : batch.fix === false ? { withdraw: record.id } : undefined,
       record.id,
       at,
     );
