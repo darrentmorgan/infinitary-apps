@@ -587,6 +587,10 @@
 "cardBrowserUnansweredWorking" = "Nada responde en %1$@ y el tripulante está trabajando ahora. La página aparecerá aquí en cuanto responda.";
 "cardBrowserWord" = "Navegador";
 "cardCaptainStepsLead" = "Pasos que solo tú puedes hacer";
+"cardChosenAutomaticallyByProject" = "La opción Tarjetas de decisión de este proyecto eligió «%1$@».";
+"cardChosenAutomaticallyByTask" = "La opción Tarjetas de decisión de esta tarea eligió «%1$@».";
+"cardChosenAutomaticallyReply" = "Responde aquí para cambiar el rumbo; mientras tanto, el trabajo sigue con esta elección.";
+"cardChosenAutomaticallyTitle" = "Decidido automáticamente: %1$@";
 "cardClaudeAccountRemoved" = "Se quitó la cuenta";
 "cardClaudeBypassBody" = "Una política de Claude Code en esta computadora, o de tu organización de Claude, desactiva la omisión de permisos. Infinitary permite sus propias herramientas, así que tu primer oficial sigue trabajando, salvo que la política solo acepte sus propias reglas de permisos.";
 "cardClaudeBypassBodyThere" = "Una política de Claude Code en %1$@, o de tu organización de Claude, desactiva la omisión de permisos para los tripulantes de Claude de allí.";
@@ -2360,6 +2364,7 @@
 "panelUnresponsiveLine" = "Este panel dejó de responder.";
 "pastEndingAnOption" = "una opción";
 "pastEndingAuthorWithdrawal" = "Retirada por su autor";
+"pastEndingChosenAutomatically" = "Decidido automáticamente: %1$@";
 "pastEndingCrewmateChose" = "Su tripulante eligió %1$@";
 "pastEndingDismissed" = "Cerrada sin elegir";
 "pastEndingDuplicate" = "Cerrada como duplicada";
@@ -4533,6 +4538,14 @@
 "settingsProjectsCostNone" = "Sin límite";
 "settingsProjectsCostOwn" = "Importe propio";
 "settingsProjectsCostTitle" = "Límite de costo";
+"settingsProjectsDecisionCards" = "Tarjetas de decisión";
+"settingsProjectsDecisionCardsAsk" = "Preguntarme";
+"settingsProjectsDecisionCardsAskDescription" = "Cada decisión que pide un tripulante espera tu elección.";
+"settingsProjectsDecisionCardsChoose" = "Decidir automáticamente";
+"settingsProjectsDecisionCardsChooseDescription" = "La app toma al instante la opción por defecto y las respuestas recomendadas del tripulante, y una nota muestra cada elección.";
+"settingsProjectsDecisionCardsConsents" = "Fusionar, secretos, gastos, inicios de sesión y otros consentimientos siempre te los pregunta.";
+"settingsProjectsDecisionCardsRecommend" = "Recomendar por defecto";
+"settingsProjectsDecisionCardsRecommendDescription" = "Cada decisión sigue esperándote, con la opción por defecto y las respuestas recomendadas del tripulante ya marcadas, así que un toque las acepta.";
 "settingsProjectsDelivery" = "Se ofrece como solicitud de incorporación de cambios donde se aloja el proyecto, se fusiona junto con tus otros cambios aprobados como una sola solicitud de incorporación de cambios por lotes, o se fusiona localmente sin solicitud de incorporación de cambios.";
 "settingsProjectsDeliveryNoBatch" = "Se ofrece como solicitud de incorporación de cambios donde se aloja el proyecto, o se fusiona localmente sin solicitud de incorporación de cambios.";
 "settingsProjectsDeliveryTitle" = "Adónde van los cambios";
@@ -4594,11 +4607,13 @@
 "settingsProjectsReviewGateRules" = "Activado desde %1$@, según las reglas de la rama predeterminada.";
 "settingsProjectsRigorDescription" = "Qué tan a fondo se revisa el trabajo aquí.";
 "settingsProjectsRowCare" = "cuidado %1$@";
+"settingsProjectsRowChooses" = "decide automáticamente";
 "settingsProjectsRowCollapsed" = "%1$@, contraído";
 "settingsProjectsRowExpanded" = "%1$@, expandido";
 "settingsProjectsRowLinked" = "vinculado";
 "settingsProjectsRowNoChecks" = "sin comprobaciones";
 "settingsProjectsRowPersonal" = "construido en el lugar";
+"settingsProjectsRowRecommends" = "recomienda por defecto";
 "settingsProjectsRowRuns" = "se ejecuta %1$@";
 "settingsProjectsSaveDetails" = "Guardar detalles";
 "settingsProjectsScope" = "Alcance";

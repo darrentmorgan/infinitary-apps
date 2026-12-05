@@ -3,6 +3,7 @@ import { batchRecordSchema } from "./batches";
 import { contributionDestinationSchema, contributionRouteSchema } from "./contributions";
 import { contributorDisclosureSchema } from "./contributorDisclosure";
 import { costLimitSchema } from "./costLimit";
+import { decisionCardsSchema } from "./decisionCards";
 import { HERE, PLACE_SAID } from "./deviceNames";
 import { type ForgeKind, hasChangeRequests } from "./forge";
 import { changeRequestHost, serverFactsAt } from "./forgeKinds";
@@ -323,6 +324,13 @@ export const repoPolicyPatchSchema = z
     placementRequirements: placementRequirementsSchema.nullable().optional(),
     delivery: repoDeliverySchema.optional(),
     autonomy: z.boolean().optional(),
+    /**
+     * Settings → Projects' Decision cards (docs/fleet.md, "Decision cards"):
+     * who answers a crewmate's decision card in this repository. Only
+     * Settings and the first mate on the captain's exact words write it;
+     * a repository's own settings file never does (`PROJECT_FILE_GRANTS`).
+     */
+    decisionCards: decisionCardsSchema.optional(),
     rigor: rigorSchema.nullable().optional(),
     costLimit: costLimitSchema.nullable().optional(),
     scope: z.string().nullable().optional(),
@@ -359,7 +367,7 @@ export const repoPolicyPatchSchema = z
   .strict()
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     message:
-      "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, or several",
+      "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, or several",
   });
 export type RepoPolicyPatch = z.infer<typeof repoPolicyPatchSchema>;
 
@@ -463,6 +471,13 @@ export const repoViewSchema = z.object({
   delivery: repoDeliverySchema,
   /** On = the agent may land green finished work on this repo by itself. */
   autonomy: z.boolean(),
+  /**
+   * Who answers a crewmate's decision card here (docs/fleet.md, "Decision
+   * cards"). A home with the setting always sends it; its absence means an
+   * older home, which reads `ask` and gets no Decision cards row, so no
+   * window sends it a patch it would refuse.
+   */
+  decisionCards: decisionCardsSchema.optional(),
   /**
    * The repository's standing delivery rigor (delivery rigor phase 3), set
    * by talking or Settings → Projects; null = the host derives it per task

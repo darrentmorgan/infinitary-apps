@@ -16,6 +16,7 @@ import {
   lintFirstmateCard,
   NOTE_NAMES_TASK_REFUSAL,
   PASSWORD_FIELD_REFUSAL,
+  recommendedAnswers,
   steerNotAnswerRefusal,
   UNMARKED_SKIP_WORDS,
   unknownRelatedRefusal,
@@ -1447,5 +1448,38 @@ describe("ready-plan buttons", () => {
         }),
       ),
     ).toBeUndefined();
+  });
+});
+
+/**
+ * The answers an automatic choice takes under the Decision cards setting
+ * (docs/fleet.md, "Decision cards"): what a skip of each question would send,
+ * as the frame bridge reads it, and none when a required question proposes
+ * nothing, so that card waits for the captain.
+ */
+describe("recommendedAnswers", () => {
+  it("takes each question's marked option over one written picked, a select's marked option and a text field's prefill", () => {
+    const body = `<fieldset><legend>Store</legend>
+<label><input type="radio" name="store" value="json" checked> JSON files</label>
+<label><input type="radio" name="store" value="sqlite" data-inf-recommended> SQLite file</label></fieldset>
+<label for="when">When</label><select id="when" name="when"><option value="">Choose</option>
+<option value="now">Now</option><option value="later" data-inf-recommended>Later</option></select>
+<label>Branch name <input type="text" name="branch" value="inf/store-readings"></label>`;
+    expect(recommendedAnswers(body)).toEqual([
+      { name: "store", values: ["sqlite"], labels: ["SQLite file"], changed: false },
+      { name: "when", values: ["later"], labels: ["Later"], changed: false },
+      { name: "branch", values: ["inf/store-readings"], changed: false },
+    ]);
+  });
+
+  it("skips an optional question that proposes nothing, and gives none when a required one proposes nothing", () => {
+    const optional = `<label><input type="checkbox" name="extras" value="docs"> Docs</label>`;
+    expect(recommendedAnswers(optional)).toEqual([]);
+    const required = `<label><input type="radio" name="store" value="json" required> JSON</label>
+<label><input type="radio" name="store" value="sqlite" required> SQLite</label>
+<label><input type="radio" name="store" value="other" data-inf-write-in> Something else</label>`;
+    expect(recommendedAnswers(required)).toBeUndefined();
+    const emptyText = `<label>Why <textarea name="why" required></textarea></label>`;
+    expect(recommendedAnswers(emptyText)).toBeUndefined();
   });
 });

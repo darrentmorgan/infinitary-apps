@@ -943,6 +943,8 @@ export type BasisBriefFacts = {
   thread?: { who: string; text: string }[];
   /** The action the captain chose on its card when it closed, when it closed on one. */
   choice?: string;
+  /** The app chose it and its answers under the Decision cards setting, not the captain. */
+  automatic?: true;
   /**
    * The captain's answers to the questions its card's body asked, one line
    * each, as `cardAnswerLines` words them (contract 4.22).
@@ -1102,13 +1104,13 @@ export function basisSectionParts(
       ...facts.thread.map((message) => `- ${message.who}: ${message.text}`),
     );
   }
-  if (facts.choice) {
-    lines.push("", `The captain closed it by choosing "${facts.choice}".`);
-  }
+  if (facts.choice) lines.push("", closedByWords(facts));
   if (facts.answers && facts.answers.length > 0) {
     lines.push(
       "",
-      "The captain's latest submitted settings/answers (supersede earlier values):",
+      facts.automatic
+        ? AUTOMATIC_ANSWERS_LEAD
+        : "The captain's latest submitted settings/answers (supersede earlier values):",
       ...facts.answers,
     );
   }
@@ -1139,7 +1141,10 @@ export function basisSectionParts(
  */
 export function renderReviewedPlanSection(
   builderKey: string,
-  facts: Pick<BasisBriefFacts, "key" | "title" | "cardFile" | "choice" | "answers" | "carried">,
+  facts: Pick<
+    BasisBriefFacts,
+    "key" | "title" | "cardFile" | "choice" | "automatic" | "answers" | "carried"
+  >,
 ): string {
   // i18n-exempt: served to the reviewer crewmate in its brief, stays English
   const lines = [
@@ -1151,9 +1156,15 @@ export function renderReviewedPlanSection(
           `- ${facts.cardFile}`,
         ]
       : []),
-    ...(facts.choice ? ["", `The captain closed it by choosing "${facts.choice}".`] : []),
+    ...(facts.choice ? ["", closedByWords(facts)] : []),
     ...(facts.answers?.length
-      ? ["", "The captain's latest submitted settings/answers on it:", ...facts.answers]
+      ? [
+          "",
+          facts.automatic
+            ? AUTOMATIC_ANSWERS_LEAD
+            : "The captain's latest submitted settings/answers on it:",
+          ...facts.answers,
+        ]
       : []),
     ...(facts.carried?.length ? ["", BRIEF_CARRIED_LEAD, ...facts.carried] : []),
   ];
@@ -1661,4 +1672,16 @@ export function renderReviewBrief(
     `Delivery: ${DELIVERY_TEXT[delivery]}.`,
     ...(facts.repair ? repairImpactSection(facts.repair) : []),
   ].join("\n");
+}
+
+// i18n-exempt: served English for a model.
+const AUTOMATIC_ANSWERS_LEAD =
+  "The answers the app took with that choice, each one its card recommended:";
+
+/** Who closed a source task's card by choosing, the captain or the app (docs/fleet.md, "Decision cards"). */
+function closedByWords(facts: { choice?: string; automatic?: true }): string {
+  // i18n-exempt: served English for a model.
+  return facts.automatic
+    ? `The app closed it by choosing "${facts.choice}" automatically under its Decision cards setting; the captain did not pick it.`
+    : `The captain closed it by choosing "${facts.choice}".`;
 }

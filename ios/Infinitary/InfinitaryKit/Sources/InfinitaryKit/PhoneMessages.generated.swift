@@ -624,6 +624,10 @@ public enum PhoneMessages {
     public static func `cardCarriedNotes`(`count`: Int) -> String { PhoneWords.format("cardCarriedNotes", [`count`]) }
     public static func `cardCarriedPictures`(`count`: Int) -> String { PhoneWords.format("cardCarriedPictures", [`count`]) }
     public static func `cardCarriedWithChoice`(`count`: Int, `items`: String) -> String { PhoneWords.format("cardCarriedWithChoice", [`count`, `items`]) }
+    public static func `cardChosenAutomaticallyByProject`(`label`: String) -> String { PhoneWords.format("cardChosenAutomaticallyByProject", [`label`]) }
+    public static func `cardChosenAutomaticallyByTask`(`label`: String) -> String { PhoneWords.format("cardChosenAutomaticallyByTask", [`label`]) }
+    public static func `cardChosenAutomaticallyReply`() -> String { PhoneWords.format("cardChosenAutomaticallyReply", []) }
+    public static func `cardChosenAutomaticallyTitle`(`title`: String) -> String { PhoneWords.format("cardChosenAutomaticallyTitle", [`title`]) }
     public static func `cardClaudeAccountRemoved`() -> String { PhoneWords.format("cardClaudeAccountRemoved", []) }
     public static func `cardClaudeBypassBody`() -> String { PhoneWords.format("cardClaudeBypassBody", []) }
     public static func `cardClaudeBypassBodyThere`(`computer`: String) -> String { PhoneWords.format("cardClaudeBypassBodyThere", [`computer`]) }
@@ -2466,6 +2470,7 @@ public enum PhoneMessages {
     public static func `panelUnresponsiveLine`() -> String { PhoneWords.format("panelUnresponsiveLine", []) }
     public static func `pastEndingAnOption`() -> String { PhoneWords.format("pastEndingAnOption", []) }
     public static func `pastEndingAuthorWithdrawal`() -> String { PhoneWords.format("pastEndingAuthorWithdrawal", []) }
+    public static func `pastEndingChosenAutomatically`(`label`: String) -> String { PhoneWords.format("pastEndingChosenAutomatically", [`label`]) }
     public static func `pastEndingCrewmateChose`(`label`: String) -> String { PhoneWords.format("pastEndingCrewmateChose", [`label`]) }
     public static func `pastEndingDismissed`() -> String { PhoneWords.format("pastEndingDismissed", []) }
     public static func `pastEndingDuplicate`() -> String { PhoneWords.format("pastEndingDuplicate", []) }
@@ -4723,6 +4728,14 @@ public enum PhoneMessages {
     public static func `settingsProjectsCostOwn`() -> String { PhoneWords.format("settingsProjectsCostOwn", []) }
     public static func `settingsProjectsCostTitle`() -> String { PhoneWords.format("settingsProjectsCostTitle", []) }
     public static func `settingsProjectsCount`(`count`: Int) -> String { PhoneWords.format("settingsProjectsCount", [`count`]) }
+    public static func `settingsProjectsDecisionCards`() -> String { PhoneWords.format("settingsProjectsDecisionCards", []) }
+    public static func `settingsProjectsDecisionCardsAsk`() -> String { PhoneWords.format("settingsProjectsDecisionCardsAsk", []) }
+    public static func `settingsProjectsDecisionCardsAskDescription`() -> String { PhoneWords.format("settingsProjectsDecisionCardsAskDescription", []) }
+    public static func `settingsProjectsDecisionCardsChoose`() -> String { PhoneWords.format("settingsProjectsDecisionCardsChoose", []) }
+    public static func `settingsProjectsDecisionCardsChooseDescription`() -> String { PhoneWords.format("settingsProjectsDecisionCardsChooseDescription", []) }
+    public static func `settingsProjectsDecisionCardsConsents`() -> String { PhoneWords.format("settingsProjectsDecisionCardsConsents", []) }
+    public static func `settingsProjectsDecisionCardsRecommend`() -> String { PhoneWords.format("settingsProjectsDecisionCardsRecommend", []) }
+    public static func `settingsProjectsDecisionCardsRecommendDescription`() -> String { PhoneWords.format("settingsProjectsDecisionCardsRecommendDescription", []) }
     public static func `settingsProjectsDelivery`() -> String { PhoneWords.format("settingsProjectsDelivery", []) }
     public static func `settingsProjectsDeliveryNoBatch`() -> String { PhoneWords.format("settingsProjectsDeliveryNoBatch", []) }
     public static func `settingsProjectsDeliveryTitle`() -> String { PhoneWords.format("settingsProjectsDeliveryTitle", []) }
@@ -4785,11 +4798,13 @@ public enum PhoneMessages {
     public static func `settingsProjectsReviewGateRules`(`date`: String) -> String { PhoneWords.format("settingsProjectsReviewGateRules", [`date`]) }
     public static func `settingsProjectsRigorDescription`() -> String { PhoneWords.format("settingsProjectsRigorDescription", []) }
     public static func `settingsProjectsRowCare`(`care`: String) -> String { PhoneWords.format("settingsProjectsRowCare", [`care`]) }
+    public static func `settingsProjectsRowChooses`() -> String { PhoneWords.format("settingsProjectsRowChooses", []) }
     public static func `settingsProjectsRowCollapsed`(`name`: String) -> String { PhoneWords.format("settingsProjectsRowCollapsed", [`name`]) }
     public static func `settingsProjectsRowExpanded`(`name`: String) -> String { PhoneWords.format("settingsProjectsRowExpanded", [`name`]) }
     public static func `settingsProjectsRowLinked`() -> String { PhoneWords.format("settingsProjectsRowLinked", []) }
     public static func `settingsProjectsRowNoChecks`() -> String { PhoneWords.format("settingsProjectsRowNoChecks", []) }
     public static func `settingsProjectsRowPersonal`() -> String { PhoneWords.format("settingsProjectsRowPersonal", []) }
+    public static func `settingsProjectsRowRecommends`() -> String { PhoneWords.format("settingsProjectsRowRecommends", []) }
     public static func `settingsProjectsRowRuns`(`where`: String) -> String { PhoneWords.format("settingsProjectsRowRuns", [`where`]) }
     public static func `settingsProjectsSaveDetails`() -> String { PhoneWords.format("settingsProjectsSaveDetails", []) }
     public static func `settingsProjectsScope`() -> String { PhoneWords.format("settingsProjectsScope", []) }
@@ -6689,6 +6704,10 @@ extension PhoneWords {
         "cardCarriedNotes": ["count"],
         "cardCarriedPictures": ["count"],
         "cardCarriedWithChoice": ["count", "items"],
+        "cardChosenAutomaticallyByProject": ["label"],
+        "cardChosenAutomaticallyByTask": ["label"],
+        "cardChosenAutomaticallyReply": [],
+        "cardChosenAutomaticallyTitle": ["title"],
         "cardClaudeAccountRemoved": [],
         "cardClaudeBypassBody": [],
         "cardClaudeBypassBodyThere": ["computer"],
@@ -8531,6 +8550,7 @@ extension PhoneWords {
         "panelUnresponsiveLine": [],
         "pastEndingAnOption": [],
         "pastEndingAuthorWithdrawal": [],
+        "pastEndingChosenAutomatically": ["label"],
         "pastEndingCrewmateChose": ["label"],
         "pastEndingDismissed": [],
         "pastEndingDuplicate": [],
@@ -10788,6 +10808,14 @@ extension PhoneWords {
         "settingsProjectsCostOwn": [],
         "settingsProjectsCostTitle": [],
         "settingsProjectsCount": ["count"],
+        "settingsProjectsDecisionCards": [],
+        "settingsProjectsDecisionCardsAsk": [],
+        "settingsProjectsDecisionCardsAskDescription": [],
+        "settingsProjectsDecisionCardsChoose": [],
+        "settingsProjectsDecisionCardsChooseDescription": [],
+        "settingsProjectsDecisionCardsConsents": [],
+        "settingsProjectsDecisionCardsRecommend": [],
+        "settingsProjectsDecisionCardsRecommendDescription": [],
         "settingsProjectsDelivery": [],
         "settingsProjectsDeliveryNoBatch": [],
         "settingsProjectsDeliveryTitle": [],
@@ -10850,11 +10878,13 @@ extension PhoneWords {
         "settingsProjectsReviewGateRules": ["date"],
         "settingsProjectsRigorDescription": [],
         "settingsProjectsRowCare": ["care"],
+        "settingsProjectsRowChooses": [],
         "settingsProjectsRowCollapsed": ["name"],
         "settingsProjectsRowExpanded": ["name"],
         "settingsProjectsRowLinked": [],
         "settingsProjectsRowNoChecks": [],
         "settingsProjectsRowPersonal": [],
+        "settingsProjectsRowRecommends": [],
         "settingsProjectsRowRuns": ["where"],
         "settingsProjectsSaveDetails": [],
         "settingsProjectsScope": [],

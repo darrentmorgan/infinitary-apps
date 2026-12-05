@@ -60,6 +60,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | crewmate | Crewmitglied | Neuter, so "sein Crewmitglied", "es". |
 | custom API | eigene API | A connection to a model server the person adds; "Eigene API hinzufügen". |
 | decision / note (card kinds) | Entscheidung / Notiz | |
+| Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | Entscheidungskarten / Mich fragen / Standards vorschlagen / Automatisch entscheiden | |
 | decision records | Entscheidungsaufzeichnungen | Kept apart from "Protokoll", the task record; "redacted" is "geschwärzt". |
 | decisions / decision model | Entscheidungen / Entscheidungsmodell | |
 | default (a card question's option a skip sends) | Standardwahl | The option a skipped card question sends; "Standard" stays the rigor level. |

@@ -52,6 +52,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | crew | tripulación | |
 | crewmate | tripulante | Masculine by default ("el tripulante", "los tripulantes"). |
 | custom API | API personalizada | Feminine: "una API personalizada"; a connection the person adds to a server of their own. |
+| Decision cards (a project's setting) / Ask me / Recommend defaults / Decide automatically | Tarjetas de decisión / Preguntarme / Recomendar por defecto / Decidir automáticamente | |
 | decision record | registro de decisiones | What Contribution sends; "anonimizados" for redacted. |
 | default (a card question's option a skip sends) | predeterminada | The option a skipped card question sends; feminine, agreeing with "opción". |
 | demo, recording | demo, grabación | Never "video" or "clip". |

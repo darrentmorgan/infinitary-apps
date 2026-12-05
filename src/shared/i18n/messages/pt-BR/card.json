@@ -124,6 +124,10 @@
     "many": "{items} vão com sua escolha",
     "other": "{items} vão com sua escolha"
   },
+  "cardChosenAutomaticallyByProject": "A configuração Cartões de decisão deste projeto escolheu “{label}”.",
+  "cardChosenAutomaticallyByTask": "A configuração Cartões de decisão desta tarefa escolheu “{label}”.",
+  "cardChosenAutomaticallyReply": "Responda aqui para mudar o rumo; enquanto isso, o trabalho segue com esta escolha.",
+  "cardChosenAutomaticallyTitle": "Decidido automaticamente: {title}",
   "cardClaudeAccountRemoved": "A conta foi removida",
   "cardClaudeBypassBody": "Uma política do Claude Code neste computador, ou da sua organização no Claude, desativa o bypass de permissões. O Infinitary permite as próprias ferramentas, então seu imediato continua trabalhando, a menos que a política aceite só as próprias regras de permissão.",
   "cardClaudeBypassBodyThere": "Uma política do Claude Code em {computer}, ou da sua organização no Claude, desativa o bypass de permissões para os tripulantes do Claude de lá.",

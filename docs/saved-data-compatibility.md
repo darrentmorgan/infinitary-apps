@@ -325,6 +325,15 @@ A task's delivery may also carry `servedSectionAsks`, the card sections its crew
 An older build refuses to show or republish a saved story with `cardSections`, because its schema is strict, so such a change waits for a build that knows the field, or for a new story revision without it.
 The format revision therefore stays at 1.
 
+## Decision cards on a repository and a task
+
+A repository's Decision cards value is the nullable `repos.decision_cards` column (`docs/fleet.md`, "Decision cards"), added null on every existing row, which reads Ask me.
+A task's own value is an optional `decisionCards` in its shape's live policies, so no migration adds it, and a task saved before it follows its repository.
+A value a newer build saved that this build does not know reads Ask me (`decisionCardsOf`), so an older reader never chooses on a card the newer setting would leave alone.
+An older build ignores the column and the field and asks the captain on every card.
+The app's automatic choice saves its card's resolution as `host:<action>` and adds an optional `automatic` to its `action` observation; an older build reads that resolution as an agent's close, as it reads `script:<action>`, and that observation as unreadable, because its schema is strict, so the past card reads as ended with no choice there; nothing is rewritten.
+The format revision therefore stays at 1.
+
 ## Text files a card's choice sent
 
 What a card's field sent with a choice (`ChoiceCarriedRecord`) may carry an optional `sentFiles`: each text file by name, size and whether it was pasted (docs/composer.md, "Files you sent").

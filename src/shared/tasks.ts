@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { taskLifecycleOpSchema } from "./cards";
 import { checkSnapshotSchema } from "./checkSnapshot";
 import { taskCostViewSchema } from "./costLimit";
+import { decisionCardsSchema } from "./decisionCards";
 import { recordDeliveryFactSchema } from "./deliveryFacts";
 import { computerReachSchema } from "./devices";
 import { saidPartSchema, saidSchema } from "./i18n/said";
@@ -838,6 +839,14 @@ export const taskDetailSchema = taskViewSchema.extend({
   liveValidation: liveValidationSummarySchema.optional(),
   /** Current policies, separate from dispatch and published delivery history. */
   policies: effectiveTaskPoliciesSchema.nullable().optional(),
+  /**
+   * Who answers its crewmate's decision cards, when it is not Ask me
+   * (docs/fleet.md, "Decision cards"), and whether the task or its project
+   * set it. Absent on Ask me, and from an older home.
+   */
+  decisionCards: z
+    .object({ value: decisionCardsSchema, source: z.enum(["task", "project"]) })
+    .optional(),
   /**
    * Where the task runs, once a computer that runs work is on the list:
    * where it started, or where it would start now. Absent otherwise, and

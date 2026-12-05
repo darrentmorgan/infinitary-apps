@@ -108,6 +108,10 @@
     "plural": "count",
     "other": "선택과 함께 보낼 항목: {items}"
   },
+  "cardChosenAutomaticallyByProject": "이 프로젝트의 결정 카드 설정이 “{label}”을(를) 골랐어요.",
+  "cardChosenAutomaticallyByTask": "이 작업의 결정 카드 설정이 “{label}”을(를) 골랐어요.",
+  "cardChosenAutomaticallyReply": "방향을 바꾸려면 여기에 답장하세요. 그동안 작업은 이 선택대로 계속돼요.",
+  "cardChosenAutomaticallyTitle": "자동으로 결정함: {title}",
   "cardClaudeAccountRemoved": "계정이 제거됐어요",
   "cardClaudeBypassBody": "이 컴퓨터 또는 Claude 조직에서 적용한 Claude Code 정책이 권한 우회를 끄고 있습니다. Infinitary는 자체 도구를 허용하므로, 정책이 자체 권한 규칙만 받아들이지 않는 한 일등항해사는 계속 작업합니다.",
   "cardClaudeBypassBodyThere": "{computer} 또는 Claude 조직에서 적용한 Claude Code 정책이 그곳의 Claude 선원에 대해 권한 우회를 끄고 있습니다.",

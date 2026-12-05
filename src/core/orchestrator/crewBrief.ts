@@ -22,6 +22,7 @@ import { sha256OfFile } from "../tasks/handoverFiles";
 import { TaskGraph } from "../tasks/taskGraph";
 import type { TaskService } from "../tasks/taskService";
 import { checkedOutRefFor } from "../workspace/workspaceService";
+import { decisionCardsBriefLine } from "./automaticChoice";
 import type { CardService } from "./cardService";
 import { otherCheckedOutBranch } from "./checkedOutHead";
 import { programsWithheld } from "./crewmatePrograms";
@@ -261,6 +262,10 @@ export class CrewBrief {
       sections.push([
         `Current task policies: ${JSON.stringify(policies)}. Read current policies before pushing or merging; later policy notices supersede this brief, not the scope.`,
       ]);
+    // Only a setting other than Ask me is news: Ask me is how every card has waited.
+    const cards = record ? this.options.tasks.decisionCardsOf(record) : undefined;
+    if (cards && cards.value !== "ask")
+      sections.push([decisionCardsBriefLine(cards.value, cards.source)]);
     // What the captain already allowed when work (re)starts: the override
     // standing on the task (INF-1216) and each yes the app recorded on it or
     // on the work it does again (INF-3170 piece 2). A reviewer reads the

@@ -266,6 +266,12 @@ export const PROJECT_ROW_WORDS = {
     return m.settingsProjectsRowCare({ care: RIGOR_WORDS.reviewed });
   },
   runs: (where: string) => m.settingsProjectsRowRuns({ where }),
+  get chooses() {
+    return m.settingsProjectsRowChooses();
+  },
+  get recommends() {
+    return m.settingsProjectsRowRecommends();
+  },
   get noChecks() {
     return m.settingsProjectsRowNoChecks();
   },
@@ -286,7 +292,16 @@ export function inProjectsFolder(path: string, folder: string): boolean {
 export function projectRowWords(
   repo: Pick<
     RepoView,
-    "kind" | "path" | "delivery" | "autonomy" | "rigor" | "runsOn" | "noChecks" | "origin" | "host"
+    | "kind"
+    | "path"
+    | "delivery"
+    | "autonomy"
+    | "rigor"
+    | "runsOn"
+    | "noChecks"
+    | "origin"
+    | "host"
+    | "decisionCards"
   >,
   folder: string | null,
   runsWhere: string | null,
@@ -298,6 +313,8 @@ export function projectRowWords(
   if (repo.autonomy) words.push(PROJECT_ROW_WORDS.mergesOnItsOwn);
   if (repo.rigor === "quick") words.push(PROJECT_ROW_WORDS.quick);
   if (repo.rigor === "reviewed") words.push(PROJECT_ROW_WORDS.careful);
+  if (repo.decisionCards === "recommend") words.push(PROJECT_ROW_WORDS.recommends);
+  if (repo.decisionCards === "choose") words.push(PROJECT_ROW_WORDS.chooses);
   if (repo.noChecks && readsPullRequestChecks(repo)) words.push(PROJECT_ROW_WORDS.noChecks);
   if (runsWhere && repo.runsOn && repo.runsOn !== AUTOMATIC_COMPUTER)
     words.push(PROJECT_ROW_WORDS.runs(runsWhere));

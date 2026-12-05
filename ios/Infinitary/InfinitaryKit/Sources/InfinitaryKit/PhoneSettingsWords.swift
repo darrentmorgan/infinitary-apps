@@ -287,6 +287,14 @@ public struct PhoneProjectsPage: Decodable, Sendable, Equatable {
         public let value: String
         public let choices: [PhoneChoice]
     }
+    /// Who answers its crewmates' decision cards; absent for the personal workspace and from an older computer.
+    public struct DecisionCards: Decodable, Sendable, Equatable {
+        public let title: String
+        public let description: String
+        public let consents: String
+        public let value: String
+        public let choices: [PhoneChoice]
+    }
     public struct Cost: Decodable, Sendable, Equatable {
         public let title: String
         public let description: String
@@ -315,6 +323,7 @@ public struct PhoneProjectsPage: Decodable, Sendable, Equatable {
         public let personal: Bool
         public let delivery: Delivery
         public let asks: Asks
+        public let decisionCards: DecisionCards?
         public let rigor: Rigor
         public let cost: Cost?
         public let notes: [Note]

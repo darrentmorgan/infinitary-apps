@@ -587,6 +587,10 @@
 "cardBrowserUnansweredWorking" = "%1$@에서 응답이 없고, 선원은 지금 작업 중이에요. 응답하면 페이지가 여기에 표시돼요.";
 "cardBrowserWord" = "브라우저";
 "cardCaptainStepsLead" = "직접 해야 할 단계";
+"cardChosenAutomaticallyByProject" = "이 프로젝트의 결정 카드 설정이 “%1$@”을(를) 골랐어요.";
+"cardChosenAutomaticallyByTask" = "이 작업의 결정 카드 설정이 “%1$@”을(를) 골랐어요.";
+"cardChosenAutomaticallyReply" = "방향을 바꾸려면 여기에 답장하세요. 그동안 작업은 이 선택대로 계속돼요.";
+"cardChosenAutomaticallyTitle" = "자동으로 결정함: %1$@";
 "cardClaudeAccountRemoved" = "계정이 제거됐어요";
 "cardClaudeBypassBody" = "이 컴퓨터 또는 Claude 조직에서 적용한 Claude Code 정책이 권한 우회를 끄고 있습니다. Infinitary는 자체 도구를 허용하므로, 정책이 자체 권한 규칙만 받아들이지 않는 한 일등항해사는 계속 작업합니다.";
 "cardClaudeBypassBodyThere" = "%1$@ 또는 Claude 조직에서 적용한 Claude Code 정책이 그곳의 Claude 선원에 대해 권한 우회를 끄고 있습니다.";
@@ -2360,6 +2364,7 @@
 "panelUnresponsiveLine" = "이 패널이 응답을 멈췄어요.";
 "pastEndingAnOption" = "선택지 하나";
 "pastEndingAuthorWithdrawal" = "작성자가 거둬들임";
+"pastEndingChosenAutomatically" = "자동으로 “%1$@”(으)로 결정함";
 "pastEndingCrewmateChose" = "선원이 %1$@을(를) 골랐어요";
 "pastEndingDismissed" = "고르지 않고 닫음";
 "pastEndingDuplicate" = "중복으로 닫음";
@@ -4535,6 +4540,14 @@
 "settingsProjectsCostNone" = "한도 없음";
 "settingsProjectsCostOwn" = "직접 정한 금액";
 "settingsProjectsCostTitle" = "비용 한도";
+"settingsProjectsDecisionCards" = "결정 카드";
+"settingsProjectsDecisionCardsAsk" = "나에게 묻기";
+"settingsProjectsDecisionCardsAskDescription" = "선원이 묻는 모든 결정은 선장님의 선택을 기다려요.";
+"settingsProjectsDecisionCardsChoose" = "자동으로 결정";
+"settingsProjectsDecisionCardsChooseDescription" = "앱이 선원의 기본 선택과 추천 답을 바로 고르고, 각 선택을 알림으로 보여 줘요.";
+"settingsProjectsDecisionCardsConsents" = "병합, 시크릿, 지출, 로그인 같은 동의는 언제나 선장님께 물어요.";
+"settingsProjectsDecisionCardsRecommend" = "기본값 추천";
+"settingsProjectsDecisionCardsRecommendDescription" = "결정은 여전히 선장님을 기다리지만, 선원의 기본 선택과 추천 답이 미리 골라져 있어 한 번 누르면 받아들여져요.";
 "settingsProjectsDelivery" = "프로젝트가 있는 곳에 끌어오기 요청으로 올리거나, 승인된 다른 변경과 함께 하나의 일괄 끌어오기 요청으로 병합하거나, 끌어오기 요청 없이 로컬에서 병합해요.";
 "settingsProjectsDeliveryNoBatch" = "프로젝트가 있는 곳에 끌어오기 요청으로 올리거나, 끌어오기 요청 없이 로컬에서 병합해요.";
 "settingsProjectsDeliveryTitle" = "변경이 가는 곳";
@@ -4596,11 +4609,13 @@
 "settingsProjectsReviewGateRules" = "%1$@부터 켜짐. 기본 브랜치의 규칙에 따라요.";
 "settingsProjectsRigorDescription" = "여기서 하는 작업을 얼마나 꼼꼼하게 확인할지 정해요.";
 "settingsProjectsRowCare" = "주의 수준: %1$@";
+"settingsProjectsRowChooses" = "자동으로 결정";
 "settingsProjectsRowCollapsed" = "%1$@, 접힘";
 "settingsProjectsRowExpanded" = "%1$@, 펼쳐짐";
 "settingsProjectsRowLinked" = "연결됨";
 "settingsProjectsRowNoChecks" = "검사 없음";
 "settingsProjectsRowPersonal" = "그 자리에서 만듦";
+"settingsProjectsRowRecommends" = "기본값 추천";
 "settingsProjectsRowRuns" = "%1$@ 실행";
 "settingsProjectsSaveDetails" = "세부 정보 저장";
 "settingsProjectsScope" = "범위";

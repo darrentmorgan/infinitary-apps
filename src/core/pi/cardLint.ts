@@ -16,7 +16,12 @@ import {
   optionValue,
   selectOptions,
 } from "@shared/cardQuestions";
-import { ANYTHING_ELSE_ANSWER, mergeEffectOf, settleEffectOf } from "@shared/cards";
+import {
+  ANYTHING_ELSE_ANSWER,
+  type CardAnswer,
+  mergeEffectOf,
+  settleEffectOf,
+} from "@shared/cards";
 import { hasHook } from "@shared/codeNames";
 import type { Rigor } from "@shared/rigor";
 import { tradeoffProblem } from "@shared/tradeoffChart";
@@ -414,6 +419,125 @@ export function cardChoiceQuestions(body: string): CardChoiceQuestion[] {
     legend: entry.legend,
     values: [...entry.values].sort(),
   }));
+}
+
+/**
+ * The answers a card proposes for every question it asks, as the frame
+ * bridge reads a skipped question's Default (`frameFormScript.ts`,
+ * `answerOf`): the options marked `data-inf-recommended`, else those
+ * written checked or selected, else a single-row select's first valued
+ * option; a text field's prefilled words; a hidden field's value. A
+ * Something else row is never proposed. Undefined when a required question
+ * proposes nothing, since no one but the captain can answer it; an optional
+ * question that proposes nothing sends no answer. Every answer is
+ * `changed: false`: it is the card's proposal, never anyone's pick.
+ */
+export function recommendedAnswers(body: string): CardAnswer[] | undefined {
+  const document = parseDocument(body, { decodeEntities: true });
+  type Entry = {
+    required: boolean;
+    values: string[];
+    labels: string[];
+    marked: { value: string; label: string }[];
+  };
+  const questions = new Map<string, Entry>();
+  const labelFor = new Map<string, string>();
+  const words = (node: DomNode) => textOf(node).replace(/\s+/g, " ").trim();
+  const collectLabels = (nodes: DomNode[]): void => {
+    for (const node of nodes as ControlNode[]) {
+      if (!ELEMENT_TYPES.has(node.type)) continue;
+      if (node.name?.toLowerCase() === "label" && node.attribs?.for)
+        labelFor.set(node.attribs.for, words(node));
+      collectLabels(node.children ?? []);
+    }
+  };
+  collectLabels(document.children as unknown as DomNode[]);
+  const labelOf = (control: ControlNode): string => {
+    const id = control.attribs?.id;
+    const bound = id ? labelFor.get(id) : undefined;
+    if (bound) return bound;
+    for (let up = control.parent; up; up = up.parent)
+      if (up.name?.toLowerCase() === "label") return words(up);
+    return "";
+  };
+  const question = (name: string): Entry => {
+    const known = questions.get(name);
+    if (known) return known;
+    const fresh: Entry = { required: false, values: [], labels: [], marked: [] };
+    questions.set(name, fresh);
+    return fresh;
+  };
+  const walk = (nodes: DomNode[]): void => {
+    for (const node of nodes as ControlNode[]) {
+      if (!ELEMENT_TYPES.has(node.type)) continue;
+      const tag = node.name?.toLowerCase() ?? "";
+      if (NON_COPY.has(tag)) continue;
+      const attrs = node.attribs ?? {};
+      const name = attrs.name;
+      if (tag === "fieldset" && attrs.disabled !== undefined) continue;
+      if ((tag === "input" || tag === "select" || tag === "textarea") && name) {
+        if (attrs.disabled !== undefined) continue;
+        const type = tag === "input" ? (attrs.type ?? "text").toLowerCase() : tag;
+        if (["submit", "button", "reset", "image", "file"].includes(type)) continue;
+        const entry = question(name);
+        if (attrs.required !== undefined) entry.required = true;
+        if (type === "radio" || type === "checkbox") {
+          if (hasHook(attrs, "write-in")) continue;
+          const value = attrs.value ?? "on";
+          if (value === "") continue;
+          const label = labelOf(node) || value;
+          if (hasHook(attrs, "recommended")) entry.marked.push({ value, label });
+          else if (attrs.checked !== undefined) {
+            entry.values.push(value);
+            entry.labels.push(label);
+          }
+          continue;
+        }
+        if (type === "select") {
+          const options = selectOptions(node).filter(
+            ({ option, disabled }) => !disabled && !hasHook(option.attribs, "write-in"),
+          );
+          for (const { option } of options) {
+            const value = optionValue(option);
+            if (value !== "" && hasHook(option.attribs, "recommended"))
+              entry.marked.push({ value, label: words(option) || value });
+          }
+          for (const option of openingOptions(node).options) {
+            const value = optionValue(option);
+            if (value === "" || hasHook(option.attribs, "write-in")) continue;
+            entry.values.push(value);
+            entry.labels.push(words(option) || value);
+          }
+          continue;
+        }
+        const value = type === "textarea" ? textOf(node).trim() : (attrs.value ?? "").trim();
+        if (value) {
+          entry.values.push(value);
+          entry.labels.push("");
+        }
+        continue;
+      }
+      walk(node.children ?? []);
+    }
+  };
+  walk(document.children as unknown as DomNode[]);
+  const answers: CardAnswer[] = [];
+  for (const [name, entry] of questions) {
+    // A marked recommendation outranks what the body wrote picked, as the bridge reads it.
+    const values = entry.marked.length ? entry.marked.map((item) => item.value) : entry.values;
+    const labels = entry.marked.length ? entry.marked.map((item) => item.label) : entry.labels;
+    if (values.length === 0) {
+      if (entry.required) return undefined;
+      continue;
+    }
+    answers.push({
+      name,
+      values,
+      ...(labels.some((label) => label !== "") ? { labels } : {}),
+      changed: false,
+    });
+  }
+  return answers;
 }
 
 /** A refusal's words for a pre-answered question; a scripted stand-in recognizes them. */

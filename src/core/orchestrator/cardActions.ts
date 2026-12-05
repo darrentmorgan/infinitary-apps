@@ -48,6 +48,12 @@ import { SECRETS_FROM_A_VIEW } from "../secrets/fromAWindow";
 import { checklistApprovesNothing, StaleValidationDecisionError } from "../tasks/liveValidation";
 import { TaskService } from "../tasks/taskService";
 import { answerTaskChoice } from "./answerTaskResponse";
+import {
+  type AutomaticChoiceFacts,
+  automaticChoice,
+  automaticChoiceNote,
+  recommendedPicks,
+} from "./automaticChoice";
 import { carriedText, type WakeChoice } from "./captainWakes";
 import { CardBrowserClicks } from "./cardBrowserClicks";
 import { cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
@@ -1171,6 +1177,119 @@ export class CardActions {
   }
 
   /**
+   * Under Recommend defaults, a crewmate's card that was revised or came
+   * back after the captain's reply takes its newest recommendation in each
+   * question that still holds no pick or the app's last pick untouched
+   * (`CardDrafts.prefill`); one the captain changed keeps their pick. A
+   * card that no longer qualifies, or a setting that no longer recommends,
+   * takes back the app's untouched picks.
+   */
+  recommendAgain(cardId: string): void {
+    const card = this.core.cards.shown(cardId);
+    if (!card?.taskId || !onStage(card)) return;
+    const facts = this.decisionFacts(card);
+    const picks = facts ? recommendedPicks(card, facts) : undefined;
+    this.core.options.prefillCard?.(card.id, card.lifecycleId, picks ?? []);
+  }
+
+  /** The typed facts a Decision cards setting decides a crewmate's card by. */
+  private decisionFacts(card: Card): AutomaticChoiceFacts | undefined {
+    if (!card.taskId || !onStage(card) || card.status !== "ready") return undefined;
+    const tasks = this.core.options.tasks;
+    const record = tasks.get(card.taskId);
+    if (!record) return undefined;
+    // A reviewer's finding asks about the reviewed task, so that task's own
+    // setting decides it, its override included.
+    const reviewed = reviewedTaskOf(card, tasks);
+    const setting = tasks.decisionCardsOf((reviewed && tasks.get(reviewed)) || record);
+    return {
+      setting,
+      task: {
+        status: record.status,
+        kind: record.kind,
+        repoKind: record.repoId ? this.core.options.repos.get(record.repoId)?.kind : undefined,
+        unsafeDataReader: record.shape?.unsafe_data_reader === true,
+      },
+      allowance: Boolean(record.delivery?.allowanceOffers?.some((offer) => offer.card === card.id)),
+      validationDecision: Boolean(
+        record.delivery?.liveValidation?.permissions.some(
+          (permission) => permission.state === "requested" && permission.decision?.card === card.id,
+        ),
+      ),
+    };
+  }
+
+  /**
+   * The app's own part in a crewmate's decision card as it first reaches
+   * the stage (docs/fleet.md, "Decision cards"). In a project or task set
+   * to Decide automatically, the card's default action and every proposed
+   * answer, through the same resolution as a click, recorded as the host's,
+   * never the captain's. Under Recommend defaults, the proposed answers are
+   * picked in the card's draft and the card waits for the captain's press.
+   * `automaticChoice` and `recommendedPicks` decide from typed facts alone;
+   * a card they refuse stays for the captain, unpicked. Returns whether it
+   * chose.
+   */
+  chooseAutomatically(cardId: string): boolean {
+    const card = this.core.cards.shown(cardId);
+    const facts = card && this.decisionFacts(card);
+    if (!card?.taskId || !facts) return false;
+    const tasks = this.core.options.tasks;
+    const record = tasks.get(card.taskId);
+    if (!record) return false;
+    const picks = recommendedPicks(card, facts);
+    if (picks) this.core.options.prefillCard?.(card.id, card.lifecycleId, picks);
+    const chosen = automaticChoice(card, facts);
+    if (!chosen) return false;
+    const context = tasks.capture.decisionContext(card.taskId);
+    const evidence: CardInteractionEvidence = {
+      source: "host",
+      ...(context ? { context } : { contextGap: "task-missing" }),
+      ...(record.repoId ? { automatic: { ...chosen.mark, repoId: record.repoId } } : {}),
+    };
+    const action = chosen.action;
+    const answers = chosen.answers.length ? chosen.answers : undefined;
+    const closedAnswer = this.core.cards.resolve(
+      card,
+      action.id,
+      action.id,
+      answers,
+      "host",
+      evidence,
+    );
+    const automatic = chosen.mark;
+    const choice: WakeChoice = {
+      id: action.id,
+      label: action.label,
+      ...(answers ? { answers } : {}),
+    };
+    if (!closedAnswer && card.reviewTaskId) this.reviewChoice(card, card.taskId, "host", choice);
+    else if (!closedAnswer)
+      void this.core.steer
+        .steerInternal(
+          card.taskId,
+          {
+            facts: {
+              kind: "card-choice",
+              to: "crewmate",
+              card: { title: card.title, id: card.id },
+              choice: forCrewmate(choice),
+              automatic,
+            },
+          },
+          { ...SUPERVISOR_STEER, cardId: card.id },
+        )
+        .catch((caught: unknown) => {
+          console.warn("[crew] automatic choice not delivered:", caught);
+        });
+    this.core.cards.put({
+      ...automaticChoiceNote(card, chosen, facts.setting.source),
+      createdAt: this.core.now(),
+    });
+    return true;
+  }
+
+  /**
    * The steps only the captain can do still waiting on this one: a dropped
    * step never clears their wait (docs/required-actions.md).
    */
@@ -1368,7 +1487,7 @@ export class CardActions {
   private reviewChoice(
     card: Card,
     reviewId: string,
-    source: "chrome" | "frame",
+    source: "chrome" | "frame" | "host",
     choice: WakeChoice,
     kept?: KeptCarried,
   ): void {
@@ -1383,7 +1502,11 @@ export class CardActions {
         // After the review closed, no reviewer reads the answer: the builder
         // delivers a chosen change as a new version.
         stage: review && TaskService.isClosed(review) ? "decided" : "decision",
-        excerpt: `The captain chose "${choice.label}" on "${card.title}".${carriedText(forCrewmate(choice).carried)}`,
+        excerpt:
+          source === "host"
+            ? // i18n-exempt: served to the reviewer, never shown to a person
+              `The app chose "${choice.label}" on "${card.title}" automatically, under the Decision cards setting; the captain did not pick it.`
+            : `The captain chose "${choice.label}" on "${card.title}".${carriedText(forCrewmate(choice).carried)}`,
         history: reviewHistory(this.core.options.tasks, builder),
       },
       once: `review-decision:${card.id}:${card.offerId ?? card.lifecycleId ?? ""}`,

@@ -116,6 +116,10 @@
     "one": "{items} wird mit deiner Wahl gesendet",
     "other": "{items} werden mit deiner Wahl gesendet"
   },
+  "cardChosenAutomaticallyByProject": "Die Einstellung Entscheidungskarten dieses Projekts hat „{label}“ gewählt.",
+  "cardChosenAutomaticallyByTask": "Die Einstellung Entscheidungskarten dieser Aufgabe hat „{label}“ gewählt.",
+  "cardChosenAutomaticallyReply": "Antworte hier, um den Kurs zu ändern; bis dahin geht die Arbeit mit dieser Wahl weiter.",
+  "cardChosenAutomaticallyTitle": "Automatisch entschieden: {title}",
   "cardClaudeAccountRemoved": "Das Konto wurde entfernt",
   "cardClaudeBypassBody": "Eine Claude-Code-Richtlinie auf diesem Computer oder aus deiner Claude-Organisation schaltet das Umgehen von Berechtigungen aus. Infinitary erlaubt seine eigenen Werkzeuge, daher arbeitet dein erster Offizier weiter, außer die Richtlinie akzeptiert nur ihre eigenen Berechtigungsregeln.",
   "cardClaudeBypassBodyThere": "Eine Claude-Code-Richtlinie auf {computer} oder aus deiner Claude-Organisation schaltet das Umgehen von Berechtigungen für die Claude-Crewmitglieder dort aus.",

@@ -587,6 +587,10 @@
 "cardBrowserUnansweredWorking" = "%1$@ 没有响应，船员正在工作。它一响应，页面就会显示在这里。";
 "cardBrowserWord" = "浏览器";
 "cardCaptainStepsLead" = "只有你能完成的步骤";
+"cardChosenAutomaticallyByProject" = "此项目的决定卡片设置选择了“%1$@”。";
+"cardChosenAutomaticallyByTask" = "此任务的决定卡片设置选择了“%1$@”。";
+"cardChosenAutomaticallyReply" = "在这里回复即可改变方向；在此之前，工作会按这个选择继续。";
+"cardChosenAutomaticallyTitle" = "已自动决定：%1$@";
 "cardClaudeAccountRemoved" = "该账户已被移除";
 "cardClaudeBypassBody" = "这台电脑上或你的 Claude 组织设置的一项 Claude Code 策略关闭了权限绕过。Infinitary 允许使用它自己的工具，因此你的大副会继续工作，除非该策略只接受它自己的权限规则。";
 "cardClaudeBypassBodyThere" = "%1$@ 上或你的 Claude 组织设置的一项 Claude Code 策略，为那里的 Claude 船员关闭了权限绕过。";
@@ -2360,6 +2364,7 @@
 "panelUnresponsiveLine" = "这个面板停止响应了。";
 "pastEndingAnOption" = "一个选项";
 "pastEndingAuthorWithdrawal" = "已由发起者撤回";
+"pastEndingChosenAutomatically" = "已自动决定“%1$@”";
 "pastEndingCrewmateChose" = "它的船员选择了 %1$@";
 "pastEndingDismissed" = "未作选择就已关闭";
 "pastEndingDuplicate" = "因重复而关闭";
@@ -4533,6 +4538,14 @@
 "settingsProjectsCostNone" = "不设上限";
 "settingsProjectsCostOwn" = "自定金额";
 "settingsProjectsCostTitle" = "费用上限";
+"settingsProjectsDecisionCards" = "决定卡片";
+"settingsProjectsDecisionCardsAsk" = "问我";
+"settingsProjectsDecisionCardsAskDescription" = "船员提出的每个决定都等你来选。";
+"settingsProjectsDecisionCardsChoose" = "自动决定";
+"settingsProjectsDecisionCardsChooseDescription" = "应用会立刻采用船员的默认选项和推荐答案，并用便笺告诉你每次的选择。";
+"settingsProjectsDecisionCardsConsents" = "合并、密钥、花费、登录等需要你同意的事，始终会问你。";
+"settingsProjectsDecisionCardsRecommend" = "推荐默认";
+"settingsProjectsDecisionCardsRecommendDescription" = "每个决定仍然等你来选，船员的默认选项和推荐答案已预先选好，点一下即可接受。";
 "settingsProjectsDelivery" = "在项目托管处以拉取请求提交、与你其他已批准的改动一起合成一个批量拉取请求合并，或不经拉取请求本地合并。";
 "settingsProjectsDeliveryNoBatch" = "在项目托管处以拉取请求提交，或不经拉取请求本地合并。";
 "settingsProjectsDeliveryTitle" = "改动去向";
@@ -4594,11 +4607,13 @@
 "settingsProjectsReviewGateRules" = "自 %1$@ 起打开：依据默认分支的规则。";
 "settingsProjectsRigorDescription" = "这里的工作要检查得多仔细。";
 "settingsProjectsRowCare" = "把关：%1$@";
+"settingsProjectsRowChooses" = "自动决定";
 "settingsProjectsRowCollapsed" = "%1$@，已收起";
 "settingsProjectsRowExpanded" = "%1$@，已展开";
 "settingsProjectsRowLinked" = "已关联";
 "settingsProjectsRowNoChecks" = "无检查";
 "settingsProjectsRowPersonal" = "就地构建";
+"settingsProjectsRowRecommends" = "推荐默认";
 "settingsProjectsRowRuns" = "%1$@运行";
 "settingsProjectsSaveDetails" = "保存详细信息";
 "settingsProjectsScope" = "范围";

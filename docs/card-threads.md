@@ -93,7 +93,7 @@ Cancellation and terminal session failure close the task and retire all its open
 Card rows, revisions and threads remain on the record; they do not return after restart.
 A recoverable provider-failed turn or interruption is still an idle boundary, not a task close.
 Emission also rechecks the task at publication, so a completion check that finishes after closure cannot recreate a retired choice.
-A task that closes done keeps its crewmate's notes and the first mate's notes (cards with no actions) on the stack until the captain closes them.
+A task that closes done keeps its crewmate's notes, the first mate's notes (cards with no actions) and the app's note of an automatic choice (`docs/fleet.md`, "Decision cards") on the stack until the captain closes them.
 A note asks nothing, so the close does not answer it, and an unread note must not vanish (FI3-419, FI3-1581).
 A question card still comes down with the close, and a dropped or cancelled task still retires everything.
 The crewmate is gone, so a captain reply on its kept note goes to the first mate, as on its own cards: its closing words land in the note's thread (`recordFirstmateThreadAnswer`), its reply naming the captain's message answers it, its turn's end after that answer releases the wait (`closeOut`), and the WI-12 refusal does not send it to steer a crewmate that is gone, so a card of its own on that task shows.

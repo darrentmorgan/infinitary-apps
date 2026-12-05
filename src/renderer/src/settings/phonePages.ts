@@ -21,6 +21,7 @@ import {
 } from "@shared/automationWords";
 import { COST_LIMIT_DEFAULT_USD, type CostLimit } from "@shared/costLimit";
 import { isCustomApiProvider } from "@shared/customApi";
+import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
 import { hereAs } from "@shared/deviceNames";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -817,6 +818,18 @@ export type PhoneProject = {
     choices: PhoneChoice[];
   };
   asks: { title: string; label: string; description: string; fixed: boolean; asksFirst: boolean };
+  /**
+   * Who answers its crewmates' decision cards (docs/fleet.md, "Decision
+   * cards"); absent for the personal workspace, which always asks, and from a home that predates the setting.
+   */
+  decisionCards?: {
+    title: string;
+    description: string;
+    /** What always waits for the captain, whatever the value. */
+    consents: string;
+    value: string;
+    choices: PhoneChoice[];
+  };
   rigor: {
     title: string;
     description: string;
@@ -937,6 +950,20 @@ export function projectsPage(input: {
         fixed: personal,
         asksFirst: !repo.autonomy,
       },
+      ...(personal || repo.decisionCards === undefined
+        ? {}
+        : {
+            decisionCards: {
+              title: DECISION_CARDS_WORDS.title,
+              description: DECISION_CARDS_WORDS.description(decisionCardsOf(repo.decisionCards)),
+              consents: DECISION_CARDS_WORDS.consents,
+              value: decisionCardsOf(repo.decisionCards),
+              choices: DECISION_CARDS.map((value) => ({
+                value,
+                label: DECISION_CARDS_WORDS.label(value),
+              })),
+            },
+          }),
       rigor: {
         title: PROJECT_POLICY_WORDS.rigorTitle,
         description: rigorFromFile

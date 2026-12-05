@@ -1,4 +1,5 @@
-import { type CardAction, opensSettings, takesTaskBrowser } from "@shared/cards";
+import { opensSettings, takesTaskBrowser } from "@shared/cardShellClicks";
+import type { CardAction } from "@shared/cards";
 import type { ComposerNotice } from "@shared/composer";
 import type { JoinOutcome, ThisMac } from "@shared/devices";
 import { formatDate, formatTime } from "@shared/i18n/format";

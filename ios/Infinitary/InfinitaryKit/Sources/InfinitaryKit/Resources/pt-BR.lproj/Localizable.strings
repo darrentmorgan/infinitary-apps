@@ -587,6 +587,10 @@
 "cardBrowserUnansweredWorking" = "Nada responde em %1$@, e o tripulante está trabalhando agora. A página aparece aqui assim que responder.";
 "cardBrowserWord" = "Navegador";
 "cardCaptainStepsLead" = "Etapas que só você pode fazer";
+"cardChosenAutomaticallyByProject" = "A configuração Cartões de decisão deste projeto escolheu “%1$@”.";
+"cardChosenAutomaticallyByTask" = "A configuração Cartões de decisão desta tarefa escolheu “%1$@”.";
+"cardChosenAutomaticallyReply" = "Responda aqui para mudar o rumo; enquanto isso, o trabalho segue com esta escolha.";
+"cardChosenAutomaticallyTitle" = "Decidido automaticamente: %1$@";
 "cardClaudeAccountRemoved" = "A conta foi removida";
 "cardClaudeBypassBody" = "Uma política do Claude Code neste computador, ou da sua organização no Claude, desativa o bypass de permissões. O Infinitary permite as próprias ferramentas, então seu imediato continua trabalhando, a menos que a política aceite só as próprias regras de permissão.";
 "cardClaudeBypassBodyThere" = "Uma política do Claude Code em %1$@, ou da sua organização no Claude, desativa o bypass de permissões para os tripulantes do Claude de lá.";
@@ -2360,6 +2364,7 @@
 "panelUnresponsiveLine" = "Este painel parou de responder.";
 "pastEndingAnOption" = "uma opção";
 "pastEndingAuthorWithdrawal" = "Retirado pelo autor";
+"pastEndingChosenAutomatically" = "Decidido automaticamente: %1$@";
 "pastEndingCrewmateChose" = "O tripulante dela escolheu %1$@";
 "pastEndingDismissed" = "Fechado sem escolha";
 "pastEndingDuplicate" = "Fechado como duplicado";
@@ -4533,6 +4538,14 @@
 "settingsProjectsCostNone" = "Sem limite";
 "settingsProjectsCostOwn" = "Valor próprio";
 "settingsProjectsCostTitle" = "Limite de custo";
+"settingsProjectsDecisionCards" = "Cartões de decisão";
+"settingsProjectsDecisionCardsAsk" = "Me perguntar";
+"settingsProjectsDecisionCardsAskDescription" = "Cada decisão que um tripulante pede espera sua escolha.";
+"settingsProjectsDecisionCardsChoose" = "Decidir automaticamente";
+"settingsProjectsDecisionCardsChooseDescription" = "O app aceita na hora a opção padrão e as respostas recomendadas do tripulante, e uma nota mostra cada escolha.";
+"settingsProjectsDecisionCardsConsents" = "Mesclar, segredos, gastos, logins e outros consentimentos sempre perguntam a você.";
+"settingsProjectsDecisionCardsRecommend" = "Recomendar padrões";
+"settingsProjectsDecisionCardsRecommendDescription" = "Cada decisão continua esperando por você, com a opção padrão e as respostas recomendadas do tripulante já marcadas, então um toque as aceita.";
 "settingsProjectsDelivery" = "Oferecido como solicitação de pull onde o projeto fica, mesclado junto com suas outras alterações aprovadas como uma única solicitação de pull em lote, ou mesclado localmente sem solicitação de pull.";
 "settingsProjectsDeliveryNoBatch" = "Oferecido como solicitação de pull onde o projeto fica, ou mesclado localmente sem solicitação de pull.";
 "settingsProjectsDeliveryTitle" = "Para onde vão as alterações";
@@ -4594,11 +4607,13 @@
 "settingsProjectsReviewGateRules" = "Ativado desde %1$@, pelas regras do branch padrão.";
 "settingsProjectsRigorDescription" = "Com que rigor o trabalho daqui é verificado.";
 "settingsProjectsRowCare" = "Cuidado %1$@";
+"settingsProjectsRowChooses" = "decide automaticamente";
 "settingsProjectsRowCollapsed" = "%1$@, recolhido";
 "settingsProjectsRowExpanded" = "%1$@, expandido";
 "settingsProjectsRowLinked" = "vinculado";
 "settingsProjectsRowNoChecks" = "sem verificações";
 "settingsProjectsRowPersonal" = "feito no local";
+"settingsProjectsRowRecommends" = "recomenda padrões";
 "settingsProjectsRowRuns" = "roda %1$@";
 "settingsProjectsSaveDetails" = "Salvar detalhes";
 "settingsProjectsScope" = "Escopo";

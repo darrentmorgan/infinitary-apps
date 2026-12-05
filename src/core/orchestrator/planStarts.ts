@@ -120,7 +120,7 @@ export function startApprovedPlan(
   | { refused: string } {
   const offer = host.options.tasks.get(planId)?.delivery?.requiredActionOffer;
   const answers = offer
-    ? (host.cards.newestResolutionForTask(planId, offer.cardId)?.answers ?? [])
+    ? (host.cards.newestResolutionForTask(planId, offer.cardId, true)?.answers ?? [])
     : [];
   const started = startPlan(
     {
@@ -238,7 +238,7 @@ export function remindUnfiledPlans(host: PlanStartHost): void {
     const offer = plan.delivery?.requiredActionOffer;
     const chain = offer?.chain;
     if (!offer || !chain || host.intake.closeUnhandled(plan.id)) continue;
-    const resolution = host.cards.newestResolutionForTask(plan.id, offer.cardId);
+    const resolution = host.cards.newestResolutionForTask(plan.id, offer.cardId, true);
     const actions = resolution?.offer?.actions ?? resolution?.card.actions ?? [];
     const approved =
       resolution !== undefined &&

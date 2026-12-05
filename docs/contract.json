@@ -3404,6 +3404,14 @@
             "autonomy": {
               "type": "boolean"
             },
+            "decisionCards": {
+              "type": "string",
+              "enum": [
+                "ask",
+                "recommend",
+                "choose"
+              ]
+            },
             "rigor": {
               "anyOf": [
                 {
@@ -5213,6 +5221,14 @@
               },
               "autonomy": {
                 "type": "boolean"
+              },
+              "decisionCards": {
+                "type": "string",
+                "enum": [
+                  "ask",
+                  "recommend",
+                  "choose"
+                ]
               },
               "rigor": {
                 "anyOf": [
@@ -7078,6 +7094,14 @@
               "autonomy": {
                 "type": "boolean"
               },
+              "decisionCards": {
+                "type": "string",
+                "enum": [
+                  "ask",
+                  "recommend",
+                  "choose"
+                ]
+              },
               "rigor": {
                 "anyOf": [
                   {
@@ -7374,6 +7398,14 @@
           },
           "autonomy": {
             "type": "boolean"
+          },
+          "decisionCards": {
+            "type": "string",
+            "enum": [
+              "ask",
+              "recommend",
+              "choose"
+            ]
           },
           "rigor": {
             "anyOf": [
@@ -9094,6 +9126,14 @@
           },
           "autonomy": {
             "type": "boolean"
+          },
+          "decisionCards": {
+            "type": "string",
+            "enum": [
+              "ask",
+              "recommend",
+              "choose"
+            ]
           },
           "rigor": {
             "anyOf": [
@@ -18197,6 +18237,14 @@
           },
           "autonomy": {
             "type": "boolean"
+          },
+          "decisionCards": {
+            "type": "string",
+            "enum": [
+              "ask",
+              "recommend",
+              "choose"
+            ]
           },
           "rigor": {
             "anyOf": [
@@ -67875,6 +67923,30 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "decisionCards": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "ask",
+                  "recommend",
+                  "choose"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "task",
+                  "project"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "source"
             ]
           },
           "runsOn": {

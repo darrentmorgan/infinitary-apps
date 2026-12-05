@@ -61,6 +61,7 @@ import { resolveCommitName } from "../workspace/commitName";
 import type { ProjectContributions } from "../workspace/projectContributions";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
+import type { CardDrafts } from "./cardDrafts";
 import type { ChangeDelivery } from "./changeDelivery";
 import { CrewSupervisor } from "./crewSupervisor";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -140,6 +141,7 @@ export function startHomeCrew({
   broadcastEvent,
   scheduleWorkPresentation,
   notifier,
+  cardDrafts,
   emit,
   onCardsChanged,
   later,
@@ -209,6 +211,7 @@ export function startHomeCrew({
   /** Late-bound: the work presentation is built after the crew. */
   scheduleWorkPresentation: () => void;
   notifier: Pick<ReturnType<typeof cardNotifiers>, "observe">;
+  cardDrafts: Pick<CardDrafts, "prefill">;
   emit: CoreEventSink;
   /** Late-bound: the first launch is built after the crew. */
   onCardsChanged: () => void;
@@ -466,6 +469,7 @@ export function startHomeCrew({
       emit("inf:cards", cards);
       onCardsChanged();
     },
+    prefillCard: (cardId, lifecycle, answers) => cardDrafts.prefill(cardId, lifecycle, answers),
     // One card's thread, whole, after any message lands on it (cards-as-
     // threads phase 1). A thread never notifies natively and never pings:
     // the captain is looking at the card he typed under.

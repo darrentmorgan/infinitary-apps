@@ -1,5 +1,6 @@
 import { mergeEffectOf } from "@shared/cards";
 import { cardWords } from "@shared/cardWords";
+import { decisionCardsFor, taskDecisionCards } from "@shared/decisionCards";
 import { deliveryFactsOf } from "@shared/deliveryFacts";
 import { liveValidationSummary } from "@shared/liveValidationSummary";
 import { providerLabel, slotSchema } from "@shared/modelSlots";
@@ -116,6 +117,10 @@ export function taskDetailOf(
   const modelReason = options.modelReason?.(record);
   const modelChoice = options.modelChoice?.(record);
   const runsOn = options.runsOn?.(record);
+  const decisionCards = decisionCardsFor({
+    task: taskDecisionCards(record),
+    repo: record.repoId ? options.repos.get(record.repoId) : undefined,
+  });
   const personal = personalReadOf(timeline);
   const reasoning = reasoningOf(record, timeline);
   const browser = options.browser?.(id);
@@ -205,6 +210,7 @@ export function taskDetailOf(
       record.repoId ? options.repos.get(record.repoId) : undefined,
     ),
     ...(runsOn ? { runsOn } : {}),
+    ...(decisionCards.value !== "ask" ? { decisionCards } : {}),
     ...(record.placement ? { placement: record.placement.snapshot } : {}),
     ...(personal ? { personal } : {}),
     rigor: record.shape?.rigor ?? null,

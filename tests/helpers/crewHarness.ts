@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { KnowledgeService } from "@core/knowledge/knowledgeService";
+import { CardDrafts } from "@core/orchestrator/cardDrafts";
 import { type CrewmateSpec, crewmateSessionSpec } from "@core/orchestrator/crewSession";
 import { CrewSupervisor } from "@core/orchestrator/crewSupervisor";
 import type {
@@ -462,6 +463,8 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   /** The typed facts each ledger row carries beside that text (P6); undefined for a line. */
   const ledgerFacts: (WakeFacts | undefined)[] = [];
   let cards: Card[] = [];
+  /** Every cards broadcast, oldest first: what the Mac notifier and phone pushes observe. */
+  const cardBroadcasts: Card[][] = [];
   const threads: CardThread[] = [];
   const workspace = {
     createTaskWorktree: vi.fn(async (taskId: string) => ({
@@ -514,6 +517,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
   const repos = new RepoRegistry(db, paths.fleetDir);
   const tasks = new TaskService({ db, repos, strict: true, ...clock });
   const cardStore = new CardStore(db);
+  const cardDrafts = new CardDrafts(db, () => {});
   for (const card of extras.savedCards ?? []) cardStore.upsert(card);
   const inbox = new InboxStore(db, clock);
   /** Each task's newest routing choice, as the real router reads it off routing_decisions. */
@@ -724,8 +728,12 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     broadcastEvent: (event: FmEvent) => events.push(event),
     broadcastCards: (snapshot: Card[]) => {
       cards = snapshot;
+      cardBroadcasts.push(snapshot);
     },
     broadcastThread: (thread) => threads.push(thread),
+    prefillCard: (cardId, lifecycle, answers) => {
+      cardDrafts.prefill(cardId, lifecycle, answers);
+    },
   });
   const hooks: FirstmateHooks = {
     notifyOp: (wake) => ops.push(served(wake)),
@@ -741,6 +749,8 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ledger,
     ledgerFacts,
     cards: () => cards,
+    cardBroadcasts,
+    cardDrafts,
     threads,
     sessions: { open },
     workspace,

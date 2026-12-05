@@ -148,6 +148,10 @@
     "many": "{items} تُرسل مع اختيارك",
     "other": "{items} تُرسل مع اختيارك"
   },
+  "cardChosenAutomaticallyByProject": "اختار إعداد بطاقات القرار لهذا المشروع «{label}».",
+  "cardChosenAutomaticallyByTask": "اختار إعداد بطاقات القرار لهذه المهمة «{label}».",
+  "cardChosenAutomaticallyReply": "ردّ هنا لتغيير المسار؛ وحتى ذلك الحين يستمر العمل بهذا الاختيار.",
+  "cardChosenAutomaticallyTitle": "تقرر تلقائيًا: {title}",
   "cardClaudeAccountRemoved": "أُزيل الحساب",
   "cardClaudeBypassBody": "سياسة Claude Code على هذا الحاسوب، أو من مؤسستك في Claude، توقف تجاوز الأذونات. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل، إلا إذا كانت السياسة لا تقبل إلا قواعد الأذونات الخاصة بها.",
   "cardClaudeBypassBodyThere": "سياسة Claude Code على {computer}، أو من مؤسستك في Claude، توقف تجاوز الأذونات لأفراد الطاقم على Claude هناك.",

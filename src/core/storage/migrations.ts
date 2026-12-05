@@ -1676,6 +1676,8 @@ export const MIGRATIONS: readonly Migration[] = [
   addReviewGateColumn,
   addJobEnds,
   guardReaderOffers,
+  // Decision cards (docs/fleet.md): null reads Ask me; RepoRegistry writes it; dropping it reverses.
+  (db) => addColumn(db, "repos", "decision_cards", "TEXT"),
 ];
 
 export function addPluginKind(db: AppDatabase): void {

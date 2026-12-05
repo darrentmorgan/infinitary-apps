@@ -108,6 +108,10 @@
     "plural": "count",
     "other": "將隨你的選擇一起送出：{items}"
   },
+  "cardChosenAutomaticallyByProject": "此專案的決定卡片設定選擇了「{label}」。",
+  "cardChosenAutomaticallyByTask": "此任務的決定卡片設定選擇了「{label}」。",
+  "cardChosenAutomaticallyReply": "在這裡回覆即可改變方向；在那之前，工作會照這個選擇繼續。",
+  "cardChosenAutomaticallyTitle": "已自動決定：{title}",
   "cardClaudeAccountRemoved": "該帳號已被移除",
   "cardClaudeBypassBody": "這台電腦上或你的 Claude 組織設定的一項 Claude Code 政策關閉了權限繞過。Infinitary 允許使用自己的工具，因此你的大副會繼續工作，除非該政策只接受它自己的權限規則。",
   "cardClaudeBypassBodyThere": "{computer} 上或你的 Claude 組織設定的一項 Claude Code 政策，為那裡的 Claude 船員關閉了權限繞過。",

@@ -1,5 +1,6 @@
 import { CARD_DRAFTS, type CardDraft, type CardDraftChange } from "@shared/cardDrafts";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { fillShownBodies } from "../cards/draftFill";
 import { pageQueue } from "../cards/markedPictures";
 import { startCardDrafts } from "./cardDrafts";
 import { DRAFT_QUIET_MS } from "./draftSync";
@@ -11,6 +12,10 @@ import { holdsUnsentWords } from "./unsentWords";
 // none, and its picks stay its own.
 
 type Listener = (state: ShellState, previous: ShellState) => void;
+
+// No body is on screen in a node test; one that takes another window's
+// answers is said so per test.
+vi.mock("../cards/draftFill", () => ({ fillShownBodies: vi.fn(() => false) }));
 
 const VIEW = {
   role: "view",
@@ -311,5 +316,39 @@ describe("startCardDrafts", () => {
     at.stack([{ id: "card-1", lifecycleId: "opening-2" }]);
     await vi.runAllTimersAsync();
     expect(at.state().replyDrafts).toEqual({ "card-1": "For the new offer" });
+  });
+
+  // Intent (INF-9066, the captain's "Re-pick the newest recommendation where
+  // you have not touched the pick"): the revised draft arrives while the
+  // earlier body is still on screen, which cannot show a newly added option;
+  // the window's own answers still take it, so the revised body is born with
+  // the new pick rather than writing the stale one back.
+  it("keeps a draft's answer a body on screen took, so a body born later starts from it", async () => {
+    vi.useFakeTimers();
+    stubStorage();
+    const earlier = {
+      answered: 1,
+      of: 1,
+      changed: 0,
+      picked: 1,
+      answers: [{ name: "harbour", values: ["north"], changed: false }],
+    };
+    const at = windowWith([CARD_DRAFTS], undefined, { cardAnswers: { "card-1": earlier } });
+    at.stack([{ id: "card-1", lifecycleId: "opening-1" }]);
+    await vi.runAllTimersAsync();
+    vi.mocked(fillShownBodies).mockReturnValueOnce(true);
+    at.live({
+      cardId: "card-1",
+      lifecycle: "opening-1",
+      revision: 2,
+      answers: [{ name: "harbour", values: ["east"], changed: true }],
+      words: "",
+      notes: [],
+    });
+    expect(at.state().cardAnswers["card-1"]?.answers).toEqual([
+      { name: "harbour", values: ["east"], changed: true },
+    ]);
+    await vi.advanceTimersByTimeAsync(DRAFT_QUIET_MS * 2);
+    expect(at.draft).not.toHaveBeenCalled();
   });
 });

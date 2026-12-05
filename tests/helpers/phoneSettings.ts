@@ -390,6 +390,7 @@ export async function phoneSettingsState(core: Core, rules: Record<string, strin
         {
           delivery: repo.delivery,
           autonomy: repo.autonomy,
+          decisionCards: repo.decisionCards ?? null,
           rigor: repo.rigor ?? null,
           costLimit: repo.costLimit ?? null,
         },

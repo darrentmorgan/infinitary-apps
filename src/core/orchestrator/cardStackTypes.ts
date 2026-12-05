@@ -17,7 +17,8 @@ import type { CardStage } from "./cardStage";
 import type { ReworkVerdict } from "./reworkHold";
 import type { MergeBehind } from "./settleCardFacts";
 
-export type CardActor = "captain" | "firstmate" | "crewmate";
+/** Who resolved a card: `host` is the app's own choice under a Decision cards setting. */
+export type CardActor = "captain" | "firstmate" | "crewmate" | "host";
 type CardResponse = Parameters<AskEnding["captainResponded"]>[1];
 
 /**
@@ -115,6 +116,18 @@ export type CardServiceHost = {
    * close-out hold: a notice it answers may be taken back.
    */
   cardPlaced?: (card: Card) => void;
+  /**
+   * A crewmate's card first reached the stage: the app takes its choice when
+   * a Decision cards setting allows it (`CardActions.chooseAutomatically`),
+   * before any broadcast or phone push shows it. Whether it chose.
+   */
+  chooseAutomatically?: (card: Card) => boolean;
+  /**
+   * A crewmate's card on the stage was revised or came back after the
+   * captain's reply: Recommend defaults' untouched picks follow its newest
+   * recommendation (`CardActions.recommendAgain`).
+   */
+  recommendAgain?: (card: Card) => void;
   /** The app build every observation is stamped with (docs/card-evidence.md). */
   build?: string;
   /**

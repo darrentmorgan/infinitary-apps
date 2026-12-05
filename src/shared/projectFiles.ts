@@ -39,6 +39,8 @@ const KEY_MAX = 64;
 export const PROJECT_FILE_GRANTS = [
   "askBeforeMerging",
   "autonomy",
+  "decisionCards",
+  "decisions",
   "costLimit",
   "enabled",
   "state",

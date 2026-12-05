@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LEGACY_CLOSE_CONTROL_IDS } from "./cardLeave";
+import { opensSettings } from "./cardShellClicks";
 import {
   agentEffectSchema,
   type Card,
@@ -14,7 +15,6 @@ import {
   isPlayableBody,
   isPreviewBody,
   MERGE_CLOSES_WORDS,
-  opensSettings,
   splitMergeClosesLine,
   splitSettleFacts,
   takesTaskFacts,

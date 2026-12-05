@@ -399,6 +399,7 @@ public enum PhonePastEnding {
         return switch (ending["how"].text ?? "unknown", ending["by"].text ?? "captain") {
         case ("chose", "firstmate"): PhoneMessages.`pastEndingFirstmateChose`(label: label)
         case ("chose", "crewmate"): PhoneMessages.`pastEndingCrewmateChose`(label: label)
+        case ("chose", "host"): PhoneMessages.`pastEndingChosenAutomatically`(label: label)
         case ("chose", _): PhoneMessages.`pastEndingYouChose`(label: label)
         case ("dismissed", _): PhoneMessages.`pastEndingDismissed`()
         case ("author-withdrawal", _): PhoneMessages.`pastEndingAuthorWithdrawal`()

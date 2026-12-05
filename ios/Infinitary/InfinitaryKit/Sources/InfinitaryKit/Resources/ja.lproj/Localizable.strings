@@ -587,6 +587,10 @@
 "cardBrowserUnansweredWorking" = "%1$@ が応答しません。乗組員は現在作業中です。応答するとページがここに表示されます。";
 "cardBrowserWord" = "ブラウザ";
 "cardCaptainStepsLead" = "あなたにしかできないステップ";
+"cardChosenAutomaticallyByProject" = "このプロジェクトの判断カードの設定で「%1$@」を選びました。";
+"cardChosenAutomaticallyByTask" = "このタスクの判断カードの設定で「%1$@」を選びました。";
+"cardChosenAutomaticallyReply" = "方針を変えるにはここに返信してください。それまでは、この選択のまま作業が進みます。";
+"cardChosenAutomaticallyTitle" = "自動で決定：%1$@";
 "cardClaudeAccountRemoved" = "アカウントは削除されました";
 "cardClaudeBypassBody" = "このコンピューター、または Claude の組織から適用された Claude Code のポリシーが、権限のバイパスをオフにしています。Infinitary は自身のツールを許可しているため、ポリシーが独自の権限ルールしか受け付けない場合を除き、一等航海士は作業を続けます。";
 "cardClaudeBypassBodyThere" = "%1$@ 上、または Claude の組織から適用された Claude Code のポリシーが、そこにいる Claude の乗組員の権限のバイパスをオフにしています。";
@@ -2360,6 +2364,7 @@
 "panelUnresponsiveLine" = "このパネルは応答しなくなりました。";
 "pastEndingAnOption" = "選択肢";
 "pastEndingAuthorWithdrawal" = "作成者が取り下げました";
+"pastEndingChosenAutomatically" = "自動で「%1$@」に決定";
 "pastEndingCrewmateChose" = "担当の乗組員が「%1$@」を選びました";
 "pastEndingDismissed" = "選ばずに閉じました";
 "pastEndingDuplicate" = "重複として閉じました";
@@ -4533,6 +4538,14 @@
 "settingsProjectsCostNone" = "上限なし";
 "settingsProjectsCostOwn" = "独自の金額";
 "settingsProjectsCostTitle" = "コスト上限";
+"settingsProjectsDecisionCards" = "判断カード";
+"settingsProjectsDecisionCardsAsk" = "毎回たずねる";
+"settingsProjectsDecisionCardsAskDescription" = "乗組員が求める判断は、すべてあなたの選択を待ちます。";
+"settingsProjectsDecisionCardsChoose" = "自動で決める";
+"settingsProjectsDecisionCardsChooseDescription" = "アプリが乗組員の既定の選択と推奨の回答をすぐに選び、選んだ内容をお知らせで伝えます。";
+"settingsProjectsDecisionCardsConsents" = "マージ、シークレット、支出、サインインなどの同意は、必ずあなたに確認します。";
+"settingsProjectsDecisionCardsRecommend" = "既定をおすすめ";
+"settingsProjectsDecisionCardsRecommendDescription" = "判断はこれまでどおりあなたを待ちますが、乗組員の既定の選択と推奨の回答があらかじめ選ばれていて、ワンタップで受け入れられます。";
 "settingsProjectsDelivery" = "プロジェクトの保管先でプルリクエストとして出すか、ほかの承認済みの変更とまとめて1つの一括プルリクエストとしてマージするか、プルリクエストなしでローカルマージします。";
 "settingsProjectsDeliveryNoBatch" = "プロジェクトの保管先でプルリクエストとして出すか、プルリクエストなしでローカルマージします。";
 "settingsProjectsDeliveryTitle" = "変更の届け方";
@@ -4594,11 +4607,13 @@
 "settingsProjectsReviewGateRules" = "%1$@からオン。デフォルトブランチのルールによります。";
 "settingsProjectsRigorDescription" = "ここでの作業をどれだけ念入りに確認するか。";
 "settingsProjectsRowCare" = "慎重さ：%1$@";
+"settingsProjectsRowChooses" = "自動で決める";
 "settingsProjectsRowCollapsed" = "%1$@、折りたたみ";
 "settingsProjectsRowExpanded" = "%1$@、展開";
 "settingsProjectsRowLinked" = "リンク済み";
 "settingsProjectsRowNoChecks" = "チェックなし";
 "settingsProjectsRowPersonal" = "その場で作成";
+"settingsProjectsRowRecommends" = "既定をおすすめ";
 "settingsProjectsRowRuns" = "実行は%1$@";
 "settingsProjectsSaveDetails" = "詳細を保存";
 "settingsProjectsScope" = "範囲";

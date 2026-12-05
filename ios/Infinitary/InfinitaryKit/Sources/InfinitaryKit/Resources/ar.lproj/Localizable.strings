@@ -587,6 +587,10 @@
 "cardBrowserUnansweredWorking" = "لا شيء يستجيب على %1$@، وفرد الطاقم يعمل الآن. ستظهر الصفحة هنا حين يستجيب.";
 "cardBrowserWord" = "المتصفح";
 "cardCaptainStepsLead" = "خطوات لا يقوم بها غيرك";
+"cardChosenAutomaticallyByProject" = "اختار إعداد بطاقات القرار لهذا المشروع «%1$@».";
+"cardChosenAutomaticallyByTask" = "اختار إعداد بطاقات القرار لهذه المهمة «%1$@».";
+"cardChosenAutomaticallyReply" = "ردّ هنا لتغيير المسار؛ وحتى ذلك الحين يستمر العمل بهذا الاختيار.";
+"cardChosenAutomaticallyTitle" = "تقرر تلقائيًا: %1$@";
 "cardClaudeAccountRemoved" = "أُزيل الحساب";
 "cardClaudeBypassBody" = "سياسة Claude Code على هذا الحاسوب، أو من مؤسستك في Claude، توقف تجاوز الأذونات. يسمح Infinitary بأدواته الخاصة، لذا يواصل نائب القبطان العمل، إلا إذا كانت السياسة لا تقبل إلا قواعد الأذونات الخاصة بها.";
 "cardClaudeBypassBodyThere" = "سياسة Claude Code على %1$@، أو من مؤسستك في Claude، توقف تجاوز الأذونات لأفراد الطاقم على Claude هناك.";
@@ -2360,6 +2364,7 @@
 "panelUnresponsiveLine" = "توقفت هذه اللوحة عن الاستجابة.";
 "pastEndingAnOption" = "خيار";
 "pastEndingAuthorWithdrawal" = "سحبها كاتبها";
+"pastEndingChosenAutomatically" = "تقرر تلقائيًا: %1$@";
 "pastEndingCrewmateChose" = "اختار فرد الطاقم %1$@";
 "pastEndingDismissed" = "أُغلقت دون اختيار";
 "pastEndingDuplicate" = "أُغلقت بوصفها مكررة";
@@ -4533,6 +4538,14 @@
 "settingsProjectsCostNone" = "بلا حد";
 "settingsProjectsCostOwn" = "مبلغ خاص";
 "settingsProjectsCostTitle" = "حد التكلفة";
+"settingsProjectsDecisionCards" = "بطاقات القرار";
+"settingsProjectsDecisionCardsAsk" = "اسألني";
+"settingsProjectsDecisionCardsAskDescription" = "كل قرار يطلبه فرد الطاقم ينتظر اختيارك.";
+"settingsProjectsDecisionCardsChoose" = "القرار تلقائيًا";
+"settingsProjectsDecisionCardsChooseDescription" = "يأخذ التطبيق فورًا الخيار الافتراضي والإجابات الموصى بها من فرد الطاقم، وتعرض ملاحظة كل اختيار.";
+"settingsProjectsDecisionCardsConsents" = "الدمج والأسرار والإنفاق وتسجيلات الدخول وغيرها من الموافقات تُطلب منك دائمًا.";
+"settingsProjectsDecisionCardsRecommend" = "اقتراح الافتراضيات";
+"settingsProjectsDecisionCardsRecommendDescription" = "كل قرار ما زال ينتظرك، مع تحديد الخيار الافتراضي والإجابات الموصى بها من فرد الطاقم مسبقًا، فتكفي ضغطة واحدة لقبولها.";
 "settingsProjectsDelivery" = "يُقدَّم كطلب سحب حيث يُستضاف المشروع، أو يُدمج مع تغييراتك الأخرى الموافق عليها كطلب سحب مجمّع واحد، أو يُدمج محليًا دون طلب سحب.";
 "settingsProjectsDeliveryNoBatch" = "يُقدَّم كطلب سحب حيث يُستضاف المشروع، أو يُدمج محليًا دون طلب سحب.";
 "settingsProjectsDeliveryTitle" = "إلى أين تذهب التغييرات";
@@ -4594,11 +4607,13 @@
 "settingsProjectsReviewGateRules" = "مفعّل منذ %1$@، وفق قواعد الفرع الافتراضي.";
 "settingsProjectsRigorDescription" = "مدى دقة فحص العمل هنا.";
 "settingsProjectsRowCare" = "العناية: %1$@";
+"settingsProjectsRowChooses" = "يقرر تلقائيًا";
 "settingsProjectsRowCollapsed" = "%1$@، مطويّ";
 "settingsProjectsRowExpanded" = "%1$@، موسّع";
 "settingsProjectsRowLinked" = "مرتبط";
 "settingsProjectsRowNoChecks" = "بلا فحوصات";
 "settingsProjectsRowPersonal" = "يُبنى في مكانه";
+"settingsProjectsRowRecommends" = "يقترح الافتراضيات";
 "settingsProjectsRowRuns" = "يعمل %1$@";
 "settingsProjectsSaveDetails" = "حفظ التفاصيل";
 "settingsProjectsScope" = "النطاق";
