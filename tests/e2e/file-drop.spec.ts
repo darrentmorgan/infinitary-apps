@@ -1,11 +1,15 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { appPathsFor, crewmateTempDir } from "../../src/core/paths";
+import { HANDOVER_IN_DIR_NAME } from "../../src/core/tasks/handoverFiles";
 import { scratchDir } from "../helpers/scratchDirs";
 import { FM_THREAD_CARD_TITLE } from "./crewCards";
 import { type LaunchedApp, launchApp } from "./launch";
+import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { encodePng } from "./pictureFixtures";
 import { dropFiles, promptInput } from "./prompt";
+import { providerMessages } from "./providerRequest";
 import { FM_THREAD_PROMPT_MARKER, firstmateThread } from "./scenarios/firstmateThread";
 import { cardReply, closeOpenCards, shownCard } from "./stack";
 
@@ -232,4 +236,53 @@ test("a drop on a card's reply goes to that reply alone, while the main draft st
     sentTexts().some((text) => text.includes(pdfPath) || text.includes("reply notes.txt")),
   ).toBe(false);
   await expect(reply.row.getByRole("button", { name: "Add files to this reply" })).toBeVisible();
+});
+
+test("dropping a PDF and starting a crewmate delivers the copy into its hand-over folder and names it in the brief", async () => {
+  const { page } = launched;
+  await closeOpenCards(page);
+  const input = promptInput(page);
+  const title = "review the attached PDF report";
+  const pdfName = "brief-report.pdf";
+  const pdfPath = put(pdfName, PDF);
+
+  await input.fill("");
+  await dropFiles(page, shell(page), [pdfPath]);
+  await expect(shell(page).locator("[data-voice-input-file]")).toHaveCount(1);
+  await expect(shell(page).locator("[data-voice-input-file]")).toContainText(pdfName);
+
+  await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
+  await input.press("Enter");
+  await expect(input).toHaveValue("");
+
+  const findBrief = () =>
+    (launched.mockProvider?.requestBodies() ?? []).find(
+      (body) =>
+        body.includes("You are a crewmate") &&
+        body.includes("Goal: Complete") &&
+        body.includes(title),
+    );
+  await expect.poll(() => findBrief() ?? null, { timeout: 30_000 }).not.toBeNull();
+  const briefBody = findBrief() as string;
+  const briefText =
+    providerMessages(briefBody).find((message) => message.role === "user")?.text ?? "";
+
+  const match =
+    /Attached file brief-report\.pdf \([^)]+\): (\/[^\n]+) \(copy in your hand-over folder\)\./.exec(
+      briefText,
+    );
+  expect(match?.[1]).toBeTruthy();
+  const deliveredPath = match?.[1] ?? "";
+  const taskId = await page.evaluate(
+    async (wanted) =>
+      (await window.infinitary.tasks.board()).tasks.find((task) => task.title === wanted)?.id,
+    title,
+  );
+  expect(taskId).toBeDefined();
+  const handoverDir = join(
+    crewmateTempDir(appPathsFor(launched.userDataDir), taskId as string),
+    HANDOVER_IN_DIR_NAME,
+  );
+  expect(dirname(deliveredPath)).toBe(handoverDir);
+  expect(readFileSync(deliveredPath).equals(PDF)).toBe(true);
 });

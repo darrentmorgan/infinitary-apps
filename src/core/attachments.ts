@@ -234,9 +234,8 @@ export async function inspectPath(path: string): Promise<DroppedPath> {
 
 /**
  * Read one file the captain chose in the picker. A regular file only, opened
- * without following a link; the head says what it is, and only a supported
- * format is read on, up to the cap. An unsupported format returns its path
- * and nothing else.
+ * without following a link; the head says what it is, and any file within its
+ * cap is read on into an image, UTF-8 text, or kept file chip.
  */
 export async function importChosenFile(path: string): Promise<ChosenFile> {
   const name = safeDisplayName(basename(path));

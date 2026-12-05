@@ -848,9 +848,12 @@ export class CardActions {
     let checkYes = false;
     // What else the field sent goes on the choice's record, its pictures
     // copied once for every reader (`choice-attachments.md`).
-    this.refusePictureSet(
-      this.choiceRecipient(card, chosen, stepCard && !declinesStep),
-      chrome?.carried?.images?.length ?? 0,
+    const recipient = this.choiceRecipient(card, chosen, stepCard && !declinesStep);
+    this.refusePictureSet(recipient, chrome?.carried?.images?.length ?? 0);
+    this.refuseChoiceFiles(
+      recipient,
+      (chrome?.carried?.attachedFiles?.length ?? 0) +
+        (stepCard && !declinesStep ? (chrome?.carried?.files?.length ?? 0) : 0),
     );
     const kept = chrome?.carried ? keepCarried(chrome.carried) : undefined;
     if (kept) evidence.carried = kept.record;
@@ -1159,6 +1162,9 @@ export class CardActions {
         undefined,
         carried?.files,
         carried?.notes,
+        undefined,
+        undefined,
+        carried?.attachedFiles,
       );
       return {};
     }
@@ -1495,6 +1501,18 @@ export class CardActions {
     if (refused) throw new Error(refused);
   }
 
+  /**
+   * Refuses a choice carrying attached files (or text files on a step-card reply) when the
+   * receiving task's computer cannot take hand-over files, before the card is resolved.
+   */
+  private refuseChoiceFiles(taskId: string | undefined, count: number): void {
+    if (count <= 0) return;
+    const task = taskId ? this.core.options.tasks.get(taskId) : undefined;
+    if (!task || TaskService.isClosed(task)) return;
+    const refused = this.core.steer.filesRefusal(task.id);
+    if (refused) throw refused;
+  }
+
   /** The same refusal for a note's press, whose words go as a reply unless Done closes its task. */
   refuseNotePictures(card: Card, press: NotePress | undefined): void {
     const closes =
@@ -1594,6 +1612,9 @@ export class CardActions {
       undefined,
       carried?.files,
       carried?.notes,
+      undefined,
+      undefined,
+      carried?.attachedFiles,
     );
   }
 

@@ -214,7 +214,7 @@ export const chosenFileSchema = z.discriminatedUnion("kind", [
     name: z.string().max(120),
     data: z.instanceof(Uint8Array),
   }),
-  /** An unsupported format: only its path comes back, for an older caller. */
+  /** A file returned by path rather than bytes. */
   z.object({
     kind: z.literal("unsupported"),
     name: z.string().max(120),
@@ -287,9 +287,9 @@ export function sentPicturesOf(
 }
 
 /**
- * One text file the captain sent with a line, pasted or dropped (docs/composer.md,
- * "Files you sent"), as a view reads it: its name and size, never where its copy
- * lives or the preview the first mate read of it.
+ * One file the captain sent with a line, pasted or dropped (docs/composer.md,
+ * "Files you sent"), text or any other format, as a view reads it: its name
+ * and size, never where its copy lives or the preview the first mate read of it.
  */
 export const sentFileSchema = z.object({
   name: z.string().max(120),
@@ -299,7 +299,7 @@ export const sentFileSchema = z.object({
 });
 export type SentFile = z.infer<typeof sentFileSchema>;
 
-/** The text files one line sent, in order. */
+/** The files one line sent, in order. */
 export const sentFilesSchema = z.array(sentFileSchema).min(1);
 
 /**

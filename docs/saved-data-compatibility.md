@@ -336,10 +336,18 @@ The format revision therefore stays at 1.
 
 ## Text files a card's choice sent
 
-What a card's field sent with a choice (`ChoiceCarriedRecord`) may carry an optional `sentFiles`: each text file by name, size and whether it was pasted (docs/composer.md, "Files you sent").
+What a card's field sent with a choice (`ChoiceCarriedRecord`) may carry an optional `sentFiles`: each file by name, size and whether it was pasted (docs/composer.md, "Files you sent").
 It is saved wherever that record is, as JSON inside a card's `action` observation and its `card_resolved` event, so no migration adds it.
 Choices saved before it read the same and draw no file row.
 An older build reads a record holding `sentFiles` as unreadable, because its schema is strict, so it reads that choice as one that carried nothing; nothing is rewritten or deleted, and a build that knows the field reads it whole again.
+The format revision therefore stays at 1.
+
+## Attached files kept with a message or a card's choice
+
+A message to the first mate that carried non-text or >5 MB files stores each kept copy's metadata (`{ kind: "file", name, path, bytes, sha256 }`) inside `captain_asks.images_json`, alongside its pictures and text-file entries, with the private copy in `<userData>/attachments/<messageId>/` (`docs/composer.md`, "Files").
+What a card's field sent with a choice (`ChoiceCarriedRecord`) may also carry an optional `keptFiles` array of the same `{ kind: "file", name, path, bytes, sha256 }` entries so a task started from that choice can hand the copies over (`docs/task-capture.md`).
+Both live in existing JSON columns (`captain_asks.images_json`, card `action` observations and `card_resolved` events), so no migration adds them, and rows saved before them read the same.
+An older build skips `kind: "file"` entries in `captain_asks.images_json` (pictures and text files on the same row still read as before), and reads a `ChoiceCarriedRecord` holding `keptFiles` as unreadable because its schema is strict, so it reads that choice as having carried nothing; nothing is rewritten or deleted, and a build that knows the fields reads them whole again.
 The format revision therefore stays at 1.
 
 ## A message's receipt for the files it sent

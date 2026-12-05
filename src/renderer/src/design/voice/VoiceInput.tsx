@@ -296,26 +296,64 @@ const chipStyle: React.CSSProperties = {
   fontSize: "var(--text-xs)",
 };
 
-export function PastedTextChip({ paste, onRemove }: { paste: PastedText; onRemove: () => void }) {
-  const lines = lineCount(normalizeLineEndings(paste.text));
-  const bytes = new TextEncoder().encode(paste.text).length;
+function FileChip({
+  kind,
+  glyph,
+  name,
+  meta,
+  removeLabel,
+  onRemove,
+}: {
+  kind: "paste" | "file";
+  glyph: React.ReactNode;
+  name: string;
+  meta: string;
+  removeLabel: string;
+  onRemove: () => void;
+}) {
   return (
-    <div data-voice-input-paste="" style={chipStyle}>
+    <div
+      {...(kind === "paste" ? { "data-voice-input-paste": "" } : { "data-voice-input-file": "" })}
+      style={chipStyle}
+    >
       <div
         style={{
           display: "flex",
           alignItems: "center",
           gap: "var(--space-2)",
           minWidth: 0,
-          padding: 0,
-          border: "none",
-          background: "transparent",
-          color: "inherit",
-          font: "inherit",
-          textAlign: "start",
-          cursor: "default",
         }}
       >
+        {glyph}
+        <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+          <span
+            style={{
+              maxWidth: "calc(2 * var(--space-9))",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+              color: "var(--fg-1)",
+            }}
+          >
+            {name}
+          </span>
+          <span style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}>{meta}</span>
+        </span>
+      </div>
+      <IconButton label={removeLabel} onClick={onRemove}>
+        {VIco.x}
+      </IconButton>
+    </div>
+  );
+}
+
+export function PastedTextChip({ paste, onRemove }: { paste: PastedText; onRemove: () => void }) {
+  const lines = lineCount(normalizeLineEndings(paste.text));
+  const bytes = new TextEncoder().encode(paste.text).length;
+  return (
+    <FileChip
+      kind="paste"
+      glyph={
         <span
           aria-hidden="true"
           style={{
@@ -337,51 +375,25 @@ export function PastedTextChip({ paste, onRemove }: { paste: PastedText; onRemov
         >
           {cutText(paste.text, 240)}
         </span>
-        <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-          <span
-            style={{
-              maxWidth: "calc(2 * var(--space-9))",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-              color: "var(--fg-1)",
-            }}
-          >
-            {paste.name ?? firstWords(paste.text)}
-          </span>
-          <span style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}>
-            {paste.name
-              ? `${fileSizeWords(bytes)} · ${FILE_WORDS.ready}`
-              : PASTED_TEXT_WORDS.meta(lines, bytes)}
-          </span>
-        </span>
-      </div>
-      <IconButton label={PASTED_TEXT_WORDS.remove(lines, paste.name)} onClick={onRemove}>
-        {VIco.x}
-      </IconButton>
-    </div>
+      }
+      name={paste.name ?? firstWords(paste.text)}
+      meta={
+        paste.name
+          ? `${fileSizeWords(bytes)} · ${FILE_WORDS.ready}`
+          : PASTED_TEXT_WORDS.meta(lines, bytes)
+      }
+      removeLabel={PASTED_TEXT_WORDS.remove(lines, paste.name)}
+      onRemove={onRemove}
+    />
   );
 }
 
 /** A non-text or >5 MB file chip: document glyph, name, size · Ready, and Remove. */
 export function AttachedFileChip({ file, onRemove }: { file: AttachedFile; onRemove: () => void }) {
   return (
-    <div data-voice-input-file="" style={chipStyle}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "var(--space-2)",
-          minWidth: 0,
-          padding: 0,
-          border: "none",
-          background: "transparent",
-          color: "inherit",
-          font: "inherit",
-          textAlign: "start",
-          cursor: "default",
-        }}
-      >
+    <FileChip
+      kind="file"
+      glyph={
         <span
           aria-hidden="true"
           style={{
@@ -411,27 +423,12 @@ export function AttachedFileChip({ file, onRemove }: { file: AttachedFile; onRem
             <path d="M14 2v6h6" />
           </svg>
         </span>
-        <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-          <span
-            style={{
-              maxWidth: "calc(2 * var(--space-9))",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-              color: "var(--fg-1)",
-            }}
-          >
-            {file.name}
-          </span>
-          <span style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}>
-            {`${fileSizeWords(file.bytes)} · ${FILE_WORDS.ready}`}
-          </span>
-        </span>
-      </div>
-      <IconButton label={PASTED_TEXT_WORDS.remove(0, file.name)} onClick={onRemove}>
-        {VIco.x}
-      </IconButton>
-    </div>
+      }
+      name={file.name}
+      meta={`${fileSizeWords(file.bytes)} · ${FILE_WORDS.ready}`}
+      removeLabel={PASTED_TEXT_WORDS.remove(0, file.name)}
+      onRemove={onRemove}
+    />
   );
 }
 

@@ -9,6 +9,8 @@ import { ATTACHED_FILE_FIRSTMATE_HINT, withoutFirstmateHint } from "../overflow"
 import { AskStore } from "../storage/askStore";
 import { openDatabase } from "../storage/db";
 import { askFiles } from "../storage/sentFiles";
+import { TaskEventStore } from "../storage/taskEventStore";
+import { TaskService } from "../tasks/taskService";
 import { keepCarried } from "./cardSubmissionValue";
 import { CrewBrief } from "./crewBrief";
 import { HANDOVER_UPDATE_REFUSAL, handOverFiles } from "./pictureHandover";
@@ -177,5 +179,88 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
     expect(rendered).toContain(
       "Attached file gone.pdf (9 B): its saved copy is gone or changed and could not be delivered.",
     );
+  });
+
+  it("TaskCapture.messageFiles reads keptFiles from card_resolved and skips refused ask events", () => {
+    const dir = scratchDir("infinitary-any-file-capture-");
+    initAttachmentsDir(join(dir, "attachments"));
+    const db = openDatabase(join(dir, "db"));
+    try {
+      const tasks = new TaskService({ db, strict: true });
+      const task = tasks.create({
+        id: randomUUID(),
+        title: "Capture files",
+        goal: "Check taskCapture.messageFiles",
+        prompt: "Check taskCapture.messageFiles",
+        repoId: null,
+        startPolicy: "on-request",
+      });
+      const [askKept] = keepFiles(randomUUID(), [
+        { name: "accepted.pdf", data: Buffer.from("%PDF-accepted").toString("base64") },
+      ]);
+      const [refusedKept] = keepFiles(randomUUID(), [
+        { name: "refused.pdf", data: Buffer.from("%PDF-refused").toString("base64") },
+      ]);
+      const [choiceKept] = keepFiles(randomUUID(), [
+        { name: "choice.pdf", data: Buffer.from("%PDF-choice").toString("base64") },
+      ]);
+      if (!askKept || !refusedKept || !choiceKept) throw new Error("missing kept");
+
+      const baseAsk = {
+        at: 1_000,
+        text: "Check attached file",
+        images: [],
+        attachments: [],
+        hintTaskId: null,
+        taskId: task.id,
+        attachedVia: null,
+        attachedAt: null,
+        turnState: "open" as const,
+        delivery: "pending" as const,
+        deliveryFacts: { entries: [] },
+        noticeCardId: null,
+        followed: true,
+        continues: null,
+        answerCardId: null,
+        acceptedAt: null,
+        answeredAt: null,
+        crewmateAskedAt: null,
+      };
+      const asks = new AskStore(db);
+      const events = new TaskEventStore(db);
+      asks.insert({ ...baseAsk, id: "ask-ok", messageFiles: [askKept] });
+      asks.insert({ ...baseAsk, id: "ask-refused", messageFiles: [refusedKept] });
+
+      events.insert({
+        taskId: task.id,
+        at: 1_000,
+        actor: "captain",
+        kind: "ask",
+        ref: "ask-ok",
+        text: "Accepted ask",
+      });
+      events.insert({
+        taskId: task.id,
+        at: 1_001,
+        actor: "captain",
+        kind: "ask",
+        ref: "ask-refused",
+        text: "Refused ask",
+        data: { refused: true },
+      });
+      events.insert({
+        taskId: task.id,
+        at: 1_002,
+        actor: "captain",
+        kind: "card_resolved",
+        ref: "card-1",
+        text: "Approved",
+        data: { carried: { keptFiles: [choiceKept] } },
+      });
+
+      expect(tasks.capture.messageFiles(task.id)).toEqual([askKept, choiceKept]);
+    } finally {
+      db.close();
+    }
   });
 });

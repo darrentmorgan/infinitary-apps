@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type AttachmentRef, fileSizeWords } from "@shared/attachments";
+import type { AttachmentRef } from "@shared/attachments";
 import { alreadyAllowedWords } from "@shared/captainAllowances";
 import type { TurnImage } from "@shared/cards";
 import { inheritedOverrideWords } from "@shared/holds";
@@ -51,9 +51,11 @@ import {
   withApprovalWords,
   withoutOriginReadLine,
 } from "./intentBrief";
+import { handedFilesLines } from "./handedPictures";
 import { lostComputer, SourceOutOfReach } from "./lostStarts";
 import {
   HANDOVER_UPDATE_REFUSAL,
+  handOverFiles,
   handOverPicture,
   handOverRead,
   handoverHost,
@@ -210,31 +212,23 @@ export class CrewBrief {
       if (named) facts.more.push(named);
       else facts.missing += 1;
     }
+    const dedupedFiles = [...new Map(files.map((file) => [file.sha256, file])).values()];
+    const binaryFiles = dedupedFiles.filter((file) => file.kind === "file");
+    const textFiles = dedupedFiles.filter((file) => file.kind !== "file");
+    const binaryHanded =
+      binaryFiles.length > 0 ? await handOverFiles(host, binaryFiles) : undefined;
+    const textLines = await Promise.all(
+      textFiles.map(async (file) => {
+        if ((await sha256OfFile(file.path)) !== file.sha256)
+          throw new Error(`The attached file ${file.name} changed.`);
+        return `Attached file ${file.name}: ${await deliver(file.path, file.name, file.sha256)} (the full copy in your hand-over folder).`;
+      }),
+    );
     return {
       section: [
         renderPicturesSection(facts),
-        ...(await Promise.all(
-          [...new Map(files.map((file) => [file.sha256, file])).values()].map(async (file) => {
-            if (file.kind === "file") {
-              const intact = (await sha256OfFile(file.path).catch(() => undefined)) === file.sha256;
-              if (!intact) {
-                // i18n-exempt: served to a model, never shown to a person
-                return `Attached file ${file.name} (${fileSizeWords(file.bytes)}): its saved copy is gone or changed and could not be delivered. Say so plainly and ask the captain to send it again rather than answer without it.`;
-              }
-              try {
-                const deliveredPath = await deliver(file.path, file.name, file.sha256);
-                // i18n-exempt: served to a model, never shown to a person
-                return `Attached file ${file.name} (${fileSizeWords(file.bytes)}): ${deliveredPath} (copy in your hand-over folder).`;
-              } catch {
-                // i18n-exempt: served to a model, never shown to a person
-                return `Attached file ${file.name} (${fileSizeWords(file.bytes)}): its saved copy is gone or changed and could not be delivered. Say so plainly and ask the captain to send it again rather than answer without it.`;
-              }
-            }
-            if ((await sha256OfFile(file.path)) !== file.sha256)
-              throw new Error(`The attached file ${file.name} changed.`);
-            return `Attached file ${file.name}: ${await deliver(file.path, file.name, file.sha256)} (the full copy in your hand-over folder).`;
-          }),
-        )),
+        binaryHanded ? handedFilesLines(binaryHanded.handed, binaryHanded.missing) : "",
+        ...textLines,
       ]
         .filter(Boolean)
         .join("\n"),

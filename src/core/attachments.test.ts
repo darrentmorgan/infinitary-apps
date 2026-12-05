@@ -6,6 +6,7 @@ import {
   rmSync,
   statSync,
   symlinkSync,
+  truncateSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -147,12 +148,18 @@ describe("a file the captain chose", () => {
 
   it("refuses a non-text file over 25 MB without reading it in full", async () => {
     const dir = fresh();
-    const path = write(
+    const justOver = write(
       dir,
-      "huge.bin",
+      "over-cap.bin",
       Buffer.concat([Buffer.from([0, 1, 2, 3]), Buffer.alloc(MESSAGE_FILES_MAX_BYTES)]),
     );
-    expect(await importChosenFile(path)).toEqual({ kind: "file-too-big", name: "huge.bin" });
+    expect(await importChosenFile(justOver)).toEqual({ kind: "file-too-big", name: "over-cap.bin" });
+
+    // A 3 GiB sparse file exceeds Node's 2 GiB Buffer allocation limit, so trying to read it
+    // in full would throw instead of refusing after inspecting the head and stat size.
+    const huge = write(dir, "huge.bin", Buffer.from([0, 1, 2, 3]));
+    truncateSync(huge, 3 * 1024 * 1024 * 1024);
+    expect(await importChosenFile(huge)).toEqual({ kind: "file-too-big", name: "huge.bin" });
   });
 
   it("turns text over 5 MB (up to 25 MB) into a file chip, and refuses over-cap pictures", async () => {
