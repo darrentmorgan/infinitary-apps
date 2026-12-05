@@ -331,14 +331,38 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
         } satisfies InboxRow,
         () => undefined,
       );
-      expect(originA?.files).toEqual(carriedA.record.keptFiles);
-      expect(originB?.files).toEqual(carriedB.record.keptFiles);
+      expect(originA?.origin).toMatchObject({
+        kind: "chose",
+        keptFiles: carriedA.record.keptFiles,
+      });
+      expect(originB?.origin).toMatchObject({
+        kind: "chose",
+        keptFiles: carriedB.record.keptFiles,
+      });
 
       let read: TurnOrigin[] = originA ? [originA] : [];
       const capture = new AskCapture(tasks, undefined, () => read);
-      // Solo first-mate card-choice wake: actionFiles() carries its kept files for spawn and steer.
+      // Solo first-mate card-choice wake: actionFiles() carries its kept files for steer,
+      // and startOrigin() carries keptFiles onto the task's saved origin for immediate or queued starts.
       expect(capture.current()).toBeUndefined();
       expect(capture.actionFiles()).toEqual(carriedA.record.keptFiles);
+      const savedOrigin = capture.startOrigin();
+      expect(savedOrigin).toBeDefined();
+
+      // A task started from that choice that waits in the queue or resumes after relaunch
+      // has no in-memory message.files; its saved origin still gives TaskCapture.messageFiles
+      // and CrewBrief.briefPictures the kept copy.
+      const queuedTask = tasks.create({
+        id: randomUUID(),
+        title: "Queued choice task",
+        goal: "Read choice PDF after waiting in line",
+        prompt: "Read choice PDF after waiting in line",
+        repoId: null,
+        startPolicy: "on-request",
+      });
+      if (!savedOrigin) throw new Error("missing savedOrigin");
+      tasks.capture.saveOrigin(queuedTask.id, savedOrigin);
+      expect(tasks.capture.messageFiles(queuedTask.id)).toEqual(carriedA.record.keptFiles);
 
       // Two unrelated choices without naming an origin: never guesses, returns [].
       read = [originA, originB].filter((o): o is TurnOrigin => o !== undefined);

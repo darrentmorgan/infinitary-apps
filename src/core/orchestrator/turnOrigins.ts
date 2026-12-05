@@ -45,18 +45,23 @@ export function turnOriginOf(
           card: facts.card.title,
           choice: facts.choice.label,
           ...(written ? { written } : {}),
+          ...(files?.length ? { keptFiles: files } : {}),
         },
         refs: facts.card.id ? [facts.card.id] : [],
-        ...(files?.length ? { files } : {}),
       };
     }
     case "answer-closed": {
       const { card, choice } = facts.handoff;
       const files = facts.carried?.keptFiles;
       return {
-        origin: { kind: "chose", cardId: card.id, card: card.title, choice: choice.label },
+        origin: {
+          kind: "chose",
+          cardId: card.id,
+          card: card.title,
+          choice: choice.label,
+          ...(files?.length ? { keptFiles: files } : {}),
+        },
         refs: [card.id],
-        ...(files?.length ? { files } : {}),
       };
     }
     case "report": {

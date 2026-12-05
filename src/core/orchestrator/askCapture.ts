@@ -95,12 +95,7 @@ export function askTitle(text: string, images: AskImage[] = []): string {
  * an action may declare it by: the automation's id, the card's id, the
  * reporting task's id and key.
  */
-export type TurnOrigin = {
-  origin: SavedOrigin;
-  refs: readonly string[];
-  /** Kept non-text or >5 MB files carried by a card-choice or answer-closed wake. */
-  files?: readonly MessageFile[];
-};
+export type TurnOrigin = { origin: SavedOrigin; refs: readonly string[] };
 
 export class AskCapture {
   /** The latest read ask, used only when an action omits its own selection. */
@@ -338,11 +333,11 @@ export class AskCapture {
    * read exactly one; with several and none named, none (INF-2326: the
    * first mate names which, and the host never guesses).
    */
-  private actionOriginEntry(): TurnOrigin | undefined {
+  private actionOrigin(): SavedOrigin | undefined {
     const named = this.actionAsk.getStore()?.origin;
-    if (named) return named;
+    if (named) return named.origin;
     const read = this.readOrigins();
-    if (read.length === 1) return read[0];
+    if (read.length === 1) return read[0]?.origin;
     // Several reads that all stand for one run, such as the run, a notice
     // about work it led to and a report of such work, answer that run; one
     // report among them is kept as the origin, its run beside it (INF-7712
@@ -352,11 +347,7 @@ export class AskCapture {
     if (!first || runs.some((run) => !run || !sameRun(run, first))) return undefined;
     const reports = read.filter(({ origin }) => origin.kind === "report");
     if (reports.length > 1) return undefined;
-    return reports[0] ?? read[0];
-  }
-
-  private actionOrigin(): SavedOrigin | undefined {
-    return this.actionOriginEntry()?.origin;
+    return (reports[0] ?? read[0])?.origin;
   }
 
   /**
@@ -416,10 +407,13 @@ export class AskCapture {
   actionFiles(): MessageFile[] {
     const seen = new Set<string>();
     const asks = this.actionAsks();
+    const origin = asks.length === 0 ? this.actionOrigin() : undefined;
     const sources =
       asks.length > 0
         ? asks.flatMap((ask) => ask.messageFiles ?? [])
-        : [...(this.actionOriginEntry()?.files ?? [])];
+        : origin?.kind === "chose"
+          ? (origin.keptFiles ?? [])
+          : [];
     return sources.filter((file) => {
       if (file.kind !== "file" || seen.has(file.sha256)) return false;
       seen.add(file.sha256);

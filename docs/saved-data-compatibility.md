@@ -346,8 +346,9 @@ The format revision therefore stays at 1.
 
 A message to the first mate that carried non-text or >5 MB files stores each kept copy's metadata (`{ kind: "file", name, path, bytes, sha256 }`) inside `captain_asks.images_json`, alongside its pictures and text-file entries, with the private copy in `<userData>/attachments/<messageId>/` (`docs/composer.md`, "Files").
 What a card's field sent with a choice (`ChoiceCarriedRecord`) may also carry an optional `keptFiles` array of the same `{ kind: "file", name, path, bytes, sha256 }` entries so a task started from that choice can hand the copies over (`docs/task-capture.md`).
-Both live in existing JSON columns (`captain_asks.images_json`, card `action` observations and `card_resolved` events), so no migration adds them, and rows saved before them read the same.
-An older build skips `kind: "file"` entries in `captain_asks.images_json` (pictures and text files on the same row still read as before), and reads a `ChoiceCarriedRecord` holding `keptFiles` as unreadable because its schema is strict, so it reads that choice as having carried nothing; nothing is rewritten or deleted, and a build that knows the fields reads them whole again.
+A task filed or started from a first-mate card choice or answer-closing choice also keeps that optional `keptFiles` array on its saved `"chose"` origin inside the task's `note` event (`data.origin.keptFiles`), so a start that waits in the queue or resumes after a relaunch still reads and hands over the copies.
+All three live in existing JSON columns (`captain_asks.images_json`, card `action` observations, `card_resolved` events, and `task_events` `note` events), so no migration adds them, and rows saved before them read the same.
+An older build skips `kind: "file"` entries in `captain_asks.images_json` (pictures and text files on the same row still read as before), ignores the extra `keptFiles` property on a saved `"chose"` origin (reading its card, choice and written words as before), and reads a `ChoiceCarriedRecord` holding `keptFiles` as unreadable because its schema is strict, so it reads that choice as having carried nothing; nothing is rewritten or deleted, and a build that knows the fields reads them whole again.
 The format revision therefore stays at 1.
 
 ## A message's receipt for the files it sent

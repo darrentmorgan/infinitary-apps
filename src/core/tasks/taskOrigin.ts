@@ -1,3 +1,4 @@
+import type { KeptFileRef } from "@shared/attachments";
 import { type AskRecord, askReceipt } from "../storage/askStore";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -22,7 +23,15 @@ export type SavedOrigin =
       /** The run it answered (`schedule_runs.id`); absent on an origin saved before runs were kept with it. */
       run?: number;
     }
-  | { kind: "chose"; cardId: string; card: string; choice: string; written?: string }
+  | {
+      kind: "chose";
+      cardId: string;
+      card: string;
+      choice: string;
+      written?: string;
+      /** Kept non-text or >5 MB files sent with the choice, read by `TaskCapture.messageFiles`. */
+      keptFiles?: KeptFileRef[];
+    }
   | { kind: "report"; taskId: string; words?: RelayedWords };
 
 export type AutomationOrigin = Extract<SavedOrigin, { kind: "automation" }>;

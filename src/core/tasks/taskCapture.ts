@@ -1,4 +1,9 @@
-import type { AttachmentRef, SentPictureOwner, SentPictureRead } from "@shared/attachments";
+import {
+  type AttachmentRef,
+  keptFileRefSchema,
+  type SentPictureOwner,
+  type SentPictureRead,
+} from "@shared/attachments";
 import {
   type CardAnswer,
   type CardDecisionContext,
@@ -522,6 +527,16 @@ export class TaskCapture {
       if (event.kind === "card_resolved") {
         const carried = choiceCarriedRecordSchema.safeParse(event.data?.carried);
         return carried.success ? (carried.data.keptFiles ?? []) : [];
+      }
+      if (event.kind === "note") {
+        const origin = savedOriginOf(event);
+        if (origin?.kind === "chose" && Array.isArray(origin.keptFiles)) {
+          return origin.keptFiles.flatMap((entry) => {
+            const parsed = keptFileRefSchema.safeParse(entry);
+            return parsed.success ? [parsed.data] : [];
+          });
+        }
+        return [];
       }
       return event.kind === "ask" && event.ref && event.data?.refused !== true
         ? (this.writer.asks.get(event.ref)?.messageFiles ?? [])
