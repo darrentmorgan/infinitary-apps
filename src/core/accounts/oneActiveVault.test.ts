@@ -16,9 +16,6 @@ function fakeAntigravityBackend(): AccountBackend {
     logout: async () => undefined,
     status: async () => ({ connected: true }),
     health: async () => ({ state: "healthy" }),
-    runtimeFor: async () => {
-      throw new Error("unused");
-    },
     binding: () => ({ via: "antigravity-login" }),
   };
 }
