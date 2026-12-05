@@ -143,7 +143,7 @@ describe("a dropped file, by what it is", () => {
     });
   });
 
-  it("turns text over 5 MB (up to 25 MB) into a file chip, and refuses pictures over 5 MB or files over 25 MB", async () => {
+  it("turns text over 5 MB (up to 25 MB) into a file chip, refuses pictures over 5 MB, and returns the path of files over 25 MB", async () => {
     const host = hostOf({
       "big.txt": { kind: "regular", path: "/tmp/big.txt" },
       "big.png": { kind: "regular", path: "/tmp/big.png" },

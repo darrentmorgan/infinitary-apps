@@ -11,7 +11,7 @@ source:
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
-    "4c87cbf80a72621e"
+    "5feb9dd99a642c00"
   "#talk-instead-of-typing":
     "78d2c6a8f9f154f6"
   "#answer-it-on-a-card":
@@ -82,7 +82,7 @@ Maintenez le doigt sur le message pour **Annuler votre dernier message** ou **Mo
 Faites glisser des fichiers sur la zone de message, ou appuyez sur **Ajouter des fichiers**.
 Les images partent avec votre message jusqu’à 25 Mo au total, 5 Mo chacune, et les fichiers texte jusqu’à quatre.
 Le second voit les quatre premières images ; un équipier qu’il lance ou oriente depuis votre message les reçoit toutes.
-Pour les autres types de fichiers, comme un PDF ou un fichier texte de plus de 5 Mo, la zone ajoute une pastille de fichier (jusqu’à 25 Mo au total) et garde une copie avec votre message ; un équipier lancé ou orienté depuis le message reçoit cette copie sur l’ordinateur où il tourne.
+Pour les autres types de fichiers, comme un PDF ou un fichier texte de plus de 5 Mo, la zone ajoute une pastille de fichier (jusqu’à 25 Mo au total) et garde une copie avec votre message ; un équipier lancé ou orienté depuis le message reçoit cette copie sur l’ordinateur où il tourne. Un fichier qui ne tient pas dans cette limite voit plutôt son emplacement ajouté en texte.
 
 ### Parler au lieu de taper {#talk-instead-of-typing}
 

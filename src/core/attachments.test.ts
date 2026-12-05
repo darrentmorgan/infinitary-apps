@@ -180,7 +180,7 @@ describe("a file the captain chose", () => {
     ]);
     expect(await importChosenFile(write(dir, "big.png", png))).toMatchObject({
       kind: "too-big",
-      image: true,
+      name: "big.png",
     });
   });
 

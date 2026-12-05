@@ -192,7 +192,7 @@ export async function readChosenFile(chosen: ChosenFile): Promise<IntakeResult> 
     case "unsupported":
       return { kind: "unsupported", path: chosen.path };
     case "too-big":
-      return { kind: "notice", notice: chosen.image ? "picture-too-big" : "file-too-big" };
+      return { kind: "notice", notice: "picture-too-big" };
     case "folder":
       return { kind: "notice", notice: "file-folder" };
     case "shortcut":

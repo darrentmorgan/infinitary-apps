@@ -306,12 +306,11 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
       }),
     removePaste: (id) => set((s) => ({ pastes: s.pastes.filter((p) => p.id !== id) })),
     attachFiles: (items) => {
-      const held = get().attachedFiles;
-      const { taken } = takeFilesWithinBudget(held, items);
+      const { taken, leftOver } = takeFilesWithinBudget(get().attachedFiles, items);
       if (taken.length > 0) {
         set((s) => ({ attachedFiles: [...s.attachedFiles, ...taken] }));
       }
-      return items.filter((item) => !taken.includes(item));
+      return leftOver;
     },
     removeAttachedFile: (id) =>
       set((s) => ({ attachedFiles: s.attachedFiles.filter((f) => f.id !== id) })),

@@ -223,7 +223,7 @@ export const chosenFileSchema = z.discriminatedUnion("kind", [
     name: z.string().max(120),
     path: z.string().min(1).max(4096),
   }),
-  z.object({ kind: z.literal("too-big"), name: z.string().max(120), image: z.boolean() }),
+  z.object({ kind: z.literal("too-big"), name: z.string().max(120) }),
   z.object({ kind: z.literal("folder"), name: z.string().max(120) }),
   z.object({ kind: z.literal("shortcut"), name: z.string().max(120) }),
   z.object({ kind: z.literal("unreadable"), name: z.string().max(120) }),

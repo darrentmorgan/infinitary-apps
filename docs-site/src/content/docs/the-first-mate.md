@@ -59,7 +59,7 @@ Touch and hold the message for **Revert your last message** or **Edit your last 
 Drag files onto the message box, or press **Add files**.
 Pictures go with your message up to 25 MB together, 5 MB each, and text files up to four.
 The first mate sees the first four pictures; a crewmate it starts or steers from your message gets every one.
-For other kinds of file, such as a PDF, or a text file over 5 MB, the box adds a file chip (up to 25 MB together) and keeps a copy with your message; a crewmate started or steered from the message gets that copy on whichever computer it runs.
+For other kinds of file, such as a PDF, or a text file over 5 MB, the box adds a file chip (up to 25 MB together) and keeps a copy with your message; a crewmate started or steered from the message gets that copy on whichever computer it runs. A file that does not fit has its location added as text instead.
 
 ### Talk instead of typing
 

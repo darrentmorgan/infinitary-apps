@@ -252,7 +252,7 @@ export async function importChosenFile(path: string): Promise<ChosenFile> {
     const { bytesRead } = await handle.read(head, 0, head.length, 0);
     const kind = classifyHead(head.subarray(0, bytesRead), before.size);
     if (kind.kind === "image" && before.size > ATTACHMENT_MAX_BYTES) {
-      return { kind: "too-big", name, image: true };
+      return { kind: "too-big", name };
     }
     const maxBytes = kind.kind === "image" ? ATTACHMENT_MAX_BYTES : MESSAGE_FILES_MAX_BYTES;
     if (before.size > maxBytes) {

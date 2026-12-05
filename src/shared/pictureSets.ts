@@ -55,26 +55,25 @@ export const messageFilesSchema = z
 
 /**
  * The attached files a message's box takes from `items`, in order, after the ones it
- * `held`. Each that still fits `MESSAGE_FILES_MAX_BYTES` is taken; `refused` says some were left out.
+ * `held`. Each that still fits `MESSAGE_FILES_MAX_BYTES` is taken; `leftOver` holds the rest.
  */
 export function takeFilesWithinBudget<T extends { data: string }>(
   held: readonly { data: string }[],
   items: readonly T[],
-): { taken: T[]; refused: boolean } {
+): { taken: T[]; leftOver: T[] } {
   let room = MESSAGE_FILES_MAX_BYTES - messageFilesBytes(held);
   const taken: T[] = [];
+  const leftOver: T[] = [];
   for (const item of items) {
     const bytes = base64Bytes(item.data);
-    if (bytes > room) continue;
+    if (bytes > room) {
+      leftOver.push(item);
+      continue;
+    }
     room -= bytes;
     taken.push(item);
   }
-  return { taken, refused: taken.length < items.length };
-}
-
-/** Whether attached files weighing `bytes` together fit a message. */
-export function messageFilesGo(bytes: number): boolean {
-  return bytes <= MESSAGE_FILES_MAX_BYTES;
+  return { taken, leftOver };
 }
 
 /** A picture's size before base64, read from its base64 text. */

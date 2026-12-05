@@ -19907,7 +19907,7 @@ ${events}` : prompt;
       name: string().max(120),
       path: string().min(1).max(4096)
     }),
-    object({ kind: literal("too-big"), name: string().max(120), image: boolean() }),
+    object({ kind: literal("too-big"), name: string().max(120) }),
     object({ kind: literal("folder"), name: string().max(120) }),
     object({ kind: literal("shortcut"), name: string().max(120) }),
     object({ kind: literal("unreadable"), name: string().max(120) })

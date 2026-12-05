@@ -74,7 +74,7 @@ describe("formal verification: message attached files", () => {
         return { id: `a-${idx}`, data: syntheticBase64(bytes), bytes };
       });
 
-      const { taken, refused } = takeFilesWithinBudget(held, items);
+      const { taken, leftOver } = takeFilesWithinBudget(held, items);
       // Held files stay untouched.
       expect(held.map((item) => item.id)).toEqual(heldSnapshot);
       // Total bytes across held + taken never exceeds 25 MB.
@@ -82,21 +82,25 @@ describe("formal verification: message attached files", () => {
       const exactTotal = combined.reduce((sum, item) => sum + item.bytes, 0);
       expect(messageFilesBytes(combined)).toBe(exactTotal);
       expect(exactTotal).toBeLessThanOrEqual(MESSAGE_FILES_MAX_BYTES);
-      expect(refused).toBe(taken.length < items.length);
+      expect(taken.length + leftOver.length).toBe(items.length);
 
-      // Taken is an ordered subsequence of items, and every refused item would not have fit
+      // Taken and leftOver partition items in order, and every left-over item would not have fit
       // in the remaining room when considered.
-      let cursor = 0;
+      let takenCursor = 0;
+      let leftOverCursor = 0;
       let used = heldSum;
       for (const item of items) {
-        if (taken[cursor] === item) {
+        if (taken[takenCursor] === item) {
           used += item.bytes;
-          cursor++;
+          takenCursor++;
         } else {
+          expect(leftOver[leftOverCursor]).toBe(item);
+          leftOverCursor++;
           expect(used + item.bytes).toBeGreaterThan(MESSAGE_FILES_MAX_BYTES);
         }
       }
-      expect(cursor).toBe(taken.length);
+      expect(takenCursor).toBe(taken.length);
+      expect(leftOverCursor).toBe(leftOver.length);
     }
   });
 

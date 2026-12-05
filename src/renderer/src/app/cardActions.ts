@@ -729,15 +729,14 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         },
       })),
     attachReplyFiles: (cardId, items) => {
-      const held = get().replyFiles[cardId] ?? [];
-      const { taken } = takeFilesWithinBudget(held, items);
+      const { taken, leftOver } = takeFilesWithinBudget(get().replyFiles[cardId] ?? [], items);
       if (taken.length > 0) {
         set((s) => ({
           replyFiles: { ...s.replyFiles, [cardId]: [...(s.replyFiles[cardId] ?? []), ...taken] },
           replyErrors: withoutKey(s.replyErrors, cardId),
         }));
       }
-      return items.filter((item) => !taken.includes(item));
+      return leftOver;
     },
     removeReplyFile: (cardId, id) =>
       set((s) => {
