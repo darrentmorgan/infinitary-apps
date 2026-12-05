@@ -8,6 +8,7 @@ import { prepareComposerTurn } from "../composerTurn";
 import { ATTACHED_FILE_FIRSTMATE_HINT, withoutFirstmateHint } from "../overflow";
 import { AskStore } from "../storage/askStore";
 import { openDatabase } from "../storage/db";
+import type { InboxRow } from "../storage/inboxStore";
 import { askFiles } from "../storage/sentFiles";
 import { TaskEventStore } from "../storage/taskEventStore";
 import { TaskService } from "../tasks/taskService";
@@ -278,16 +279,28 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
       const carriedB = keepCarried({
         attachedFiles: [{ name: "brief-b.pdf", data: Buffer.from("%PDF-B").toString("base64") }],
       });
+      const baseRow = {
+        v: 1 as const,
+        recipient: "firstmate",
+        ref: null,
+        text: "",
+        createdAt: 1_000,
+        deliveredAt: null,
+        attempts: 0,
+        lastAttemptAt: null,
+        escalatedAt: null,
+        failures: 0,
+        failingSince: null,
+        nextAttemptAt: null,
+        cuts: 0,
+        refusals: 0,
+        stuckAt: null,
+      };
       const originA = turnOriginOf(
         {
+          ...baseRow,
           id: 1,
-          v: 1,
-          recipient: "firstmate",
           origin: "captain",
-          ref: null,
-          text: "",
-          createdAt: 1_000,
-          attempts: 0,
           facts: {
             kind: "card-choice",
             to: "firstmate",
@@ -295,19 +308,14 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
             card: { id: "card-fm-a", title: "Pick an option" },
             choice: { id: "go", label: "Go", carried: carriedA.record },
           },
-        },
+        } satisfies InboxRow,
         () => undefined,
       );
       const originB = turnOriginOf(
         {
+          ...baseRow,
           id: 2,
-          v: 1,
-          recipient: "firstmate",
           origin: "agent",
-          ref: null,
-          text: "",
-          createdAt: 1_001,
-          attempts: 0,
           facts: {
             kind: "answer-closed",
             handoff: {
@@ -320,7 +328,7 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
             },
             carried: carriedB.record,
           },
-        },
+        } satisfies InboxRow,
         () => undefined,
       );
       expect(originA?.files).toEqual(carriedA.record.keptFiles);
