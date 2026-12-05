@@ -14,8 +14,9 @@ import { SOUND_CLIP } from "./soundCard";
 /**
  * Marker prompt (a task's Files tab, `tests/e2e/task-files-tab.spec.ts`;
  * INF-9315's plan, part files-place-mac): the mock crewmate writes a letter,
- * a repair form, three pictures, a demo recording and a sound clip, then
- * shows two cards. The first holds the letter and two pictures; the second,
+ * a repair form, a gauge note, three pictures, a demo recording and a sound
+ * clip, then shows two cards. The first holds the letter, the gauge note and
+ * two pictures; the second,
  * newer one holds the same letter, the form, one of those pictures again,
  * a picture of its own, the demo and the clip. The journey closes the first.
  * Another task's crewmate shows a note that holds none of them.
@@ -27,6 +28,8 @@ export const TASK_FILES_PLAIN_TITLE = "The engineer comes on Thursday";
 export const TASK_FILES_FIRST_TITLE = "The first draft of the letter";
 export const TASK_FILES_SECOND_TITLE = "The letter and the repair form are ready";
 export const TASK_FILES_FORM = CARD_FILES_PACK[1];
+/** The older card's own file, so Save all gathers files from both cards. */
+export const TASK_FILES_GAUGE = CARD_FILES_PACK[2];
 export const TASK_FILES_SOUND_CAPTION = "The knock the boiler makes before it stops";
 export const TASK_FILES_DEMO_CAPTION = "The boiler lights after the reset.";
 
@@ -62,6 +65,7 @@ export const taskFiles: Scenario =
         calls: writeFilesCalls([
           CARD_FILE_LETTER,
           TASK_FILES_FORM,
+          TASK_FILES_GAUGE,
           pictureFile(SHARED),
           pictureFile(FIRST_ONLY),
           pictureFile(SECOND_ONLY),
@@ -79,8 +83,8 @@ export const taskFiles: Scenario =
             name: "emit_card",
             args: {
               title: TASK_FILES_FIRST_TITLE,
-              body: `<p>A first draft of the letter, with the two pictures I took.</p>${figure(SHARED)}${figure(FIRST_ONLY)}`,
-              files: [CARD_FILE_LETTER.path],
+              body: `<p>A first draft of the letter, the gauge note, and the two pictures I took.</p>${figure(SHARED)}${figure(FIRST_ONLY)}`,
+              files: [CARD_FILE_LETTER.path, TASK_FILES_GAUGE.path],
             },
           },
         ],

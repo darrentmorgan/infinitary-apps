@@ -15,6 +15,7 @@ import {
   TASK_FILES_DEMO_CAPTION,
   TASK_FILES_FIRST_TITLE,
   TASK_FILES_FORM,
+  TASK_FILES_GAUGE,
   TASK_FILES_PICTURES,
   TASK_FILES_PLAIN_MARKER,
   TASK_FILES_PLAIN_TITLE,
@@ -79,8 +80,8 @@ test("a task's Files tab gathers what its cards hold, open and past, and opens, 
         all.map((tab) => tab.getAttribute("data-task-tab")),
       );
       expect(kinds.slice(0, 3)).toEqual(["info", "cards", "files"]);
-      // Two files, three pictures, one recording and one clip: the letter and a picture once.
-      await expect(recordTab(page, "files").locator("[data-task-tab-count]")).toHaveText("7");
+      // Three files, three pictures, one recording and one clip: the letter and a picture once.
+      await expect(recordTab(page, "files").locator("[data-task-tab-count]")).toHaveText("8");
       await expect(recordTab(page, "files").locator("[data-task-tab-count]")).toHaveCSS(
         "font-family",
         /mono/i,
@@ -122,15 +123,18 @@ test("a task's Files tab gathers what its cards hold, open and past, and opens, 
         CARD_FILE_LETTER.name,
         TASK_FILES_FORM.name,
       ]);
-      await expect(filesView(page).locator("[data-card-file]")).toHaveCount(2);
+      await expect(newer.locator("[data-card-file]")).toHaveCount(2);
       await expect(newer.locator("[data-task-files-picture]")).toHaveCount(2);
       await expect(newer.locator("[data-task-files-recording]")).toHaveCount(1);
       await expect(newer.locator("[data-task-files-sound]")).toHaveCount(1);
       await expect(newer.locator("[data-task-files-sound]")).toContainText(
         TASK_FILES_SOUND_CAPTION,
       );
-      // The past card keeps only what no newer card holds: its own picture.
-      await expect(older.locator("[data-card-file]")).toHaveCount(0);
+      // The past card keeps only what no newer card holds: its own file and picture.
+      await expect(older.locator("[data-card-file] [data-card-file-line]")).toContainText([
+        TASK_FILES_GAUGE.name,
+      ]);
+      await expect(older.locator("[data-card-file]")).toHaveCount(1);
       await expect(older.locator("[data-task-files-picture]")).toHaveCount(1);
       await expect(older.locator("[data-task-files-picture]")).toHaveAccessibleName(
         m.taskFilesOpenPicture({ alt: TASK_FILES_PICTURES.first.alt }),
@@ -200,16 +204,22 @@ test("a task's Files tab gathers what its cards hold, open and past, and opens, 
         "saved",
       );
       const folder = join(downloads, downloadsFolderName(TASK_FILES_PROMPT_MARKER));
-      expect(readdirSync(folder).sort()).toEqual(
-        [CARD_FILE_LETTER.name, TASK_FILES_FORM.name].sort(),
-      );
-      expect(sha256(readFileSync(join(folder, TASK_FILES_FORM.name)))).toBe(
-        sha256(TASK_FILES_FORM.bytes),
-      );
+      // Files from both cards land in the one folder, and each row reads Open on its own card.
+      const every = [CARD_FILE_LETTER, TASK_FILES_FORM, TASK_FILES_GAUGE];
+      expect(readdirSync(folder).sort()).toEqual(every.map((file) => file.name).sort());
+      for (const file of every)
+        expect(sha256(readFileSync(join(folder, file.name))), file.name).toBe(sha256(file.bytes));
       await expect(all.getByRole("button")).toHaveText(CARD_FILE_WORDS.openFolder);
+      const gauge = groups.nth(1).locator("[data-card-file]");
+      await expect(gauge).toHaveAttribute("data-card-file-state", "saved");
+      await expect(gauge.getByRole("button")).toHaveText(CARD_FILE_WORDS.open);
     });
 
     await test.step("a card link opens its card as a Cards row does", async () => {
+      await pressKey(groups.nth(0).locator("[data-task-files-card-link]"), "Enter");
+      await expect(shownCard(page, TASK_FILES_SECOND_TITLE)).toBeVisible();
+      await runFromSearch(app, page, "cards.show-files");
+      await expect(filesView(page)).toBeVisible();
       await pressKey(groups.nth(1).locator("[data-task-files-card-link]"), "Enter");
       await expect(shownEntry(page).locator("[data-past-title]")).toHaveText(
         TASK_FILES_FIRST_TITLE,
