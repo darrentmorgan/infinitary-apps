@@ -542,6 +542,7 @@ public enum PhoneMessages {
     public static func `bootOffStopRefusedLinux`(`reason`: String, `user`: String) -> String { PhoneWords.format("bootOffStopRefusedLinux", [`reason`, `user`]) }
     public static func `bootOffStopRefusedMac`(`reason`: String, `user`: String) -> String { PhoneWords.format("bootOffStopRefusedMac", [`reason`, `user`]) }
     public static func `cardAccountSwitchActiveMake`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveMake", [`to`]) }
+    public static func `cardAccountSwitchActiveResumeRoom`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveResumeRoom", [`to`]) }
     public static func `cardAccountSwitchActiveRoom`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveRoom", [`to`]) }
     public static func `cardAccountSwitchActiveTitle`(`provider`: String, `to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveTitle", [`provider`, `to`]) }
     public static func `cardAccountSwitchNoneActiveBody`(`provider`: String) -> String { PhoneWords.format("cardAccountSwitchNoneActiveBody", [`provider`]) }
@@ -6690,6 +6691,7 @@ extension PhoneWords {
         "bootOffStopRefusedLinux": ["reason", "user"],
         "bootOffStopRefusedMac": ["reason", "user"],
         "cardAccountSwitchActiveMake": ["to"],
+        "cardAccountSwitchActiveResumeRoom": ["to"],
         "cardAccountSwitchActiveRoom": ["to"],
         "cardAccountSwitchActiveTitle": ["provider", "to"],
         "cardAccountSwitchNoneActiveBody": ["provider"],

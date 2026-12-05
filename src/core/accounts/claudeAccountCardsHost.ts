@@ -162,6 +162,7 @@ export function startClaudeAccountCards(deps: {
         const active = deps.selectors().at(computer).activeAccount(providerId);
         return active ? accountKeyOn(computer, active) : undefined;
       },
+      providerCardKey: (providerId) => accountKeyOn(computer, providerId),
       removedWaiting: () => {
         const selector = deps.selectors().at(computer);
         const current = new Set(accounts().map((row) => row.id));

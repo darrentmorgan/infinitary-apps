@@ -513,6 +513,7 @@
 "bootOffStopRefusedLinux" = "Infinitary no longer starts at boot as %2$@, but systemd did not stop the run going now: %1$@";
 "bootOffStopRefusedMac" = "launchd did not stop Infinitary's run, so it still starts at boot as %2$@: %1$@";
 "cardAccountSwitchActiveMake" = "Make %1$@ active";
+"cardAccountSwitchActiveResumeRoom" = "%1$@ has allowance now. Waiting work carries on there.";
 "cardAccountSwitchActiveRoom" = "%1$@ has allowance now. Moved tasks start a new conversation there.";
 "cardAccountSwitchActiveTitle" = "Make %2$@ the active %1$@ account?";
 "cardAccountSwitchNoneActiveBody" = "No %1$@ account is active, so this work is waiting:";

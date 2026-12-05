@@ -1,5 +1,6 @@
 {
   "cardAccountSwitchActiveMake": "جعل {to} نشطًا",
+  "cardAccountSwitchActiveResumeRoom": "لدى {to} رصيد متاح الآن. سيستمر العمل المنتظر عليه.",
   "cardAccountSwitchActiveRoom": "لدى {to} حصة الآن. تبدأ المهام المنقولة محادثة جديدة هناك.",
   "cardAccountSwitchActiveTitle": "هل تجعل {to} حساب {provider} النشط؟",
   "cardAccountSwitchNoneActiveBody": "لا يوجد حساب {provider} نشط، لذا فإن هذا العمل بانتظار التفعيل:",

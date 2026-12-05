@@ -1,5 +1,6 @@
 {
   "cardAccountSwitchActiveMake": "Make {to} active",
+  "cardAccountSwitchActiveResumeRoom": "{to} has allowance now. Waiting work carries on there.",
   "cardAccountSwitchActiveRoom": "{to} has allowance now. Moved tasks start a new conversation there.",
   "cardAccountSwitchActiveTitle": "Make {to} the active {provider} account?",
   "cardAccountSwitchNoneActiveBody": "No {provider} account is active, so this work is waiting:",

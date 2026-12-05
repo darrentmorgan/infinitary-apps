@@ -1,4 +1,5 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it } from "vitest";
 import { ClaudeAccountCards } from "./claudeAccountCards";
 
@@ -318,7 +319,7 @@ describe("the card offering to move waiting Claude work", () => {
   // including the resumed one, and withdraw once an account is active again.
   it("raises a Make active card when work waits with no active one-active account, including a resumed sole account", () => {
     const up = new Map<string, Card>();
-    const withdrawn: string[] = [];
+    const withdrawn: [string, string][] = [];
     let activeId: string | undefined;
     let enabled = false;
     const cards = new ClaudeAccountCards({
@@ -342,9 +343,9 @@ describe("the card offering to move waiting Claude work", () => {
         raiseHostCard: (card) => {
           up.set(card.id, card);
         },
-        withdrawHostCard: (id) => {
+        withdrawHostCard: (id, reason) => {
           up.delete(id);
-          withdrawn.push(id);
+          withdrawn.push([id, reason]);
         },
       },
     });
@@ -352,22 +353,28 @@ describe("the card offering to move waiting Claude work", () => {
     cards.sync();
     expect(up.size).toBe(0);
 
-    // Captain resumes the sole account (still none active): card offers Personal itself.
+    // Captain resumes the sole account (still none active): one per-provider card offers Personal itself,
+    // and its room line says waiting work carries on there (never "Moved tasks start a new conversation").
     enabled = true;
     cards.sync();
-    const card = up.get("card-claude-switch-acct_ag1");
+    expect(up.size).toBe(1);
+    const card = up.get(`card-claude-switch-${ANTIGRAVITY_PROVIDER_ID}`);
     expect(card?.title).toBe("Make Personal the active Antigravity account?");
     expect(card?.body).toContain("No Antigravity account is active, so this work is waiting:");
     expect(card?.body).toContain("Build the settings view");
+    expect(card?.body).toContain("Waiting work carries on there.");
+    expect(card?.body).not.toContain("start a new conversation");
     expect(card?.actions?.map((a) => [a.id, a.label, a.default ?? false])).toEqual([
       ["move", "Make Personal active", true],
       ["keep-waiting", "Keep waiting", false],
     ]);
 
-    // Once Personal becomes active again, the card withdraws.
+    // Once Personal becomes active again, the card withdraws with "Nothing waits on it now."
     activeId = "acct_ag1";
     cards.sync();
     expect(up.size).toBe(0);
-    expect(withdrawn).toEqual(["card-claude-switch-acct_ag1"]);
+    expect(withdrawn).toEqual([
+      [`card-claude-switch-${ANTIGRAVITY_PROVIDER_ID}`, m.cardClaudeSwitchNothingWaits()],
+    ]);
   });
 });

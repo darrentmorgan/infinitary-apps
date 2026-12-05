@@ -1,5 +1,6 @@
 {
   "cardAccountSwitchActiveMake": "將 {to} 設為目前帳號",
+  "cardAccountSwitchActiveResumeRoom": "{to} 目前有可用額度，等待中的工作將在那裡繼續。",
   "cardAccountSwitchActiveRoom": "{to} 現在有額度。移過去的任務會在那裡開始新對話。",
   "cardAccountSwitchActiveTitle": "要將 {to} 設為目前 {provider} 帳號嗎？",
   "cardAccountSwitchNoneActiveBody": "目前沒有使用中的 {provider} 帳戶，因此以下工作正在等待：",

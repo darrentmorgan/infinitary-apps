@@ -513,6 +513,7 @@
 "bootOffStopRefusedLinux" = "Infinitary は %2$@ として起動時に開始しなくなりましたが、systemd は実行中の処理を停止しませんでした：%1$@";
 "bootOffStopRefusedMac" = "launchd が Infinitary の実行を停止しなかったため、引き続き %2$@ として起動時に開始します：%1$@";
 "cardAccountSwitchActiveMake" = "%1$@ をアクティブにする";
+"cardAccountSwitchActiveResumeRoom" = "%1$@ に利用枠があります。待機中の作業はそこで続行します。";
 "cardAccountSwitchActiveRoom" = "%1$@ には利用枠があります。移動したタスクはそこで新しい会話を始めます。";
 "cardAccountSwitchActiveTitle" = "%2$@ をアクティブな %1$@ アカウントにしますか？";
 "cardAccountSwitchNoneActiveBody" = "アクティブな %1$@ アカウントがないため、この作業は待機しています：";

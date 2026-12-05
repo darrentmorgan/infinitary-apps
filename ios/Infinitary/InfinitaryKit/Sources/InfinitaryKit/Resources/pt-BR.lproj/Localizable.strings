@@ -513,6 +513,7 @@
 "bootOffStopRefusedLinux" = "O Infinitary não inicia mais ao ligar como %2$@, mas o systemd não parou a execução em andamento: %1$@";
 "bootOffStopRefusedMac" = "O launchd não parou a execução do Infinitary, então ele ainda inicia ao ligar como %2$@: %1$@";
 "cardAccountSwitchActiveMake" = "Tornar %1$@ ativa";
+"cardAccountSwitchActiveResumeRoom" = "%1$@ tem cota disponível agora. O trabalho em espera continua lá.";
 "cardAccountSwitchActiveRoom" = "%1$@ tem franquia agora. As tarefas movidas começam uma nova conversa lá.";
 "cardAccountSwitchActiveTitle" = "Tornar %2$@ a conta ativa do %1$@?";
 "cardAccountSwitchNoneActiveBody" = "Nenhuma conta %1$@ está ativa, então este trabalho está aguardando:";

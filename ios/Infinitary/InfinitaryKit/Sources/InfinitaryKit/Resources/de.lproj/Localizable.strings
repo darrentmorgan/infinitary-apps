@@ -513,6 +513,7 @@
 "bootOffStopRefusedLinux" = "Infinitary startet nicht mehr beim Hochfahren als %2$@, aber systemd hat den laufenden Durchlauf nicht beendet: %1$@";
 "bootOffStopRefusedMac" = "launchd hat den Durchlauf von Infinitary nicht beendet, daher startet es weiterhin beim Hochfahren als %2$@: %1$@";
 "cardAccountSwitchActiveMake" = "%1$@ aktivieren";
+"cardAccountSwitchActiveResumeRoom" = "%1$@ hat jetzt Kontingent. Wartende Arbeit läuft dort weiter.";
 "cardAccountSwitchActiveRoom" = "%1$@ hat jetzt Kontingent. Verschobene Aufgaben beginnen dort eine neue Unterhaltung.";
 "cardAccountSwitchActiveTitle" = "%2$@ zum aktiven %1$@-Konto machen?";
 "cardAccountSwitchNoneActiveBody" = "Kein %1$@-Konto ist aktiv, daher wartet diese Arbeit:";

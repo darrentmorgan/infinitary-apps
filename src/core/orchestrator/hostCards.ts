@@ -990,11 +990,18 @@ export function claudeSwitchCard(input: {
   tasks: readonly { id: string; title: string }[];
   /** Where a computer that runs work holds both accounts ("on Mac mini"); absent for this Mac's own. */
   where?: string;
+  /** Optional explicit card id (used for one per-provider card when no account is active). */
+  cardId?: string;
   /**
    * Set for a one-active provider (e.g. Antigravity): the card asks to make
    * `to` the provider's active account rather than moving Claude work alone.
    */
-  oneActive?: { providerName: string; reason?: "spent" | "paused" | "removed" | "none_active" };
+  oneActive?: {
+    providerName: string;
+    reason?: "spent" | "paused" | "removed" | "none_active";
+    /** True when every listed task is already bound to `to` (none moves to another account). */
+    selfOffer?: boolean;
+  };
 }): HostCard {
   const from = input.from.label;
   const to = input.to.label;
@@ -1007,8 +1014,13 @@ export function claudeSwitchCard(input: {
         : oneActive?.reason === "none_active"
           ? m.cardAccountSwitchNoneActiveBody({ provider: oneActive.providerName })
           : m.cardClaudeSwitchBody({ from });
+  const roomLine = oneActive
+    ? oneActive.selfOffer
+      ? m.cardAccountSwitchActiveResumeRoom({ to })
+      : m.cardAccountSwitchActiveRoom({ to })
+    : m.cardClaudeSwitchRoom({ to });
   return hostCard({
-    id: claudeSwitchCardId(input.from.id),
+    id: input.cardId ?? claudeSwitchCardId(input.from.id),
     title: oneActive
       ? m.cardAccountSwitchActiveTitle({ to, provider: oneActive.providerName })
       : m.cardClaudeSwitchTitle({ to }),
@@ -1019,7 +1031,7 @@ export function claudeSwitchCard(input: {
       ...(input.where !== undefined
         ? [`<p>${escapeHtml(m.cardClaudeSwitchThere({ where: input.where, to }))}</p>`]
         : []),
-      `<p>${escapeHtml(oneActive ? m.cardAccountSwitchActiveRoom({ to }) : m.cardClaudeSwitchRoom({ to }))}</p>`,
+      `<p>${escapeHtml(roomLine)}</p>`,
     ].join(""),
     actions: [
       {

@@ -513,6 +513,7 @@
 "bootOffStopRefusedLinux" = "Infinitary 不再以 %2$@ 身分在開機時啟動，但 systemd 沒有停止正在進行的執行：%1$@";
 "bootOffStopRefusedMac" = "launchd 沒有停止 Infinitary 的執行，因此它仍會以 %2$@ 身分在開機時啟動：%1$@";
 "cardAccountSwitchActiveMake" = "將 %1$@ 設為目前帳號";
+"cardAccountSwitchActiveResumeRoom" = "%1$@ 目前有可用額度，等待中的工作將在那裡繼續。";
 "cardAccountSwitchActiveRoom" = "%1$@ 現在有額度。移過去的任務會在那裡開始新對話。";
 "cardAccountSwitchActiveTitle" = "要將 %2$@ 設為目前 %1$@ 帳號嗎？";
 "cardAccountSwitchNoneActiveBody" = "目前沒有使用中的 %1$@ 帳戶，因此以下工作正在等待：";

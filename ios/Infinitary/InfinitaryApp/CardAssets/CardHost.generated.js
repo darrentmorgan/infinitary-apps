@@ -18288,6 +18288,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Make ${to} active`;
   }
+  function cardAccountSwitchActiveResumeRoom(input2) {
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى ${to} رصيد متاح الآن. سيستمر العمل المنتظر عليه.`;
+      case "de":
+        return `${to} hat jetzt Kontingent. Wartende Arbeit läuft dort weiter.`;
+      case "es":
+        return `${to} tiene saldo ahora. El trabajo en espera continúa allí.`;
+      case "fr":
+        return `${to} dispose de quota maintenant. Le travail en attente y reprend.`;
+      case "ja":
+        return `${to} に利用枠があります。待機中の作業はそこで続行します。`;
+      case "ko":
+        return `${to}에 사용 가능한 한도가 있습니다. 대기 중인 작업이 거기서 계속됩니다.`;
+      case "pt-BR":
+        return `${to} tem cota disponível agora. O trabalho em espera continua lá.`;
+      case "zh-Hans":
+        return `${to} 当前有可用额度，等待中的工作将在那里继续。`;
+      case "zh-Hant":
+        return `${to} 目前有可用額度，等待中的工作將在那裡繼續。`;
+      case "en-XA":
+        return `[${to} ĥáš áļļöŵáñçé ñöŵ. Ŵáîţîñĝ ŵöŕķ çáŕŕîéš öñ ţĥéŕé. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${to}‮ has allowance now. Waiting work carries on there.‬`;
+    }
+    return `${to} has allowance now. Waiting work carries on there.`;
+  }
   function cardAccountSwitchActiveRoom(input2) {
     const to = input2.to;
     switch (currentLanguage()) {
@@ -151363,6 +151391,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     bootOffStopRefusedLinux,
     bootOffStopRefusedMac,
     cardAccountSwitchActiveMake,
+    cardAccountSwitchActiveResumeRoom,
     cardAccountSwitchActiveRoom,
     cardAccountSwitchActiveTitle,
     cardAccountSwitchNoneActiveBody,
@@ -156277,6 +156306,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "bootOffStopRefusedLinux": ["reason", "user"],
     "bootOffStopRefusedMac": ["reason", "user"],
     "cardAccountSwitchActiveMake": ["to"],
+    "cardAccountSwitchActiveResumeRoom": ["to"],
     "cardAccountSwitchActiveRoom": ["to"],
     "cardAccountSwitchActiveTitle": ["provider", "to"],
     "cardAccountSwitchNoneActiveBody": ["provider"],
