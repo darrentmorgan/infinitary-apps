@@ -3530,6 +3530,7 @@
 "settingsAddProjectGoesInto" = "Vai para sua pasta de projetos, %1$@.";
 "settingsAddProjectHostRepo" = "Repositório do %1$@";
 "settingsAddProjectLabel" = "Adicionar projeto";
+"settingsAddProjectLimitedAccounts" = "Contas limitadas que este projeto pode usar";
 "settingsAddProjectName" = "Nome";
 "settingsAddProjectNew" = "Novo projeto";
 "settingsAddProjectNewProject" = "Um projeto vazio em %1$@. As alterações dele são mescladas no %2$@; você pode mudar isso na linha dele.";
@@ -3540,6 +3541,7 @@
 "settingsAddProjectPrivate" = "· privado";
 "settingsAddProjectReading" = "Lendo seus repositórios...";
 "settingsAddProjectSignIn" = "Fazer login no %1$@";
+"settingsAddProjectSomeAccountsUnconfirmed" = "%2$@ foi adicionado. Não foi possível confirmar o acesso de %1$@. Confira “Usar em” em Ajustes → Inteligência.";
 "settingsAddProjectStart" = "Iniciar projeto";
 "settingsAddProjectStartedGit" = "O git foi iniciado nesta pasta com um primeiro commit vazio.";
 "settingsAddProjectTaskKey" = "Chave das tarefas";
@@ -5042,6 +5044,7 @@
 "settingsSubscriptionsUseOnSave" = "Salvar";
 "settingsSubscriptionsUseOnSelected" = "Projetos escolhidos";
 "settingsSubscriptionsUseOnTagTitle" = "Usada só em %1$@";
+"settingsSubscriptionsUseThisAccountOn" = "Usar esta conta em";
 "settingsSummaryPointAutomatic" = "Automático";
 "settingsSummaryPointDescriptionAutomatic" = "Seu imediato e a tripulação resumem uma conversa em %1$@ tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.";
 "settingsSummaryPointDescriptionModelLimit" = "Seu imediato e a tripulação só resumem uma conversa perto do limite de cada modelo, que pode chegar a um milhão de tokens.";

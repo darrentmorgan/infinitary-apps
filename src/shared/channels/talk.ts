@@ -15,6 +15,7 @@ import { lastTurnSchema } from "../lastTurn";
 import { messagePicturesSchema, picturesFit } from "../pictureSets";
 import {
   folderOfferSchema,
+  projectAccountChoicesSchema,
   projectsFolderViewSchema,
   repoMoveResultSchema,
   repoMoveTargetSchema,
@@ -289,7 +290,7 @@ export const talkChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([repoSetupSpecSchema]),
+    request: z.tuple([repoSetupSpecSchema, projectAccountChoicesSchema.optional()]),
     response: repoSetupResultSchema,
   },
   // A folder the captain dropped on the main message box (docs/composer.md,

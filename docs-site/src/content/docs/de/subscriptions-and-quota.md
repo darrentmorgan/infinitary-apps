@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "94df10e72b4de4bf"
   "#name-your-accounts":
     "0bbdd5b2064b8f9c"
   "#more-than-one-claude-subscription":
@@ -57,6 +57,8 @@ Du verwaltest sie in den Einstellungen unter **Intelligenz** in der Liste **KI-A
 
 Du kannst mehr als ein Konto desselben Anbieters hinzufügen.
 Die Schaltfläche heißt dann zum Beispiel **Weiteres Codex-Konto hinzufügen**.
+
+Wenn du hier ein weiteres Konto anmeldest, fragt dessen neue Zeile einmal, wofür es verwendet werden soll. Lass **Alle Projekte** ausgewählt oder wähle **Ausgewählte Projekte** und markiere die gewünschten Projekte.
 
 ## Deinen Konten Namen geben {#name-your-accounts}
 

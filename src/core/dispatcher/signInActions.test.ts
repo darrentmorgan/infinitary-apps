@@ -3,7 +3,7 @@ import type { CustomApiView } from "@shared/customApi";
 import type { DeviceView } from "@shared/devices";
 import type { ForgesView } from "@shared/forges";
 import { PROTOCOL_VERSION } from "@shared/ipc";
-import type { ComputerSignIns } from "@shared/signIns";
+import type { ComputerSignIns, DeviceSignInEvent } from "@shared/signIns";
 import { describe, expect, it, vi } from "vitest";
 import { computerPortOf } from "../computers/computers";
 import type { CoreServices } from "../coreServices";
@@ -73,6 +73,7 @@ const HOME_FORGES: ForgesView = {
 
 function makeDeviceSignIns(changes: string[], inReach = true) {
   const asked: Array<{ deviceId: string; channel: string; args: unknown[] }> = [];
+  const events: DeviceSignInEvent[] = [];
   const signIns = new DeviceSignIns({
     devices: () => [MINI],
     work: {
@@ -98,13 +99,15 @@ function makeDeviceSignIns(changes: string[], inReach = true) {
       inReach: () => inReach,
       version: () => ({ contract: PROTOCOL_VERSION, takesWork: true, changes }),
     },
-    emit: () => {},
+    emit: (channel, payload) => {
+      if (channel === "inf:devices:sign-in") events.push(payload as DeviceSignInEvent);
+    },
     broadcastEvent: () => {},
   });
-  return { signIns, asked };
+  return { signIns, asked, events };
 }
 
-function makeServices(deviceSignIns: DeviceSignIns) {
+function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT]) {
   const homeCalls: string[] = [];
   const vault = {
     customProfiles: () => {
@@ -151,7 +154,7 @@ function makeServices(deviceSignIns: DeviceSignIns) {
     signIn: async () => {
       homeCalls.push("home:accounts:sign-in");
     },
-    views: async () => [MINI_ACCOUNT],
+    views: async () => homeAccounts,
   };
   const forges = {
     view: () => HOME_FORGES,
@@ -370,6 +373,37 @@ describe("unified sign-in channels", () => {
       signIns.dispose();
     }
   });
+
+  it.each([true, false])(
+    "INF-8793: a new account on a paired computer asks where to use it when a home account is connected: %s",
+    async (connected) => {
+      const { signIns, events } = makeDeviceSignIns(["account-use-on"]);
+      const { services } = makeServices(signIns, [
+        { ...MINI_ACCOUNT, id: "acct-home", label: "Studio Codex", connected },
+      ]);
+      const handlers = signInActionHandlers(services, {
+        stoppable: () => {
+          throw new Error("Remote sign-in cannot use a home auth prompt");
+        },
+        reapplyCustomFile: () => {},
+      });
+      try {
+        signIns.changed(MINI.id, { ...MINI_SIGN_INS, accounts: [] });
+        const started = await handlers["inf:accounts:add"]("openai-codex", "oauth", {
+          deviceId: MINI.id,
+        });
+        if (!("signInId" in started)) throw new Error("Expected a paired sign-in");
+        const step = { kind: "ended", outcome: "signed-in", accountId: MINI_ACCOUNT.id } as const;
+        signIns.step(MINI.id, { signInId: started.signInId, step });
+        const ended = events.at(-1);
+        expect(ended).toMatchObject({ signInId: started.signInId, deviceId: MINI.id, step });
+        if (connected) expect(ended).toHaveProperty("askUseOn", true);
+        else expect(ended).not.toHaveProperty("askUseOn");
+      } finally {
+        signIns.dispose();
+      }
+    },
+  );
 
   it("refuses actions for an out-of-reach computer without mutating home state", async () => {
     const { signIns } = makeDeviceSignIns([], false);

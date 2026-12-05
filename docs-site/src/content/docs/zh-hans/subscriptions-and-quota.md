@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "94df10e72b4de4bf"
   "#name-your-accounts":
     "0bbdd5b2064b8f9c"
   "#more-than-one-claude-subscription":
@@ -57,6 +57,8 @@ description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少
 
 你可以添加同一服务商的多个账户。
 这时它的按钮会显示为 **再添加一个 Codex 账户**，诸如此类。
+
+在此登录另一个账户时，新账户所在的行会询问一次使用范围。保留**所有项目**，或选择**选定项目**并勾选所需的项目。
 
 ## 为你的账户命名 {#name-your-accounts}
 

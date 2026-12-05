@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "94df10e72b4de4bf"
   "#name-your-accounts":
     "0bbdd5b2064b8f9c"
   "#more-than-one-claude-subscription":
@@ -57,6 +57,8 @@ Las gestionas en Configuración, en **Inteligencia**, en la lista **Suscripcione
 
 Puedes agregar más de una cuenta del mismo proveedor.
 Su botón dice entonces **Agregar otra cuenta de Codex**, por ejemplo.
+
+Cuando inicias sesión con otra cuenta aquí, su nueva fila pregunta una vez dónde usarla. Deja marcada la opción **Todos los proyectos** o elige **Proyectos seleccionados** y marca los que quieras.
 
 ## Ponerles nombre a tus cuentas {#name-your-accounts}
 

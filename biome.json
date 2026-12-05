@@ -381,6 +381,7 @@
         "!src/core/dispatcher.placement.test.ts",
         "!src/core/core.contract.test.ts",
         "!src/core/core.projects.test.ts",
+        "!src/core/core.projectAccountChoices.integration.test.ts",
         "!src/core/core.settings.test.ts",
         "!src/core/core.settings.trail.test.ts",
         "!src/core/core.settingsParity.test.ts",

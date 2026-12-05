@@ -3530,6 +3530,7 @@
 "settingsAddProjectGoesInto" = "Goes into your projects folder, %1$@.";
 "settingsAddProjectHostRepo" = "%1$@ repo";
 "settingsAddProjectLabel" = "Add project";
+"settingsAddProjectLimitedAccounts" = "Limited accounts this project may use";
 "settingsAddProjectName" = "Name";
 "settingsAddProjectNew" = "New project";
 "settingsAddProjectNewProject" = "An empty project in %1$@. Its changes merge on %2$@; you can change that in its row.";
@@ -3540,6 +3541,7 @@
 "settingsAddProjectPrivate" = "· private";
 "settingsAddProjectReading" = "Reading your repos...";
 "settingsAddProjectSignIn" = "Sign in to %1$@";
+"settingsAddProjectSomeAccountsUnconfirmed" = "Added %2$@. Access could not be confirmed for %1$@. Check Use on in Settings → Intelligence.";
 "settingsAddProjectStart" = "Start project";
 "settingsAddProjectStartedGit" = "Started git in this folder with an empty first commit.";
 "settingsAddProjectTaskKey" = "Task key";
@@ -5042,6 +5044,7 @@
 "settingsSubscriptionsUseOnSave" = "Save";
 "settingsSubscriptionsUseOnSelected" = "Selected projects";
 "settingsSubscriptionsUseOnTagTitle" = "Used only on %1$@";
+"settingsSubscriptionsUseThisAccountOn" = "Use this account on";
 "settingsSummaryPointAutomatic" = "Automatic";
 "settingsSummaryPointDescriptionAutomatic" = "Your first mate and crew summarize a conversation at %1$@ tokens, or sooner where a model charges more past a lower point.";
 "settingsSummaryPointDescriptionModelLimit" = "Your first mate and crew summarize a conversation only near each model's own limit, which can be a million tokens.";

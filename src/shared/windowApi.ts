@@ -142,6 +142,7 @@ import type {
 } from "./remoteLogin";
 import type {
   FolderOffer,
+  ProjectAccountRef,
   ProjectsFolderView,
   RepoMoveResult,
   RepoMoveTarget,
@@ -418,7 +419,7 @@ export type FirstmateApi = {
     forgetKept: (id: string) => Promise<{ id: string }>;
   };
   repos: {
-    setup: (spec: RepoSetupSpec) => Promise<RepoSetupResult>;
+    setup: (spec: RepoSetupSpec, accounts?: ProjectAccountRef[]) => Promise<RepoSetupResult>;
     /** A folder dropped on the main message box: its setup card goes up, or the project it already is. */
     offerFolder: (path: string) => Promise<FolderOffer>;
     /** The tasks still on a project; any of them blocks `remove`. */

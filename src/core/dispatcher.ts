@@ -412,7 +412,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:repos:list": () => services.repos.list(),
 
-    "inf:repos:setup": async (spec) => {
+    "inf:repos:setup": async (spec, accounts) => {
       try {
         const result = await services.repos.setup(spec);
         if (result.repo.kind === "personal")
@@ -426,7 +426,28 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
           });
         }
         if (result.created && spec.project) services.tasks.invalidatePresentation(); // the board's project names its repositories
-        return { ...result, repo: services.repos.get(result.repo.id) ?? result.repo };
+        const projectId =
+          result.created && !spec.project
+            ? services.repos.projectOf(result.repo.id)?.id
+            : undefined;
+        const accountAccessFailed = [];
+        if (projectId && accounts)
+          for (const account of accounts) {
+            try {
+              await services.computerPort.at(account.deviceId ?? null).signIns.set({
+                kind: "allow-new-project",
+                accountId: account.accountId,
+                projectId,
+              });
+            } catch {
+              accountAccessFailed.push(account);
+            }
+          }
+        return {
+          ...result,
+          repo: services.repos.get(result.repo.id) ?? result.repo,
+          ...(accountAccessFailed.length ? { accountAccessFailed } : {}),
+        };
       } catch (caught) {
         // A refused task key is checked before any clone, so it is never a sign-in.
         if (spec.kind === "clone" && !(caught instanceof ProjectKeyRefusal)) {

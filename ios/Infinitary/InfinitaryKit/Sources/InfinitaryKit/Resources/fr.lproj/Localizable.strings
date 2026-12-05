@@ -3530,6 +3530,7 @@
 "settingsAddProjectGoesInto" = "Va dans votre dossier de projets, %1$@.";
 "settingsAddProjectHostRepo" = "Dépôt %1$@";
 "settingsAddProjectLabel" = "Ajouter un projet";
+"settingsAddProjectLimitedAccounts" = "Comptes limités que ce projet peut utiliser";
 "settingsAddProjectName" = "Nom";
 "settingsAddProjectNew" = "Nouveau projet";
 "settingsAddProjectNewProject" = "Un projet vide dans %1$@. Ses modifications sont fusionnées sur %2$@ ; vous pouvez changer cela dans sa ligne.";
@@ -3540,6 +3541,7 @@
 "settingsAddProjectPrivate" = "· privé";
 "settingsAddProjectReading" = "Lecture de vos dépôts...";
 "settingsAddProjectSignIn" = "Se connecter à %1$@";
+"settingsAddProjectSomeAccountsUnconfirmed" = "%2$@ a été ajouté. Impossible de confirmer l’accès pour %1$@. Vérifiez « Utiliser pour » dans Réglages → Intelligence.";
 "settingsAddProjectStart" = "Démarrer le projet";
 "settingsAddProjectStartedGit" = "Git initialisé dans ce dossier avec un premier commit vide.";
 "settingsAddProjectTaskKey" = "Clé des tâches";
@@ -5042,6 +5044,7 @@
 "settingsSubscriptionsUseOnSave" = "Enregistrer";
 "settingsSubscriptionsUseOnSelected" = "Projets choisis";
 "settingsSubscriptionsUseOnTagTitle" = "Utilisé seulement pour %1$@";
+"settingsSubscriptionsUseThisAccountOn" = "Utiliser ce compte pour";
 "settingsSummaryPointAutomatic" = "Automatique";
 "settingsSummaryPointDescriptionAutomatic" = "Votre second et l’équipage résument une conversation à %1$@ jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.";
 "settingsSummaryPointDescriptionModelLimit" = "Votre second et l’équipage ne résument une conversation que près de la limite propre de chaque modèle, qui peut atteindre un million de jetons.";

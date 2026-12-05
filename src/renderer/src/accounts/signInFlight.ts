@@ -1,3 +1,4 @@
+import type { AccountView } from "@shared/accounts";
 import type { AuthNotice, AuthPromptView } from "@shared/providers";
 import type { SignInView } from "./signInFlow";
 
@@ -6,6 +7,32 @@ import type { SignInView } from "./signInFlow";
  * tab. Leaving Intelligence and coming back used to forget that a Claude
  * sign-in was still running, and a second click started another one.
  */
+
+const accountUseQuestions = new Set<string>();
+
+export function pendingAccountUseQuestions(): ReadonlySet<string> {
+  return new Set(accountUseQuestions);
+}
+
+export function dismissAccountUseQuestion(id: string): void {
+  if (accountUseQuestions.delete(id)) emit();
+}
+
+export async function addWithAccountUseQuestion(add: () => Promise<AccountView>) {
+  const [existing, devices] = await Promise.all([
+    window.infinitary.accounts.list().catch(() => []),
+    window.infinitary.devices.signIns().catch(() => []),
+  ]);
+  const added = await add();
+  if (
+    existing.some((account) => account.connected && account.id !== added.id) ||
+    devices.some((device) => device.signIns?.accounts.some((account) => account.connected))
+  ) {
+    accountUseQuestions.add(added.id);
+    emit();
+  }
+  return added;
+}
 
 const flights = new Map<string, Promise<unknown>>();
 let notice: AuthNotice | null = null;
@@ -27,6 +54,12 @@ function ensure(): void {
     lastNotices.set(incoming.providerId, incoming);
     if (flights.size === 0) return;
     notice = incoming;
+    emit();
+  });
+  window.infinitary.devices.onSignIn(({ askUseOn, step, deviceId }) => {
+    if (!askUseOn || step.kind !== "ended" || step.outcome !== "signed-in" || !step.accountId)
+      return;
+    accountUseQuestions.add(`${step.accountId}@${deviceId}`);
     emit();
   });
   window.infinitary.auth.onPrompt((incoming) => {

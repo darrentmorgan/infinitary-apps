@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "ca32eb548c326b3b"
+    "2fe0e25aa7c9818f"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "b100558eb59d9466"
   "#several-repositories-in-one-project":
@@ -64,6 +64,8 @@ description: Infinitary にプロジェクトを追加する方法、1 つのプ
 空のままにすると、Infinitary がプロジェクトの名前からキーを作ります。
 
 ほかのホストにあるプロジェクトについては、一等航海士に頼んでください。
+
+使用先が限定されているアカウントがある場合、**プロジェクトを追加**に未選択のチェックボックスが表示されます。新しいプロジェクトで使用するアカウントだけを選びます。**すべてのプロジェクト**に設定したアカウントでは、すでに使用できます。
 
 ## GitHub、GitLab、Bitbucket へのサインイン {#your-github-gitlab-or-bitbucket-sign-in}
 

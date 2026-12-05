@@ -3695,6 +3695,7 @@ public enum PhoneMessages {
     public static func `settingsAddProjectGoesInto`(`folder`: String) -> String { PhoneWords.format("settingsAddProjectGoesInto", [`folder`]) }
     public static func `settingsAddProjectHostRepo`(`host`: String) -> String { PhoneWords.format("settingsAddProjectHostRepo", [`host`]) }
     public static func `settingsAddProjectLabel`() -> String { PhoneWords.format("settingsAddProjectLabel", []) }
+    public static func `settingsAddProjectLimitedAccounts`() -> String { PhoneWords.format("settingsAddProjectLimitedAccounts", []) }
     public static func `settingsAddProjectName`() -> String { PhoneWords.format("settingsAddProjectName", []) }
     public static func `settingsAddProjectNew`() -> String { PhoneWords.format("settingsAddProjectNew", []) }
     public static func `settingsAddProjectNewProject`(`folder`: String, `place`: String) -> String { PhoneWords.format("settingsAddProjectNewProject", [`folder`, `place`]) }
@@ -3705,6 +3706,7 @@ public enum PhoneMessages {
     public static func `settingsAddProjectPrivate`() -> String { PhoneWords.format("settingsAddProjectPrivate", []) }
     public static func `settingsAddProjectReading`() -> String { PhoneWords.format("settingsAddProjectReading", []) }
     public static func `settingsAddProjectSignIn`(`host`: String) -> String { PhoneWords.format("settingsAddProjectSignIn", [`host`]) }
+    public static func `settingsAddProjectSomeAccountsUnconfirmed`(`accounts`: String, `project`: String) -> String { PhoneWords.format("settingsAddProjectSomeAccountsUnconfirmed", [`accounts`, `project`]) }
     public static func `settingsAddProjectStart`() -> String { PhoneWords.format("settingsAddProjectStart", []) }
     public static func `settingsAddProjectStartedGit`() -> String { PhoneWords.format("settingsAddProjectStartedGit", []) }
     public static func `settingsAddProjectTaskKey`() -> String { PhoneWords.format("settingsAddProjectTaskKey", []) }
@@ -5240,6 +5242,7 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsUseOnSave`() -> String { PhoneWords.format("settingsSubscriptionsUseOnSave", []) }
     public static func `settingsSubscriptionsUseOnSelected`() -> String { PhoneWords.format("settingsSubscriptionsUseOnSelected", []) }
     public static func `settingsSubscriptionsUseOnTagTitle`(`projects`: String) -> String { PhoneWords.format("settingsSubscriptionsUseOnTagTitle", [`projects`]) }
+    public static func `settingsSubscriptionsUseThisAccountOn`() -> String { PhoneWords.format("settingsSubscriptionsUseThisAccountOn", []) }
     public static func `settingsSummaryPointAutomatic`() -> String { PhoneWords.format("settingsSummaryPointAutomatic", []) }
     public static func `settingsSummaryPointDescriptionAutomatic`(`tokens`: String) -> String { PhoneWords.format("settingsSummaryPointDescriptionAutomatic", [`tokens`]) }
     public static func `settingsSummaryPointDescriptionModelLimit`() -> String { PhoneWords.format("settingsSummaryPointDescriptionModelLimit", []) }
@@ -9775,6 +9778,7 @@ extension PhoneWords {
         "settingsAddProjectGoesInto": ["folder"],
         "settingsAddProjectHostRepo": ["host"],
         "settingsAddProjectLabel": [],
+        "settingsAddProjectLimitedAccounts": [],
         "settingsAddProjectName": [],
         "settingsAddProjectNew": [],
         "settingsAddProjectNewProject": ["folder", "place"],
@@ -9785,6 +9789,7 @@ extension PhoneWords {
         "settingsAddProjectPrivate": [],
         "settingsAddProjectReading": [],
         "settingsAddProjectSignIn": ["host"],
+        "settingsAddProjectSomeAccountsUnconfirmed": ["accounts", "project"],
         "settingsAddProjectStart": [],
         "settingsAddProjectStartedGit": [],
         "settingsAddProjectTaskKey": [],
@@ -11320,6 +11325,7 @@ extension PhoneWords {
         "settingsSubscriptionsUseOnSave": [],
         "settingsSubscriptionsUseOnSelected": [],
         "settingsSubscriptionsUseOnTagTitle": ["projects"],
+        "settingsSubscriptionsUseThisAccountOn": [],
         "settingsSummaryPointAutomatic": [],
         "settingsSummaryPointDescriptionAutomatic": ["tokens"],
         "settingsSummaryPointDescriptionModelLimit": [],

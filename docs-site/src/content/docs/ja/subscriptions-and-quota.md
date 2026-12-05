@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "94df10e72b4de4bf"
   "#name-your-accounts":
     "0bbdd5b2064b8f9c"
   "#more-than-one-claude-subscription":
@@ -57,6 +57,8 @@ description: AI サブスクリプションの追加方法、プランの利用�
 
 同じプロバイダーのアカウントを複数追加できます。
 そのときボタンは、たとえば **Codex アカウントをもう1つ追加** となります。
+
+ここで別のアカウントにサインインすると、新しい行で使用先を一度だけ尋ねられます。**すべてのプロジェクト**のままにするか、**選択したプロジェクト**を選んで使用先にチェックを入れます。
 
 ## アカウントに名前を付ける {#name-your-accounts}
 

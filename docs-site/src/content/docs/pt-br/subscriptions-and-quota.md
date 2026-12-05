@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "94df10e72b4de4bf"
   "#name-your-accounts":
     "0bbdd5b2064b8f9c"
   "#more-than-one-claude-subscription":
@@ -57,6 +57,8 @@ Você as gerencia nos Ajustes, em **Inteligência**, na lista **Assinaturas de I
 
 Você pode adicionar mais de uma conta do mesmo provedor.
 O botão passa então a dizer **Adicionar outra conta do Codex**, por exemplo.
+
+Ao entrar com outra conta aqui, a nova linha pergunta uma vez onde usá-la. Mantenha **Todos os projetos** selecionado ou escolha **Projetos selecionados** e marque os projetos desejados.
 
 ## Dar nome às suas contas {#name-your-accounts}
 

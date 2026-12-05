@@ -94,11 +94,13 @@ export function UseOnPanel({
   useOn,
   offer,
   onClose,
+  newAccount = false,
 }: {
   account: string;
   useOn: readonly string[] | undefined;
   offer: UseOnOffer;
   onClose: () => void;
+  newAccount?: boolean;
 }) {
   const [selected, setSelected] = useState(useOn !== undefined);
   const [chosen, setChosen] = useState<string[]>(() => [...(useOn ?? [])]);
@@ -153,7 +155,9 @@ export function UseOnPanel({
     >
       <fieldset style={{ margin: 0, padding: 0, border: "none", display: "flex", gap: 16 }}>
         <legend style={{ padding: 0, paddingBottom: "var(--space-1)", color: "var(--fg-2)" }}>
-          {m.settingsSubscriptionsUseOnLegend({ account })}
+          {newAccount
+            ? m.settingsSubscriptionsUseThisAccountOn()
+            : m.settingsSubscriptionsUseOnLegend({ account })}
         </legend>
         <label style={label}>
           <input

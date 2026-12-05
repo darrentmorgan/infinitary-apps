@@ -1,7 +1,8 @@
 import { forgeOf } from "@shared/forge";
 import type { ForgeProject, ForgesView } from "@shared/forges";
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import type { RepoSetupSpec, RepoView } from "@shared/repos";
+import type { ProjectAccountRef, RepoSetupSpec, RepoView } from "@shared/repos";
 import { useEffect, useId, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button, Input } from "../design";
@@ -16,6 +17,7 @@ import {
   TASK_KEY_WORDS,
   taskKeyTyped,
 } from "./addProjectWords";
+import { type ProjectAccountChoice, ProjectAccountChoices } from "./ProjectAccountChoices";
 import type { GroupProject } from "./projectGroups";
 
 /** The add row's mode that takes a folder's path on the first mate's computer. */
@@ -69,6 +71,23 @@ export function AddProject({
   const [folder, setFolder] = useState("");
   // The task key the next added project takes; empty, it comes from the name.
   const [taskKey, setTaskKey] = useState("");
+  const [accountChoices, setAccountChoices] = useState<ProjectAccountChoice[]>([]);
+  const [homeTakesChoices, setHomeTakesChoices] = useState(false);
+  useEffect(() => {
+    if (!there || into) return;
+    let live = true;
+    void window.infinitary.app
+      .healthcheck()
+      .then((home) => {
+        if (live)
+          setHomeTakesChoices(home.changes?.includes("project-setup-account-choices") ?? false);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [there, into]);
+  const offersChoices = !into && (!there || homeTakesChoices);
   useEffect(() => {
     const refresh = () =>
       void window.infinitary.forges
@@ -134,6 +153,7 @@ export function AddProject({
     try {
       const result = await window.infinitary.repos.setup(
         into ? { ...spec, project: into.key } : taskKey ? { ...spec, key: taskKey } : spec,
+        offersChoices ? accountChoices.map(({ account }) => account) : undefined,
       );
       const said =
         into && result.created
@@ -145,9 +165,26 @@ export function AddProject({
               : result.created
                 ? m.settingsAddProjectAdded({ name: result.repo.name })
                 : m.settingsAddProjectAlreadyAdded({ name: result.repo.name });
-      onAdded(result.repo, said, !!into);
-      if (result.created) setTaskKey("");
-      setStatus(said);
+      const failures = result.accountAccessFailed?.map(
+        (account: ProjectAccountRef) =>
+          accountChoices.find(
+            (choice) =>
+              choice.account.deviceId === account.deviceId &&
+              choice.account.accountId === account.accountId,
+          )?.label ?? account.accountId,
+      );
+      const notice = failures?.length
+        ? m.settingsAddProjectSomeAccountsUnconfirmed({
+            project: result.repo.name,
+            accounts: formatList(failures),
+          })
+        : said;
+      onAdded(result.repo, notice, !!into);
+      if (result.created) {
+        setTaskKey("");
+        setAccountChoices([]);
+      }
+      setStatus(notice);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : String(caught));
     } finally {
@@ -310,6 +347,13 @@ export function AddProject({
         <p style={{ color: "var(--fg-3)", margin: "var(--space-2) 0 0" }}>
           {TASK_KEY_WORDS.next(taskKey)}
         </p>
+      )}
+      {offersChoices && (
+        <ProjectAccountChoices
+          chosen={accountChoices}
+          onChoose={setAccountChoices}
+          busy={Boolean(busy)}
+        />
       )}
       {mode && (
         <div

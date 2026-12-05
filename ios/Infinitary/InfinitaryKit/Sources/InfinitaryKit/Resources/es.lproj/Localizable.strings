@@ -3530,6 +3530,7 @@
 "settingsAddProjectGoesInto" = "Va a tu carpeta de proyectos, %1$@.";
 "settingsAddProjectHostRepo" = "Repositorio de %1$@";
 "settingsAddProjectLabel" = "Agregar proyecto";
+"settingsAddProjectLimitedAccounts" = "Cuentas limitadas que este proyecto puede usar";
 "settingsAddProjectName" = "Nombre";
 "settingsAddProjectNew" = "Proyecto nuevo";
 "settingsAddProjectNewProject" = "Un proyecto vacío en %1$@. Sus cambios se fusionan en %2$@; puedes cambiarlo en su fila.";
@@ -3540,6 +3541,7 @@
 "settingsAddProjectPrivate" = "· privado";
 "settingsAddProjectReading" = "Leyendo tus repositorios...";
 "settingsAddProjectSignIn" = "Iniciar sesión en %1$@";
+"settingsAddProjectSomeAccountsUnconfirmed" = "Se añadió %2$@. No se pudo confirmar el acceso de %1$@. Revisa «Usar en» en Configuración → Inteligencia.";
 "settingsAddProjectStart" = "Iniciar proyecto";
 "settingsAddProjectStartedGit" = "Se inició git en esta carpeta con una primera confirmación vacía.";
 "settingsAddProjectTaskKey" = "Clave de tareas";
@@ -5042,6 +5044,7 @@
 "settingsSubscriptionsUseOnSave" = "Guardar";
 "settingsSubscriptionsUseOnSelected" = "Proyectos elegidos";
 "settingsSubscriptionsUseOnTagTitle" = "Solo se usa en %1$@";
+"settingsSubscriptionsUseThisAccountOn" = "Usar esta cuenta en";
 "settingsSummaryPointAutomatic" = "Automático";
 "settingsSummaryPointDescriptionAutomatic" = "Tu primer oficial y la tripulación resumen una conversación a los %1$@ tokens, o antes si un modelo cobra más a partir de un punto más bajo.";
 "settingsSummaryPointDescriptionModelLimit" = "Tu primer oficial y la tripulación resumen una conversación solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.";

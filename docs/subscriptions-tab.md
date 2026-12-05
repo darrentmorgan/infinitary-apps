@@ -92,11 +92,18 @@ It covers subscriptions, key sign-ins, Custom API connections, Amazon Bedrock an
 `usedOn` is the one rule every routing path reads: an account serves a task only while it is on All projects or lists the task's project, and work tied to no project uses only an account on All projects.
 An account saved before the setting existed reads All projects.
 
+After a sign-in from Add account, if another account is already connected here or on a computer that runs work, the new row asks once where to use this account.
+All projects is selected; Selected projects opens the same checklist the menu uses.
+In Settings → Projects, Add project lists limited accounts with unchecked boxes before setup, whether the project starts empty, links a folder or comes from a remote repository.
+A checked account adds only the newly created project to its own saved list; adding a repository to an existing project makes no account changes.
+If access cannot be confirmed for a selected account, setup still opens the new project's page and names the affected accounts.
+
 The row menu's Use on item, in its settings group after Prefer for crew work, says what it is set to now and opens a checklist under the row (`accounts/UseOnPanel.tsx`): All projects or Selected projects, and while Selected, one box per project not archived, plus any archived one the account still names.
 Save is off until Selected names a project, and says so; Escape or Cancel closes it unsaved; an error the save met shows beside the buttons.
 A limited row shows a quiet mono tag, such as "2 projects", a Tab stop whose rest label names the projects (`docs/keyboard.md`, "Facts shown on rest").
 A Custom API connection, here or on a computer, has a Use on button beside its actions that opens the same checklist.
 This Mac saves it with `inf:accounts:use-on`; a computer that runs work saves its own with the `inf:sign-ins:use-on` order (`account-use-on`), and a computer whose Infinitary predates it shows the item dimmed with "update Infinitary there first".
+Add project appends the new project on the account’s own computer using `inf:sign-ins:allow-new-project`; without `project-setup-account-choices` on that computer, its box is dimmed with “Update Infinitary there first”.
 
 Routing reads Use on wherever it binds an account: a spawn, a review, a project decision, a reopened conversation, a run-out move and the switch card's offer (`AccountSelector.allows`, `candidatesFor`, `offers`), the same selector on this Mac and on each computer that runs work.
 A provider with no allowed account offers the task no model.

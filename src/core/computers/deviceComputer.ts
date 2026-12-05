@@ -71,7 +71,14 @@ export function deviceComputer(options: DeviceComputerOptions, deviceId: string)
       },
       checkReader: (command) => signIns.checkAllowanceReader(deviceId, command),
       add: (providerId, type, addOptions) =>
-        signIns.start(deviceId, providerId, type, undefined, addOptions.enterpriseHost),
+        signIns.start(
+          deviceId,
+          providerId,
+          type,
+          undefined,
+          addOptions.enterpriseHost,
+          addOptions.connectedAtHome,
+        ),
       signIn: (accountId) => signIns.signInAccount(deviceId, accountId),
       answer: (promptId, value, _bridge, signInId) => {
         if (!signInId) throw new Error("That sign-in is no longer running.");
@@ -123,6 +130,8 @@ function setThere(signIns: DeviceSignIns, deviceId: string, change: AccountChang
       return signIns.signOut(deviceId, change.accountId);
     case "use-on":
       return signIns.setUseOn(deviceId, change.accountId, change.projects);
+    case "allow-new-project":
+      return signIns.allowNewProject(deviceId, change.accountId, change.projectId);
     default:
       return signIns.setAccount(deviceId, change);
   }

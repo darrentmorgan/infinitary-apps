@@ -12,9 +12,11 @@ import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CustomApiAccountsSection } from "../accounts/CustomApiConnections";
 import {
+  addWithAccountUseQuestion,
   answeredSignInPrompt,
   forgetSignInNotice,
   lastSignInNotice,
+  pendingAccountUseQuestions,
   runAccountAdd,
   runningAdd,
   subscribeSignInFlight,
@@ -334,10 +336,12 @@ export function SubscriptionsTab() {
     setEnterpriseHost(host);
     cancelled.current = false;
     void runAccountAdd(provider.id, () =>
-      window.infinitary.accounts.add(
-        provider.id,
-        type,
-        host ? { enterpriseHost: host } : undefined,
+      addWithAccountUseQuestion(() =>
+        window.infinitary.accounts.add(
+          provider.id,
+          type,
+          host ? { enterpriseHost: host } : undefined,
+        ),
       ),
     )
       .then((added) => {
@@ -345,7 +349,8 @@ export function SubscriptionsTab() {
         void window.infinitary.app.controlWindow("front").catch(() => {});
         // Invite a rename right away ("Personal", "Work #2" are editable),
         // unless the sign-in named the account itself.
-        if (!added.identity) setInviteRename(added.id);
+        if (!added.identity && !pendingAccountUseQuestions().has(added.id))
+          setInviteRename(added.id);
       })
       .catch((caught) => ended(provider.id, undefined, caught))
       .finally(() => {

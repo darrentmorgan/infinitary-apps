@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "94df10e72b4de4bf"
   "#name-your-accounts":
     "0bbdd5b2064b8f9c"
   "#more-than-one-claude-subscription":
@@ -57,6 +57,8 @@ description: AI 구독을 추가하는 방법, 요금제의 사용 한도가 얼
 
 같은 제공자의 계정을 여러 개 추가할 수 있어요.
 그러면 버튼이 예를 들어 **다른 Codex 계정 추가**로 바뀌어요.
+
+여기서 다른 계정에 로그인하면 새 행에서 사용 범위를 한 번 묻습니다. **모든 프로젝트**를 유지하거나 **선택한 프로젝트**를 고른 후 원하는 프로젝트를 선택하세요.
 
 ## 계정 이름 짓기 {#name-your-accounts}
 

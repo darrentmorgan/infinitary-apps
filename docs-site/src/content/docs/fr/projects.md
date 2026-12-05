@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "ca32eb548c326b3b"
+    "2fe0e25aa7c9818f"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "b100558eb59d9466"
   "#several-repositories-in-one-project":
@@ -64,6 +64,8 @@ Tapez jusqu’à quatre lettres ou chiffres, et les tâches du prochain projet s
 Laissez-la vide, et Infinitary fabrique une clé à partir du nom du projet.
 
 Pour un projet chez un autre hébergeur, demandez à votre second.
+
+Si des comptes sont limités à certains projets, **Ajouter un projet** les affiche avec des cases non cochées. Cochez uniquement ceux que le nouveau projet pourra utiliser. Les comptes réglés sur **Tous les projets** l’incluent déjà.
 
 ## Votre connexion GitHub, GitLab ou Bitbucket {#your-github-gitlab-or-bitbucket-sign-in}
 

@@ -3530,6 +3530,7 @@
 "settingsAddProjectGoesInto" = "프로젝트 폴더 %1$@에 들어가요.";
 "settingsAddProjectHostRepo" = "%1$@ 프로젝트";
 "settingsAddProjectLabel" = "프로젝트 추가";
+"settingsAddProjectLimitedAccounts" = "이 프로젝트에서 사용할 수 있는 제한된 계정";
 "settingsAddProjectName" = "이름";
 "settingsAddProjectNew" = "새 프로젝트";
 "settingsAddProjectNewProject" = "%1$@에 만드는 빈 프로젝트예요. 변경은 %2$@에서 병합되며, 프로젝트 행에서 바꿀 수 있어요.";
@@ -3540,6 +3541,7 @@
 "settingsAddProjectPrivate" = "· 비공개";
 "settingsAddProjectReading" = "프로젝트를 읽는 중...";
 "settingsAddProjectSignIn" = "%1$@에 로그인";
+"settingsAddProjectSomeAccountsUnconfirmed" = "%2$@을(를) 추가했습니다. %1$@의 액세스를 확인하지 못했습니다. 설정 → 지능에서 사용 범위를 확인하세요.";
 "settingsAddProjectStart" = "프로젝트 시작";
 "settingsAddProjectStartedGit" = "이 폴더에서 빈 첫 커밋으로 git을 시작했어요.";
 "settingsAddProjectTaskKey" = "작업 키";
@@ -5044,6 +5046,7 @@
 "settingsSubscriptionsUseOnSave" = "저장";
 "settingsSubscriptionsUseOnSelected" = "선택한 프로젝트";
 "settingsSubscriptionsUseOnTagTitle" = "%1$@에만 사용";
+"settingsSubscriptionsUseThisAccountOn" = "이 계정을 사용할 프로젝트";
 "settingsSummaryPointAutomatic" = "자동";
 "settingsSummaryPointDescriptionAutomatic" = "일등항해사와 선원들은 대화가 %1$@토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.";
 "settingsSummaryPointDescriptionModelLimit" = "일등항해사와 선원들은 각 모델 자체 한도 가까이에서만 대화를 요약해요. 한도는 100만 토큰에 이를 수 있어요.";

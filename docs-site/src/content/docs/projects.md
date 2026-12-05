@@ -38,6 +38,8 @@ Leave it empty, and Infinitary makes a key from the project's name.
 
 For a project on another host, ask your first mate.
 
+If any accounts are limited to selected projects, **Add project** lists them with unchecked boxes. Tick only the accounts this new project may use. Accounts set to **All projects** already include it.
+
 ## Your GitHub, GitLab or Bitbucket sign-in
 
 To clone a project and offer its changes, Infinitary uses your sign-in to GitHub, GitLab or Bitbucket.

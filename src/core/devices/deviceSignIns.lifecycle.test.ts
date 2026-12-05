@@ -1,3 +1,4 @@
+import { PROTOCOL_VERSION } from "@shared/ipc";
 import type { DeviceSignInEvent, SignInStep } from "@shared/signIns";
 import { describe, expect, it, vi } from "vitest";
 import type { WorkDeviceContact } from "../connection/connection";
@@ -14,7 +15,7 @@ const PROMPT = {
 } as const;
 const NOTICE = { providerId: "openrouter", kind: "info", message: "Enter your API key" } as const;
 
-function home() {
+function home(changes: string[] = []) {
   let contact!: (event: WorkDeviceContact) => void;
   let inReach = true;
   const events: DeviceSignInEvent[] = [];
@@ -32,7 +33,7 @@ function home() {
         return () => {};
       },
       inReach: () => inReach,
-      version: () => undefined,
+      version: () => ({ contract: PROTOCOL_VERSION, takesWork: true, changes }),
     },
     emit: (channel, payload) => {
       if (channel === "inf:devices:sign-in") events.push(payload as DeviceSignInEvent);
@@ -71,6 +72,54 @@ describe("remote sign-in lifecycle guardrails", () => {
       h.signIns.dispose();
     }
   });
+  it("INF-8793: only a successful new sign-in beside a connected account asks where to use it", async () => {
+    const h = home(["account-use-on"]);
+    const account = {
+      id: "acct_studio",
+      providerId: "anthropic-claude",
+      kind: "subscription_oauth" as const,
+      label: "Studio",
+      enabled: true,
+      connected: true,
+      pinned: false,
+      createdAt: 1,
+    };
+    try {
+      const run = async (ended: SignInStep, accountId?: string, connectedAtHome = false) => {
+        const { signInId } = await h.signIns.start(
+          DEVICE.id,
+          account.providerId,
+          "oauth",
+          accountId,
+          undefined,
+          connectedAtHome,
+        );
+        step(h.signIns, signInId, ended);
+        return h.events.at(-1);
+      };
+      const signedIn = { kind: "ended", outcome: "signed-in", accountId: account.id } as const;
+      h.signIns.changed(DEVICE.id, {
+        providers: [],
+        accounts: [{ ...account, connected: false }],
+        quota: null,
+      });
+      expect(await run(signedIn)).not.toHaveProperty("askUseOn");
+      expect(await run(signedIn, undefined, true)).toHaveProperty("askUseOn", true);
+      h.signIns.changed("other", { providers: [], accounts: [account], quota: null });
+      expect(await run(signedIn)).toHaveProperty("askUseOn", true);
+      h.signIns.changed("other", { providers: [], accounts: [], quota: null });
+      h.signIns.changed(DEVICE.id, { providers: [], accounts: [account], quota: null });
+      expect(await run(signedIn, account.id)).not.toHaveProperty("askUseOn");
+      expect(await run({ kind: "ended", outcome: "cancelled" })).not.toHaveProperty("askUseOn");
+      expect(await run({ ...signedIn, accountId: "acct_personal" })).toMatchObject({
+        askUseOn: true,
+        step: { accountId: "acct_personal" },
+      });
+    } finally {
+      h.signIns.dispose();
+    }
+  });
+
   it("records early prompts and notices, forwards an answer once and broadcasts one successful end", async () => {
     const h = home();
     h.ask.mockImplementation(async (_device, channel, args) => {

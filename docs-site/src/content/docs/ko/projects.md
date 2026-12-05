@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "ca32eb548c326b3b"
+    "2fe0e25aa7c9818f"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "b100558eb59d9466"
   "#several-repositories-in-one-project":
@@ -64,6 +64,8 @@ description: Infinitary에 프로젝트를 추가하고, 한 프로젝트에 저
 비워 두면 Infinitary가 프로젝트 이름으로 키를 만들어요.
 
 다른 호스트에 있는 프로젝트라면 일등항해사에게 부탁하세요.
+
+일부 계정의 사용 범위가 제한되어 있으면 **프로젝트 추가**에 해당 계정이 선택 해제된 체크박스로 표시됩니다. 새 프로젝트에서 사용할 계정만 선택하세요. **모든 프로젝트**로 설정된 계정은 이미 이 프로젝트에 사용할 수 있습니다.
 
 ## GitHub, GitLab, Bitbucket 로그인 {#your-github-gitlab-or-bitbucket-sign-in}
 

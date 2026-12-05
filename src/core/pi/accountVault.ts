@@ -1409,6 +1409,13 @@ export class AccountVault {
     this.saveRegistry();
   }
 
+  allowNewProject(accountId: string, projectId: string): void {
+    const account = this.requireRegistryAccount(accountId);
+    if (account.useOn && !account.useOn.includes(projectId)) {
+      this.setUseOn(accountId, [...account.useOn, projectId]);
+    }
+  }
+
   /** The account's Use on list; undefined is All projects. */
   limitedToSync(accountId: string): readonly string[] | undefined {
     return this.get(accountId)?.useOn;

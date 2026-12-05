@@ -6,6 +6,10 @@ It keeps only letters and digits, in capitals, at most four, and the next projec
 While it holds a key, a quiet line under the row says "Tasks in the next project you add are numbered INF-1, INF-2 and so on."
 An added project empties it; a refusal, such as a key another project has, keeps it for correcting, and typing in it again clears the refusal.
 
+When any account is limited to selected projects, a quiet labeled checklist under the pills lists those accounts, each unchecked.
+The checklist stays above the active form so a choice is reachable before any add button in that form, and before opening the system picker if adding a folder.
+A new project can use the checked limited accounts as well as accounts on All projects; duplicate adds and Add a repository leave account settings alone.
+
 Folder opens the system picker immediately, links in place and opens the resulting project's page, with the confirmation in its panel (`ProjectPage.prompt.md`).
 A plain folder is initialized and the quiet status below says so.
 Duplicate additions open the existing project's page, saying it is already added.

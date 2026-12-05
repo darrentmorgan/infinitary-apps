@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "ca32eb548c326b3b"
+    "2fe0e25aa7c9818f"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "b100558eb59d9466"
   "#several-repositories-in-one-project":
@@ -64,6 +64,8 @@ description: كيف تضيف مشروعًا إلى Infinitary، وتضع فيه 
 اتركه فارغًا، فيصنع Infinitary رمزًا من اسم المشروع.
 
 لمشروع يُستضاف في مكان آخر، اطلب ذلك من نائب القبطان.
+
+إذا كانت بعض الحسابات مقيّدة بمشاريع محددة، يعرضها **إضافة مشروع** بمربعات اختيار غير محددة. حدّد فقط الحسابات التي يمكن للمشروع الجديد استخدامها. الحسابات المضبوطة على **كل المشاريع** تشمل المشروع بالفعل.
 
 ## تسجيل دخولك إلى GitHub أو GitLab أو Bitbucket {#your-github-gitlab-or-bitbucket-sign-in}
 

@@ -241,7 +241,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       forgetKept: (id) => invoke("inf:automation:kept-forget", id),
     },
     repos: {
-      setup: (spec) => readableRequest("inf:repos:setup", () => invoke("inf:repos:setup", spec)),
+      setup: (spec, accounts) =>
+        readableRequest("inf:repos:setup", () =>
+          accounts?.length
+            ? invoke("inf:repos:setup", spec, accounts)
+            : invoke("inf:repos:setup", spec),
+        ),
       offerFolder: (path) => invoke("inf:repos:offer-folder", path),
       removal: (repoId) => invoke("inf:repos:removal", repoId),
       remove: (repoId) =>

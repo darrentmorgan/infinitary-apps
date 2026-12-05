@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "94df10e72b4de4bf"
   "#name-your-accounts":
     "0bbdd5b2064b8f9c"
   "#more-than-one-claude-subscription":
@@ -57,6 +57,8 @@ description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少
 
 同一個供應商可以加入不只一個帳號。
 這時它的按鈕會顯示像是 **再加入一個 Codex 帳號** 這樣的字。
+
+在此登入另一個帳號時，新帳號所在的列會詢問一次使用範圍。保留**所有專案**，或選擇**選取的專案**並勾選所需的專案。
 
 ## 為帳號命名 {#name-your-accounts}
 

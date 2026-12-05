@@ -3530,6 +3530,7 @@
 "settingsAddProjectGoesInto" = "Kommt in deinen Projektordner, %1$@.";
 "settingsAddProjectHostRepo" = "Projekt auf %1$@";
 "settingsAddProjectLabel" = "Projekt hinzufügen";
+"settingsAddProjectLimitedAccounts" = "Beschränkte Konten für dieses Projekt";
 "settingsAddProjectName" = "Name";
 "settingsAddProjectNew" = "Neues Projekt";
 "settingsAddProjectNewProject" = "Ein leeres Projekt in %1$@. Seine Änderungen werden auf %2$@ zusammengeführt; das kannst du in seiner Zeile ändern.";
@@ -3540,6 +3541,7 @@
 "settingsAddProjectPrivate" = "· privat";
 "settingsAddProjectReading" = "Deine Projekte werden gelesen ...";
 "settingsAddProjectSignIn" = "Bei %1$@ anmelden";
+"settingsAddProjectSomeAccountsUnconfirmed" = "%2$@ wurde hinzugefügt. Der Zugriff für %1$@ konnte nicht bestätigt werden. Prüfe „Verwenden für“ unter Einstellungen → Intelligenz.";
 "settingsAddProjectStart" = "Projekt starten";
 "settingsAddProjectStartedGit" = "Git in diesem Ordner gestartet, mit einem leeren ersten Commit.";
 "settingsAddProjectTaskKey" = "Aufgabenkürzel";
@@ -5042,6 +5044,7 @@
 "settingsSubscriptionsUseOnSave" = "Speichern";
 "settingsSubscriptionsUseOnSelected" = "Ausgewählte Projekte";
 "settingsSubscriptionsUseOnTagTitle" = "Nur für %1$@ verwendet";
+"settingsSubscriptionsUseThisAccountOn" = "Dieses Konto verwenden für";
 "settingsSummaryPointAutomatic" = "Automatisch";
 "settingsSummaryPointDescriptionAutomatic" = "Dein erster Offizier und die Crew fassen eine Unterhaltung bei %1$@ Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.";
 "settingsSummaryPointDescriptionModelLimit" = "Dein erster Offizier und die Crew fassen eine Unterhaltung erst nahe der eigenen Grenze des jeweiligen Modells zusammen, die bei einer Million Tokens liegen kann.";

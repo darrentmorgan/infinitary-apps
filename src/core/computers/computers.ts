@@ -60,6 +60,7 @@ export type AccountChange =
   | { kind: "allowance-reader"; accountId: string; command: string | null }
   /** The projects it may serve, or null for All projects (docs/subscriptions-tab.md, "Use on"). */
   | { kind: "use-on"; accountId: string; projects: string[] | null }
+  | { kind: "allow-new-project"; accountId: string; projectId: string }
   /** Signs the computer out of the account; its row goes. */
   | { kind: "remove"; accountId: string };
 
@@ -166,7 +167,7 @@ export type ComputerSignInsSide = {
   add: (
     providerId: string,
     type: "oauth" | "api_key",
-    options: { enterpriseHost?: string },
+    options: { enterpriseHost?: string; connectedAtHome?: boolean },
     bridge: SignInBridge,
   ) => Promise<AccountView | { signInId: string }>;
   /** Signs an existing account in again (`AccountView` at home, `{ signInId }` on a work computer). */

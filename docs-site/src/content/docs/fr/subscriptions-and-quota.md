@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "ef953b053cf8d858"
+    "94df10e72b4de4bf"
   "#name-your-accounts":
     "0bbdd5b2064b8f9c"
   "#more-than-one-claude-subscription":
@@ -57,6 +57,8 @@ Vous les gérez dans les Réglages, sous **Intelligence**, dans la liste **Abonn
 
 Vous pouvez ajouter plusieurs comptes du même fournisseur.
 Son bouton indique alors par exemple **Ajouter un autre compte Codex**.
+
+Lorsque vous ajoutez un autre compte en vous connectant ici, sa nouvelle ligne vous demande une seule fois où l’utiliser. Gardez **Tous les projets** ou choisissez **Projets sélectionnés** et cochez les projets voulus.
 
 ## Nommer vos comptes {#name-your-accounts}
 

@@ -80288,6 +80288,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Add project`;
   }
+  function settingsAddProjectLimitedAccounts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحسابات المقيّدة التي يمكن لهذا المشروع استخدامها`;
+      case "de":
+        return `Beschränkte Konten für dieses Projekt`;
+      case "es":
+        return `Cuentas limitadas que este proyecto puede usar`;
+      case "fr":
+        return `Comptes limités que ce projet peut utiliser`;
+      case "ja":
+        return `このプロジェクトで使用できる制限付きアカウント`;
+      case "ko":
+        return `이 프로젝트에서 사용할 수 있는 제한된 계정`;
+      case "pt-BR":
+        return `Contas limitadas que este projeto pode usar`;
+      case "zh-Hans":
+        return `此项目可使用的受限账户`;
+      case "zh-Hant":
+        return `此專案可使用的受限帳號`;
+      case "en-XA":
+        return `[Ļîɱîţéð áççöûñţš ţĥîš þŕöĵéçţ ɱáý ûšé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Limited accounts this project may use‬`;
+    }
+    return `Limited accounts this project may use`;
+  }
   function settingsAddProjectName() {
     switch (currentLanguage()) {
       case "ar":
@@ -80563,6 +80590,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Sign in to ‬${host}`;
     }
     return `Sign in to ${host}`;
+  }
+  function settingsAddProjectSomeAccountsUnconfirmed(input2) {
+    const accounts = input2.accounts;
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُضيف ${project}. تعذّر تأكيد الوصول للحسابات ${accounts}. تحقّق من «الاستخدام في» ضمن الإعدادات ← الذكاء.`;
+      case "de":
+        return `${project} wurde hinzugefügt. Der Zugriff für ${accounts} konnte nicht bestätigt werden. Prüfe „Verwenden für“ unter Einstellungen → Intelligenz.`;
+      case "es":
+        return `Se añadió ${project}. No se pudo confirmar el acceso de ${accounts}. Revisa «Usar en» en Configuración → Inteligencia.`;
+      case "fr":
+        return `${project} a été ajouté. Impossible de confirmer l’accès pour ${accounts}. Vérifiez « Utiliser pour » dans Réglages → Intelligence.`;
+      case "ja":
+        return `${project} を追加しました。${accounts} のアクセスを確認できませんでした。設定 → インテリジェンスで使用先を確認してください。`;
+      case "ko":
+        return `${project}을(를) 추가했습니다. ${accounts}의 액세스를 확인하지 못했습니다. 설정 → 지능에서 사용 범위를 확인하세요.`;
+      case "pt-BR":
+        return `${project} foi adicionado. Não foi possível confirmar o acesso de ${accounts}. Confira “Usar em” em Ajustes → Inteligência.`;
+      case "zh-Hans":
+        return `已添加 ${project}。无法确认 ${accounts} 的访问权限。请在设置 → 智能中检查“用于”。`;
+      case "zh-Hant":
+        return `已新增 ${project}。無法確認 ${accounts} 的存取權限。請在設定 → 智慧等級中查看「用於」。`;
+      case "en-XA":
+        return `[Åððéð ${project}. Åççéšš çöûļð ñöţ ƀé çöñƒîŕɱéð ƒöŕ ${accounts}. Çĥéçķ Ûšé öñ îñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Added ‬${project}‮. Access could not be confirmed for ‬${accounts}‮. Check Use on in Settings → Intelligence.‬`;
+    }
+    return `Added ${project}. Access could not be confirmed for ${accounts}. Check Use on in Settings → Intelligence.`;
   }
   function settingsAddProjectStart() {
     switch (currentLanguage()) {
@@ -124722,6 +124778,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Used only on ${projects}`;
   }
+  function settingsSubscriptionsUseThisAccountOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدام هذا الحساب في`;
+      case "de":
+        return `Dieses Konto verwenden für`;
+      case "es":
+        return `Usar esta cuenta en`;
+      case "fr":
+        return `Utiliser ce compte pour`;
+      case "ja":
+        return `このアカウントの使用先`;
+      case "ko":
+        return `이 계정을 사용할 프로젝트`;
+      case "pt-BR":
+        return `Usar esta conta em`;
+      case "zh-Hans":
+        return `此账户用于`;
+      case "zh-Hant":
+        return `此帳號用於`;
+      case "en-XA":
+        return `[Ûšé ţĥîš áççöûñţ öñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use this account on‬`;
+    }
+    return `Use this account on`;
+  }
   function settingsSummaryPointAutomatic() {
     switch (currentLanguage()) {
       case "ar":
@@ -151689,6 +151772,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAddProjectGoesInto,
     settingsAddProjectHostRepo,
     settingsAddProjectLabel,
+    settingsAddProjectLimitedAccounts,
     settingsAddProjectName,
     settingsAddProjectNew,
     settingsAddProjectNewProject,
@@ -151699,6 +151783,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAddProjectPrivate,
     settingsAddProjectReading,
     settingsAddProjectSignIn,
+    settingsAddProjectSomeAccountsUnconfirmed,
     settingsAddProjectStart,
     settingsAddProjectStartedGit,
     settingsAddProjectTaskKey,
@@ -153234,6 +153319,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsUseOnSave,
     settingsSubscriptionsUseOnSelected,
     settingsSubscriptionsUseOnTagTitle,
+    settingsSubscriptionsUseThisAccountOn,
     settingsSummaryPointAutomatic,
     settingsSummaryPointDescriptionAutomatic,
     settingsSummaryPointDescriptionModelLimit,
@@ -156535,6 +156621,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAddProjectGoesInto": ["folder"],
     "settingsAddProjectHostRepo": ["host"],
     "settingsAddProjectLabel": [],
+    "settingsAddProjectLimitedAccounts": [],
     "settingsAddProjectName": [],
     "settingsAddProjectNew": [],
     "settingsAddProjectNewProject": ["folder", "place"],
@@ -156545,6 +156632,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAddProjectPrivate": [],
     "settingsAddProjectReading": [],
     "settingsAddProjectSignIn": ["host"],
+    "settingsAddProjectSomeAccountsUnconfirmed": ["accounts", "project"],
     "settingsAddProjectStart": [],
     "settingsAddProjectStartedGit": [],
     "settingsAddProjectTaskKey": [],
@@ -158080,6 +158168,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsUseOnSave": [],
     "settingsSubscriptionsUseOnSelected": [],
     "settingsSubscriptionsUseOnTagTitle": ["projects"],
+    "settingsSubscriptionsUseThisAccountOn": [],
     "settingsSummaryPointAutomatic": [],
     "settingsSummaryPointDescriptionAutomatic": ["tokens"],
     "settingsSummaryPointDescriptionModelLimit": [],
@@ -170430,6 +170519,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     "inf:sign-ins:allowance-reader-check": {
       request: tuple([object({ command: allowanceReaderCommandSchema })])
     },
+    /** Extends a limited account’s list on its own computer (`project-setup-account-choices`). */
+    "inf:sign-ins:allow-new-project": {
+      request: tuple([
+        strictObject({
+          accountId: string().min(1).max(256),
+          projectId: string().min(1).max(128)
+        })
+      ])
+    },
     /**
      * Renames, pauses or resumes, and prefers one of that computer's own
      * accounts, saved only there, from the contract change
@@ -170594,6 +170692,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * `account-use-on`). Absent means it does not, so the item stays dim.
      */
     useOn: boolean().optional(),
+    allowNewProject: boolean().optional(),
     /** Active sign-ins and failures awaiting Done; absent on an older home. */
     flows: array(deviceSignInFlowSchema).optional()
   });
@@ -170604,6 +170703,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     providerId: string(),
     /** The account signing in again, when it is not a new one. */
     accountId: string().optional(),
+    askUseOn: boolean().optional(),
     step: signInStepSchema
   });
   function deviceSignedOutLine(event) {
@@ -171075,11 +171175,17 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     fileSettings: repoFileSettingsSchema.optional()
   });
+  const projectAccountRefSchema = strictObject({
+    accountId: string().min(1).max(256),
+    deviceId: string().min(1).max(64).optional()
+  });
+  const projectAccountChoicesSchema = array(projectAccountRefSchema);
   object({
     repo: repoViewSchema,
     created: boolean(),
     initializedGit: boolean().optional(),
     createdInitialCommit: boolean().optional(),
+    accountAccessFailed: projectAccountChoicesSchema.optional(),
     /**
      * The folder a removed project left in the projects folder, linked where it
      * is instead of cloning a second copy (docs/fleet.md, "Adding a removed

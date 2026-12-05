@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "ca32eb548c326b3b"
+    "2fe0e25aa7c9818f"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "b100558eb59d9466"
   "#several-repositories-in-one-project":
@@ -64,6 +64,8 @@ description: 如何把專案加入 Infinitary、在一個專案裡放進多個�
 如果留空，Infinitary 會依專案名稱產生前綴。
 
 如果專案放在其他主機上，請問你的大副。
+
+若有帳號僅限選取的專案，**新增專案**會列出這些帳號，核取方塊預設不勾選。只勾選新專案可以使用的帳號。設為**所有專案**的帳號已包含新專案。
 
 ## 你在 GitHub、GitLab 或 Bitbucket 的登入 {#your-github-gitlab-or-bitbucket-sign-in}
 

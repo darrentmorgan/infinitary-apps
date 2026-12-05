@@ -17,6 +17,8 @@ You manage them in Settings, under **Intelligence**, in the **AI subscriptions**
 You can add more than one account of the same provider.
 Its button then reads **Add another Codex account**, for example.
 
+When you sign in to another account here, its new row asks once where to use it. Leave **All projects** selected, or choose **Selected projects** and tick the projects you want.
+
 ## Name your accounts
 
 Each account has a label, so you can tell a personal account from a work one.

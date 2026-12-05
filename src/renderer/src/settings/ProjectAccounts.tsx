@@ -1,10 +1,8 @@
-import type { AccountView } from "@shared/accounts";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { useEffect, useState } from "react";
 import { projectAccountNames } from "./projectAccountsWords";
 import { SettingRow } from "./settingRows";
-import { useDeviceSignIns } from "./useDeviceSignIns";
+import { useProjectAccountRows } from "./useProjectAccountRows";
 
 /**
  * The project's Accounts row (docs/subscriptions-tab.md, "Use on"), read
@@ -13,24 +11,7 @@ import { useDeviceSignIns } from "./useDeviceSignIns";
  * some projects; until then every account serves every project.
  */
 export function ProjectAccounts({ projectId }: { projectId: string }) {
-  const [own, setOwn] = useState<AccountView[]>([]);
-  const computers = useDeviceSignIns();
-  useEffect(() => {
-    let live = true;
-    const read = () =>
-      void window.infinitary.accounts.list().then(
-        (accounts) => {
-          if (live) setOwn(accounts);
-        },
-        () => {},
-      );
-    read();
-    const off = window.infinitary.models.onChanged(read);
-    return () => {
-      live = false;
-      off();
-    };
-  }, []);
+  const { own, computers } = useProjectAccountRows();
   const allowed = projectAccountNames(own, computers, projectId);
   if (!allowed) return null;
   return (

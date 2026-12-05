@@ -332,6 +332,13 @@ export class SignInHost {
         void this.report();
         return { ok: true };
       }
+      case "inf:sign-ins:allow-new-project": {
+        const [choice] = request as SignInOrderRequest<"inf:sign-ins:allow-new-project">;
+        this.ownAccount(choice.accountId);
+        this.options.accounts.vault.allowNewProject(choice.accountId, choice.projectId);
+        void this.report();
+        return { ok: true };
+      }
       case "inf:sign-ins:rename": {
         const [rename] = request as SignInOrderRequest<"inf:sign-ins:rename">;
         this.ownAccount(rename.accountId);

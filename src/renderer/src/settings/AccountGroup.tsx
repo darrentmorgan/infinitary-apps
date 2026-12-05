@@ -17,6 +17,11 @@ import {
   type ProviderChipsProps,
 } from "../accounts/ConnectChips";
 import { type EnterpriseChoice, SignInStep } from "../accounts/SignInStep";
+import {
+  dismissAccountUseQuestion,
+  pendingAccountUseQuestions,
+  subscribeSignInFlight,
+} from "../accounts/signInFlight";
 import { orderedAccounts, type SignInView } from "../accounts/signInFlow";
 import type { UseOnOffer } from "../accounts/UseOnPanel";
 import { useShellStore } from "../app/store";
@@ -138,6 +143,12 @@ export function AccountGroup({
   /** Rows of its own below the accounts, such as its custom connections and its empty line. */
   children?: React.ReactNode;
 }) {
+  const [useQuestions, setUseQuestions] = useState(pendingAccountUseQuestions);
+  useEffect(() => {
+    const read = () => setUseQuestions(pendingAccountUseQuestions());
+    read();
+    return subscribeSignInFlight(read);
+  }, []);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<{ accountId: string; error: string } | null>(null);
   const [choice, setChoice] = useState<ProviderView | null>(null);
@@ -245,6 +256,8 @@ export function AccountGroup({
       {listed.map((account) => {
         const more = extras?.(account) ?? {};
         const arrived = landing.at === account.id;
+        const useOn = actions.offerUseOn(account);
+        const question = place ? `${account.id}@${group}` : account.id;
         return (
           <div key={account.id} ref={arrived ? landing.ref : undefined}>
             <AccountRow
@@ -286,7 +299,15 @@ export function AccountGroup({
               onResetSlots={more.onResetSlots ?? (() => {})}
               {...(more.onCheckModels ? { onCheckModels: more.onCheckModels } : {})}
               {...(more.modelCheck ? { modelCheck: more.modelCheck } : {})}
-              useOn={actions.offerUseOn(account)}
+              useOn={useOn}
+              {...(!useOn.off && useQuestions.has(question)
+                ? {
+                    onAnswerUseOn: () => {
+                      dismissAccountUseQuestion(question);
+                      if (!place && !account.identity) setRenaming(account.id);
+                    },
+                  }
+                : {})}
               {...(offersReader(account)
                 ? {
                     reader: {

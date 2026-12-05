@@ -269,6 +269,10 @@ async function setHere(options: HomeComputerOptions, change: AccountChange): Pro
       vault.setUseOn(change.accountId, change.projects);
       modelsChanged(upkeep);
       return;
+    case "allow-new-project":
+      vault.allowNewProject(change.accountId, change.projectId);
+      modelsChanged(upkeep);
+      return;
     case "remove":
       return removeHere(options, change.accountId);
   }

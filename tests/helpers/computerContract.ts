@@ -282,6 +282,21 @@ export function computerContract(
       expect(w.vault.allowanceReader(accounts.claude)).toBeUndefined();
     });
 
+    it("INF-8793: extends a limited account on the computer that owns it without narrowing an unrestricted account", async () => {
+      const { world: w, accounts } = await world();
+      const signIns = w.computer.signIns;
+      await signIns.fresh();
+      await signIns.set({ kind: "use-on", accountId: accounts.claude, projects: ["acme-api"] });
+      for (const accountId of [accounts.claude, accounts.second]) {
+        await signIns.set({ kind: "allow-new-project", accountId, projectId: "acme-web" });
+      }
+      const said = (await signIns.said())?.signIns;
+      expect(rowOf(said, accounts.claude)?.useOn).toEqual(["acme-api", "acme-web"]);
+      expect(w.vault.get(accounts.claude)?.useOn).toEqual(["acme-api", "acme-web"]);
+      expect(rowOf(said, accounts.second)).not.toHaveProperty("useOn");
+      expect(w.vault.get(accounts.second)).not.toHaveProperty("useOn");
+    });
+
     it("leaves a Claude account's own list out of what it says", async () => {
       // Each world's source names a list for every account (`LISTED`); the
       // report keeps one only for a Codex or Grok account, which the home's

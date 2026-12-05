@@ -599,11 +599,19 @@ export function runsOnSaid(
     : said("feedRunsOnThere", { name, where });
 }
 
+export const projectAccountRefSchema = z.strictObject({
+  accountId: z.string().min(1).max(256),
+  deviceId: z.string().min(1).max(64).optional(),
+});
+export type ProjectAccountRef = z.infer<typeof projectAccountRefSchema>;
+export const projectAccountChoicesSchema = z.array(projectAccountRefSchema);
+
 export const repoSetupResultSchema = z.object({
   repo: repoViewSchema,
   created: z.boolean(),
   initializedGit: z.boolean().optional(),
   createdInitialCommit: z.boolean().optional(),
+  accountAccessFailed: projectAccountChoicesSchema.optional(),
   /**
    * The folder a removed project left in the projects folder, linked where it
    * is instead of cloning a second copy (docs/fleet.md, "Adding a removed

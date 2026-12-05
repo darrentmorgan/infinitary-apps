@@ -232,6 +232,7 @@ export function AccountRow({
   onCheckModels,
   modelCheck,
   useOn,
+  onAnswerUseOn,
   reader,
   off = {},
   arrived = false,
@@ -282,6 +283,7 @@ export function AccountRow({
   modelCheck?: ModelCheckLine;
   /** Its Use on item and checklist (docs/subscriptions-tab.md, "Use on"); absent where the row offers none. */
   useOn?: UseOnOffer;
+  onAnswerUseOn?: () => void;
   /**
    * Its allowance reader (docs/quota.md, "An allowance reader"), saved on
    * the computer the account is on: absent where the row offers none.
@@ -577,12 +579,16 @@ export function AccountRow({
             : modelCheck.text}
         </div>
       )}
-      {useOnOpen && useOn && (
+      {(useOnOpen || onAnswerUseOn) && useOn && (
         <UseOnPanel
           account={account.label}
           useOn={account.useOn}
           offer={useOn}
-          onClose={() => setUseOnOpen(false)}
+          newAccount={Boolean(onAnswerUseOn)}
+          onClose={() => {
+            setUseOnOpen(false);
+            onAnswerUseOn?.();
+          }}
         />
       )}
       {resetArmed && (
