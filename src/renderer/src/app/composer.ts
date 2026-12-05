@@ -9,8 +9,6 @@ import {
 import { CONNECTION_MAX_FRAME_BYTES, FRAME_REFUSAL } from "@shared/connection";
 import * as m from "@shared/i18n/messages.generated";
 import {
-  messageFilesBytes,
-  messageFilesGo,
   messagePicturesGo,
   picturesBytes,
   takeFilesWithinBudget,
@@ -116,8 +114,8 @@ export type ComposerSlice = {
   /** Holds a long paste as a chip (`shouldChip`). */
   attachPastedText: (text: string, name?: string) => void;
   removePaste: (id: string) => void;
-  /** Takes non-text / >5 MB files that fit `MESSAGE_FILES_MAX_BYTES`; the rest are refused out loud. */
-  attachFiles: (items: AttachedFile[]) => void;
+  /** Takes non-text / >5 MB files that fit `MESSAGE_FILES_MAX_BYTES`; returns any that did not fit. */
+  attachFiles: (items: AttachedFile[]) => AttachedFile[];
   removeAttachedFile: (id: string) => void;
   setInputCaret: (caret: number) => void;
   /** Up in an empty composer: the last turn sent comes back, words and chips. */
@@ -307,14 +305,14 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
             };
       }),
     removePaste: (id) => set((s) => ({ pastes: s.pastes.filter((p) => p.id !== id) })),
-    attachFiles: (items) =>
-      set((s) => {
-        const { taken, refused } = takeFilesWithinBudget(s.attachedFiles, items);
-        return {
-          attachedFiles: [...s.attachedFiles, ...taken],
-          ...(refused ? { composerNotice: "files-budget" as const } : {}),
-        };
-      }),
+    attachFiles: (items) => {
+      const held = get().attachedFiles;
+      const { taken } = takeFilesWithinBudget(held, items);
+      if (taken.length > 0) {
+        set((s) => ({ attachedFiles: [...s.attachedFiles, ...taken] }));
+      }
+      return items.filter((item) => !taken.includes(item));
+    },
     removeAttachedFile: (id) =>
       set((s) => ({ attachedFiles: s.attachedFiles.filter((f) => f.id !== id) })),
     setInputCaret: (inputCaret) => {
@@ -405,10 +403,6 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         const sets = takesPictureSets(get());
         if (!messagePicturesGo(attachments.length, picturesBytes(attachments), sets)) {
           set({ inputText: draft, composerNotice: picturesRefusal(sets) });
-          return undefined;
-        }
-        if (attachedFiles.length && !messageFilesGo(messageFilesBytes(attachedFiles))) {
-          set({ inputText: draft, composerNotice: "files-budget" });
           return undefined;
         }
         // A home that does not take a whole set takes a message in one frame, and the link

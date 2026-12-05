@@ -1,6 +1,5 @@
 {
   "composerContinueWriting": "متابعة الكتابة",
-  "composerFilesBudget": "تحمل الرسالة حتى {max} ميغابايت من الملفات معًا.",
   "composerFolderNotProject": "تعذّرت إضافة هذا المجلد كمشروع.",
   "composerFolderProject": "هذا المجلد من مشاريعك بالفعل.",
   "composerHintFeedback": "{command}: أخبر صانع Infinitary بمشكلة أو فكرة",

@@ -182,6 +182,8 @@ export type AttachedFile = {
   bytes: number;
   /** Base64 without data: prefix. */
   data: string;
+  /** Local path on disk (renderer-only, never sent over IPC), typed if the file does not fit the budget. */
+  path?: string;
 };
 
 /** What the host answers about a dropped File's place on disk. */
@@ -213,15 +215,15 @@ export const chosenFileSchema = z.discriminatedUnion("kind", [
     kind: z.literal("file"),
     name: z.string().max(120),
     data: z.instanceof(Uint8Array),
+    path: z.string().min(1).max(4096).optional(),
   }),
-  /** A file returned by path rather than bytes. */
+  /** A non-picture file over 25 MB: too big to keep as a chip, so its path is typed instead. */
   z.object({
     kind: z.literal("unsupported"),
     name: z.string().max(120),
     path: z.string().min(1).max(4096),
   }),
   z.object({ kind: z.literal("too-big"), name: z.string().max(120), image: z.boolean() }),
-  z.object({ kind: z.literal("file-too-big"), name: z.string().max(120) }),
   z.object({ kind: z.literal("folder"), name: z.string().max(120) }),
   z.object({ kind: z.literal("shortcut"), name: z.string().max(120) }),
   z.object({ kind: z.literal("unreadable"), name: z.string().max(120) }),

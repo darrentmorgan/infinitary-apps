@@ -32,13 +32,7 @@ import {
 import { deviceArrival } from "@shared/deviceArrival";
 import * as m from "@shared/i18n/messages.generated";
 import { integrationSignIn, openedSection } from "@shared/integrations";
-import {
-  messageFilesBytes,
-  messageFilesGo,
-  messagePicturesGo,
-  picturesBytes,
-  takeFilesWithinBudget,
-} from "@shared/pictureSets";
+import { messagePicturesGo, picturesBytes, takeFilesWithinBudget } from "@shared/pictureSets";
 import type { FrameAnswers, FrameBox } from "@shared/plugins/bridge";
 import { isPreparing } from "../attachments/intake";
 import { forgetMarked, markedPictureCount, markedPictures } from "../cards/markedPictures";
@@ -97,7 +91,7 @@ export type CardSlice = {
   attachReplyPaste: (cardId: string, text: string, name?: string) => void;
   removeReplyPaste: (cardId: string, id: string) => void;
   replyFiles: Record<string, AttachedFile[]>;
-  attachReplyFiles: (cardId: string, items: AttachedFile[]) => void;
+  attachReplyFiles: (cardId: string, items: AttachedFile[]) => AttachedFile[];
   removeReplyFile: (cardId: string, id: string) => void;
   replyImages: Record<string, ImageAttachment[]>;
   /**
@@ -250,9 +244,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
             sets,
           )
         ? picturesRefusal(sets)
-        : held.files.length && !messageFilesGo(messageFilesBytes(held.files))
-          ? ("files-budget" as const)
-          : undefined;
+        : undefined;
     if (notice) set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: notice } }));
     return notice === undefined;
   };
@@ -736,18 +728,17 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           [cardId]: (s.replyPastes[cardId] ?? []).filter((p) => p.id !== id),
         },
       })),
-    attachReplyFiles: (cardId, items) =>
-      set((s) => {
-        const held = s.replyFiles[cardId] ?? [];
-        const { taken, refused } = takeFilesWithinBudget(held, items);
-        return {
-          replyFiles: { ...s.replyFiles, [cardId]: [...held, ...taken] },
+    attachReplyFiles: (cardId, items) => {
+      const held = get().replyFiles[cardId] ?? [];
+      const { taken } = takeFilesWithinBudget(held, items);
+      if (taken.length > 0) {
+        set((s) => ({
+          replyFiles: { ...s.replyFiles, [cardId]: [...(s.replyFiles[cardId] ?? []), ...taken] },
           replyErrors: withoutKey(s.replyErrors, cardId),
-          ...(refused
-            ? { replyNotices: { ...s.replyNotices, [cardId]: "files-budget" as const } }
-            : {}),
-        };
-      }),
+        }));
+      }
+      return items.filter((item) => !taken.includes(item));
+    },
     removeReplyFile: (cardId, id) =>
       set((s) => {
         const held = (s.replyFiles[cardId] ?? []).filter((f) => f.id !== id);

@@ -159,8 +159,8 @@ describe("a dropped file, by what it is", () => {
     });
     const huge = new Uint8Array(MESSAGE_FILES_MAX_BYTES + 1);
     expect(await readDroppedFile(file("huge.bin", huge), host)).toEqual({
-      kind: "notice",
-      notice: "files-budget",
+      kind: "unsupported",
+      path: "/tmp/huge.bin",
     });
   });
 
@@ -322,16 +322,29 @@ describe("choosing files in the picker", () => {
           data: Uint8Array.from(atob(JPEG_BASE64), (c) => c.charCodeAt(0)),
         },
         { kind: "text", name: "log.txt", data: utf8("﻿line\r\n") },
-        { kind: "file", name: "Q3 plan.xlsx", data: pdfBytes() },
-        { kind: "file-too-big", name: "huge.bin" },
+        { kind: "file", name: "Q3 plan.xlsx", data: pdfBytes(), path: "/tmp/Q3 plan.xlsx" },
+        { kind: "unsupported", name: "huge.bin", path: "/tmp/huge.bin" },
         { kind: "folder", name: "stuff" },
       ],
     });
     expect(log.images.map((i) => i.mimeType)).toEqual(["image/jpeg"]);
     expect(log.texts).toEqual([{ text: "﻿line\r\n", name: "log.txt" }]);
     expect(log.files.map((f) => f.name)).toEqual(["Q3 plan.xlsx"]);
-    expect(log.paths).toEqual([]);
-    expect(log.notices).toEqual(["files-budget", "file-folder"]);
+    expect(log.paths).toEqual([["/tmp/huge.bin"]]);
+    expect(log.notices).toEqual(["file-folder"]);
+  });
+
+  it("types the path of a file that does not fit what is left of the 25 MB budget", async () => {
+    const { dest, log } = destination({
+      applyFiles: (items) => items,
+    });
+    const host = hostOf({
+      "second.pdf": { kind: "regular", path: "/Users/me/second.pdf" },
+    });
+    await giveFiles(dest, [file("second.pdf", pdfBytes())], host);
+    expect(log.files).toEqual([]);
+    expect(log.paths).toEqual([["/Users/me/second.pdf"]]);
+    expect(log.notices).toEqual([]);
   });
 
   it("on an app controlling another Mac, refuses a chosen file that is neither a picture nor text", async () => {

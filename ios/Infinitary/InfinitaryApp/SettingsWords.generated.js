@@ -19898,16 +19898,16 @@ ${events}` : prompt;
     object({
       kind: literal("file"),
       name: string().max(120),
-      data: _instanceof(Uint8Array)
+      data: _instanceof(Uint8Array),
+      path: string().min(1).max(4096).optional()
     }),
-    /** A file returned by path rather than bytes. */
+    /** A non-picture file over 25 MB: too big to keep as a chip, so its path is typed instead. */
     object({
       kind: literal("unsupported"),
       name: string().max(120),
       path: string().min(1).max(4096)
     }),
     object({ kind: literal("too-big"), name: string().max(120), image: boolean() }),
-    object({ kind: literal("file-too-big"), name: string().max(120) }),
     object({ kind: literal("folder"), name: string().max(120) }),
     object({ kind: literal("shortcut"), name: string().max(120) }),
     object({ kind: literal("unreadable"), name: string().max(120) })

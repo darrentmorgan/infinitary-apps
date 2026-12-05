@@ -146,7 +146,7 @@ describe("a file the captain chose", () => {
     expect(chosenZip).toMatchObject({ kind: "file", name: "a.zip" });
   });
 
-  it("refuses a non-text file over 25 MB without reading it in full", async () => {
+  it("returns the path of a non-text file over 25 MB without reading it in full", async () => {
     const dir = fresh();
     const justOver = write(
       dir,
@@ -154,15 +154,20 @@ describe("a file the captain chose", () => {
       Buffer.concat([Buffer.from([0, 1, 2, 3]), Buffer.alloc(MESSAGE_FILES_MAX_BYTES)]),
     );
     expect(await importChosenFile(justOver)).toEqual({
-      kind: "file-too-big",
+      kind: "unsupported",
       name: "over-cap.bin",
+      path: justOver,
     });
 
     // A 3 GiB sparse file exceeds Node's 2 GiB Buffer allocation limit, so trying to read it
-    // in full would throw instead of refusing after inspecting the head and stat size.
+    // in full would throw instead of returning its path after inspecting the head and stat size.
     const huge = write(dir, "huge.bin", Buffer.from([0, 1, 2, 3]));
     truncateSync(huge, 3 * 1024 * 1024 * 1024);
-    expect(await importChosenFile(huge)).toEqual({ kind: "file-too-big", name: "huge.bin" });
+    expect(await importChosenFile(huge)).toEqual({
+      kind: "unsupported",
+      name: "huge.bin",
+      path: huge,
+    });
   });
 
   it("turns text over 5 MB (up to 25 MB) into a file chip, and refuses over-cap pictures", async () => {

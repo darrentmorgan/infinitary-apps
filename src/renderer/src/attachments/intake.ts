@@ -57,7 +57,7 @@ export type FileDestination = {
   takesFiles?: () => boolean;
   applyImages: (items: ImageAttachment[]) => void;
   applyText: (text: string, name: string) => void;
-  applyFiles?: (items: AttachedFile[]) => void;
+  applyFiles?: (items: AttachedFile[]) => AttachedFile[] | void;
   notice: (notice: ComposerNotice) => void;
   insertPaths: (paths: string[]) => void;
   /**
@@ -109,7 +109,7 @@ function pictureOf(
 let fileCounter = 0;
 
 /** A non-text or >5 MB file chip and send payload from its bytes. */
-function attachedFileOf(bytes: Uint8Array, name: string): IntakeResult {
+function attachedFileOf(bytes: Uint8Array, name: string, path?: string): IntakeResult {
   return {
     kind: "file",
     item: {
@@ -117,6 +117,7 @@ function attachedFileOf(bytes: Uint8Array, name: string): IntakeResult {
       name,
       bytes: bytes.length,
       data: base64Of(bytes),
+      ...(path ? { path } : {}),
     },
   };
 }
@@ -154,7 +155,7 @@ export async function readDroppedFile(
   }
   const maxBytes = kind.kind === "image" ? ATTACHMENT_MAX_BYTES : MESSAGE_FILES_MAX_BYTES;
   if (file.size > maxBytes) {
-    return { kind: "notice", notice: "files-budget" };
+    return { kind: "unsupported", path: place.kind === "regular" ? place.path : null };
   }
   let bytes: Uint8Array;
   try {
@@ -172,7 +173,7 @@ export async function readDroppedFile(
     const text = decodeText(bytes);
     if (text !== undefined) return { kind: "text", text, name };
   }
-  return attachedFileOf(bytes, name);
+  return attachedFileOf(bytes, name, place.kind === "regular" ? place.path : undefined);
 }
 
 /** What a file the picker brought back is: the host already read it as far as its class allows. */
@@ -187,13 +188,11 @@ export async function readChosenFile(chosen: ChosenFile): Promise<IntakeResult> 
         : { kind: "text", text, name: chosen.name };
     }
     case "file":
-      return attachedFileOf(chosen.data, chosen.name);
+      return attachedFileOf(chosen.data, chosen.name, chosen.path);
     case "unsupported":
       return { kind: "unsupported", path: chosen.path };
     case "too-big":
       return { kind: "notice", notice: chosen.image ? "picture-too-big" : "file-too-big" };
-    case "file-too-big":
-      return { kind: "notice", notice: "files-budget" };
     case "folder":
       return { kind: "notice", notice: "file-folder" };
     case "shortcut":
@@ -292,8 +291,17 @@ async function run(
         if (!takesFiles || !dest.applyFiles) {
           dest.notice("file-other-mac");
         } else {
-          dest.applyFiles([result.item]);
-          added.push(FILE_WORDS.readyAnnounce(entry.name));
+          const returned = dest.applyFiles([result.item]);
+          const overflow = Array.isArray(returned) ? returned : [];
+          if (overflow.length === 0) {
+            added.push(FILE_WORDS.readyAnnounce(entry.name));
+          } else {
+            for (const item of overflow) {
+              if (!dest.takesPaths()) dest.notice("file-other-mac");
+              else if (!item.path) dest.notice("file-not-local");
+              else paths.push(item.path);
+            }
+          }
         }
         break;
       }
@@ -306,12 +314,9 @@ async function run(
         if (dest.addFolder && dest.takesPaths()) dest.addFolder(result.path);
         else dest.notice("file-folder");
         break;
-      case "notice": {
-        const takesFiles = dest.takesFiles ? dest.takesFiles() : dest.takesPaths();
-        if (result.notice === "files-budget" && !takesFiles) dest.notice("file-other-mac");
-        else dest.notice(result.notice);
+      case "notice":
+        dest.notice(result.notice);
         break;
-      }
     }
   }
   if (paths.length > 0) {

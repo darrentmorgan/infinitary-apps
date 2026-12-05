@@ -256,7 +256,7 @@ export async function importChosenFile(path: string): Promise<ChosenFile> {
     }
     const maxBytes = kind.kind === "image" ? ATTACHMENT_MAX_BYTES : MESSAGE_FILES_MAX_BYTES;
     if (before.size > maxBytes) {
-      return { kind: "file-too-big", name };
+      return { kind: "unsupported", name, path };
     }
     // Bounded while reading: a file that grows past its cap is refused.
     const body = Buffer.alloc(Math.min(before.size, maxBytes) + 1);
@@ -284,7 +284,7 @@ export async function importChosenFile(path: string): Promise<ChosenFile> {
     ) {
       return { kind: "text", name, data };
     }
-    return { kind: "file", name, data };
+    return { kind: "file", name, data, path };
   } catch {
     return { kind: "unreadable", name };
   } finally {

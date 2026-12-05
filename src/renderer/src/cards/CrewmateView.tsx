@@ -10,12 +10,7 @@ import {
 } from "@shared/crewTranscript";
 import * as m from "@shared/i18n/messages.generated";
 import { isSafeCardHref } from "@shared/linkify";
-import {
-  messageFilesBytes,
-  messageFilesGo,
-  messagePicturesGo,
-  picturesBytes,
-} from "@shared/pictureSets";
+import { messagePicturesGo, picturesBytes } from "@shared/pictureSets";
 import { browserDriverOf } from "@shared/taskBrowser";
 import { taskFactsOf } from "@shared/taskFacts";
 import type { TaskDetail } from "@shared/tasks";
@@ -329,9 +324,7 @@ function Composer({
             sets,
           )
         ? picturesRefusal(sets)
-        : keptFiles.length && !messageFilesGo(messageFilesBytes(keptFiles))
-          ? ("files-budget" as const)
-          : undefined;
+        : undefined;
     if (holdNotice) {
       held.showReplyNotice(pageNotes, holdNotice);
       return;
