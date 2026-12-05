@@ -156,9 +156,10 @@ function listed(cards: ReturnType<typeof cardOf>[]) {
 
 describe("taskFilesOf", () => {
   // Formal verification, bounded check (INF-9315's plan, part files-place-mac):
-  // "The Files list holds each distinct file, picture, recording and sound clip
-  // of the task's cards exactly once, named by the newest card holding it,
-  // newest card first." Every combination of what up to three cards hold,
+  // "The Files list holds each distinct file, recording and digested picture of
+  // the task's cards exactly once, and a sound clip or a picture kept without a
+  // digest once per card copy, named by the newest card holding it, newest card
+  // first." Every combination of what up to three cards hold,
   // each card any subset of the six items: 1 + 64 + 64^2 + 64^3 cases.
   it("lists each distinct item of up to three cards once, named by the newest card holding it", () => {
     let cases = 0;
