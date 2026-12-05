@@ -351,4 +351,102 @@ describe("the Claude switch card's Move", () => {
       m.crewmateAccountSwitchedNewConversation({ account: "Work" }),
     ]);
   });
+
+  it("drops a queued one-active switch when the task's own account becomes active again before its turn ends", async () => {
+    const gemini = { provider: ANTIGRAVITY_PROVIDER_ID, id: "gemini-3-pro" };
+    const crewmate = fakeCrewmate({ model: gemini });
+    let activeId = "acct_ag1";
+    const { supervisor, tasks, sessionSpecs, events } = setup(crewmate, {
+      routedModel: gemini,
+      accounts: {
+        selectForSpawn: () => activeId,
+        reselectForResume: (_taskId, accountId) => ({
+          ...(accountId ? { accountId } : {}),
+          changed: false,
+        }),
+        labelOf: (accountId) => (accountId === "acct_ag2" ? "Work" : "Personal"),
+        providerOf: () => ANTIGRAVITY_PROVIDER_ID,
+        activeAccount: () => activeId,
+        offersModel: () => true,
+      },
+    });
+    const { taskId, started } = await supervisor.intake.commission({
+      title: "Keep original account",
+      intent: intentOf("do something"),
+    });
+    await started;
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    // Mid-turn switch queued toward acct_ag2, then captain makes acct_ag1 active again before turn ends.
+    activeId = "acct_ag2";
+    const queued = await supervisor.moves.switchAccount(taskId, "acct_ag2", { queueIfBusy: true });
+    expect(queued.ok).toBe(true);
+    activeId = "acct_ag1";
+    const opensBefore = sessionSpecs.length;
+    await endTurn(crewmate, taskId, "Finished this turn.");
+    await tick();
+    expect(tasks.get(taskId)?.accountId).toBe("acct_ag1");
+    expect(sessionSpecs).toHaveLength(opensBefore);
+    expect(
+      events.filter(
+        (event) =>
+          event.type === "firstmate_note" && event.text.includes("already runs on that account"),
+      ),
+    ).toEqual([]);
+  });
+
+  it("refuses a cross-provider target in switchAccount and drops a queued switch after a provider change", async () => {
+    const gemini = { provider: ANTIGRAVITY_PROVIDER_ID, id: "gemini-3-pro" };
+    const opus = { provider: CLAUDE_PROVIDER_ID, id: "claude-opus-5-5" };
+    const crewmate = fakeCrewmate({ model: gemini });
+    let currentModel = gemini;
+    let activeId = "acct_ag1";
+    const { supervisor, tasks, sessionSpecs, events } = setup(crewmate, {
+      accounts: {
+        selectForSpawn: () => activeId,
+        reselectForResume: (_taskId, accountId) => ({
+          ...(accountId ? { accountId } : {}),
+          changed: false,
+        }),
+        labelOf: (accountId) => (accountId === "acct_ag2" ? "Work" : "Personal"),
+        providerOf: (accountId) =>
+          accountId.startsWith("acct_ag") ? ANTIGRAVITY_PROVIDER_ID : CLAUDE_PROVIDER_ID,
+        activeAccount: () => activeId,
+        offersModel: () => true,
+      },
+      realRouter: () =>
+        ({
+          prepare: async () => ({}),
+          inOrder: <T>(fn: () => Promise<T>) => fn(),
+          decide: () => ({ choice: currentModel, bucket: "medium" as const, rule: "R8" as const }),
+          servedChoice: () => ({ model: currentModel, slot: "medium" as const, named: false }),
+          servedProvider: () => currentModel.provider,
+          holdsAtALevel: () => true,
+          reasoningChoice: () => undefined,
+          recordNamedAccountless: () => {},
+        }) as never,
+    });
+    const { taskId, started } = await supervisor.intake.commission({
+      title: "Switch provider mid-turn",
+      intent: intentOf("do something"),
+    });
+    await started;
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+    // Queue a one-active switch mid-turn toward acct_ag2.
+    activeId = "acct_ag2";
+    const queued = await supervisor.moves.switchAccount(taskId, "acct_ag2", { queueIfBusy: true });
+    expect(queued.ok).toBe(true);
+    // Before the turn ends, the task's routed provider changes to Claude.
+    currentModel = opus;
+    const opensBefore = sessionSpecs.length;
+    await endTurn(crewmate, taskId, "Finished this turn.");
+    await tick();
+    // Queued Antigravity switch is dropped cleanly; no reopen onto acct_ag2 and no error note.
+    expect(tasks.get(taskId)?.accountId).toBe("acct_ag1");
+    expect(sessionSpecs).toHaveLength(opensBefore);
+    expect(events.filter((event) => event.type === "firstmate_note")).toEqual([]);
+    // Direct switchAccount with a target on another provider is refused cleanly.
+    const refused = await supervisor.moves.switchAccount(taskId, "acct_ag2");
+    expect(refused.ok).toBe(false);
+    expect(refused.said.m).toBe("crewmateSwitchOtherProvider");
+  });
 });

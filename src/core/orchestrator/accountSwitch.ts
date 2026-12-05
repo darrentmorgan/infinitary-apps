@@ -141,8 +141,7 @@ export async function switchTaskAccount(
         const preview = router.preview(record.prompt, shape, { ...prepared, taskId });
         const choice = preview.result.choice;
         if (!choice || preview.requiresReasoningWait) return { kind: "none" as const };
-        const expectedProvider = targetProvider ?? routed.model.provider;
-        if (choice.provider !== expectedProvider) {
+        if (choice.provider !== routed.model.provider) {
           return { kind: "cross" as const, model: offeringKey(choice) };
         }
         router.commit(taskId, preview);

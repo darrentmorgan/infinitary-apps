@@ -310,9 +310,6 @@ export type SwitchOffer = { to: string; tasks: WaitingTask[] };
  * raised again, so its click never moves work it does not name and its words
  * always match why the work waits.
  */
-export function offerKey(
-  offer: SwitchOffer,
-  reason: "spent" | "paused" | "removed" = "spent",
-): string {
+export function offerKey(offer: SwitchOffer, reason: "spent" | "paused" | "removed"): string {
   return `${reason}:${offer.to}:${offer.tasks.map((task) => task.id).join(",")}`;
 }
