@@ -47,6 +47,9 @@ import SwiftUI
             limit = Task {
                 try? await Task.sleep(for: .seconds(PhonePCM.longestSeconds))
                 guard !Task.isCancelled else { return }
+                // finish() releases the recording, which cancels `limit`; this task is the one sending, so it
+                // lets go first or the send is refused as cancelled and the recording is dropped.
+                limit = nil
                 await atLimit()
             }
         } catch {
@@ -270,7 +273,8 @@ struct PhoneDictationWordsView: View {
                                 dismiss()
                             } catch { problem = (error as? PhoneError)?.errorDescription ?? PhoneMessages.phoneDictationFailed() }
                         }
-                    }.disabled(!session.canChange || wordsBreak != nil).accessibilityIdentifier("dictation-save")
+                    }.disabled(!session.canChange || wordsBreak != nil)
+                    .opacity(!session.canChange || wordsBreak != nil ? 0.35 : 1).accessibilityIdentifier("dictation-save")
                 }
             }
         }
