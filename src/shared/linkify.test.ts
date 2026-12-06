@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { addressHref, isSafeCardHref, splitCardBodyUrls, trimTrailingUrlPunctuation } from "./linkify";
+import {
+  addressHref,
+  isSafeCardHref,
+  splitCardBodyUrls,
+  trimTrailingUrlPunctuation,
+} from "./linkify";
 
 describe("trimTrailingUrlPunctuation", () => {
   it("strips sentence punctuation", () => {
@@ -84,7 +89,9 @@ describe("splitCardBodyUrls", () => {
   // INA-7: the captain saw appstoreconnect.apple.com stay words while an https address linked.
   it("links a bare domain on a common ending to https, words as written", () => {
     expect(
-      splitCardBodyUrls("Open appstoreconnect.apple.com, Cal.com and github.com/acme/repo. Then help.solidworks.com/makers."),
+      splitCardBodyUrls(
+        "Open appstoreconnect.apple.com, Cal.com and github.com/acme/repo. Then help.solidworks.com/makers.",
+      ),
     ).toEqual([
       { type: "text", value: "Open " },
       { type: "url", value: "appstoreconnect.apple.com" },

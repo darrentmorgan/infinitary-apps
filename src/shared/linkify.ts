@@ -18,24 +18,47 @@ const ADDRESS_CHARS =
   "[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]";
 
 /** Generic web endings a bare domain may use. */
+// i18n-exempt: not shown (web endings in a pattern)
 const GENERIC_ENDINGS = [
-  "com", "net", "org", "dev", "edu", "gov", "info", "biz", "xyz", "cloud", "tech", "online",
-  "site", "store", "shop", "news", "blog", "live", "press", "media", "agency", "studio", "digital",
+  "com",
+  "net",
+  "org",
+  "dev",
+  "edu",
+  "gov",
+  "info",
+  "biz",
+  "xyz",
+  "cloud",
+  "tech",
+  "online",
+  "site",
+  "store",
+  "shop",
+  "news",
+  "blog",
+  "live",
+  "press",
+  "media",
+  "agency",
+  "studio",
+  "digital",
 ];
 /**
  * Two-letter country endings a bare domain may use. Endings that are also file types or shell and
  * language names (md, sh, py, rs, pl, so, cc, mm, in, am, ac, ml, tf, gd, pm, tk, ps, st, sc, as)
  * are left out so "AGENTS.md" and "measure.sh" stay words.
  */
-const COUNTRY_ENDINGS =
-  ("ad ae af ag ai al ao aq ar at au aw ax az ba bb bd be bf bg bh bi bj bm bn bo br bs bt bv bw by bz " +
-    "ca cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg er es et eu fi fj fk " +
-    "fm fo fr ga gb ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im io iq ir " +
-    "is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc me mg mh mk " +
-    "mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pn pr " +
-    "pt pw qa re ro ru rw sa sb sd se sg si sk sl sm sn sr ss sv sx sy sz tc td tg th tj tl tm tn to tr " +
-    "tt tv tw tz ua ug uk us uy uz va vc ve vg vi vn vu wf ws ye yt za zm zw")
-    .split(" ");
+// i18n-exempt: not shown (web endings in a pattern)
+const COUNTRY_ENDINGS = (
+  "ad ae af ag ai al ao aq ar at au aw ax az ba bb bd be bf bg bh bi bj bm bn bo br bs bt bv bw by bz " +
+  "ca cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg er es et eu fi fj fk " +
+  "fm fo fr ga gb ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im io iq ir " +
+  "is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc me mg mh mk " +
+  "mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pn pr " +
+  "pt pw qa re ro ru rw sa sb sd se sg si sk sl sm sn sr ss sv sx sy sz tc td tg th tj tl tm tn to tr " +
+  "tt tv tw tz ua ug uk us uy uz va vc ve vg vi vn vu wf ws ye yt za zm zw"
+).split(" ");
 
 /**
  * An address in words, as a case-blind pattern with two shapes. A scheme address is anchored on https:// or
