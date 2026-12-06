@@ -809,3 +809,54 @@ describe("an Antigravity crewmate", () => {
 async function until(condition: () => boolean): Promise<void> {
   while (!condition()) await new Promise((resolve) => setImmediate(resolve));
 }
+
+// Issue #634: the program opens on another Gemini model (Hydrogen here, which
+// offers Extra high); the chosen model's own levels come with the switch's answer.
+describe("an Antigravity crewmate's thinking level across a model switch", () => {
+  const HYDROGEN = { id: "gemini-4-hydrogen", name: "Gemini 4 Hydrogen" };
+  const CARBON = { id: "gemini-4-carbon", name: "Gemini 4 Carbon" };
+  const BARE = { id: "gemini-4-bare", name: "Gemini 4 Bare" };
+  const levelsByModel = {
+    [HYDROGEN.id]: ["low", "medium", "high", "xhigh"],
+    [CARBON.id]: ["low", "medium", "high"],
+    [BARE.id]: [],
+  };
+
+  it("opens Gemini 4 Carbon asked for Extra high at High, the most it offers", async () => {
+    const run = setUp(
+      {
+        version: "1.5.25",
+        models: [HYDROGEN, CARBON],
+        currentModel: HYDROGEN.id,
+        levelsByModel,
+        turns: [[{ say: "Done." }, { usage: { inputTokens: 10, outputTokens: 2 } }]],
+      },
+      { model: CARBON.id },
+    );
+    run.spec.thinking = { level: "xhigh" };
+    const session = await run.start();
+    await session.prompt("Start.");
+    expect(run.events.find((event) => event.type === "turn_failed")).toBeUndefined();
+    expect(run.log().filter((entry) => entry.thinkingSet)).toEqual([
+      { thinkingSet: { model: CARBON.id, value: "high" } },
+    ]);
+  });
+
+  it("sends no level to a model that offers none", async () => {
+    const run = setUp(
+      {
+        version: "1.5.25",
+        models: [HYDROGEN, BARE],
+        currentModel: HYDROGEN.id,
+        levelsByModel,
+        turns: [[{ say: "Done." }, { usage: { inputTokens: 10, outputTokens: 2 } }]],
+      },
+      { model: BARE.id },
+    );
+    run.spec.thinking = { level: "high" };
+    const session = await run.start();
+    await session.prompt("Start.");
+    expect(run.events.find((event) => event.type === "turn_failed")).toBeUndefined();
+    expect(run.log().filter((entry) => entry.thinkingSet)).toEqual([]);
+  });
+});

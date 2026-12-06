@@ -134,6 +134,7 @@ The program has no setting for a model request's output or the number of request
 The program names one request's calls one by one, each answered before the next, and reports its context use once in each request, so a call opens a request only in a conversation whose program has never reported its context; counting each call can only count too many, never let a turn past its cap.
 Such a stop is the turn's end whatever the program answers while its cancel is on the way, a finished turn or an error included.
 A thinking level the owner asks for a turn is set before its prompt (`thinking.perTurn`).
+The program opens every conversation on its own model, so the levels the open answer lists belong to that model; once the session asks for another model it takes the levels from the answer to that switch, sends a level only from that list, and sends none when the answer lists none.
 A turn the program ends with no usage ended on a failure it said in words, such as a quota error; on the seat that turn fails with those words.
 The program cuts a tool answer longer than about 10,000 bytes to its two ends and saves the whole in its own folder, which the seat has no tool to open, and it has no setting for that limit for an MCP server.
 So the seat's profile says it takes 9,000 bytes whole (`ANTIGRAVITY_TOOL_ANSWER_WHOLE`), and every first mate tool answer past that arrives as its first page, read on with `read_more` ([Claude client](claude-client.md#complete-task-reads-through-the-tool-result-cap), "Paged first mate answers").

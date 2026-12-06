@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-thinking-after-model-switch",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Antigravity crewmates start on the model you picked at a level it offers",
+      "body": "A crewmate asked to think at Extra high on a Gemini model that tops out at High now starts at High, and a model with no thinking levels gets none. Before, such a start could stop with a message that the level was not offered.",
+      "noPicture": "This changes which thinking level is sent to Antigravity, not how any view looks.",
+      "noDocsSite": "No docs site page names the thinking levels each Antigravity model offers.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

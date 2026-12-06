@@ -936,7 +936,11 @@ export class AntigravitySession implements ModelSession {
         models.set(live.sessionId, id);
       },
     };
+    // The program opens on its own model, so the open answer's levels are not
+    // the chosen model's: once a switch is asked, only its answer's list counts.
+    let choiceOfThinking = thinkingChoiceOf(opened);
     if (chosen.id !== said.current) {
+      choiceOfThinking = undefined;
       // A model selector answers with its options' current values, which
       // confirm the switch; until it or a model update says, no model is
       // confirmed. `session/set_model` answers nothing, and its success is
@@ -946,9 +950,11 @@ export class AntigravitySession implements ModelSession {
         said.current = this.modelConfigId
           ? (modelChoiceOf(reply).current ?? said.current)
           : chosen.id;
+        if (isRecord(reply) && Array.isArray(reply.configOptions)) {
+          choiceOfThinking = thinkingChoiceOf(reply);
+        }
       });
     }
-    const choiceOfThinking = thinkingChoiceOf(opened);
     const thinking = openingThinking(
       choiceOfThinking,
       this.wantedThinking ?? this.spec.thinking.level,
