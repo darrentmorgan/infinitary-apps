@@ -260,8 +260,8 @@ A frame may be up to `CONNECTION_MAX_FRAME_BYTES` (64 MiB); a request longer tha
 
 ### A request longer than a frame
 
-A message's whole set of pictures and its four pasted files can together run past one frame: 25 MB of pictures are about 33 MB as base64, and four 5 MB files of quotes and backslashes about 40 MB once JSON escapes them.
-A view whose home lists `message-picture-sets` sends such a request behind one Send as several frames (`src/core/connection/stagedText.ts`).
+A message's whole set of pictures, its attached files, and its four pasted files can together run past one frame: 25 MB of pictures are about 33 MB as base64, 25 MB of attached files are about 33 MB as base64, and four 5 MB files of quotes and backslashes about 40 MB once JSON escapes them, staying under the 128 MiB staged limit together.
+A view whose home lists `message-picture-sets` or `message-any-files` sends such a request behind one Send as several frames (`src/core/connection/stagedText.ts`).
 Only a request that carries a message goes this way (`STAGED_CHANNELS`: `inf:converse`, `inf:cards:reply`, `inf:cards:act`, `inf:cards:note-done` and `inf:task:steer`).
 When the request's frame would pass `STAGE_ABOVE_BYTES` (half a frame), it first sends each string of at least 1 MiB in a `stage` frame of its own naming the request's id, `{"t":"stage","id":…,"key":…,"text":…}`, then the request marked `"staged":true` with `{"$staged": key}` in each one's place.
 The home keeps only a view's staged strings, for one request at a time and at most twice a frame and 64 of them; strings naming another request replace them, and a computer that runs work has none kept.

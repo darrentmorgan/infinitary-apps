@@ -7,8 +7,8 @@ import { CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
  * `stage` frame of its own naming the request's id, then the request marked
  * `staged` with a `{ "$staged": key }` in each one's place, and the home puts
  * them back before it reads the request.
- * A message's whole set of pictures and its four pasted files then go behind
- * one Send, each frame within `CONNECTION_MAX_FRAME_BYTES`.
+ * A message's whole set of pictures, its attached files, and its four pasted
+ * files then go behind one Send, each frame within `CONNECTION_MAX_FRAME_BYTES`.
  */
 
 /** A request longer than this goes as several frames, so its own frame keeps room to spare. */

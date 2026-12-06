@@ -1544,3 +1544,17 @@ it("keeps its own list facing a first mate from before the one list, and removes
   expect(home.asked.filter((channel) => channel.includes("own-list"))).toEqual([]);
   expect(home.service.ownList().themes).toEqual([MOSS]);
 });
+
+// INF-8893 part 2: a view attaches non-text or >5 MB files as chips only while the home's
+// welcome lists `message-any-files`; an older home omits `anyFiles` and keeps `file-other-mac`.
+it("tells the window any file may go as a chip only while the home's welcome lists message-any-files", () => {
+  let changes: HomeLinkState["homeChanges"] = null;
+  const view = pressView("view-any-files-", () => changes, vi.fn());
+  expect(view.thisMac()).not.toHaveProperty("anyFiles");
+  changes = ["home-reset", "message-picture-sets"];
+  expect(view.thisMac()).not.toHaveProperty("anyFiles");
+  changes = ["home-reset", "message-picture-sets", "message-any-files"];
+  expect(view.thisMac()).toMatchObject({ anyFiles: true });
+  changes = ["message-picture-sets"];
+  expect(view.thisMac()).not.toHaveProperty("anyFiles");
+});

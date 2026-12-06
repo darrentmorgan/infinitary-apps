@@ -53,7 +53,7 @@ export type FileDestination = {
   accepts: () => boolean;
   /** Whether a path on this Mac means anything where its words go: not on another Mac. */
   takesPaths: () => boolean;
-  /** Whether this destination accepts non-text / >5 MB file chips (home in part 1). */
+  /** Whether this destination accepts non-text / >5 MB file chips (home, or a view whose home lists `message-any-files`). */
   takesFiles?: () => boolean;
   applyImages: (items: ImageAttachment[]) => void;
   applyText: (text: string, name: string) => void;
@@ -297,7 +297,7 @@ async function run(
             added.push(FILE_WORDS.readyAnnounce(entry.name));
           } else {
             for (const item of overflow) {
-              if (!dest.takesPaths()) dest.notice("file-other-mac");
+              if (!dest.takesPaths()) dest.notice("files-budget");
               else if (!item.path) dest.notice("file-not-local");
               else paths.push(item.path);
             }
@@ -305,11 +305,13 @@ async function run(
         }
         break;
       }
-      case "unsupported":
-        if (!dest.takesPaths()) dest.notice("file-other-mac");
+      case "unsupported": {
+        const takesFiles = dest.takesFiles ? dest.takesFiles() : dest.takesPaths();
+        if (!dest.takesPaths()) dest.notice(takesFiles ? "files-budget" : "file-other-mac");
         else if (result.path === null) dest.notice("file-not-local");
         else paths.push(result.path);
         break;
+      }
       case "folder":
         if (dest.addFolder && dest.takesPaths()) dest.addFolder(result.path);
         else dest.notice("file-folder");

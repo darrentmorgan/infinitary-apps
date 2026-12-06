@@ -73,11 +73,23 @@ function standInCore() {
     // A message the home reads against its real contract, answered by what it read.
     if (channel === "inf:converse") {
       const [said] = parseInvokeRequest(channel, args) as [
-        { files?: { text: string }[]; images?: { data: string }[] },
+        {
+          files?: { text: string }[];
+          images?: { data: string }[];
+          attachedFiles?: { name: string; data: string }[];
+        },
       ];
       return {
         files: (said.files ?? []).map((file) => digest(file.text)),
         images: (said.images ?? []).map((image) => digest(image.data)),
+        ...(said.attachedFiles?.length
+          ? {
+              attachedFiles: said.attachedFiles.map((file) => ({
+                name: file.name,
+                digest: digest(file.data),
+              })),
+            }
+          : {}),
       };
     }
     throw new Error(`Rejected ${channel}: malformed request`);
@@ -575,6 +587,58 @@ describe("the device's side of the connection", () => {
     expect(older.asked.map((asked) => asked.channel)).not.toContain("inf:converse");
     await expect(view.link.invoke("inf:app:healthcheck", [])).resolves.toMatchObject({ ok: true });
     expect(view.sockets).toHaveLength(1);
+  }, 60_000);
+
+  // INF-8893 part 2: a 25 MB attached file from a view behind one Send rides as a staged string
+  // (about 33 MB base64, under the 64 MB frame), and stays under the 128 MB staged limit even
+  // beside 25 MB of pictures and four 5 MB text files.
+  it("sends a 25 MB attached file from a view behind one Send as staged strings", async () => {
+    const pdf25Mb = Buffer.concat([
+      Buffer.from("%PDF-1.4\n"),
+      randomBytes(25 * 1024 * 1024 - 9),
+    ]).toString("base64");
+    const attachedFiles = [{ name: "quarterly-report.pdf", data: pdf25Mb }];
+    const message = { text: "Summarize this PDF", attachedFiles };
+
+    const at = await home();
+    const air = follow(await at.join());
+    air.link.start();
+    await air.until(() => air.link.state().contact === "in-reach");
+    await expect(air.link.invoke("inf:converse", [message])).resolves.toEqual({
+      files: [],
+      images: [],
+      attachedFiles: [{ name: "quarterly-report.pdf", digest: digest(pdf25Mb) }],
+    });
+    expect(air.wire.sent.filter((frame) => frame.t === "stage")).toHaveLength(1);
+    expect(air.link.state().contact).toBe("in-reach");
+
+    // Combined with 25 MB of pictures and four 5 MB text files, the whole request exceeds 64 MiB
+    // yet stays under the 128 MiB staged limit and still lands behind one Send.
+    const pictures = Array.from({ length: 5 }, () => ({
+      mimeType: "image/png" as const,
+      data: Buffer.concat([
+        Buffer.from("89504e470d0a1a0a", "hex"),
+        randomBytes(5 * 1024 * 1024 - 8),
+      ]).toString("base64"),
+    }));
+    const textFiles = Array.from({ length: 4 }, (_, i) => ({
+      name: `notes-${i + 1}.txt`,
+      text: "a".repeat(5 * 1024 * 1024),
+    }));
+    const full = {
+      text: "Everything together",
+      images: pictures,
+      files: textFiles,
+      attachedFiles,
+    };
+    const stageBefore = air.wire.sent.filter((frame) => frame.t === "stage").length;
+    await expect(air.link.invoke("inf:converse", [full])).resolves.toEqual({
+      files: textFiles.map((file) => digest(file.text)),
+      images: pictures.map((picture) => digest(picture.data)),
+      attachedFiles: [{ name: "quarterly-report.pdf", digest: digest(pdf25Mb) }],
+    });
+    expect(air.wire.sent.filter((frame) => frame.t === "stage").length - stageBefore).toBe(10);
+    expect(air.link.state().contact).toBe("in-reach");
   }, 60_000);
 
   // INF-8051's review: a string sent ahead is read only into the one request marked as sent in

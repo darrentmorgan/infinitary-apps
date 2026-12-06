@@ -82,8 +82,9 @@ const STANDBY_OTHER_HOME = "inf:standby:other-home";
  * withdraws it. It also answers what the home asks it (`onInvoke`).
  */
 
-/** A home that lists it reads a request longer than a frame sent as several (`stagedText.ts`). */
+/** A home that lists either reads a request longer than a frame sent as several (`stagedText.ts`). */
 const PICTURE_SETS = contractChange("message-picture-sets");
+const ANY_FILES = contractChange("message-any-files");
 
 /**
  * Whether the device hears the home: `reaching` before it has heard anything
@@ -1125,7 +1126,8 @@ export class HomeLink {
     if (
       Buffer.byteLength(text, "utf8") > STAGE_ABOVE_BYTES &&
       STAGED_CHANNELS.has(channel) &&
-      listsChange(this.current.homeChanges, PICTURE_SETS)
+      (listsChange(this.current.homeChanges, PICTURE_SETS) ||
+        listsChange(this.current.homeChanges, ANY_FILES))
     ) {
       const split = stagedArgs(id, invokeArgs(args));
       ahead = split.staged;
