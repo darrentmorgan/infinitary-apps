@@ -9,6 +9,7 @@
   "accountsAntigravityLoginCodePlaceholder": "paste the code",
   "accountsAntigravityLoginFinish": "Finish signing in with your browser, then come back here.",
   "accountsAntigravityLoginKeyRefused": "A Google AI plan signs in through Antigravity, not with a key.",
+  "accountsAntigravityLoginNoToken": "Antigravity did not save a sign-in in this account's folder. Try again.",
   "accountsAntigravityLoginOpening": "Opening Google in your browser to sign in to Antigravity...",
   "accountsAntigravityLoginTimedOut": "The Antigravity sign-in took too long. Try again.",
   "accountsAntigravityLoginUnfinished": "The Antigravity sign-in did not finish. Try again.",

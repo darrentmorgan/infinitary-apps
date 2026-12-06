@@ -927,6 +927,46 @@ export function claudeOwnFolderCard(input: {
   });
 }
 
+/** The card asking an Antigravity account connected before per-account folders to sign in once. */
+export function antigravityOwnFolderCardId(accountId: string): string {
+  return `card-antigravity-own-folder-${accountId}`;
+}
+
+/**
+ * The one sign-in an Antigravity account connected before each account kept its
+ * own folder is asked for (docs/antigravity-client.md): until then it keeps the
+ * Terminal's Keychain sign-in, and its Sign in moves it into a folder of its own.
+ */
+export function antigravityOwnFolderCard(input: {
+  accountId: string;
+  label: string;
+  where?: string;
+}): HostCard {
+  const account = input.label;
+  const where = input.where;
+  return hostCard({
+    id: antigravityOwnFolderCardId(input.accountId),
+    title:
+      where !== undefined
+        ? m.cardClaudeOwnFolderTitleThere({ account, where })
+        : m.cardClaudeOwnFolderTitle({ account }),
+    meta: FIRSTMATE_CARD_META,
+    body: [
+      `<p>${escapeHtml(where !== undefined ? m.cardAntigravityOwnFolderBodyThere({ account, where }) : m.cardAntigravityOwnFolderBody({ account }))}</p>`,
+      `<p>${escapeHtml(where !== undefined ? m.cardAntigravityOwnFolderKeepsThere({ account }) : m.cardAntigravityOwnFolderKeeps({ account }))}</p>`,
+    ].join(""),
+    actions: [
+      {
+        id: "sign-in",
+        label: m.cardClaudeOwnFolderSignIn(),
+        variant: "primary",
+        default: true,
+        effect: restoreAccountEffect(input.accountId),
+      },
+    ],
+  });
+}
+
 /** The switch card for work waiting on one Claude account (`claudeSwitchCard`). */
 export function claudeSwitchCardId(fromAccountId: string): string {
   return `card-claude-switch-${fromAccountId}`;

@@ -6993,6 +6993,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A Google AI plan signs in through Antigravity, not with a key.`;
   }
+  function accountsAntigravityLoginNoToken() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يحفظ Antigravity تسجيل دخول في مجلد هذا الحساب. حاول مرة أخرى.`;
+      case "de":
+        return `Antigravity hat keine Anmeldung im Ordner dieses Kontos gespeichert. Versuche es erneut.`;
+      case "es":
+        return `Antigravity no guardó ningún inicio de sesión en la carpeta de esta cuenta. Inténtalo de nuevo.`;
+      case "fr":
+        return `Antigravity n'a enregistré aucune connexion dans le dossier de ce compte. Réessayez.`;
+      case "ja":
+        return `Antigravity がこのアカウントのフォルダにサインインを保存しませんでした。もう一度お試しください。`;
+      case "ko":
+        return `Antigravity가 이 계정의 폴더에 로그인을 저장하지 않았습니다. 다시 시도하세요.`;
+      case "pt-BR":
+        return `O Antigravity não salvou um login na pasta desta conta. Tente novamente.`;
+      case "zh-Hans":
+        return `Antigravity 未在此账户的文件夹中保存登录。请重试。`;
+      case "zh-Hant":
+        return `Antigravity 未在此帳號的資料夾中儲存登入。請重試。`;
+      case "en-XA":
+        return `[Åñţîĝŕáṽîţý ðîð ñöţ šáṽé á šîĝñ-îñ îñ ţĥîš áççöûñţ'š ƒöļðéŕ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Antigravity did not save a sign-in in this account's folder. Try again.‬`;
+    }
+    return `Antigravity did not save a sign-in in this account's folder. Try again.`;
+  }
   function accountsAntigravityLoginOpening() {
     switch (currentLanguage()) {
       case "ar":
@@ -18988,6 +19015,146 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       default:
         return `${count} to answer`;
     }
+  }
+  function cardAntigravityOwnFolderBody(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ كل حساب Antigravity الآن بمجلده الخاص، منفصلًا عن الطرفية. لا يزال ${account} يستخدم تسجيل دخول Antigravity في الطرفية.`;
+      case "de":
+        return `Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. ${account} nutzt noch die Antigravity-Anmeldung deines Terminals.`;
+      case "es":
+        return `Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. ${account} todavía usa el inicio de sesión de Antigravity de tu Terminal.`;
+      case "fr":
+        return `Chaque compte Antigravity dispose désormais de son propre dossier, distinct de votre Terminal. ${account} utilise encore la connexion Antigravity de votre Terminal.`;
+      case "ja":
+        return `各 Antigravity アカウントは、ターミナルとは別の専用フォルダを持つようになりました。${account} はまだターミナルの Antigravity サインインを使っています。`;
+      case "ko":
+        return `이제 각 Antigravity 계정은 터미널과 분리된 자체 폴더를 사용합니다. ${account}은(는) 아직 터미널의 Antigravity 로그인을 사용하고 있습니다.`;
+      case "pt-BR":
+        return `Cada conta do Antigravity agora mantém sua própria pasta, separada do seu Terminal. ${account} ainda usa o login do Antigravity do seu Terminal.`;
+      case "zh-Hans":
+        return `每个 Antigravity 账户现在都有独立于终端的专用文件夹。${account} 仍在使用终端的 Antigravity 登录。`;
+      case "zh-Hant":
+        return `每個 Antigravity 帳號現在都有獨立於終端機的專用資料夾。${account} 仍在使用終端機的 Antigravity 登入。`;
+      case "en-XA":
+        return `[Éáçĥ Åñţîĝŕáṽîţý áççöûñţ ñöŵ ķééþš îţš öŵñ ƒöļðéŕ, šéþáŕáţé ƒŕöɱ ýöûŕ Ţéŕɱîñáļ. ${account} šţîļļ ûšéš ţĥé Åñţîĝŕáṽîţý šîĝñ-îñ ýöûŕ Ţéŕɱîñáļ ûšéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each Antigravity account now keeps its own folder, separate from your Terminal. ‬${account}‮ still uses the Antigravity sign-in your Terminal uses.‬`;
+    }
+    return `Each Antigravity account now keeps its own folder, separate from your Terminal. ${account} still uses the Antigravity sign-in your Terminal uses.`;
+  }
+  function cardAntigravityOwnFolderBodyThere(input2) {
+    const account = input2.account;
+    const where = input2.where;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ كل حساب Antigravity الآن بمجلده الخاص، منفصلًا عن الطرفية. لا يزال ${account} ${where} يستخدم تسجيل دخول Antigravity في طرفية ذلك الحاسوب.`;
+      case "de":
+        return `Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. ${account} ${where} nutzt noch die Antigravity-Anmeldung des Terminals auf diesem Computer.`;
+      case "es":
+        return `Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. ${account} ${where} todavía usa el inicio de sesión de Antigravity del Terminal de ese equipo.`;
+      case "fr":
+        return `Chaque compte Antigravity dispose désormais de son propre dossier, distinct de votre Terminal. ${account} ${where} utilise encore la connexion Antigravity du Terminal de cet ordinateur.`;
+      case "ja":
+        return `各 Antigravity アカウントは、ターミナルとは別の専用フォルダを持つようになりました。${where}の ${account} はまだそのコンピュータのターミナルの Antigravity サインインを使っています。`;
+      case "ko":
+        return `이제 각 Antigravity 계정은 터미널과 분리된 자체 폴더를 사용합니다. ${where}의 ${account}은(는) 아직 그 컴퓨터 터미널의 Antigravity 로그인을 사용하고 있습니다.`;
+      case "pt-BR":
+        return `Cada conta do Antigravity agora mantém sua própria pasta, separada do seu Terminal. ${account} ${where} ainda usa o login do Antigravity do Terminal desse computador.`;
+      case "zh-Hans":
+        return `每个 Antigravity 账户现在都有独立于终端的专用文件夹。${where}的 ${account} 仍在使用那台电脑终端的 Antigravity 登录。`;
+      case "zh-Hant":
+        return `每個 Antigravity 帳號現在都有獨立於終端機的專用資料夾。${where}的 ${account} 仍在使用那台電腦終端機的 Antigravity 登入。`;
+      case "en-XA":
+        return `[Éáçĥ Åñţîĝŕáṽîţý áççöûñţ ñöŵ ķééþš îţš öŵñ ƒöļðéŕ, šéþáŕáţé ƒŕöɱ ýöûŕ Ţéŕɱîñáļ. ${account} ${where} šţîļļ ûšéš ţĥé Åñţîĝŕáṽîţý šîĝñ-îñ ţĥáţ çöɱþûţéŕ'š Ţéŕɱîñáļ ûšéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each Antigravity account now keeps its own folder, separate from your Terminal. ‬${account}‮ ‬${where}‮ still uses the Antigravity sign-in that computer's Terminal uses.‬`;
+    }
+    return `Each Antigravity account now keeps its own folder, separate from your Terminal. ${account} ${where} still uses the Antigravity sign-in that computer's Terminal uses.`;
+  }
+  function cardAntigravityOwnFolderKeeps(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سجّل الدخول مرة واحدة لينتقل ${account} إلى مجلده الخاص. يبقى تسجيل دخول Antigravity في الطرفية كما هو.`;
+      case "de":
+        return `Melde dich einmal an, dann wechselt ${account} in einen eigenen Ordner. Die Antigravity-Anmeldung deines Terminals bleibt unverändert.`;
+      case "es":
+        return `Inicia sesión una vez y ${account} pasará a su propia carpeta. El inicio de sesión de Antigravity de tu Terminal sigue igual.`;
+      case "fr":
+        return `Connectez-vous une fois et ${account} passera dans son propre dossier. La connexion Antigravity de votre Terminal reste inchangée.`;
+      case "ja":
+        return `一度サインインすると、${account} は専用フォルダに移ります。ターミナルの Antigravity サインインはそのまま残ります。`;
+      case "ko":
+        return `한 번 로그인하면 ${account}이(가) 자체 폴더로 옮겨집니다. 터미널의 Antigravity 로그인은 그대로 유지됩니다.`;
+      case "pt-BR":
+        return `Entre uma vez e ${account} passa para a própria pasta. O login do Antigravity do seu Terminal continua como está.`;
+      case "zh-Hans":
+        return `登录一次，${account} 就会移入自己的文件夹。终端的 Antigravity 登录保持不变。`;
+      case "zh-Hant":
+        return `登入一次，${account} 就會移入自己的資料夾。終端機的 Antigravity 登入維持不變。`;
+      case "en-XA":
+        return `[Šîĝñ îñ öñçé áñð ${account} ɱöṽéš îñţö îţš öŵñ ƒöļðéŕ. Ýöûŕ Ţéŕɱîñáļ'š Åñţîĝŕáṽîţý šîĝñ-îñ šţáýš áš îţ îš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sign in once and ‬${account}‮ moves into its own folder. Your Terminal's Antigravity sign-in stays as it is.‬`;
+    }
+    return `Sign in once and ${account} moves into its own folder. Your Terminal's Antigravity sign-in stays as it is.`;
+  }
+  function cardAntigravityOwnFolderKeepsThere(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سجّل الدخول مرة واحدة برمز ملصق لينتقل ${account} إلى مجلده الخاص هناك. يبقى تسجيل دخول طرفية ذلك الحاسوب كما هو.`;
+      case "de":
+        return `Melde dich einmal mit einem eingefügten Code an, dann wechselt ${account} dort in einen eigenen Ordner. Die Terminal-Anmeldung dieses Computers bleibt unverändert.`;
+      case "es":
+        return `Inicia sesión una vez con un código pegado y ${account} pasará a su propia carpeta allí. El inicio de sesión del Terminal de ese equipo sigue igual.`;
+      case "fr":
+        return `Connectez-vous une fois avec un code collé et ${account} passera dans son propre dossier là-bas. La connexion du Terminal de cet ordinateur reste inchangée.`;
+      case "ja":
+        return `コードを貼り付けて一度サインインすると、${account} はあちらの専用フォルダに移ります。そのコンピュータのターミナルのサインインはそのまま残ります。`;
+      case "ko":
+        return `코드를 붙여 넣어 한 번 로그인하면 ${account}이(가) 그곳의 자체 폴더로 옮겨집니다. 그 컴퓨터의 터미널 로그인은 그대로 유지됩니다.`;
+      case "pt-BR":
+        return `Entre uma vez com um código colado e ${account} passa para a própria pasta lá. O login do Terminal desse computador continua como está.`;
+      case "zh-Hans":
+        return `用粘贴的代码登录一次，${account} 就会移入那里它自己的文件夹。那台电脑终端的登录保持不变。`;
+      case "zh-Hant":
+        return `用貼上的代碼登入一次，${account} 就會移入那裡它自己的資料夾。那台電腦終端機的登入維持不變。`;
+      case "en-XA":
+        return `[Šîĝñ îñ öñçé ŵîţĥ á þášţéð çöðé áñð ${account} ɱöṽéš îñţö îţš öŵñ ƒöļðéŕ ţĥéŕé. Ţĥáţ çöɱþûţéŕ'š Ţéŕɱîñáļ šîĝñ-îñ šţáýš áš îţ îš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sign in once with a pasted code and ‬${account}‮ moves into its own folder there. That computer's Terminal sign-in stays as it is.‬`;
+    }
+    return `Sign in once with a pasted code and ${account} moves into its own folder there. That computer's Terminal sign-in stays as it is.`;
+  }
+  function cardAntigravityOwnFolderMoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أصبح له مجلد Antigravity خاص به الآن`;
+      case "de":
+        return `Es hat jetzt einen eigenen Antigravity-Ordner`;
+      case "es":
+        return `Ahora tiene su propia carpeta de Antigravity`;
+      case "fr":
+        return `Il dispose désormais de son propre dossier Antigravity`;
+      case "ja":
+        return `専用の Antigravity フォルダに移りました`;
+      case "ko":
+        return `이제 자체 Antigravity 폴더를 사용합니다`;
+      case "pt-BR":
+        return `Agora ela tem a própria pasta do Antigravity`;
+      case "zh-Hans":
+        return `它现在有了自己的 Antigravity 文件夹`;
+      case "zh-Hant":
+        return `它現在有了自己的 Antigravity 資料夾`;
+      case "en-XA":
+        return `[Îţ ĥáš îţš öŵñ Åñţîĝŕáṽîţý ƒöļðéŕ ñöŵ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It has its own Antigravity folder now‬`;
+    }
+    return `It has its own Antigravity folder now`;
   }
   function cardAskNoticeAskAgain() {
     switch (currentLanguage()) {
@@ -122387,6 +122554,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Add account`;
   }
+  function settingsSubscriptionsAntigravityTerminalLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل دخول Antigravity الذي تستخدمه الطرفية`;
+      case "de":
+        return `die Antigravity-Anmeldung deines Terminals`;
+      case "es":
+        return `el inicio de sesión de Antigravity que usa tu terminal`;
+      case "fr":
+        return `la connexion Antigravity de votre terminal`;
+      case "ja":
+        return `ターミナルで使っている Antigravity サインイン`;
+      case "ko":
+        return `터미널에서 사용하는 Antigravity 로그인`;
+      case "pt-BR":
+        return `o login do Antigravity que seu terminal usa`;
+      case "zh-Hans":
+        return `终端使用的 Antigravity 登录`;
+      case "zh-Hant":
+        return `終端機使用的 Antigravity 登入`;
+      case "en-XA":
+        return `[ţĥé Åñţîĝŕáṽîţý šîĝñ-îñ ýöûŕ ţéŕɱîñáļ ûšéš ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the Antigravity sign-in your terminal uses‬`;
+    }
+    return `the Antigravity sign-in your terminal uses`;
+  }
   function settingsSubscriptionsApiKeySet(input2) {
     const apiKey = input2.apiKey;
     switch (currentLanguage()) {
@@ -124000,29 +124194,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSubscriptionsMenuSignInAnotherDetail() {
     switch (currentLanguage()) {
       case "ar":
-        return `يبدّل أيضًا الحساب الذي يستخدمه Antigravity في الطرفية`;
+        return `يسجّل الدخول في مجلد هذا الصف الخاص؛ يبقى Antigravity في الطرفية كما هو`;
       case "de":
-        return `Wechselt auch das Konto, das Antigravity in deinem Terminal nutzt`;
+        return `Meldet sich im eigenen Ordner dieser Zeile an; dein Antigravity im Terminal bleibt unverändert`;
       case "es":
-        return `También cambia la cuenta que usa Antigravity en tu terminal`;
+        return `Inicia sesión en la carpeta propia de esta fila; el Antigravity de tu terminal sigue igual`;
       case "fr":
-        return `Change aussi le compte qu'utilise Antigravity dans votre terminal`;
+        return `Se connecte dans le dossier propre à cette ligne ; l'Antigravity de votre terminal reste inchangé`;
       case "ja":
-        return `ターミナルの Antigravity が使うアカウントも切り替わります`;
+        return `この行の専用フォルダにサインインします。ターミナルの Antigravity はそのまま残ります`;
       case "ko":
-        return `터미널의 Antigravity가 쓰는 계정도 바뀝니다`;
+        return `이 행의 자체 폴더로 로그인합니다. 터미널의 Antigravity는 그대로 유지됩니다`;
       case "pt-BR":
-        return `Também troca a conta que o Antigravity usa no seu terminal`;
+        return `Entra na pasta própria desta linha; o Antigravity do seu terminal continua como está`;
       case "zh-Hans":
-        return `也会切换终端中 Antigravity 使用的账户`;
+        return `登录到此行自己的文件夹；终端的 Antigravity 保持不变`;
       case "zh-Hant":
-        return `也會切換終端機中 Antigravity 使用的帳號`;
+        return `登入到此列自己的資料夾；終端機的 Antigravity 維持不變`;
       case "en-XA":
-        return `[Åļšö šŵîţçĥéš ţĥé áççöûñţ ýöûŕ ţéŕɱîñáļ'š Åñţîĝŕáṽîţý ûšéš ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Šîĝñš îñţö ţĥîš ŕöŵ'š öŵñ ƒöļðéŕ; ýöûŕ ţéŕɱîñáļ'š Åñţîĝŕáṽîţý šţáýš áš îţ îš ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Also switches the account your terminal's Antigravity uses‬`;
+        return `‮Signs into this row's own folder; your terminal's Antigravity stays as it is‬`;
     }
-    return `Also switches the account your terminal's Antigravity uses`;
+    return `Signs into this row's own folder; your terminal's Antigravity stays as it is`;
   }
   function settingsSubscriptionsMenuStopUsingResets() {
     switch (currentLanguage()) {
@@ -150925,6 +151119,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityLoginCodePlaceholder,
     accountsAntigravityLoginFinish,
     accountsAntigravityLoginKeyRefused,
+    accountsAntigravityLoginNoToken,
     accountsAntigravityLoginOpening,
     accountsAntigravityLoginTimedOut,
     accountsAntigravityLoginUnfinished,
@@ -151333,6 +151528,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAnswersDefaults,
     cardAnswersPicked,
     cardAnswersToAnswer,
+    cardAntigravityOwnFolderBody,
+    cardAntigravityOwnFolderBodyThere,
+    cardAntigravityOwnFolderKeeps,
+    cardAntigravityOwnFolderKeepsThere,
+    cardAntigravityOwnFolderMoved,
     cardAskNoticeAskAgain,
     cardAskNoticeCardRefused,
     cardAskNoticeClosedCard,
@@ -154836,6 +155036,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSteppedDownSay,
     settingsSteppedDownSayNone,
     settingsSubscriptionsAddAccount,
+    settingsSubscriptionsAntigravityTerminalLogin,
     settingsSubscriptionsApiKeySet,
     settingsSubscriptionsAsOfDays,
     settingsSubscriptionsAsOfHours,
@@ -155830,6 +156031,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityLoginCodePlaceholder": [],
     "accountsAntigravityLoginFinish": [],
     "accountsAntigravityLoginKeyRefused": [],
+    "accountsAntigravityLoginNoToken": [],
     "accountsAntigravityLoginOpening": [],
     "accountsAntigravityLoginTimedOut": [],
     "accountsAntigravityLoginUnfinished": [],
@@ -156238,6 +156440,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAnswersDefaults": ["count", "counted"],
     "cardAnswersPicked": ["answered", "total"],
     "cardAnswersToAnswer": ["count"],
+    "cardAntigravityOwnFolderBody": ["account"],
+    "cardAntigravityOwnFolderBodyThere": ["account", "where"],
+    "cardAntigravityOwnFolderKeeps": ["account"],
+    "cardAntigravityOwnFolderKeepsThere": ["account"],
+    "cardAntigravityOwnFolderMoved": [],
     "cardAskNoticeAskAgain": [],
     "cardAskNoticeCardRefused": [],
     "cardAskNoticeClosedCard": ["title"],
@@ -159741,6 +159948,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSteppedDownSay": ["name", "when"],
     "settingsSteppedDownSayNone": ["name"],
     "settingsSubscriptionsAddAccount": [],
+    "settingsSubscriptionsAntigravityTerminalLogin": [],
     "settingsSubscriptionsApiKeySet": ["apiKey"],
     "settingsSubscriptionsAsOfDays": ["days"],
     "settingsSubscriptionsAsOfHours": ["hours"],
@@ -169478,6 +169686,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * (docs/claude-client.md). Absent for other accounts.
      */
     claudeLogin: _enum(["own-folder", "terminal"]).optional(),
+    /**
+     * Which login an Antigravity account on this computer uses: its own folder
+     * in the vault, signed in for Infinitary only, or the Terminal's Keychain
+     * sign-in an account connected before each kept its own folder still uses
+     * (docs/antigravity-client.md). Absent for other accounts.
+     */
+    antigravityLogin: _enum(["own-folder", "terminal"]).optional(),
     /**
      * Retired (`account-use-on`): a Claude subscription's plan kind, which a
      * side built before Use on may still send. Nothing reads it, and nothing

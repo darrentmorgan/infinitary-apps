@@ -1,6 +1,7 @@
 import { mkdirSync, rmSync } from "node:fs";
 import { ACP_AUTH_REQUIRED, AcpConnection, AcpError, isRecord } from "./acpConnection";
 import { modelChoiceOf, type OfferedModel } from "./acpReading";
+import { buildAgyFolderLaunch, hasAntigravityTokenFile } from "./antigravityFolder";
 
 /**
  * Whether the installed Antigravity is already signed in, asked of the
@@ -35,8 +36,14 @@ export type SignInCheckOptions = {
   /** The program and its leading arguments; the check adds `acp --gemini-dir <folder>`. */
   program: { command: string; args: readonly string[] };
   env: NodeJS.ProcessEnv;
-  /** The app-owned folder the program reads as its home; removed after the check. */
+  /** The app-owned folder the program reads as its home; removed after the check unless `keepFolder`. */
   folder: string;
+  /** When true, runs against an account's own folder with file-token storage forced and checks the token file first. */
+  ownFolder?: boolean;
+  /** Which folder launcher kind is running (`sign-in-check` by default). */
+  launcherKind?: "sign-in-check" | "offer-check";
+  /** When true, keeps `folder` in place after the check instead of removing it. */
+  keepFolder?: boolean;
   clientVersion: string;
   waitMs?: number;
   signal?: AbortSignal;
@@ -47,17 +54,31 @@ const ACP_PROTOCOL_VERSION = 1;
 
 export async function checkSignIn(options: SignInCheckOptions): Promise<SignInCheck> {
   const { folder } = options;
+  if (options.ownFolder && !hasAntigravityTokenFile(folder)) {
+    return { signedIn: false, why: "signed-out" };
+  }
   try {
     mkdirSync(folder, { recursive: true, mode: 0o700 });
   } catch {
     return { signedIn: false, why: "other" };
   }
+  const launch = options.ownFolder
+    ? buildAgyFolderLaunch({
+        kind: options.launcherKind ?? "sign-in-check",
+        baseArgs: options.program.args,
+        geminiDir: folder,
+        env: options.env,
+      })
+    : {
+        args: [...options.program.args, "acp", "--gemini-dir", folder],
+        env: options.env,
+      };
   const acp = new AcpConnection(
     {
       command: options.program.command,
-      args: [...options.program.args, "acp", "--gemini-dir", folder],
+      args: launch.args,
       cwd: folder,
-      env: options.env,
+      env: launch.env,
     },
     // The check answers no question the program asks: it runs nothing.
     async () => {
@@ -101,12 +122,14 @@ export async function checkSignIn(options: SignInCheckOptions): Promise<SignInCh
     clearTimeout(timer);
     options.signal?.removeEventListener("abort", stop);
     await acp.close(500);
-    // Only the program's answer decides. A folder something still holds,
-    // such as a helper the stopped program started or, on Windows, a
-    // process working in it, stays for the next check to reuse.
-    try {
-      rmSync(folder, { recursive: true, force: true });
-    } catch {}
+    if (!options.keepFolder) {
+      // Only the program's answer decides. A folder something still holds,
+      // such as a helper the stopped program started or, on Windows, a
+      // process working in it, stays for the next check to reuse.
+      try {
+        rmSync(folder, { recursive: true, force: true });
+      } catch {}
+    }
   }
 }
 

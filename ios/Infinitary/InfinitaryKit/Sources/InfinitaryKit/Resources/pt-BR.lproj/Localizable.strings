@@ -9,6 +9,7 @@
 "accountsAntigravityLoginCodePlaceholder" = "cole o código";
 "accountsAntigravityLoginFinish" = "Termine o login no navegador e depois volte aqui.";
 "accountsAntigravityLoginKeyRefused" = "Um plano do Google AI faz login pelo Antigravity, não com uma chave.";
+"accountsAntigravityLoginNoToken" = "O Antigravity não salvou um login na pasta desta conta. Tente novamente.";
 "accountsAntigravityLoginOpening" = "Abrindo o Google no navegador para fazer login no Antigravity...";
 "accountsAntigravityLoginTimedOut" = "O login no Antigravity demorou demais. Tente de novo.";
 "accountsAntigravityLoginUnfinished" = "O login no Antigravity não terminou. Tente de novo.";
@@ -520,6 +521,11 @@
 "cardAnswerDoneRest" = "Concluído · encerra %1$@ como respondida; a resposta fica no registro dela";
 "cardAnswersChanged" = "%2$@ · %1$@ alteradas";
 "cardAnswersPicked" = "%1$@ de %2$@ escolhidas";
+"cardAntigravityOwnFolderBody" = "Cada conta do Antigravity agora mantém sua própria pasta, separada do seu Terminal. %1$@ ainda usa o login do Antigravity do seu Terminal.";
+"cardAntigravityOwnFolderBodyThere" = "Cada conta do Antigravity agora mantém sua própria pasta, separada do seu Terminal. %1$@ %2$@ ainda usa o login do Antigravity do Terminal desse computador.";
+"cardAntigravityOwnFolderKeeps" = "Entre uma vez e %1$@ passa para a própria pasta. O login do Antigravity do seu Terminal continua como está.";
+"cardAntigravityOwnFolderKeepsThere" = "Entre uma vez com um código colado e %1$@ passa para a própria pasta lá. O login do Terminal desse computador continua como está.";
+"cardAntigravityOwnFolderMoved" = "Agora ela tem a própria pasta do Antigravity";
 "cardAskNoticeAskAgain" = "Perguntar de novo";
 "cardAskNoticeCardRefused" = "Seu imediato tentou responder com um cartão que o app recusou.";
 "cardAskNoticeClosedCard" = "Seu imediato mostrou “%1$@” para ela e depois fechou esse cartão antes de você escolher.";
@@ -4959,6 +4965,7 @@
 "settingsSteppedDownSay" = "Este Mac era o computador do seu imediato até %1$@ assumir a partir da cópia de %2$@. O que este Mac salvou depois nunca chegou a %1$@:";
 "settingsSteppedDownSayNone" = "Este Mac era o computador do seu imediato até %1$@ assumir. O que este Mac salvou e nunca chegou a %1$@:";
 "settingsSubscriptionsAddAccount" = "Adicionar conta";
+"settingsSubscriptionsAntigravityTerminalLogin" = "o login do Antigravity que seu terminal usa";
 "settingsSubscriptionsApiKeySet" = "%1$@ definida";
 "settingsSubscriptionsAsOfDays" = "há %1$@ d";
 "settingsSubscriptionsAsOfHours" = "há %1$@ h";
@@ -5018,7 +5025,7 @@
 "settingsSubscriptionsMenuRename" = "Renomear";
 "settingsSubscriptionsMenuResetSlots" = "Redefinir níveis dos modelos";
 "settingsSubscriptionsMenuSignInAnother" = "Fazer login com outra conta do Google";
-"settingsSubscriptionsMenuSignInAnotherDetail" = "Também troca a conta que o Antigravity usa no seu terminal";
+"settingsSubscriptionsMenuSignInAnotherDetail" = "Entra na pasta própria desta linha; o Antigravity do seu terminal continua como está";
 "settingsSubscriptionsMenuStopUsingResets" = "Parar de usar redefinições salvas por conta própria";
 "settingsSubscriptionsMenuUseOn" = "Usar em";
 "settingsSubscriptionsMenuUseReset" = "Usar uma redefinição salva";

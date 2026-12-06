@@ -51,6 +51,12 @@ import {
 } from "./acpReading";
 import { AcpToolServer } from "./acpToolServer";
 import { resolveAgyExecutable } from "./agyExecutable";
+import {
+  applyAntigravityLink,
+  buildAgyFolderLaunch,
+  hasAntigravityTokenFile,
+  unlinkAntigravityToken,
+} from "./antigravityFolder";
 import { AntigravityRecord } from "./antigravityRecord";
 import { withoutKeptAnswers, withoutKeptWords } from "./seatOutsideWords";
 import { agyCut, agyFieldGuide, agyNotEnabled } from "./toolBudget";
@@ -268,6 +274,11 @@ export type AntigravitySessionDeps = {
    * `--gemini-dir`); without it the seat is refused.
    */
   seatHome?: string;
+  /**
+   * Returns the `.gemini` folder for a folder-isolated Antigravity account, or
+   * undefined for a legacy terminal account.
+   */
+  accountFolder?: (accountId: string) => string | undefined;
   /** The models the program offered when a conversation opened, for the account's own list. */
   onOffered?: (accountId: string, models: readonly OfferedModel[]) => void;
   /**
@@ -654,18 +665,55 @@ export class AntigravitySession implements ModelSession {
     const env = withTaskShell(hostEnv(), this.spec.shell);
     const found = (this.deps.launch ?? defaultAgyLaunch)(env);
     if (!found) throw new Error(ANTIGRAVITY_WORDS.missing);
+    const accountGeminiDir =
+      this.spec.binding.backend === "antigravity"
+        ? this.deps.accountFolder?.(this.spec.binding.accountId)
+        : undefined;
     let launch = found;
-    if (this.seat) {
+    let launchEnv = env;
+    if (accountGeminiDir) {
+      if (!hasAntigravityTokenFile(accountGeminiDir)) throw signedOut();
+      if (this.seat) {
+        const seatHome = await this.writeSeatHome();
+        const built = buildAgyFolderLaunch({
+          kind: "seat",
+          baseArgs: found.args,
+          geminiDir: accountGeminiDir,
+          seatHome,
+          seatAgent: ANTIGRAVITY_SEAT_AGENT,
+          env,
+        });
+        if (built.link) applyAntigravityLink(built.link);
+        launch = { command: found.command, args: built.args };
+        launchEnv = built.env;
+      } else {
+        const crewHome = await this.crewHome();
+        const built = buildAgyFolderLaunch({
+          kind: "crewmate",
+          baseArgs: found.args,
+          geminiDir: accountGeminiDir,
+          crewHome,
+          env,
+        });
+        if (built.link) applyAntigravityLink(built.link);
+        launch = { command: found.command, args: built.args };
+        launchEnv = built.env;
+      }
+    } else if (this.seat) {
       const seatHome = await this.writeSeatHome();
+      unlinkAntigravityToken(seatHome);
       launch = {
         ...found,
         args: [...found.args, "--gemini-dir", seatHome, "--agent", ANTIGRAVITY_SEAT_AGENT],
       };
     } else {
-      launch = { ...found, args: [...found.args, "--gemini-dir", await this.crewHome()] };
+      const crewHome = await this.crewHome();
+      unlinkAntigravityToken(crewHome);
+      launch = { ...found, args: [...found.args, "--gemini-dir", crewHome] };
     }
-    const acp = new AcpConnection({ ...launch, cwd: this.spec.cwd, env }, (method, params) =>
-      this.answerRequest(method, params),
+    const acp = new AcpConnection(
+      { ...launch, cwd: this.spec.cwd, env: launchEnv },
+      (method, params) => this.answerRequest(method, params),
     );
     acp.onNotification((method, params) => this.onNotification(acp, method, params));
     acp.onExit(() => this.onExit(acp));
@@ -1557,9 +1605,11 @@ export class AntigravitySession implements ModelSession {
    * Antigravity folder: the program loads the rules, skills, hooks and MCP
    * servers it finds there, which nothing in `agy acp` turns off, and their
    * tools and skills share its 20,000-token budget with the app's own, so a
-   * person's skills could make it cut one of the app's tools. The program
-   * keeps its copy of each conversation here, which a later session of the
-   * task reopens.
+   * person's skills could make it cut one of the app's tools. For a folder
+   * account, `antigravity-cli` stays a real directory inside this folder so
+   * each task keeps its own `agy` conversations (`conversations/`, `brain/`),
+   * and only `antigravity-cli/antigravity-oauth-token` links to the account's
+   * token file (symlink on POSIX, hard link on Windows) without copying it.
    */
   private async crewHome(): Promise<string> {
     const home = join(this.recordDir, "antigravity");

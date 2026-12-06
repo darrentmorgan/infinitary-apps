@@ -35,6 +35,11 @@
     "many": "بقي {count} للإجابة",
     "other": "بقي {count} للإجابة"
   },
+  "cardAntigravityOwnFolderBody": "يحتفظ كل حساب Antigravity الآن بمجلده الخاص، منفصلًا عن الطرفية. لا يزال {account} يستخدم تسجيل دخول Antigravity في الطرفية.",
+  "cardAntigravityOwnFolderBodyThere": "يحتفظ كل حساب Antigravity الآن بمجلده الخاص، منفصلًا عن الطرفية. لا يزال {account} {where} يستخدم تسجيل دخول Antigravity في طرفية ذلك الحاسوب.",
+  "cardAntigravityOwnFolderKeeps": "سجّل الدخول مرة واحدة لينتقل {account} إلى مجلده الخاص. يبقى تسجيل دخول Antigravity في الطرفية كما هو.",
+  "cardAntigravityOwnFolderKeepsThere": "سجّل الدخول مرة واحدة برمز ملصق لينتقل {account} إلى مجلده الخاص هناك. يبقى تسجيل دخول طرفية ذلك الحاسوب كما هو.",
+  "cardAntigravityOwnFolderMoved": "أصبح له مجلد Antigravity خاص به الآن",
   "cardAskNoticeAskAgain": "الطلب مجددًا",
   "cardAskNoticeCardRefused": "حاول نائب القبطان الرد ببطاقة رفضها التطبيق.",
   "cardAskNoticeClosedCard": "عرض عليك نائب القبطان «{title}» من أجلها، ثم أغلق تلك البطاقة قبل أن تختار.",

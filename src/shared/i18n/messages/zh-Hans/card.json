@@ -20,6 +20,11 @@
     "plural": "count",
     "other": "待回答 {count}"
   },
+  "cardAntigravityOwnFolderBody": "每个 Antigravity 账户现在都有独立于终端的专用文件夹。{account} 仍在使用终端的 Antigravity 登录。",
+  "cardAntigravityOwnFolderBodyThere": "每个 Antigravity 账户现在都有独立于终端的专用文件夹。{where}的 {account} 仍在使用那台电脑终端的 Antigravity 登录。",
+  "cardAntigravityOwnFolderKeeps": "登录一次，{account} 就会移入自己的文件夹。终端的 Antigravity 登录保持不变。",
+  "cardAntigravityOwnFolderKeepsThere": "用粘贴的代码登录一次，{account} 就会移入那里它自己的文件夹。那台电脑终端的登录保持不变。",
+  "cardAntigravityOwnFolderMoved": "它现在有了自己的 Antigravity 文件夹",
   "cardAskNoticeAskAgain": "再次询问",
   "cardAskNoticeCardRefused": "你的大副试图用一张被应用拒绝的卡片回答。",
   "cardAskNoticeClosedCard": "你的大副为它给你看了“{title}”，然后在你选择前关闭了那张卡片。",

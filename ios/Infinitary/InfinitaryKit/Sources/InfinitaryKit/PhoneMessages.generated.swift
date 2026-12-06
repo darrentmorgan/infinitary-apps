@@ -14,6 +14,7 @@ public enum PhoneMessages {
     public static func `accountsAntigravityLoginCodePlaceholder`() -> String { PhoneWords.format("accountsAntigravityLoginCodePlaceholder", []) }
     public static func `accountsAntigravityLoginFinish`() -> String { PhoneWords.format("accountsAntigravityLoginFinish", []) }
     public static func `accountsAntigravityLoginKeyRefused`() -> String { PhoneWords.format("accountsAntigravityLoginKeyRefused", []) }
+    public static func `accountsAntigravityLoginNoToken`() -> String { PhoneWords.format("accountsAntigravityLoginNoToken", []) }
     public static func `accountsAntigravityLoginOpening`() -> String { PhoneWords.format("accountsAntigravityLoginOpening", []) }
     public static func `accountsAntigravityLoginTimedOut`() -> String { PhoneWords.format("accountsAntigravityLoginTimedOut", []) }
     public static func `accountsAntigravityLoginUnfinished`() -> String { PhoneWords.format("accountsAntigravityLoginUnfinished", []) }
@@ -552,6 +553,11 @@ public enum PhoneMessages {
     public static func `cardAnswersDefaults`(`count`: Int, `counted`: String) -> String { PhoneWords.format("cardAnswersDefaults", [`count`, `counted`]) }
     public static func `cardAnswersPicked`(`answered`: String, `total`: String) -> String { PhoneWords.format("cardAnswersPicked", [`answered`, `total`]) }
     public static func `cardAnswersToAnswer`(`count`: Int) -> String { PhoneWords.format("cardAnswersToAnswer", [`count`]) }
+    public static func `cardAntigravityOwnFolderBody`(`account`: String) -> String { PhoneWords.format("cardAntigravityOwnFolderBody", [`account`]) }
+    public static func `cardAntigravityOwnFolderBodyThere`(`account`: String, `where`: String) -> String { PhoneWords.format("cardAntigravityOwnFolderBodyThere", [`account`, `where`]) }
+    public static func `cardAntigravityOwnFolderKeeps`(`account`: String) -> String { PhoneWords.format("cardAntigravityOwnFolderKeeps", [`account`]) }
+    public static func `cardAntigravityOwnFolderKeepsThere`(`account`: String) -> String { PhoneWords.format("cardAntigravityOwnFolderKeepsThere", [`account`]) }
+    public static func `cardAntigravityOwnFolderMoved`() -> String { PhoneWords.format("cardAntigravityOwnFolderMoved", []) }
     public static func `cardAskNoticeAskAgain`() -> String { PhoneWords.format("cardAskNoticeAskAgain", []) }
     public static func `cardAskNoticeCardRefused`() -> String { PhoneWords.format("cardAskNoticeCardRefused", []) }
     public static func `cardAskNoticeClosedCard`(`title`: String) -> String { PhoneWords.format("cardAskNoticeClosedCard", [`title`]) }
@@ -5156,6 +5162,7 @@ public enum PhoneMessages {
     public static func `settingsSteppedDownSay`(`name`: String, `when`: String) -> String { PhoneWords.format("settingsSteppedDownSay", [`name`, `when`]) }
     public static func `settingsSteppedDownSayNone`(`name`: String) -> String { PhoneWords.format("settingsSteppedDownSayNone", [`name`]) }
     public static func `settingsSubscriptionsAddAccount`() -> String { PhoneWords.format("settingsSubscriptionsAddAccount", []) }
+    public static func `settingsSubscriptionsAntigravityTerminalLogin`() -> String { PhoneWords.format("settingsSubscriptionsAntigravityTerminalLogin", []) }
     public static func `settingsSubscriptionsApiKeySet`(`apiKey`: String) -> String { PhoneWords.format("settingsSubscriptionsApiKeySet", [`apiKey`]) }
     public static func `settingsSubscriptionsAsOfDays`(`days`: String) -> String { PhoneWords.format("settingsSubscriptionsAsOfDays", [`days`]) }
     public static func `settingsSubscriptionsAsOfHours`(`hours`: String) -> String { PhoneWords.format("settingsSubscriptionsAsOfHours", [`hours`]) }
@@ -6153,6 +6160,7 @@ extension PhoneWords {
         "accountsAntigravityLoginCodePlaceholder": [],
         "accountsAntigravityLoginFinish": [],
         "accountsAntigravityLoginKeyRefused": [],
+        "accountsAntigravityLoginNoToken": [],
         "accountsAntigravityLoginOpening": [],
         "accountsAntigravityLoginTimedOut": [],
         "accountsAntigravityLoginUnfinished": [],
@@ -6691,6 +6699,11 @@ extension PhoneWords {
         "cardAnswersDefaults": ["count", "counted"],
         "cardAnswersPicked": ["answered", "total"],
         "cardAnswersToAnswer": ["count"],
+        "cardAntigravityOwnFolderBody": ["account"],
+        "cardAntigravityOwnFolderBodyThere": ["account", "where"],
+        "cardAntigravityOwnFolderKeeps": ["account"],
+        "cardAntigravityOwnFolderKeepsThere": ["account"],
+        "cardAntigravityOwnFolderMoved": [],
         "cardAskNoticeAskAgain": [],
         "cardAskNoticeCardRefused": [],
         "cardAskNoticeClosedCard": ["title"],
@@ -11295,6 +11308,7 @@ extension PhoneWords {
         "settingsSteppedDownSay": ["name", "when"],
         "settingsSteppedDownSayNone": ["name"],
         "settingsSubscriptionsAddAccount": [],
+        "settingsSubscriptionsAntigravityTerminalLogin": [],
         "settingsSubscriptionsApiKeySet": ["apiKey"],
         "settingsSubscriptionsAsOfDays": ["days"],
         "settingsSubscriptionsAsOfHours": ["hours"],

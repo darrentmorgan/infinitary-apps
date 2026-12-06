@@ -9,6 +9,7 @@
 "accountsAntigravityLoginCodePlaceholder" = "貼上代碼";
 "accountsAntigravityLoginFinish" = "請在瀏覽器中完成登入，然後回到這裡。";
 "accountsAntigravityLoginKeyRefused" = "Google AI 方案透過 Antigravity 登入，而不是用金鑰。";
+"accountsAntigravityLoginNoToken" = "Antigravity 未在此帳號的資料夾中儲存登入。請重試。";
 "accountsAntigravityLoginOpening" = "正在瀏覽器中開啟 Google 以登入 Antigravity...";
 "accountsAntigravityLoginTimedOut" = "Antigravity 登入花了太久。請再試一次。";
 "accountsAntigravityLoginUnfinished" = "Antigravity 登入未完成。請再試一次。";
@@ -520,6 +521,11 @@
 "cardAnswerDoneRest" = "完成 · 將 %1$@ 以已回答關閉；回答會留在它的紀錄中";
 "cardAnswersChanged" = "%2$@ · %1$@ 項已變更";
 "cardAnswersPicked" = "已選 %1$@/%2$@";
+"cardAntigravityOwnFolderBody" = "每個 Antigravity 帳號現在都有獨立於終端機的專用資料夾。%1$@ 仍在使用終端機的 Antigravity 登入。";
+"cardAntigravityOwnFolderBodyThere" = "每個 Antigravity 帳號現在都有獨立於終端機的專用資料夾。%2$@的 %1$@ 仍在使用那台電腦終端機的 Antigravity 登入。";
+"cardAntigravityOwnFolderKeeps" = "登入一次，%1$@ 就會移入自己的資料夾。終端機的 Antigravity 登入維持不變。";
+"cardAntigravityOwnFolderKeepsThere" = "用貼上的代碼登入一次，%1$@ 就會移入那裡它自己的資料夾。那台電腦終端機的登入維持不變。";
+"cardAntigravityOwnFolderMoved" = "它現在有了自己的 Antigravity 資料夾";
 "cardAskNoticeAskAgain" = "再問一次";
 "cardAskNoticeCardRefused" = "你的大副試圖用一張被程式拒絕的卡片回答。";
 "cardAskNoticeClosedCard" = "你的大副為它給你看了「%1$@」，然後在你選擇前關閉了那張卡片。";
@@ -4959,6 +4965,7 @@
 "settingsSteppedDownSay" = "在 %1$@ 從 %2$@ 的副本接手之前，這台 Mac 是大副的電腦。此後這台 Mac 儲存的內容從未到達 %1$@：";
 "settingsSteppedDownSayNone" = "在 %1$@ 接手之前，這台 Mac 是大副的電腦。這台 Mac 儲存但從未到達 %1$@ 的內容：";
 "settingsSubscriptionsAddAccount" = "新增帳號";
+"settingsSubscriptionsAntigravityTerminalLogin" = "終端機使用的 Antigravity 登入";
 "settingsSubscriptionsApiKeySet" = "已設定 %1$@";
 "settingsSubscriptionsAsOfDays" = "截至 %1$@ 天前";
 "settingsSubscriptionsAsOfHours" = "截至 %1$@ 小時前";
@@ -5018,7 +5025,7 @@
 "settingsSubscriptionsMenuRename" = "重新命名";
 "settingsSubscriptionsMenuResetSlots" = "重設模型等級";
 "settingsSubscriptionsMenuSignInAnother" = "使用其他 Google 帳號登入";
-"settingsSubscriptionsMenuSignInAnotherDetail" = "也會切換終端機中 Antigravity 使用的帳號";
+"settingsSubscriptionsMenuSignInAnotherDetail" = "登入到此列自己的資料夾；終端機的 Antigravity 維持不變";
 "settingsSubscriptionsMenuStopUsingResets" = "停止自動使用已儲存的重設";
 "settingsSubscriptionsMenuUseOn" = "用於";
 "settingsSubscriptionsMenuUseReset" = "使用已儲存的重設";

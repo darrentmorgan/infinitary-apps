@@ -49,6 +49,7 @@ import {
   type AccountBinding,
   type AccountRef,
   type AccountStatus,
+  accountViewStatusFields,
   type LogoutOutcome,
   statusFromHealth,
 } from "../accounts/accountBackend";
@@ -257,13 +258,7 @@ export class AccountVault {
           ...(account.useOn ? { useOn: [...account.useOn] } : {}),
           createdAt: account.createdAt,
           ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
-          ...(status.identity?.label ? { identity: status.identity.label } : {}),
-          ...(status.identity?.plan ? { plan: status.identity.plan } : {}),
-          ...(status.identity?.organization ? { organization: status.identity.organization } : {}),
-          ...(status.claudeLogin ? { claudeLogin: status.claudeLogin } : {}),
-          ...(status.access ? { access: status.access } : {}),
-          ...(status.gateway ? { gateway: status.gateway } : {}),
-          ...(status.sentThrough ? { sentThrough: status.sentThrough } : {}),
+          ...accountViewStatusFields(status),
           ...(status.detail && isClientIssueReason(status.reason) ? { detail: status.detail } : {}),
           ...(cutOff
             ? {

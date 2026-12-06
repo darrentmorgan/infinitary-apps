@@ -9,6 +9,7 @@
 "accountsAntigravityLoginCodePlaceholder" = "粘贴代码";
 "accountsAntigravityLoginFinish" = "请在浏览器中完成登录，然后回到这里。";
 "accountsAntigravityLoginKeyRefused" = "Google AI 套餐通过 Antigravity 登录，而不是用密钥。";
+"accountsAntigravityLoginNoToken" = "Antigravity 未在此账户的文件夹中保存登录。请重试。";
 "accountsAntigravityLoginOpening" = "正在浏览器中打开 Google 以登录 Antigravity...";
 "accountsAntigravityLoginTimedOut" = "Antigravity 登录用时过长。请重试。";
 "accountsAntigravityLoginUnfinished" = "Antigravity 登录未完成。请重试。";
@@ -520,6 +521,11 @@
 "cardAnswerDoneRest" = "完成 · 将 %1$@ 关闭为已回答；回答会保留在它的记录中";
 "cardAnswersChanged" = "%2$@ · 已改 %1$@";
 "cardAnswersPicked" = "已选 %1$@ / %2$@";
+"cardAntigravityOwnFolderBody" = "每个 Antigravity 账户现在都有独立于终端的专用文件夹。%1$@ 仍在使用终端的 Antigravity 登录。";
+"cardAntigravityOwnFolderBodyThere" = "每个 Antigravity 账户现在都有独立于终端的专用文件夹。%2$@的 %1$@ 仍在使用那台电脑终端的 Antigravity 登录。";
+"cardAntigravityOwnFolderKeeps" = "登录一次，%1$@ 就会移入自己的文件夹。终端的 Antigravity 登录保持不变。";
+"cardAntigravityOwnFolderKeepsThere" = "用粘贴的代码登录一次，%1$@ 就会移入那里它自己的文件夹。那台电脑终端的登录保持不变。";
+"cardAntigravityOwnFolderMoved" = "它现在有了自己的 Antigravity 文件夹";
 "cardAskNoticeAskAgain" = "再次询问";
 "cardAskNoticeCardRefused" = "你的大副试图用一张被应用拒绝的卡片回答。";
 "cardAskNoticeClosedCard" = "你的大副为它给你看了“%1$@”，然后在你选择前关闭了那张卡片。";
@@ -4959,6 +4965,7 @@
 "settingsSteppedDownSay" = "在 %1$@ 从 %2$@ 的副本接手之前，这台 Mac 是大副的电脑。此后这台 Mac 保存的内容从未到达 %1$@：";
 "settingsSteppedDownSayNone" = "在 %1$@ 接手之前，这台 Mac 是大副的电脑。这台 Mac 保存但从未到达 %1$@ 的内容：";
 "settingsSubscriptionsAddAccount" = "添加账户";
+"settingsSubscriptionsAntigravityTerminalLogin" = "终端使用的 Antigravity 登录";
 "settingsSubscriptionsApiKeySet" = "%1$@ 已设置";
 "settingsSubscriptionsAsOfDays" = "截至 %1$@ 天前";
 "settingsSubscriptionsAsOfHours" = "截至 %1$@ 小时前";
@@ -5018,7 +5025,7 @@
 "settingsSubscriptionsMenuRename" = "重命名";
 "settingsSubscriptionsMenuResetSlots" = "重置模型级别";
 "settingsSubscriptionsMenuSignInAnother" = "使用其他 Google 账户登录";
-"settingsSubscriptionsMenuSignInAnotherDetail" = "也会切换终端中 Antigravity 使用的账户";
+"settingsSubscriptionsMenuSignInAnotherDetail" = "登录到此行自己的文件夹；终端的 Antigravity 保持不变";
 "settingsSubscriptionsMenuStopUsingResets" = "停止自动使用已保存的重置";
 "settingsSubscriptionsMenuUseOn" = "用于";
 "settingsSubscriptionsMenuUseReset" = "使用已保存的重置";

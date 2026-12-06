@@ -9,6 +9,7 @@
 "accountsAntigravityLoginCodePlaceholder" = "コードを貼り付け";
 "accountsAntigravityLoginFinish" = "ブラウザでサインインを終えたら、ここに戻ってください。";
 "accountsAntigravityLoginKeyRefused" = "Google AI のプランはキーではなく Antigravity でサインインします。";
+"accountsAntigravityLoginNoToken" = "Antigravity がこのアカウントのフォルダにサインインを保存しませんでした。もう一度お試しください。";
 "accountsAntigravityLoginOpening" = "Antigravity にサインインするため、ブラウザで Google を開いています...";
 "accountsAntigravityLoginTimedOut" = "Antigravity のサインインに時間がかかりすぎました。もう一度お試しください。";
 "accountsAntigravityLoginUnfinished" = "Antigravity のサインインが完了しませんでした。もう一度お試しください。";
@@ -520,6 +521,11 @@
 "cardAnswerDoneRest" = "完了 · %1$@ を回答済みとして閉じます。回答は記録に残ります";
 "cardAnswersChanged" = "%2$@ · %1$@件変更";
 "cardAnswersPicked" = "%1$@/%2$@ 選択済み";
+"cardAntigravityOwnFolderBody" = "各 Antigravity アカウントは、ターミナルとは別の専用フォルダを持つようになりました。%1$@ はまだターミナルの Antigravity サインインを使っています。";
+"cardAntigravityOwnFolderBodyThere" = "各 Antigravity アカウントは、ターミナルとは別の専用フォルダを持つようになりました。%2$@の %1$@ はまだそのコンピュータのターミナルの Antigravity サインインを使っています。";
+"cardAntigravityOwnFolderKeeps" = "一度サインインすると、%1$@ は専用フォルダに移ります。ターミナルの Antigravity サインインはそのまま残ります。";
+"cardAntigravityOwnFolderKeepsThere" = "コードを貼り付けて一度サインインすると、%1$@ はあちらの専用フォルダに移ります。そのコンピュータのターミナルのサインインはそのまま残ります。";
+"cardAntigravityOwnFolderMoved" = "専用の Antigravity フォルダに移りました";
 "cardAskNoticeAskAgain" = "もう一度尋ねる";
 "cardAskNoticeCardRefused" = "一等航海士はアプリが拒否したカードで答えようとしました。";
 "cardAskNoticeClosedCard" = "一等航海士はこのメッセージに「%1$@」を表示しましたが、あなたが選ぶ前にそのカードを閉じました。";
@@ -4959,6 +4965,7 @@
 "settingsSteppedDownSay" = "この Mac は、%1$@ が %2$@ 時点のコピーから引き継ぐまで一等航海士のコンピューターでした。その後この Mac が保存した内容は %1$@ に届いていません:";
 "settingsSteppedDownSayNone" = "この Mac は、%1$@ が引き継ぐまで一等航海士のコンピューターでした。この Mac が保存して %1$@ に届いていない内容:";
 "settingsSubscriptionsAddAccount" = "アカウントを追加";
+"settingsSubscriptionsAntigravityTerminalLogin" = "ターミナルで使っている Antigravity サインイン";
 "settingsSubscriptionsApiKeySet" = "%1$@ 設定済み";
 "settingsSubscriptionsAsOfDays" = "%1$@日前の時点";
 "settingsSubscriptionsAsOfHours" = "%1$@時間前の時点";
@@ -5018,7 +5025,7 @@
 "settingsSubscriptionsMenuRename" = "名前を変更";
 "settingsSubscriptionsMenuResetSlots" = "モデルのレベルをリセット";
 "settingsSubscriptionsMenuSignInAnother" = "別の Google アカウントでサインイン";
-"settingsSubscriptionsMenuSignInAnotherDetail" = "ターミナルの Antigravity が使うアカウントも切り替わります";
+"settingsSubscriptionsMenuSignInAnotherDetail" = "この行の専用フォルダにサインインします。ターミナルの Antigravity はそのまま残ります";
 "settingsSubscriptionsMenuStopUsingResets" = "保存済みのリセットの自動使用をやめる";
 "settingsSubscriptionsMenuUseOn" = "使用先";
 "settingsSubscriptionsMenuUseReset" = "保存済みのリセットを使う";
