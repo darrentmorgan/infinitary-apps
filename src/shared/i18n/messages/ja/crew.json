@@ -1,5 +1,6 @@
 {
   "crewAPart": "パート",
+  "crewBoatName": "{name} - boat.dev で実行中",
   "crewCloudName": "{name} - {cloud} で作業中",
   "crewFirstmateLabel": "一等航海士 - {state}",
   "crewModelNames": "乗組員のモデル名",

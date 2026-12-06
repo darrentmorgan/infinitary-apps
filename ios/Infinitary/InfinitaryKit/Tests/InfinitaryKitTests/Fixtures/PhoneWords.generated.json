@@ -1179,6 +1179,7 @@
   {"said":{"m":"composerTooLongShorten"},"words":"Too long to send. Shorten it first."},
   {"said":{"m":"composerWordsOnly"},"words":"Only words can go until Infinitary is updated. Remove the pictures and files to send this."},
   {"said":{"m":"crewAPart"},"words":"A part"},
+  {"said":{"m":"crewBoatName","a":{"name":"‹name›"}},"words":"‹name› - running on boat.dev"},
   {"said":{"m":"crewCloudName","a":{"cloud":"‹cloud›","name":"‹name›"}},"words":"‹name› - working in ‹cloud›"},
   {"said":{"m":"crewFirstmateLabel","a":{"state":"‹state›"}},"words":"First mate - ‹state›"},
   {"said":{"m":"crewModelNames"},"words":"Crew model names"},

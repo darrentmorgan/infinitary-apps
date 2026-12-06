@@ -1134,6 +1134,7 @@
 "composerTooLongShorten" = "Longo demais para enviar. Encurte primeiro.";
 "composerWordsOnly" = "Só palavras podem ir até o Infinitary ser atualizado. Remova as imagens e os arquivos para enviar isto.";
 "crewAPart" = "Uma parte";
+"crewBoatName" = "%1$@ - em execução no boat.dev";
 "crewCloudName" = "%2$@ - trabalhando em %1$@";
 "crewFirstmateLabel" = "Imediato - %1$@";
 "crewModelNames" = "Nomes dos modelos da tripulação";

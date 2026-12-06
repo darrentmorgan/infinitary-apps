@@ -1194,6 +1194,7 @@ public enum PhoneMessages {
     public static func `composerTooLongShorten`() -> String { PhoneWords.format("composerTooLongShorten", []) }
     public static func `composerWordsOnly`() -> String { PhoneWords.format("composerWordsOnly", []) }
     public static func `crewAPart`() -> String { PhoneWords.format("crewAPart", []) }
+    public static func `crewBoatName`(`name`: String) -> String { PhoneWords.format("crewBoatName", [`name`]) }
     public static func `crewCloudName`(`cloud`: String, `name`: String) -> String { PhoneWords.format("crewCloudName", [`cloud`, `name`]) }
     public static func `crewFirstmateLabel`(`state`: String) -> String { PhoneWords.format("crewFirstmateLabel", [`state`]) }
     public static func `crewModelNames`() -> String { PhoneWords.format("crewModelNames", []) }
@@ -7391,6 +7392,7 @@ extension PhoneWords {
         "composerTooLongShorten": [],
         "composerWordsOnly": [],
         "crewAPart": [],
+        "crewBoatName": ["name"],
         "crewCloudName": ["cloud", "name"],
         "crewFirstmateLabel": ["state"],
         "crewModelNames": [],

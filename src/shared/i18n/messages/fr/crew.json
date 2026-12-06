@@ -1,5 +1,6 @@
 {
   "crewAPart": "Une partie",
+  "crewBoatName": "{name} – s’exécute sur boat.dev",
   "crewCloudName": "{name} – travaille dans {cloud}",
   "crewFirstmateLabel": "Second – {state}",
   "crewModelNames": "Noms des modèles de l’équipage",

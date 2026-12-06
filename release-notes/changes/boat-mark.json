@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "boat-mark",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "A crewmate running a boat.dev session wears a small boat",
+      "body": "When a task has a boat.dev program running, its crewmate in the center animation wears a small outlined boat beside it, on the Mac and on iPhone and iPad. A task working in the cloud keeps its cloud. With the keyboard, Browse crew reads the crewmate's name followed by that it is running on boat.dev.",
+      "picture": {
+        "dark": "boat-mark-dark.webp",
+        "light": "boat-mark-light.webp",
+        "alt": "The center crew animation: the first mate with one crewmate in orbit above it, wearing a small outlined boat to its right"
+      },
+      "provenance": {
+        "origin": "change"
+      },
+      "noDocsSite": "No docs site page describes what the crew animation draws beside a crewmate."
+    }
+  ],
+  "exclusions": []
+}

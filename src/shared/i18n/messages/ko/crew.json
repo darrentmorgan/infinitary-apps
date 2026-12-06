@@ -1,5 +1,6 @@
 {
   "crewAPart": "부분",
+  "crewBoatName": "{name} - boat.dev에서 실행 중",
   "crewCloudName": "{name} - {cloud}에서 작업 중",
   "crewFirstmateLabel": "일등항해사 - {state}",
   "crewModelNames": "선원 모델 이름",

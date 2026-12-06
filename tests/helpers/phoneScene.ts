@@ -95,7 +95,12 @@ export function phoneSceneFixture(core: Core, userData: string, ready: () => Pro
         computers: await core.dispatch("inf:computers:presence", []),
       };
     },
-    async create(batch?: "waiting" | "in-batch" | "paused", inCloud = false) {
+    async create(command?: string) {
+      const batch = command?.startsWith("scene-batch-")
+        ? (command.replace("scene-batch-", "") as "waiting" | "in-batch" | "paused")
+        : undefined;
+      const inCloud = command === "scene-cloud";
+      const inBoat = command === "scene-boat";
       cleanup();
       const prefix = `phone-scene-${++generation}`;
       const invitation = await core.dispatch("inf:devices:invite", [{ kind: "mac" }]);
@@ -270,6 +275,38 @@ export function phoneSceneFixture(core: Core, userData: string, ready: () => Pro
               },
             ],
           });
+        // The boat mark: another orbiting crewmate has a background command and the home's load line is told
+        // its sampler found a boat program under it. The sampler's process reading is its own test's
+        // (boatPrograms.integration.test.ts); this fixture feeds the real line and posture owners.
+        const boat = inBoat ? (orbiting[1] as string) : undefined;
+        if (boat) {
+          await core.services.jobs.run({
+            ownerId: boat,
+            command: "sleep 600",
+            cwd: join(userData, "scene-workspaces", boat),
+            background: true,
+          });
+          core.services.loadLine.observe(
+            {
+              status: "sampled",
+              epoch: "7d2c9a54-3b1e-4f08-a6d1-5e9c0b8f2a73",
+              sequence: 1,
+              sampleMs: 2000,
+              cpu: { logicalCpus: 10, idleFraction: 0.5 },
+              memory: {
+                totalBytes: 24 * 1024 ** 3,
+                freeBytes: 16 * 1024 ** 3,
+                availableBytes: 16 * 1024 ** 3,
+                memoryPressure: "normal",
+              },
+            },
+            null,
+            undefined,
+            undefined,
+            undefined,
+            [boat],
+          );
+        }
         const remote = add("remote", "Read the offshore chart", {
           deviceId: computer,
           repoId: offshore,
@@ -380,6 +417,7 @@ export function phoneSceneFixture(core: Core, userData: string, ready: () => Pro
           job,
           checks,
           cloud,
+          boat,
           crew,
           ordinary,
           computer,

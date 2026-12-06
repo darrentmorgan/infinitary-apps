@@ -3242,12 +3242,8 @@ export async function startPhoneHome(
         case "POST scene-batch-in-batch":
         case "POST scene-batch-paused":
         case "POST scene-cloud":
-          result = await scene.create(
-            command === "scene-cloud"
-              ? undefined
-              : (command?.replace("scene-batch-", "") as "waiting" | "in-batch" | "paused"),
-            command === "scene-cloud",
-          );
+        case "POST scene-boat":
+          result = await scene.create(command);
           break;
         case "POST scene-stage-finished":
         case "POST scene-cleanup":

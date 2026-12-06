@@ -1,5 +1,6 @@
 {
   "crewAPart": "一个部分",
+  "crewBoatName": "{name} - 正在 boat.dev 上运行",
   "crewCloudName": "{name} - 正在 {cloud} 中工作",
   "crewFirstmateLabel": "大副 - {state}",
   "crewModelNames": "船员的模型名称",

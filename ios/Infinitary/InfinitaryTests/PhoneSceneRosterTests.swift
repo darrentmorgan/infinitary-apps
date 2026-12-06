@@ -77,12 +77,13 @@ import XCTest
             let id = try XCTUnwrap(fixture["cloud"] as? String)
             let roster = PhoneSceneRoster(board: board, presence: computers, homeName: "Test computer", inReach: true, generation: 1)
             let frame = PhoneSceneMotion().frame(roster: roster, now: 0, settled: true)
-            XCTAssertEqual(frame.glyphs.filter { $0.cloud > 0 }.map(\.task.id), [id])
+            XCTAssertEqual(frame.glyphs.filter { $0.place > 0 }.map(\.task.id), [id])
+            XCTAssertFalse(try XCTUnwrap(frame.glyphs.first { $0.task.id == id }).boat)
             var glyph = try XCTUnwrap(frame.glyphs.first { $0.task.id == id })
             XCTAssertEqual(glyph.task.workPosture?.cloud, "Claude cloud")
             glyph.point = CGPoint(x: 60, y: 60); glyph.spin = 0
             let with = glyph
-            var without = glyph; without.cloud = 0
+            var without = glyph; without.place = 0
             func picture(_ glyph: PhoneSceneMotion.Glyph, _ at: Double, _ still: Bool) throws -> Data {
                 let cache = CharacterPainter.Cache()
                 let renderer = ImageRenderer(content: Canvas { context, _ in
@@ -95,6 +96,43 @@ import XCTest
             XCTAssertNotEqual(try picture(with, 0, true), try picture(without, 0, true))
             XCTAssertEqual(try picture(with, 0, true), try picture(with, 2, true))
             XCTAssertNotEqual(try picture(with, 0, false), try picture(with, 0.3, false))
+        } catch { _ = try? await home("scene-cleanup"); throw error }
+        _ = try await home("scene-cleanup")
+    }
+
+    /// The boat mark (INA-110): a task with a boat program running wears a boat, not a cloud, beside its solid on the native scene,
+    /// and the boat's picture differs from the cloud's. Disposable paired home running a real program named boat; no boat.dev
+    /// sign-in. Completion is the roster and rendered pixels.
+    func testABoatProgramDrawsTheBoatBesideItsCrewmate() async throws {
+        let fixture = try await home("scene-boat")
+        do {
+            let board = try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: XCTUnwrap(fixture["board"])))
+            let computers = try JSONDecoder().decode([PhoneComputerPresence].self, from: JSONSerialization.data(withJSONObject: XCTUnwrap(fixture["computers"])))
+            let id = try XCTUnwrap(fixture["boat"] as? String)
+            let roster = PhoneSceneRoster(board: board, presence: computers, homeName: "Test computer", inReach: true, generation: 1)
+            let frame = PhoneSceneMotion().frame(roster: roster, now: 0, settled: true)
+            XCTAssertEqual(frame.glyphs.filter { $0.place > 0 }.map(\.task.id), [id])
+            var glyph = try XCTUnwrap(frame.glyphs.first { $0.task.id == id })
+            XCTAssertEqual(glyph.task.workPosture?.boat, true)
+            XCTAssertNil(glyph.task.workPosture?.cloud)
+            XCTAssertTrue(glyph.boat)
+            glyph.point = CGPoint(x: 60, y: 60); glyph.spin = 0
+            let boat = glyph
+            var cloud = glyph; cloud.boat = false
+            var without = glyph; without.place = 0
+            func picture(_ glyph: PhoneSceneMotion.Glyph, _ at: Double, _ still: Bool) throws -> Data {
+                let cache = CharacterPainter.Cache()
+                let renderer = ImageRenderer(content: Canvas { context, _ in
+                    PhoneCrewPainter.draw(PhoneSceneMotion.Frame(glyphs: [glyph], marks: [], packets: [], links: []), roster: roster,
+                                          now: at, still: still, in: &context, palette: cache.palette(context.environment))
+                }.frame(width: 120, height: 120).background(PhoneTheme.background).environment(\.colorScheme, .dark))
+                renderer.scale = 3
+                return try XCTUnwrap(XCTUnwrap(renderer.uiImage).pngData())
+            }
+            XCTAssertNotEqual(try picture(boat, 0, true), try picture(without, 0, true))
+            XCTAssertNotEqual(try picture(boat, 0, true), try picture(cloud, 0, true))
+            XCTAssertEqual(try picture(boat, 0, true), try picture(boat, 2, true))
+            XCTAssertNotEqual(try picture(boat, 0, false), try picture(boat, 0.3, false))
         } catch { _ = try? await home("scene-cleanup"); throw error }
         _ = try await home("scene-cleanup")
     }

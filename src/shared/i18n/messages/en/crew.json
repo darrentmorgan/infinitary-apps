@@ -1,5 +1,6 @@
 {
   "crewAPart": "A part",
+  "crewBoatName": "{name} - running on boat.dev",
   "crewCloudName": "{name} - working in {cloud}",
   "crewFirstmateLabel": "First mate - {state}",
   "crewModelNames": "Crew model names",

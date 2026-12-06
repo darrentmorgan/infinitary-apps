@@ -1,8 +1,10 @@
+import { placeOf } from "@shared/cloudMark";
 import { awayWord } from "@shared/devices";
 import type { CrewWord } from "@shared/firstRun";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { Theme } from "@shared/preferences";
+import type { WorkPosture } from "@shared/workPosture";
 import type React from "react";
 import {
   useCallback,
@@ -1504,8 +1506,9 @@ export function CrewOrbit({
                 type="button"
                 className="fm-crew-model-name"
                 data-crew-model-name={id}
-                aria-label={cloudNameOf(name, facts?.[id]?.task.workPosture?.cloud)}
+                aria-label={placeNameOf(name, facts?.[id]?.task.workPosture)}
                 data-crew-cloud={facts?.[id]?.task.workPosture?.cloud ? "" : undefined}
+                data-crew-boat={placeOf(facts?.[id]?.task.workPosture) === "boat" ? "" : undefined}
                 aria-expanded={inspecting === id}
                 tabIndex={interactive ? 0 : -1}
                 style={{ pointerEvents: interactive ? "auto" : "none" }}
@@ -1695,7 +1698,8 @@ function ComputerPageButton({
   );
 }
 
-/** A crewmate's name for assistive technology, saying the cloud its task works in when it does. */
-function cloudNameOf(name: string, cloud: string | undefined): string {
-  return cloud ? m.crewCloudName({ name, cloud }) : name;
+/** A crewmate's name for assistive technology, saying the cloud or boat.dev its task works in when it does. */
+function placeNameOf(name: string, posture: WorkPosture | undefined): string {
+  if (posture?.cloud) return m.crewCloudName({ name, cloud: posture.cloud });
+  return placeOf(posture) === "boat" ? m.crewBoatName({ name }) : name;
 }

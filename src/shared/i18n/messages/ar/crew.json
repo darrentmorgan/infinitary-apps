@@ -1,5 +1,6 @@
 {
   "crewAPart": "جزء",
+  "crewBoatName": "{name} - يعمل على boat.dev",
   "crewCloudName": "{name} - يعمل في {cloud}",
   "crewFirstmateLabel": "نائب القبطان - {state}",
   "crewModelNames": "أسماء نماذج الطاقم",

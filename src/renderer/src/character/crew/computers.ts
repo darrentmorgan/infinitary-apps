@@ -1,3 +1,4 @@
+import type { PlaceKind } from "@shared/cloudMark";
 import type { CenterCue, CrewedWait } from "@shared/dependencyVisual";
 import { type DeviceView, deviceConnecting, deviceRunsWork } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
@@ -520,7 +521,7 @@ export class ComputerOrbits extends CrewOrbit {
     this.locals.set(id, local);
     for (const [reviewer, builder] of this.reviewEdges) local.model.setReview(reviewer, builder);
     local.model.setCaptainWaits(this.captainIds);
-    local.model.setCloudRuns(this.cloudIds);
+    local.model.setPlaceRuns(this.allPlaces);
     local.model.setPinned(this.pinnedIds);
     this.routeDependencies();
     return local;
@@ -637,12 +638,12 @@ export class ComputerOrbits extends CrewOrbit {
     else this.local(this.groupOf(id)).model.setStatus(id, status);
   }
   private captainIds: string[] = [];
-  private cloudIds: string[] = [];
+  private allPlaces: ReadonlyMap<string, PlaceKind> = new Map();
 
-  override setCloudRuns(ids: Iterable<string>): void {
-    this.cloudIds = [...ids];
-    super.setCloudRuns(this.cloudIds);
-    for (const local of this.locals.values()) local.model.setCloudRuns(this.cloudIds);
+  override setPlaceRuns(places: ReadonlyMap<string, PlaceKind>): void {
+    this.allPlaces = new Map(places);
+    super.setPlaceRuns(this.allPlaces);
+    for (const local of this.locals.values()) local.model.setPlaceRuns(this.allPlaces);
   }
   /** Every orbit hears the whole set; each paints only the crew it holds. */
   override setCaptainWaits(ids: Iterable<string>): void {

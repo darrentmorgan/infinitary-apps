@@ -101,3 +101,25 @@ test("the phone scene receives the cloud a task's watched run works in", async (
     vi.unstubAllEnvs();
   }
 });
+
+// The boat mark: the native painter receives a boat program's fact through the same public board, from a real
+// program named boat that the host's own reader finds. Disposable TLS home; no boat.dev sign-in or spend.
+test("the phone scene receives the boat a task's program runs on", async () => {
+  vi.stubEnv("PI_OFFLINE", "1");
+  for (const name of ["INFINITARY_CONNECTION_LOOPBACK_PORT", "INFINITARY_DNS_SD"])
+    vi.stubEnv(name, process.env[name]);
+  const home = await startPhoneHome(scratchDir("infinitary-phone-boat-"));
+  try {
+    const response = await fetch(`${home.url}/scene-boat`, { method: "POST" });
+    const scene = await response.json();
+    expect(response.ok, JSON.stringify(scene)).toBe(true);
+    const postures = scene.board.tasks
+      .filter((task: { workPosture?: { boat?: boolean } }) => task.workPosture?.boat)
+      .map((task: { id: string; workPosture: unknown }) => [task.id, task.workPosture]);
+    expect(postures).toEqual([[scene.boat, { state: "active", reason: "job", boat: true }]]);
+    await fetch(`${home.url}/scene-cleanup`, { method: "POST" });
+  } finally {
+    await home.close();
+    vi.unstubAllEnvs();
+  }
+}, 90_000);

@@ -89,6 +89,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let batch: String?
         /// The cloud its watched run works in, as a person reads it (the Mac's `cloud`); the crew scene draws a cloud beside it.
         public let cloud: String?
+        /// A program named boat runs under it (the Mac's `boat`); the crew scene draws a boat beside it, the cloud first when it has both.
+        public let boat: Bool?
         /// A crewmate failing at its provider: `retrying` or `stuck` (the Mac's `AT_PROVIDER_WORDS`).
         public let atProvider: String?
         /// The account's typed cut-off while `access` stands on it; the record reads only its class.

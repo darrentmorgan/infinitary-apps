@@ -95,18 +95,18 @@ enum PhoneCrewPainter {
         context.stroke(path, with: .color(starColor(to, palette: palette).color(min(1, stars.joinLight * k * palette.boost))),
                        style: StrokeStyle(lineWidth: 1, lineCap: .round))
     }
-    /// The cloud of a task working in a vendor's cloud, as the desktop's drawCloudMark: an outlined cloud beside the solid, to its right,
-    /// with a faint wash inside, lifting slowly; a still frame holds it level.
-    private static func drawCloud(_ glyph: PhoneSceneMotion.Glyph, at: CGPoint, now: Double, still: Bool, in context: inout ScenePen,
+    /// The mark of a task working in a vendor's cloud or on boat.dev, as the desktop's drawPlaceMark: an outlined cloud or boat
+    /// beside the solid, to its right, with a faint wash inside, lifting slowly; a still frame holds it level.
+    private static func drawPlace(_ glyph: PhoneSceneMotion.Glyph, at: CGPoint, now: Double, still: Bool, in context: inout ScenePen,
                                   palette: CharacterPainter.Palette) {
-        let k = glyph.cloud * glyph.alpha * glyph.unfold
+        let k = glyph.place * glyph.alpha * glyph.unfold
         guard k > 0.01 else { return }
-        let cloud = CharacterCatalog.shared.cloud, s = glyph.size, u = s * cloud.size
+        let cloud = CharacterCatalog.shared.place, s = glyph.size, u = s * cloud.size
         let bob = still ? 0 : sin(now * cloud.bobRate * 2 * .pi) * cloud.bob
         let origin = CGPoint(x: at.x + s * cloud.dx, y: at.y + s * (cloud.dy + bob))
         func point(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: origin.x + x * u, y: origin.y + y * u) }
         let outline = Path { path in
-            for segment in cloud.path {
+            for segment in glyph.boat ? cloud.paths.boat : cloud.paths.cloud {
                 let p = segment.p
                 if segment.op == "M" { path.move(to: point(p[0], p[1])) }
                 else if segment.op == "C" { path.addCurve(to: point(p[4], p[5]), control1: point(p[0], p[1]), control2: point(p[2], p[3])) }
@@ -182,7 +182,7 @@ enum PhoneCrewPainter {
             let light = (beacon["lo"]! + (beacon["hi"]! - beacon["lo"]!) * breath) * waiting * palette.boost
             context.stroke(circle(at, ringR), with: .color(palette.acc.color(min(1, light))), lineWidth: beacon["line"]!)
         }
-        drawCloud(glyph, at: at, now: now, still: still, in: &context, palette: palette)
+        drawPlace(glyph, at: at, now: now, still: still, in: &context, palette: palette)
         let spill = glyph.flicker * CharacterCatalog.shared.flicker["glowSpill"]!
         if work > 0 || spill > 0 {
             let halo = glyph.size * (0.95 + 0.2 * spill), alpha = (0.14 * work + 0.5 * spill) * glyph.alpha * glyph.unfold

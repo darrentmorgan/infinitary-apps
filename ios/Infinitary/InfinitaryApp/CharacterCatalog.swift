@@ -34,14 +34,15 @@ struct CharacterCatalog: Decodable, Sendable {
     let wait: [String: Double]
     /// The paired arcs approved for a pending batch status, from the desktop owner.
     let batch: [String: Double]
-    /// The cloud a task working in a vendor's cloud wears beside its solid, from the desktop owner (cloudMark.ts).
-    struct Cloud: Decodable, Sendable {
+    /// The cloud or boat a task working in a vendor's cloud or on boat.dev wears beside its solid, from the desktop owner (cloudMark.ts).
+    struct Place: Decodable, Sendable {
         let size, dx, dy, line, alpha, fill, bob, bobRate: Double
-        /// The outline in a unit box: `M` (one point), `C` (two controls and an end) or `Z`.
-        let path: [Segment]
+        /// The two outlines in the same unit box: `M` (one point), `C` (two controls and an end) or `Z`.
+        let paths: Paths
+        struct Paths: Decodable, Sendable { let cloud: [Segment]; let boat: [Segment] }
         struct Segment: Decodable, Sendable { let op: String; let p: [Double] }
     }
-    let cloud: Cloud
+    let place: Place
     /// The light a crewmate of another project keeps while one project is lit (focusLight.ts, OUT_OF_FOCUS_LIGHT).
     let focus: [String: Double]
     struct Saturn: Decodable, Sendable {

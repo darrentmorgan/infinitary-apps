@@ -1134,6 +1134,7 @@
 "composerTooLongShorten" = "太長了，無法傳送。請先縮短。";
 "composerWordsOnly" = "在 Infinitary 更新之前只能傳送文字。請移除圖片和檔案後再傳送。";
 "crewAPart" = "一個部分";
+"crewBoatName" = "%1$@ - 正在 boat.dev 上執行";
 "crewCloudName" = "%2$@ - 正在 %1$@ 中工作";
 "crewFirstmateLabel" = "大副 - %1$@";
 "crewModelNames" = "船員的模型名稱";
