@@ -281,7 +281,7 @@ describe("CodexRunner", () => {
   });
 
   it("keeps the stop command alive until the thread's turn has started, so the stop is not cut off", async () => {
-    // Intent: the review's F3. A command ended on thread.started alone may not have delivered the message.
+    // A command ended on thread.started alone may not have delivered the message.
     const { runner, saved } = harness({
       scripts: [
         { lines: [lines("run.jsonl")[0] as string], code: undefined as never },
@@ -295,7 +295,7 @@ describe("CodexRunner", () => {
   });
 
   it("ends only its own runs when a task's runs are all stopped", async () => {
-    // Intent: the review's F1. A Claude run on the same task is never sent a Codex stop.
+    // A Claude run on the same task is never sent a Codex stop.
     const { runner, launched, saved, tasks } = harness({
       scripts: [
         { lines: [lines("run.jsonl")[0] as string], code: undefined as never },
@@ -312,6 +312,22 @@ describe("CodexRunner", () => {
     const runs = tasks.get("t1")?.delivery?.cloudRuns ?? [];
     expect(runs.find((run) => run.runner === "codex")?.outcome).toBe("cancelled");
     expect(runs.find((run) => run.runner === "claude")?.outcome).toBeUndefined();
+  });
+
+  it("lets go of the command of a run the watch already ended when a task's runs are stopped", async () => {
+    // The watch ends a run at its 6 hour bound without touching the command.
+    const { runner, launched, saved, tasks } = harness({
+      scripts: [{ lines: [lines("run.jsonl")[0] as string], code: undefined as never }],
+    });
+    await runner.start({ id: "t1" }, START);
+    const run = saved()[0];
+    if (!run) throw new Error("no run");
+    tasks.delivery.recordChangeEvidence("t1", {
+      cloudRuns: [{ ...run, endedAt: NOW, outcome: "timed-out" as const, state: "ended" as const }],
+    });
+    await runner.stopAll("t1");
+    expect(launched[0]?.killed).toBe(true);
+    expect(launched).toHaveLength(1);
   });
 
   it("names the task's runs when a name matches none", async () => {

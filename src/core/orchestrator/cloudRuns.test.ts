@@ -194,10 +194,24 @@ describe("a start the host passes", () => {
     ).toContain("needs message");
   });
 
+  it("checks a follow-up's allowance on the run's own account, not the routed one", async () => {
+    const host = hostOf(project({ cloudRuns: "both" }), {
+      runOf: () => ({ runner: "claude", accountId: "acct_run" }),
+      cutOff: (account) => (account === "acct_run" ? { class: "no_headroom" } : undefined),
+    });
+    expect(
+      await host.call(
+        { id: "t" },
+        { action: "follow_up", runner: "claude", run: "r1", message: "Go on." },
+      ),
+    ).toContain("allowance behind Claude cloud is spent");
+  });
+
   it("judges a follow-up by the service that holds the named run, whatever runner it names", async () => {
-    // Intent: the review's F4. A follow-up to a Codex run naming claude must meet Codex Cloud's setting.
+    // A follow-up to a Codex run that names claude meets Codex Cloud's setting.
     const host = hostOf(project({ cloudRuns: "claude" }), {
-      runVendorOf: (_task, run) => (run === "thread-1" ? "codex" : undefined),
+      runOf: (_task, run) =>
+        run === "thread-1" ? { runner: "codex", accountId: "acct_codex" } : undefined,
     });
     expect(
       await host.call(

@@ -7,7 +7,7 @@
       "body": "With Codex Cloud turned on for a project under Settings, Projects, and the project's Codex Cloud environment saved, a crewmate can hand a task's coding to Codex Cloud while it waits. It needs Codex 0.176.0 or later and uses your Codex plan's allowance. When the run ends the crewmate brings the work home, checks it with your project's own checks and shows the usual card. Ask your first mate to save the project's environment id.",
       "area": "projects",
       "noPicture": "The visible part is a label on a task while a run works, and a run needs a signed-in ChatGPT account and a Codex Cloud environment to show it.",
-      "docsSite": ["what-leaves-your-computer"],
+      "docsSite": ["what-leaves-your-computer", "projects"],
       "provenance": { "origin": "change" }
     }
   ]

@@ -6,8 +6,7 @@ import { TaskService } from "../tasks/taskService";
 import { codexCloudArgs, codexCloudEnv, startHomeCloud } from "./homeCloud";
 
 /**
- * The home's cloud runners, from the review of INA-21's Codex Cloud runner:
- * every Codex command keeps its sign-in in the account's own file, bills the
+ * The home's cloud runners: every Codex command keeps its sign-in in the account's own file, bills the
  * sign-in rather than a key from the person's shell, and only an account the
  * project may use pays for a run.
  */
@@ -82,9 +81,16 @@ describe("the account a cloud run is paid from", () => {
     ).toBe("codex-b");
   });
 
-  it("pays from none when every other account is barred from the project or cut off", () => {
+  it("falls back to a cut-off account the project may use, so the refusal can say when its allowance returns", () => {
     expect(
-      homeWith({ allowed: ["codex-a"], cutOff: ["codex-a"] }).payingAccount({ id: "t1" }, "codex"),
-    ).toBeUndefined();
+      homeWith({ allowed: ["codex-a", "codex-b"], cutOff: ["codex-a", "codex-b"] }).payingAccount(
+        { id: "t1" },
+        "codex",
+      ),
+    ).toBe("codex-a");
+  });
+
+  it("pays from none when every account is barred from the project", () => {
+    expect(homeWith({ allowed: [] }).payingAccount({ id: "t1" }, "codex")).toBeUndefined();
   });
 });

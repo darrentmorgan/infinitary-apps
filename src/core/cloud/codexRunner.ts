@@ -256,9 +256,13 @@ export class CodexRunner implements CloudRunner {
    */
   async stopAll(taskId: string): Promise<void> {
     const task = this.host.tasks.get(taskId);
-    for (const run of task
-      ? this.runsOf(task).filter((run) => run.runner === "codex" && cloudRunWatched(run))
-      : []) {
+    const own = task ? this.runsOf(task).filter((run) => run.runner === "codex") : [];
+    // A run the watch already ended (finished, or bound at 6 hours) may still hold its command and stream.
+    for (const run of own.filter((run) => !cloudRunWatched(run))) {
+      this.live.get(run.sessionId)?.command?.kill();
+      this.live.delete(run.sessionId);
+    }
+    for (const run of own.filter(cloudRunWatched)) {
       const asked = await this.endRun(taskId, run).catch(
         // i18n-exempt: a host timeline line, recorded in English
         () => "I could not reach it, so it may still be working.",

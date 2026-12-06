@@ -49,8 +49,8 @@ export type CloudRunFacts = {
   ):
     | Pick<RepoView, "kind" | "name" | "cloudRuns" | "host" | "origin" | "codexEnvironment">
     | undefined;
-  /** The service that holds the run a task's `run` names, when the task has it. */
-  runVendorOf?(taskId: string, run: string): CloudVendor | undefined;
+  /** The service and account that hold the run a task's `run` names, when the task has it. */
+  runOf?(taskId: string, run: string): { runner: CloudVendor; accountId: string } | undefined;
   /** The cut-off standing on an account (`AccountServeability.cutOff`). */
   cutOff?(accountId: string): { class: string; resetsAt?: number } | undefined;
   now(): number;
@@ -102,7 +102,8 @@ export class CloudRuns {
       return "Nothing was sent. follow_up needs message, the words for the run.";
     // A follow-up goes to the service that holds the named run, whatever runner it names.
     const named = input.action === "follow_up" ? input.run?.trim() : undefined;
-    const vendor = (named && this.facts.runVendorOf?.(task.id, named)) || input.runner;
+    const held = named ? this.facts.runOf?.(task.id, named) : undefined;
+    const vendor = held?.runner ?? input.runner;
     // i18n-exempt: served only to the crewmate's model, in English
     if (vendor !== "claude" && vendor !== "codex")
       // i18n-exempt: served only to the crewmate's model, in English
@@ -131,7 +132,7 @@ export class CloudRuns {
       return "Nothing was started: this project has no Codex Cloud environment saved, and Codex Cloud runs inside one. It passes once the captain makes the project's environment on chatgpt.com (Codex, Environments) and tells the first mate its id, which the first mate saves in the project's settings as codexEnvironment. Until then, do the coding here.";
     const unavailable = await runner?.unavailable?.(vendor);
     if (unavailable) return unavailable;
-    const account = runner?.payingAccount(task, vendor);
+    const account = held?.accountId ?? runner?.payingAccount(task, vendor);
     const cutOff = account === undefined ? undefined : this.facts.cutOff?.(account);
     if (cutOff?.class === "no_headroom") {
       // i18n-exempt: served only to the crewmate's model, in English

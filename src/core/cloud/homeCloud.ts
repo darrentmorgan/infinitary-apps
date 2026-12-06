@@ -48,7 +48,8 @@ export function codexCloudEnv(codexHome: string): NodeJS.ProcessEnv {
 
 /**
  * The home's cloud runners (docs/cloud-runs.md): the `cloud_run` tool's
- * runner and the cloud watch's reader, over the account's own Claude sign-in.
+ * runner and the cloud watch's reader, each over the routed account's own Claude
+ * or Codex sign-in.
  * Home only: the home reads the run and holds the branches.
  */
 export function startHomeCloud(options: {
@@ -67,9 +68,31 @@ export function startHomeCloud(options: {
   http?: QuotaHttp;
 }): HomeCloud {
   const { vault } = options;
-  // Another account stands in for the routed one only where the project may use it and no cut-off stands on it.
-  const spare = (accountId: string, taskId: string) =>
-    options.allows(accountId, taskId) && !options.cutOff(accountId);
+  /**
+   * The account a run is paid from: the routed one when it can run the
+   * service, else a signed-in account the project may use, preferring one with
+   * no cut-off so a run starts where it can, and falling back to a cut-off one
+   * so the host's refusal says when its allowance returns.
+   */
+  const accountFor = (
+    taskId: string,
+    signedIn: (accountId: string) => boolean,
+    noAccount: string,
+  ): { accountId: string } | { refusal: string } => {
+    const own = options.accountOf(taskId);
+    if (own && signedIn(own)) return { accountId: own };
+    const candidates = vault.list().filter((account) => account.enabled && signedIn(account.id));
+    const allowed = candidates.filter((account) => options.allows(account.id, taskId));
+    const chosen = allowed.find((account) => !options.cutOff(account.id)) ?? allowed[0];
+    if (chosen) return { accountId: chosen.id };
+    return {
+      refusal:
+        candidates.length > 0
+          ? // i18n-exempt: served to the crewmate as a tool refusal, stays English
+            "this project may not use any account signed in here. The captain changes an account's Use limits under Settings, Intelligence, or signs in another; do the coding here meanwhile."
+          : noAccount,
+    };
+  };
   const claude = new ClaudeCloudApi({
     http: options.http ?? createQuotaHttp(),
     credential: options.credential,
@@ -87,23 +110,13 @@ export function startHomeCloud(options: {
       return repo ? pushedGithubRepository(repo) : undefined;
     },
     claude,
-    claudeAccountOf: (taskId) => {
-      const own = options.accountOf(taskId);
-      if (own && claudeStoreDirOf(vault, own)) return { accountId: own };
-      const other = vault
-        .list()
-        .find(
-          (account) =>
-            account.enabled && claudeStoreDirOf(vault, account.id) && spare(account.id, taskId),
-        );
-      return other
-        ? { accountId: other.id }
-        : // i18n-exempt: served to the crewmate as a tool refusal, stays English
-          {
-            refusal:
-              "no Claude account is signed in here. The captain signs in under Settings, Intelligence; do the coding here meanwhile.",
-          };
-    },
+    claudeAccountOf: (taskId) =>
+      accountFor(
+        taskId,
+        (accountId) => claudeStoreDirOf(vault, accountId) !== undefined,
+        // i18n-exempt: served to the crewmate as a tool refusal, stays English
+        "no Claude account is signed in here. The captain signs in under Settings, Intelligence; do the coding here meanwhile.",
+      ),
     followUp: async (accountId, sessionId, message) => {
       const configDir = claudeStoreDirOf(vault, accountId);
       if (!configDir) throw new Error("This account has no Claude sign-in here.");
@@ -121,24 +134,18 @@ export function startHomeCloud(options: {
   const codexRunner = new CodexRunner({
     tasks: options.tasks,
     repoOf: (repoId) => options.repos.get(repoId),
-    codexAccountOf: (taskId) => {
-      const usable = (accountId: string) => {
-        const account = vault.get(accountId);
-        return account?.providerId === "openai-codex" && account.enabled
-          ? vault.codexSignedIn(accountId)
-          : false;
-      };
-      const own = options.accountOf(taskId);
-      if (own && usable(own)) return { accountId: own };
-      const other = vault.list().find((account) => usable(account.id) && spare(account.id, taskId));
-      return other
-        ? { accountId: other.id }
-        : // i18n-exempt: served to the crewmate as a tool refusal, stays English
-          {
-            refusal:
-              "no Codex account here is signed in. The captain adds one under Settings, Intelligence, on a Codex account's row (Use saved resets on their own signs Codex in); do the coding here meanwhile.",
-          };
-    },
+    codexAccountOf: (taskId) =>
+      accountFor(
+        taskId,
+        (accountId) => {
+          const account = vault.get(accountId);
+          return account?.providerId === "openai-codex" && account.enabled
+            ? vault.codexSignedIn(accountId)
+            : false;
+        },
+        // i18n-exempt: served to the crewmate as a tool refusal, stays English
+        "no Codex account here is signed in. The captain adds one under Settings, Intelligence, on a Codex account's row (Use saved resets on their own signs Codex in); do the coding here meanwhile.",
+      ),
     check: async () => {
       const check = await checkCodexCloud();
       if (check.state === "ready") return { ready: true };

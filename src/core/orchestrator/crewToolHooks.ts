@@ -103,9 +103,12 @@ export class CrewToolHooks {
         const repoId = core.options.tasks.get(taskId)?.repoId;
         return repoId ? core.options.repos.get(repoId) : undefined;
       },
-      runVendorOf: (taskId, run) =>
-        core.options.tasks.get(taskId)?.delivery?.cloudRuns?.find((kept) => kept.sessionId === run)
-          ?.runner,
+      runOf: (taskId, run) => {
+        const held = core.options.tasks
+          .get(taskId)
+          ?.delivery?.cloudRuns?.find((kept) => kept.sessionId === run);
+        return held ? { runner: held.runner, accountId: held.accountId } : undefined;
+      },
       cutOff: (accountId) => core.options.serveability?.cutOff(accountId),
       now: () => core.now(),
       ...(core.options.cloudRunner ? { runner: core.options.cloudRunner } : {}),
