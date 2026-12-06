@@ -458,6 +458,7 @@ export async function createServices(
   let onQuotaRefreshed: () => void = () => {};
   let reconcileFirstRun: () => void = () => {};
   let onCardsChanged: () => void = () => {};
+  let onCardPlaced: (card: import("@shared/cards").Card) => void = () => {};
   let onCaptainTurnAccepted: () => void = () => {};
   const placedWork = new PlacedWorkScores(
     db,
@@ -934,6 +935,7 @@ export async function createServices(
     cardDrafts,
     emit,
     onCardsChanged: () => onCardsChanged(),
+    onCardPlaced: (card) => onCardPlaced(card),
     later: {
       projectContributions: () => projectContributions,
       secrets: () => secrets,
@@ -1445,6 +1447,7 @@ export async function createServices(
     repos,
     hasConnections: () => integrations.hasConnections() || devices.mayHoldDevices(),
     supervisor,
+    cardDrafts,
     sharing,
     deviceSetup,
     now: ticker.now,
@@ -1452,8 +1455,9 @@ export async function createServices(
   });
   reconcileFirstRun = () => firstLaunch.reconcile();
   onCardsChanged = () => firstLaunch.cardsChanged();
+  onCardPlaced = (card) => firstLaunch.cardPlaced(card);
   onCaptainTurnAccepted = () => firstLaunch.captainTurnAccepted();
-  eventSeam.attachFirstLaunch(() => firstLaunch.crewmateStarted());
+  eventSeam.attachFirstLaunch((taskId) => firstLaunch.crewmateStarted(taskId));
   firstLaunch.begin();
   const livenessInterval = setInterval(
     () => {

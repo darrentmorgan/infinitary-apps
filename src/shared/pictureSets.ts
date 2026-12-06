@@ -19,6 +19,63 @@ import { TURN_IMAGES_MAX, turnImageSchema } from "./cards.ts";
  */
 export const MESSAGE_PICTURES_MAX_BYTES = 25 * 1024 * 1024;
 
+/**
+ * What one message takes in other attached files together, before base64
+ * (`docs/composer.md`, "Files"): apart from pictures and the four text chips.
+ * About 33 MB as base64, within one connection frame (`CONNECTION_MAX_FRAME_BYTES`, 64 MB).
+ */
+export const MESSAGE_FILES_MAX_BYTES = 25 * 1024 * 1024;
+
+/** One non-text or oversized-text file carried on a message turn (base64 without data: prefix). */
+export const turnFileSchema = z.object({
+  name: z.string().min(1).max(120),
+  /** Base64 without the data: prefix; at most 25 MB binary (~33.4 MB base64). */
+  data: z.string().max(36_000_000),
+});
+export type TurnFile = z.infer<typeof turnFileSchema>;
+
+/** What a message's attached files weigh together, before base64. */
+export function messageFilesBytes(files: readonly { data: string }[]): number {
+  return files.reduce((sum, file) => sum + base64Bytes(file.data), 0);
+}
+
+/** Whether a message's attached files fit what one message takes. */
+export function messageFilesFit(files: readonly { data: string }[]): boolean {
+  return messageFilesBytes(files) <= MESSAGE_FILES_MAX_BYTES;
+}
+
+/** The core's refusal of attached files that do not fit, in the words its schema answers. */
+// i18n-exempt: a schema's refusal, which a window never shows; its own notice says the bound
+export const MESSAGE_FILES_REFUSAL = `A message takes attached files up to ${MESSAGE_FILES_MAX_BYTES / (1024 * 1024)} MB together.`;
+
+/** The attached files one message takes: non-text or >5 MB text files fitting the 25 MB budget. */
+export const messageFilesSchema = z
+  .array(turnFileSchema)
+  .refine(messageFilesFit, { message: MESSAGE_FILES_REFUSAL });
+
+/**
+ * The attached files a message's box takes from `items`, in order, after the ones it
+ * `held`. Each that still fits `MESSAGE_FILES_MAX_BYTES` is taken; `leftOver` holds the rest.
+ */
+export function takeFilesWithinBudget<T extends { data: string }>(
+  held: readonly { data: string }[],
+  items: readonly T[],
+): { taken: T[]; leftOver: T[] } {
+  let room = MESSAGE_FILES_MAX_BYTES - messageFilesBytes(held);
+  const taken: T[] = [];
+  const leftOver: T[] = [];
+  for (const item of items) {
+    const bytes = base64Bytes(item.data);
+    if (bytes > room) {
+      leftOver.push(item);
+      continue;
+    }
+    room -= bytes;
+    taken.push(item);
+  }
+  return { taken, leftOver };
+}
+
 /** A picture's size before base64, read from its base64 text. */
 export function base64Bytes(data: string): number {
   const padding = data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0;

@@ -259,15 +259,22 @@ It promises no system notification, and follows the standing notification rule l
   Only a profile whose welcome was committed (`welcomeState` `consumed`) and that never started a crewmate.
   The first read of the record decides `firstCrewmateAt` with the crewmate state words: a profile that already has crew history is stamped as past it, so people already using Infinitary never see the note; a profile without the welcome gets its first start stamped and no note.
 - **Once.**
-  `firstCrewmateAt` and `firstCrewmateNoteId` join the first-run record (`src/shared/firstRun.ts`), written in the same commit as the note.
+  `firstCrewmateAt`, `firstCrewmateNoteId` and `firstCrewmateTaskId` join the first-run record (`src/shared/firstRun.ts`), written in the same commit as the note; `firstCrewmateTaskId` is cleared from the record once that crewmate's first on-stage card is decided, while `firstCrewmateAt` and `firstCrewmateNoteId` stay.
   Putting it away, a restart, an update and reconnection never show it again; a failed commit leaves the stamp unwritten, so the next start tries again.
 - **The welcome steps aside.**
   If the welcome is still open at that moment, the app takes it down (resolution `first-crewmate-started`) before the note goes up, so there is one card at a time and the crewmate's first card later arrives on an open stage rather than behind the welcome (the captain's “replace”).
   Someone partway through the welcome's pages loses their place.
+- **The note steps aside for its crewmate's first card.**
+  If the note is still open when that first crewmate's first on-stage card arrives, the host takes the note down (resolution `first-crewmate-card-arrived`, `FirstRunService.noteCardArrived`) and the card takes the stage on desktop, iPhone and iPad, keeping INF-5532's aim that the first answer arrives on an open stage (INF-9573's approved `note-arrival` choice).
+  This is a first-run exception to `STRATEGY.md`'s “A new card never takes the place of the one being read”; `STRATEGY.md` itself is unchanged.
+  If the person is typing in the note's reply field (`CardDrafts.hasReplyDraft`, unsent words or queued notes) or waiting on a reply in the note's thread (`awaiting: "answer"`), the note stays and the card waits as new, and clearing `firstCrewmateTaskId` ensures later revisions or cards from that task leave the note in place across restarts.
+  Startup checks open cards once (`FirstRunService.reconcileFirstCrewmateArrival`, called from `startFirstLaunch`'s `begin`) so a first card released inside `CardService`'s constructor at restart before live `cardPlaced` hooks bind is handled the same way.
+  A card still held off stage (`awaiting: "close-out"`) or from another task leaves the note in place.
+  The note stays in past cards as taken down by the app, and its once-only delivery is unchanged.
 - **Other cards.**
   No new rule for the stage: if another card is shown, the note waits as new like any note.
 
-`firstRun.test.ts` pins the record's rule, and `tests/e2e/first-crewmate-note.spec.ts` walks a new profile from the gate through the note, its Got it by key, the working crewmate, its first card and a second crewmate after a restart with no second note.
+`firstRun.test.ts` pins the record's rule and its bounded arrival check, and `tests/e2e/first-crewmate-note.spec.ts` walks a new profile from the gate through the note, the crewmate's first card taking the stage while the note is up, and after a restart putting that card away and starting a second crewmate with no second note and the working crewmate's state word on the open stage.
 A journey that signs a new profile in through the gate and starts a crewmate puts the note away with `putAwayFirstCrewmateNote` (`tests/e2e/firstLaunch.ts`).
 
 ## The create-your-own-panel slot

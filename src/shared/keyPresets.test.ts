@@ -141,8 +141,17 @@ describe("each preset", () => {
       ]);
     }
     for (const preset of ["emacs", "vscode", "legacy"] as const)
-      for (const id of ["cards.select-words", "cards.point-at"] as const)
+      for (const id of ["cards.cursor", "cards.select-words", "cards.point-at"] as const)
         expect(presetKeys(preset, id)).toEqual(DEFAULT_BINDINGS[id]);
+  });
+
+  // INF-9440's plan: tmux prefix [ goes to cards.cursor, while g c keeps focus.card-body.
+  it("gives tmux prefix [ to cards.cursor while keeping g c on focus.card-body", () => {
+    const bindings = resolveBindings(presetKeymap("tmux"), panels);
+    expect(keysOf(bindings, "cards.cursor")).toEqual([{ ...TMUX_PREFIX, second: { key: "[" } }]);
+    expect(keysOf(bindings, "focus.card-body")).toEqual([
+      { key: "g", second: { key: "c" }, when: "not-typing" },
+    ]);
   });
 
   it("Legacy is the catalog's own keys", () => {

@@ -1,5 +1,6 @@
 import { AsyncResource } from "node:async_hooks";
 import { DECLINE_ACTION_ID } from "@shared/cardLeave";
+import { type Card, withAnythingElse } from "@shared/cards";
 import { describe, expect, it, vi } from "vitest";
 import {
   crewCard,
@@ -387,6 +388,77 @@ describe("FirstmateAgent capture", () => {
       through: 1,
     });
     session.emitTurnEnd("Filed the stale picture fix.");
+    session.resolveNextPrompt();
+    await tick();
+  });
+
+  // INF-9547's approved plan (question 1: wake): words typed beside Merge on
+  // a crewmate's merge card while a report's turn runs wake the first mate
+  // with the choice, so a start from them names the card and keeps the
+  // choice and the words.
+  it("starts work naming a merge card whose Merge carried only typed words, after a report's turn", async () => {
+    const words =
+      "start another task to plan a more prominent entry point to wrapped than what's implemented here";
+    const card = {
+      ...crewCard(
+        "card-wrapped-merge",
+        "wrapped",
+        "feat(usage): draw a Wrapped picture to post from the Usage tab",
+        "<p>Usage draws a Wrapped picture.</p>",
+      ),
+      actions: [
+        { id: "merge", label: "Merge", default: true, effect: { kind: "merge", after: "close" } },
+      ],
+    } as Card;
+    const { agent, session, specs, tasks, db, supervisor } = setup({
+      seedTasks: [
+        { id: "wrapped", title: "Build the Wrapped view and picture in Usage", status: "idle" },
+        { id: "other", title: "Tighten source refusals", status: "idle" },
+      ],
+      seedCards: [card],
+    });
+    // As on Dec 5, a crewmate's report wakes a turn, and the captain's Merge
+    // lands while it runs.
+    new InboxStore(db).enqueueWake(
+      FIRSTMATE_RECIPIENT,
+      {
+        facts: {
+          kind: "report",
+          task: { id: "other", title: "Tighten source refusals" },
+          crewmate: "crewmate",
+          excerpt: "Ready to merge.",
+          filed: [],
+          cards: [],
+        },
+      } as unknown as TypedWake,
+      "crewmate-report",
+      "other",
+    );
+    agent.pokeInbox();
+    await drained(session, 1);
+    expect(session.prompts[0]).toContain("Ready to merge.");
+    supervisor.cardActions.act(card.id, "merge", "chrome", {
+      answers: withAnythingElse([], words),
+    });
+    session.emitTurnEnd("Noted the report.");
+    session.resolveNextPrompt();
+    await drained(session, 2);
+    expect(session.prompts[1]).toContain(words);
+    await toolsOf(specs).get("spawn_crewmate")?.execute("plan", {
+      title: "Plan a more prominent entry point to Wrapped",
+      goal: "A plan for an entry point to Wrapped people find without opening Usage.",
+      user_words: words,
+      origin: card.id,
+    });
+    const started = tasks.list().find((task) => task.title.startsWith("Plan a more prominent"));
+    expect(tasks.capture.savedOrigin(started?.id ?? "")).toEqual({
+      kind: "chose",
+      cardId: card.id,
+      card: card.title,
+      choice: "Merge",
+      written: words,
+    });
+    session.emitTurnEnd("Started the entry point plan.");
     session.resolveNextPrompt();
     await tick();
   });

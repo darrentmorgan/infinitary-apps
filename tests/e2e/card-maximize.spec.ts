@@ -360,11 +360,18 @@ test("under Vim keys, Escape on a maximized card goes to the card and stops ther
       await maximized();
     });
 
-    await test.step("j scrolls it, and an Escape on the card itself stops there", async () => {
-      const top = await cardScroller(page).evaluate((e) => e.scrollTop);
+    await test.step("j moves the cursor and the view follows, and an Escape hides it while staying maximized", async () => {
+      // INF-9440 (vim-default): j shows and moves the cursor, and the view follows at its edge.
+      const frame = cardBody(page, READ);
       await pressWindowKey(app, "j");
+      await expect(frame.locator("[data-inf-cursor]")).toBeVisible();
+      await expect(page.locator('[data-visual-keys="cursor"]')).toBeVisible();
+      const top = await cardScroller(page).evaluate((e) => e.scrollTop);
+      // G jumps the cursor to the end of the long body so the view follows it down.
+      await pressWindowKey(app, "G", ["shift"]);
       await expect.poll(() => cardScroller(page).evaluate((e) => e.scrollTop)).toBeGreaterThan(top);
       await pressWindowKey(app, "Escape");
+      await expect(frame.locator("[data-inf-cursor]")).toHaveCount(0);
       await expect(shownEntry(page)).toBeFocused();
       await maximized();
     });

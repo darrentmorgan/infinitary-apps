@@ -10,11 +10,17 @@ import { LOCAL_CONTEXT_RESERVE, localInputFits } from "../src/core/pi/ollamaStre
 import {
   buildCrewmateSystemPrompt,
   type CrewmateBackend,
+  type CrewmateComputers,
+  type CrewmateLanguage,
   type CrewmateProcedureFacts,
-  crewmateCardBodiesNote,
 } from "../src/core/pi/piResources";
 import { piToolsOf } from "../src/core/pi/toolSpec";
 import { CLAUDE_TOOL_DESCRIPTION_CAP } from "../src/core/prompts/cardContract";
+import {
+  type SelfSourceFacts,
+  sourceContext,
+  sourceIdentity,
+} from "../src/core/selfSource/resolve";
 import { bindTools } from "../src/core/session/tools";
 import { crewmateToolDelegate } from "./helpers/crewmateToolDelegate";
 import {
@@ -26,11 +32,12 @@ import {
 import { intentsWithoutSentence, type ProtectedIntent } from "./helpers/protectedSentences";
 
 /**
- * The fixed part of every crewmate request: the served prompt and the tool
+ * The fixed part of every crewmate request: the served prompt (including the
+ * per-task notes built with realistic facts, INF-9559 piece F) and the tool
  * list, counted the way the first mate's gauge counts (`fixedTokens` in
  * tests/firstmate-fixed-context.test.ts, characters / 4). Nothing measured
- * this side (INF-411 P3, INF-416 piece J). Path notes are per task and are
- * not in this gauge. The client's own coding tools are not the app's text.
+ * this side (INF-411 P3, INF-416 piece J). The client's own coding tools are
+ * not the app's text.
  *
  * A rule the trim took out of one text is still said in the text the ledger
  * names. A description that would meet the Claude cap fails by name and
@@ -64,11 +71,50 @@ function label(
   return `${runtime ?? "unplaced"} ${kind ? `${kind.delivery}/${kind.rigor}` : "unknown"}`;
 }
 
+/** Realistic per-task facts for the crewmate notes counted in every reading (INF-9559 piece F). */
+const TASK_EVIDENCE_DIR =
+  "/Users/person/Library/Application Support/infinitary/work/tasks/12345678/evidence";
+const TASK_TEMP_DIR =
+  "/Users/person/Library/Application Support/infinitary/work/tasks/12345678/temp";
+const TASK_CARD_BODIES_DIR =
+  "/Users/person/Library/Application Support/infinitary/work/tasks/12345678/card-bodies";
+const TASK_TIME_ZONE = "America/Los_Angeles (UTC-08:00)";
+const TASK_LANGUAGE: CrewmateLanguage = { name: "English (en)" };
+const TASK_COMPUTERS: CrewmateComputers = {
+  here: "Work Mac",
+  workers: [{ name: "Work Mac" }],
+  files: true,
+};
+const TASK_SOURCE: SelfSourceFacts = {
+  computer: "work-mac.local",
+  version: "0.8.15-alpha.1",
+  commit: "0123456789abcdef0123456789abcdef01234567",
+  mutable: false,
+  root: "/Applications/Infinitary.app/Contents/Resources/self-source",
+  index: "/Applications/Infinitary.app/Contents/Resources/self-source/self-map.json",
+  availability: "available",
+};
+
 function promptFor(
   runtime: CrewmateBackend | undefined,
   kind: CrewmateProcedureFacts | undefined,
 ): string {
-  return buildCrewmateSystemPrompt(runtime, undefined, undefined, undefined, undefined, kind);
+  return `${buildCrewmateSystemPrompt(
+    runtime,
+    TASK_EVIDENCE_DIR,
+    TASK_CARD_BODIES_DIR,
+    TASK_TIME_ZONE,
+    true,
+    kind,
+    TASK_TEMP_DIR,
+    TASK_COMPUTERS,
+    true,
+    true,
+    undefined,
+    "use",
+    true,
+    TASK_LANGUAGE,
+  )}\n${sourceContext(TASK_SOURCE, sourceIdentity(TASK_SOURCE))}`;
 }
 
 type Schema = { description?: string; properties?: Record<string, Schema> };
@@ -94,13 +140,7 @@ function standingText(): string {
   const briefs = (["quick", "standard", "reviewed"] as const).map((tier) =>
     renderRigorSection(tier),
   );
-  return [
-    ...prompts,
-    ...descriptions,
-    ...parameters,
-    ...briefs,
-    crewmateCardBodiesNote("/tmp/cards"),
-  ].join("\n");
+  return [...prompts, ...descriptions, ...parameters, ...briefs].join("\n");
 }
 
 const SIGNED_IN_RULE = "the captain signs in, never you";
@@ -288,6 +328,26 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
       })),
     );
     expect(overLine("Crewmate", CREWMATE_BUDGET, rows)).toEqual([]);
+  });
+
+  it("includes every per-task note in the counted prompt (INF-9559 piece F)", () => {
+    const prompt = promptFor("claude", { delivery: "direct-pr", rigor: "standard" });
+    for (const note of [
+      `Your evidence folder is ${TASK_EVIDENCE_DIR}`,
+      `Your temporary folder is ${TASK_TEMP_DIR}`,
+      `Your card body folder is ${TASK_CARD_BODIES_DIR}`,
+      `The captain's local time zone is ${TASK_TIME_ZONE}.`,
+      `The captain's language is ${TASK_LANGUAGE.name}.`,
+      "The captain's computers:",
+      "This task has its own browser:",
+      "Integrations reach places outside your projects",
+      "infinitary-load-axi",
+      "infinitary-stops-axi",
+      "infinitary-secrets-axi",
+      "<infinitary_source>",
+    ]) {
+      expect(prompt, note).toContain(note);
+    }
   });
 
   it("names each tool's headroom when a description would meet the Claude cap", () => {

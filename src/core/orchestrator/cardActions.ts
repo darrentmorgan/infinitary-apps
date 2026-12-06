@@ -34,17 +34,18 @@ import { notAllowedAsks, unreadableRowAnswers } from "@shared/integrations";
 import type { InvokeRequest } from "@shared/ipc";
 import { VALIDATION_GAPS_FIELD } from "@shared/liveValidation";
 import { heldMerges } from "@shared/mergeHeld";
+import type { TurnFile } from "@shared/pictureSets";
 import { unknownOpenCardRefusal } from "@shared/refusalList";
 import { SECRET_BRING_CARD_WORDS } from "@shared/secretBring";
 import { SECRET_ASK_CARD_WORDS } from "@shared/secrets";
 import { ACTION_VALUE_MAX_BYTES } from "../../shared/plugins/bridge";
 import { askedFromAView, askingViewLists } from "../askedFromAView";
 import { THROUGH_THE_COMMAND, throughNow } from "../askedFromTheCommand";
-import { keepImages } from "../attachments";
+import { keepFiles, keepImages } from "../attachments";
 import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { IntegrationAskTaken } from "../integrations";
-import { type MessageFile, withPastedFiles } from "../overflow";
+import { type MessageFile, withKeptFiles, withPastedFiles } from "../overflow";
 import { SECRETS_FROM_A_VIEW } from "../secrets/fromAWindow";
 import { checklistApprovesNothing, StaleValidationDecisionError } from "../tasks/liveValidation";
 import { TaskService } from "../tasks/taskService";
@@ -173,6 +174,7 @@ export class CardActions {
       reply.notes,
       undefined,
       projectFilter,
+      reply.attachedFiles,
     );
   }
 
@@ -204,6 +206,7 @@ export class CardActions {
     pressed?: { card: Card; closesTask: boolean },
     /** The project filter the captain's window or phone sent with it; absent keeps the last one. */
     projectFilter?: ProjectFilter | null,
+    attachedFiles?: readonly TurnFile[],
   ): CardThread {
     const id = cardId.trim();
     // An ended card keeps its reply field (INF-3071): the words reach its
@@ -230,7 +233,7 @@ export class CardActions {
     const typed = rawText.trim();
     const hasImages = Boolean(images?.length);
     if (notes) cardNotesSchema.parse(notes);
-    if (!typed && !hasImages && !files?.length && !notes?.length)
+    if (!typed && !hasImages && !files?.length && !attachedFiles?.length && !notes?.length)
       throw new Error("A reply needs some words.");
     if (typed.length > CARD_REPLY_MAX_CHARS) {
       throw new Error(`A reply is at most ${CARD_REPLY_MAX_CHARS} characters.`);
@@ -244,16 +247,31 @@ export class CardActions {
     const feedback = isFeedbackRequest(typed);
     const toFirstmate = this.replyToFirstmate(card, typed, pressed?.closesTask === true);
     // Files a task's computer cannot take refuse the reply before its thread records it.
-    const cannotCross = this.filesRefusal(card, typed, files, pressed?.closesTask === true);
+    const cannotCross = this.filesRefusal(
+      card,
+      typed,
+      [...(files ?? []), ...(attachedFiles ?? [])],
+      pressed?.closesTask === true,
+    );
     if (cannotCross) throw cannotCross;
     const messageFiles: MessageFile[] = [];
-    const attached = withPastedFiles(
+    const textAttached = withPastedFiles(
       "",
       files,
       messageFiles,
       toFirstmate ? "firstmate" : "crewmate",
     );
-    const text = [typed, attached].filter(Boolean).join("\n\n");
+    const keptBinary = attachedFiles?.length ? keepFiles(randomUUID(), attachedFiles) : [];
+    if (keptBinary.length) messageFiles.push(...keptBinary);
+    const attached = toFirstmate
+      ? withKeptFiles(textAttached, keptBinary, "firstmate")
+      : textAttached;
+    const text = [
+      typed,
+      toFirstmate ? attached : withKeptFiles(textAttached, keptBinary, "crewmate"),
+    ]
+      .filter(Boolean)
+      .join("\n\n");
     const context = replyWithSettings(cardMessageText({ text, notes }), answers);
     // The thread names what rode along: a picture is a line, never markup.
     // The row keeps the text as the author read it; the thread reads the
@@ -830,9 +848,12 @@ export class CardActions {
     let checkYes = false;
     // What else the field sent goes on the choice's record, its pictures
     // copied once for every reader (`choice-attachments.md`).
-    this.refusePictureSet(
-      this.choiceRecipient(card, chosen, stepCard && !declinesStep),
-      chrome?.carried?.images?.length ?? 0,
+    const recipient = this.choiceRecipient(card, chosen, stepCard && !declinesStep);
+    this.refusePictureSet(recipient, chrome?.carried?.images?.length ?? 0);
+    this.refuseChoiceFiles(
+      recipient,
+      (chrome?.carried?.attachedFiles?.length ?? 0) +
+        (stepCard && !declinesStep ? (chrome?.carried?.files?.length ?? 0) : 0),
     );
     const kept = chrome?.carried ? keepCarried(chrome.carried) : undefined;
     if (kept) evidence.carried = kept.record;
@@ -960,25 +981,43 @@ export class CardActions {
       ...(kept ? { carried: kept.record } : {}),
     };
     // Where no author hears the choice - the app carried it out, or nobody
-    // reads it - the first mate is told once, with what went with it. An
-    // answer task's own close carries it on the first mate's closing notice.
-    // On the app's own card for a crewmate's ask, what the captain wrote
-    // with a button goes to that crewmate instead, beside the outcome its
-    // ask hears on its own (`Card.answeredBy`). Words left in the field of a
-    // host card the first mate answers go to the first mate, so a press
-    // beside them never drops them.
+    // reads it - the first mate is told once, with what went with it, the
+    // words typed in the field alone included, so work it files from them
+    // can name this card as its source (INF-9547). An answer task's own
+    // close carries it on the first mate's closing notice. On the app's own
+    // card for a crewmate's ask, what the captain wrote with a button goes
+    // to that crewmate instead, beside the outcome its ask hears on its own
+    // (`Card.answeredBy`). Two buttons already carry the words to a reader,
+    // so the first mate hears only what else went with them: an open-browser
+    // or saved sign-in button whose browser is gone at the press tells its
+    // crewmate (`withoutCarried`), and a standing yes wakes the first mate
+    // with the whole choice once its write is sent (`standingYes`).
     const asker =
       card.author === "host" && card.taskId && cardAnswerer(card) === "crewmate"
         ? card.taskId
         : undefined;
-    const wordsForFirstmate =
-      ((card.author === "host" && card.answeredBy === "firstmate") || stepCard) &&
-      anythingElseOf(answers) !== undefined;
+    const written = anythingElseOf(answers) !== undefined;
+    const wordsHeardElsewhere =
+      (effect?.kind === "open" &&
+        effect.target === "browser" &&
+        card.taskId !== undefined &&
+        card.attachment?.kind === "browser" &&
+        card.attachment.taskId === card.taskId &&
+        this.browsers.cardBrowserGone(card.taskId, card.attachment) !== undefined) ||
+      (effect?.kind === "request_write" &&
+        !effect.integration &&
+        card.author === "crewmate" &&
+        effect.standing !== undefined &&
+        source === "chrome");
     const tellFirstmate = () => {
       if (closedAnswer) return;
-      if (asker && source === "chrome" && (kept || anythingElseOf(answers)))
+      if (asker && source === "chrome" && (kept || written))
         this.steerChoice(asker, card, source, choice, undefined, kept, true);
-      else if (kept || wordsForFirstmate) this.carriedOut(card, choice, decisionTaskId);
+      else if (wordsHeardElsewhere) {
+        if (!kept) return;
+        const { answers: _heard, ...carried } = choice;
+        this.carriedOut(card, carried, decisionTaskId);
+      } else if (kept || written) this.carriedOut(card, choice, decisionTaskId);
     };
     // Review carefully (INF-562): the captain's care lands on the record
     // first, so its notice waits on the crewmate's lane ahead of the choice
@@ -1141,6 +1180,9 @@ export class CardActions {
         undefined,
         carried?.files,
         carried?.notes,
+        undefined,
+        undefined,
+        carried?.attachedFiles,
       );
       return {};
     }
@@ -1310,7 +1352,8 @@ export class CardActions {
    * A choice whose author hears nothing of what the card's field sent with
    * it (`choice-attachments.md`): a merge, a discard or an app card's own
    * button the app carried out, or a card nobody reads. The first mate is
-   * told once, on a turn of its own, with the pictures in it.
+   * told once, on a turn of its own, with the words and pictures in it, so
+   * work it files from them can name this card as its source.
    */
   private carriedOut(card: Card, choice: WakeChoice, taskId: string | undefined): void {
     const wake: TypedWake = {
@@ -1477,6 +1520,18 @@ export class CardActions {
     if (refused) throw new Error(refused);
   }
 
+  /**
+   * Refuses a choice carrying attached files (or text files on a step-card reply) when the
+   * receiving task's computer cannot take hand-over files, before the card is resolved.
+   */
+  private refuseChoiceFiles(taskId: string | undefined, count: number): void {
+    if (count <= 0) return;
+    const task = taskId ? this.core.options.tasks.get(taskId) : undefined;
+    if (!task || TaskService.isClosed(task)) return;
+    const refused = this.core.steer.filesRefusal(task.id);
+    if (refused) throw refused;
+  }
+
   /** The same refusal for a note's press, whose words go as a reply unless Done closes its task. */
   refuseNotePictures(card: Card, press: NotePress | undefined): void {
     const closes =
@@ -1576,6 +1631,9 @@ export class CardActions {
       undefined,
       carried?.files,
       carried?.notes,
+      undefined,
+      undefined,
+      carried?.attachedFiles,
     );
   }
 
@@ -1600,7 +1658,12 @@ export class CardActions {
     const done = Boolean(
       card.taskId && this.core.cards.answerNoteForTask(card.taskId)?.id === card.id,
     );
-    return this.filesRefusal(card, press.words, press.carried?.files, done);
+    return this.filesRefusal(
+      card,
+      press.words,
+      [...(press.carried?.files ?? []), ...(press.carried?.attachedFiles ?? [])],
+      done,
+    );
   }
 
   /** What a note's press carried, sent after that press closed the note. */
@@ -1615,6 +1678,8 @@ export class CardActions {
       carried?.files,
       carried?.notes,
       { card, closesTask },
+      undefined,
+      carried?.attachedFiles,
     );
   }
 

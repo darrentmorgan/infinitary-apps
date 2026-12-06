@@ -1,4 +1,5 @@
 import { pathInsertion } from "@shared/attachments";
+import { takesAnyFiles } from "../app/composer";
 import { offerDroppedFolder } from "../app/projectFolder";
 import { useShellStore } from "../app/store";
 import { typePathsInto } from "../design/core/ComposerField";
@@ -16,6 +17,13 @@ import { type FileDestination, MAIN_FILES_KEY } from "./intake";
  */
 const takesPaths = () => !isView(useShellStore.getState().thisMac);
 
+/**
+ * Whether this window's messages take non-text or >5 MB files as chips:
+ * always on the first mate's computer, and on a view once its home lists
+ * `message-any-files`.
+ */
+const takesFiles = () => takesAnyFiles(useShellStore.getState());
+
 /** The main input: Firstmate's. Refused while it is held (`mainInputHeld`). */
 export function mainDestination(
   field: () => HTMLTextAreaElement | null,
@@ -26,8 +34,10 @@ export function mainDestination(
     key: MAIN_FILES_KEY,
     accepts: () => !gated(),
     takesPaths,
+    takesFiles,
     applyImages: (items) => store().attachImages(items),
     applyText: (text, name) => store().attachPastedText(text, name),
+    applyFiles: (items) => store().attachFiles(items),
     notice: (notice) => store().showComposerNotice(notice),
     insertPaths: (paths) => {
       if (typePathsInto(field(), paths)) return;
@@ -52,8 +62,10 @@ export function replyDestination(
     accepts: () =>
       store().cards.some((card) => card.id === cardId) && !store().sendingReplies[cardId],
     takesPaths,
+    takesFiles,
     applyImages: (items) => store().attachReplyImages(cardId, items),
     applyText: (text, name) => store().attachReplyPaste(cardId, text, name),
+    applyFiles: (items) => store().attachReplyFiles(cardId, items),
     notice: (notice) => store().showReplyNotice(cardId, notice),
     insertPaths: (paths) => {
       if (typePathsInto(field(), paths)) return;
@@ -81,8 +93,10 @@ export function crewmateDestination(
     key,
     accepts: () => !store().sendingReplies[key],
     takesPaths,
+    takesFiles,
     applyImages: (items) => store().attachReplyImages(key, items),
     applyText: (text, name) => store().attachReplyPaste(key, text, name),
+    applyFiles: (items) => store().attachReplyFiles(key, items),
     notice: (notice) => store().showReplyNotice(key, notice),
     insertPaths: (paths) => {
       if (typePathsInto(field(), paths)) return;

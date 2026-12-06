@@ -42,10 +42,15 @@ import {
 } from "./captainWakes";
 import { DELIVERY_WORDS, type DeliveryFacts } from "./deliveryWakes";
 import {
+  briefedFilesLine,
   briefedPicturesLine,
+  type HandedFile,
   type HandedPicture,
+  handedFilesLines,
   handedPicturesLines,
+  type MissingFile,
   morePicturesFirstmateHint,
+  pendingFilesLine,
   pendingPicturesLine,
 } from "./handedPictures";
 import type { HoldWay } from "./holds";
@@ -142,6 +147,14 @@ type CarrierFacts =
       pending?: number;
       /** How many past those that ride the task's brief delivers, for a task not yet placed for its start. */
       briefed?: number;
+      /** Attached non-text or >5 MB files delivered into the task's hand-over folder. */
+      handedFiles?: HandedFile[];
+      /** Attached files whose kept copy was gone or changed. */
+      missingFiles?: MissingFile[];
+      /** Attached files still crossing to the task's hand-over folder. */
+      pendingFiles?: number;
+      /** Attached files the task's brief will deliver at start. */
+      briefedFiles?: number;
     }
   | {
       /**
@@ -335,7 +348,13 @@ const CARRIER_WORDS: KindWords<CarrierFacts> = {
       facts.attachments.length ? `\n\n[attached: ${attachmentWords(facts.attachments)}]` : "\n"
     }${facts.handed?.length ? `\n${handedPicturesLines(facts.handed)}` : ""}${
       facts.pending ? `\n${pendingPicturesLine(facts.pending, Boolean(facts.handed?.length))}` : ""
-    }${facts.briefed ? `\n${briefedPicturesLine(facts.briefed)}` : ""}`,
+    }${facts.briefed ? `\n${briefedPicturesLine(facts.briefed)}` : ""}${
+      facts.handedFiles?.length || facts.missingFiles?.length
+        ? `\n${handedFilesLines(facts.handedFiles ?? [], facts.missingFiles ?? [])}`
+        : ""
+    }${facts.pendingFiles ? `\n${pendingFilesLine(facts.pendingFiles)}` : ""}${
+      facts.briefedFiles ? `\n${briefedFilesLine(facts.briefedFiles)}` : ""
+    }`,
   "kept-merge-guidance": (facts, wake) =>
     `${
       typeof facts.guidance === "string"
@@ -462,8 +481,14 @@ export function withAttachmentsKept(
   attachments: readonly AttachmentRef[],
   pending = 0,
   briefed = 0,
+  fileCounts?: { pendingFiles?: number; briefedFiles?: number },
 ): TypedWake {
-  const more = { ...(pending ? { pending } : {}), ...(briefed ? { briefed } : {}) };
+  const more = {
+    ...(pending ? { pending } : {}),
+    ...(briefed ? { briefed } : {}),
+    ...(fileCounts?.pendingFiles ? { pendingFiles: fileCounts.pendingFiles } : {}),
+    ...(fileCounts?.briefedFiles ? { briefedFiles: fileCounts.briefedFiles } : {}),
+  };
   if (typeof body === "string") {
     return {
       facts: { kind: "attachments-kept", guidance: body, attachments: [...attachments], ...more },
@@ -481,23 +506,33 @@ export function withAttachmentsKept(
 }
 
 /**
- * A recorded steer's body once its pictures past those that ride crossed to the task's folder:
- * its `attachments-kept` wrapper names those that arrived and counts those that did not, under
- * any response wrapper around it.
+ * A recorded steer's body once its pictures past those that ride and any attached files crossed
+ * to the task's folder: its `attachments-kept` wrapper names those that arrived and counts or
+ * names those that did not, under any response wrapper around it.
  */
 export function withHandedNamed(
   body: WakeBody,
   handed: readonly HandedPicture[],
   missing = 0,
+  files?: { handedFiles?: readonly HandedFile[]; missingFiles?: readonly MissingFile[] },
 ): WakeBody {
   if (typeof body === "string") return body;
   const named = (facts: WakeFacts): WakeFacts => {
     if (facts.kind === "attachments-kept") {
-      const { pending: _crossing, handed: _none, ...kept } = facts;
+      const {
+        pending: _crossing,
+        handed: _none,
+        pendingFiles: _crossingFiles,
+        handedFiles: _noneFiles,
+        missingFiles: _noneMissing,
+        ...kept
+      } = facts;
       return {
         ...kept,
         ...(handed.length ? { handed: [...handed] } : {}),
         ...(missing ? { pending: missing } : {}),
+        ...(files?.handedFiles?.length ? { handedFiles: [...files.handedFiles] } : {}),
+        ...(files?.missingFiles?.length ? { missingFiles: [...files.missingFiles] } : {}),
       };
     }
     if (

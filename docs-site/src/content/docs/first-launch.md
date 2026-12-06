@@ -175,6 +175,7 @@ When the crewmate has an answer, or needs you to choose, it comes back as a card
 Cards are the only part that needs you.
 
 If the How we work card is still open, this card takes its place.
+If that crewmate's first card arrives while this card is still up, this card steps aside so the answer takes the stage, unless you are typing a reply in it.
 It shows once.
 Press **Got it**; the work goes on, and you can ask for something else meanwhile.
 See [Your first task](/your-first-task/).

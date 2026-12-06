@@ -6,6 +6,7 @@ import { useCardVisual } from "../cards/cardVisual";
 import { thisDesktop } from "../design/core/desktop";
 import { useInstalledKeymap } from "../design/core/installedKeys";
 import { KeyCap } from "../design/core/KeyCap";
+import { useCommandKeys } from "./keyHints";
 
 /**
  * The next-keys hint (design skill `components/core/NextKeysHint.prompt.md`,
@@ -48,12 +49,70 @@ export function NextKeysHint() {
 }
 
 /**
- * The mode strip while words are selected by keys in a card (docs/keyboard.md,
- * "Selecting words by keys"): Visual lit, then each key the mode hears and
- * what it does, Vim's own keys where the preset has them.
+ * The mode strip while the cursor or visual selection is active in a card
+ * (docs/keyboard.md, "Selecting words by keys"): Cursor or Visual lit, then
+ * each key the mode hears and what it does, Vim's own keys where the preset
+ * has them. On a decision option, Cursor leads with Space Pick, ⏎ Pick and
+ * next, and the option numbers.
  */
 function VisualStrip() {
-  const { vim, annotate } = useCardVisual();
+  const { mode, vim, defaultCursor, annotate, options } = useCardVisual();
+  const nextQuestionKeys = useCommandKeys("cards.next-question").keys;
+  if (mode === "cursor") {
+    const questionsCap = vim ? "{ }" : nextQuestionKeys;
+    // i18n-exempt: key names stay as the keyboard writes them
+    const keys: { id: string; cap: string; words: string }[] = [
+      ...(options > 0
+        ? [
+            { id: "pick", cap: "Space", words: m.shellCursorPick() },
+            { id: "pick-next", cap: "⏎", words: m.shellCursorPickNext() },
+            ...(options > 1
+              ? [{ id: "option", cap: `1–${options}`, words: m.shellCursorOption() }]
+              : []),
+            ...(questionsCap
+              ? [{ id: "questions", cap: questionsCap, words: m.shellCursorQuestions() }]
+              : []),
+            { id: "move", cap: vim ? "h j k l" : "← ↓ ↑ →", words: m.shellVisualMove() },
+          ]
+        : [
+            { id: "move", cap: vim ? "h j k l" : "← ↓ ↑ →", words: m.shellVisualMove() },
+            ...(vim
+              ? [
+                  { id: "words", cap: "w b e", words: m.shellVisualWords() },
+                  { id: "line", cap: "0 $", words: m.shellVisualLine() },
+                  { id: "questions", cap: "{ }", words: m.shellCursorQuestions() },
+                ]
+              : [{ id: "ends", cap: "Home End", words: m.shellVisualEnds() }]),
+          ]),
+      { id: "select", cap: vim ? "v" : "⇧← →", words: m.shellCursorSelect() },
+      ...(options === 0 && vim && annotate
+        ? [{ id: "part", cap: "V", words: m.shellVisualWholePart() }]
+        : []),
+      ...(options === 0 && vim
+        ? [{ id: "matches", cap: "n N", words: m.shellCursorMatches() }]
+        : []),
+      {
+        id: "leave",
+        cap: "Esc",
+        words: defaultCursor ? m.shellCursorHide() : m.shellVisualLeave(),
+      },
+    ];
+    return (
+      <Strip label={m.shellCursorLabel()} data-visual-keys="cursor">
+        <KeyCap lit>{m.shellCursorMode()}</KeyCap>
+        {keys.map(({ id, cap, words }) => (
+          <span
+            key={id}
+            data-visual-key={id}
+            style={{ display: "inline-flex", alignItems: "baseline", gap: "var(--space-2)" }}
+          >
+            <KeyCap>{cap}</KeyCap>
+            <span style={{ color: "var(--fg-2)" }}>{words}</span>
+          </span>
+        ))}
+      </Strip>
+    );
+  }
   // i18n-exempt: key names stay as the keyboard writes them
   const keys: { id: string; cap: string; words: string }[] = [
     { id: "move", cap: vim ? "h j k l" : "← ↓ ↑ →", words: m.shellVisualMove() },
@@ -68,10 +127,10 @@ function VisualStrip() {
     { id: "copy", cap: "y", words: m.cardNoteCopy() },
     ...(annotate ? [{ id: "annotate", cap: "⏎", words: m.cardNoteAnnotate() }] : []),
     ...(vim && annotate ? [{ id: "part", cap: "V", words: m.shellVisualWholePart() }] : []),
-    { id: "leave", cap: "Esc", words: m.shellVisualLeave() },
+    { id: "leave", cap: "Esc", words: m.shellVisualBackToCursor() },
   ];
   return (
-    <Strip label={m.shellVisualLabel()} data-visual-keys="">
+    <Strip label={m.shellVisualLabel()} data-visual-keys="visual">
       <KeyCap lit>{m.shellVisualMode()}</KeyCap>
       {keys.map(({ id, cap, words }) => (
         <span

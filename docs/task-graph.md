@@ -57,6 +57,21 @@ The close stays recorded, with no start failure in Activity and no wake from eit
 On-request rows never appear in it; a captain-held row waits on its card.
 When completed blockers release a queued task, its Starting line in Activity names each finished task by its title and key.
 
+## A queued task's go
+
+A task's first start reaches placement only on a go, so the captain's standing directions reach work the ready sweep starts as they reach the captain's Start (`awaitsGo` and `heldForGo`, `src/core/orchestrator/readyGo.ts`).
+The go is on the task's timeline under ref `start-go`, so a start that later waits for room, a sign-in or a quota reset, or a quit, never asks again (`TaskStarts.hadGo`): a claim's starting line, since a claim follows only a go; a folded line naming who asked, when a start someone asked for ends short of its claim, waiting for its computer, a sign-in, setup or an update (`keepAskedGo`); the captain's drag to Queued, a folded line whose go waits for the task's waits to end (`TaskStarts.recordGo`); and the start as is's Activity note.
+A start someone asked for is its go: the captain's Start, the captain's drag to Queued, and the first mate's `start_now` or spawn.
+The ready sweep's first start is not: when-ready filings, the first mate's own among them, `start_plan` parts, work a merge or an approval unblocked and a set start time all wait for the first mate (`HostOps.askFirstmateForGo`).
+The `create_task` answer for when-ready work nothing waits on says it shows Starting until the first mate gives it the go on the `ready-start` wake that follows (`HostOps.readyStartAsks`).
+The task shows Starting and the first mate gets one `ready-start` wake (`docs/inbox.md`); it applies the standing directions that bear on the task with `update_task`, then `start_now`, which records its go and starts it.
+A start the sweep reaches through an opened gate - a set start time or a quota reset - spends that gate when it asks, and the task is set to start when ready, as `start_now`'s start clears its gate: the sweep's gate cases start a task whatever its policy or waits say, so the task then follows the ready query like any other.
+It may hold the task only when a direction says when such work starts: `start_policy` on-request, or a link to the task it waits on; the start then stands down and nothing starts.
+A wait an approval already answers when it asks is no hold (`HostOps.stillReady` reads the waits it had then, which the `ready-start` wake keeps, so a link added before a quit is still the hold after it).
+While the first mate's own open decision asks the captain about the task, or the captain's choice on it waits unread, the sweep asks nothing and the task stays queued, and a turn that ends then leaves it queued (the soft hold `card-question`, `docs/task-record.md` "Specification delivery and history").
+A turn that read the wake and neither started nor held the task starts it as it is, and so does a first mate that cannot answer, a turn that failed or broke, or a lost row; the Activity note that stands in for the go says "started without applying your standing directions" and why, and shows in the record's Activity.
+Reviews and repair assessments follow their builder, a program's parts follow their program, and a task that already started, already had a go or saved a wait for room before goes were recorded asks nothing.
+
 ## A part that starts at approval
 
 On batched pull requests a part that waits on another part starts when that part is approved to merge, instead of when it merges.

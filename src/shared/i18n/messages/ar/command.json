@@ -27,6 +27,8 @@
   "commandCardsChoice3Words": "بطاقة, زر",
   "commandCardsChoice4": "ضغط الخيار الرابع",
   "commandCardsChoice4Words": "بطاقة, زر",
+  "commandCardsCursor": "تحريك مؤشر في البطاقة",
+  "commandCardsCursorWords": "مؤشر, عادي, vim, تحريك, نسخ",
   "commandCardsDecline": "رفض كل خيارات البطاقة",
   "commandCardsDeclineWords": "بطاقة, رفض, لا, ليس الآن, لا شيء",
   "commandCardsDone": "ضغط «تم» أو «فهمت» في الملاحظة",

@@ -27,6 +27,8 @@
   "commandCardsChoice3Words": "tarjeta, botón",
   "commandCardsChoice4": "Presionar la cuarta opción",
   "commandCardsChoice4Words": "tarjeta, botón",
+  "commandCardsCursor": "Mover un cursor en la tarjeta",
+  "commandCardsCursorWords": "cursor, normal, vim, mover, copiar",
   "commandCardsDecline": "Rechazar todas las opciones de la tarjeta",
   "commandCardsDeclineWords": "tarjeta, rechazar, no, ahora no, ninguna, descartar",
   "commandCardsDone": "Presionar Hecho o Entendido en la nota",

@@ -1,7 +1,9 @@
 import type { Card } from "@shared/cards";
 import { softHoldWords } from "@shared/holds";
+import { FIRSTMATE_RECIPIENT, type InboxStore } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
+import { FIRSTMATE_CARD_PREFIX } from "./cardIds";
 import { servedTaskTitle, withReaderDataReminder } from "./readerData";
 import { questionsNaming } from "./reviewCard";
 
@@ -59,6 +61,39 @@ export function unreadChoiceAbout(
 ): ChoiceCard | undefined {
   const asking = new Set([taskId, ...questionsNaming(taskId, tasks).map((row) => row.id)]);
   return choices.find((card) => card.taskId !== undefined && asking.has(card.taskId));
+}
+
+/**
+ * The captain's choices on the first mate's own cards, not yet handed to a
+ * turn; a row set aside is never delivered, so it holds nothing.
+ */
+export function unreadFirstmateChoices(inbox: Pick<InboxStore, "allFor">): ChoiceCard[] {
+  return inbox
+    .allFor(FIRSTMATE_RECIPIENT)
+    .flatMap((row) =>
+      row.escalatedAt === null &&
+      row.facts?.kind === "card-choice" &&
+      row.facts.card.id?.startsWith(FIRSTMATE_CARD_PREFIX)
+        ? [row.facts.card]
+        : [],
+    );
+}
+
+/**
+ * Whether the first mate's own open decision still asks the captain about
+ * the task, or the captain's choice on it is unread: what the hold below
+ * reads, for a start nobody pressed (`HostOps.askFirstmateForGo`).
+ */
+export function cardQuestionHolds(
+  taskId: string,
+  open: OpenCards,
+  tasks: Tasks,
+  unreadChoices: readonly ChoiceCard[],
+): boolean {
+  return (
+    openCardAskingAbout(taskId, open, tasks) !== undefined ||
+    unreadChoiceAbout(taskId, unreadChoices, tasks) !== undefined
+  );
 }
 
 /**

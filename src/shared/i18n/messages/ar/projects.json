@@ -100,5 +100,15 @@
     "other": "إضافة {count} مشروع؟"
   },
   "projectsSetupBatchWork": "بمجرد إضافتها، يبدأ نائب القبطان هذا العمل: {work}",
-  "projectsSetupLeftFolder": "مجلده لا يزال في مجلد مشاريعك، لذا تربط إضافتُه ذلك المجلد بدل استنساخ المشروع مرة أخرى."
+  "projectsSetupDeliveryDirectPr": "طلبات السحب",
+  "projectsSetupDeliveryLocalOnly": "دمج محلي",
+  "projectsSetupDeliveryQueuePr": "طلبات سحب مجمّعة",
+  "projectsSetupLeftFolder": "مجلده لا يزال في مجلد مشاريعك، لذا تربط إضافتُه ذلك المجلد بدل استنساخ المشروع مرة أخرى.",
+  "projectsSetupWorkLead": "يضيف «ابدأ» {name} إلى مشاريعك، ويبدأ أحد أفراد الطاقم العمل. لن يتغير شيء حتى تنقر على «ابدأ».",
+  "projectsSetupWorkLeadInto": "يضيف «ابدأ» المستودع {name} إلى {project} (المفتاح {key})، ويبدأ أحد أفراد الطاقم العمل. لن يتغير شيء حتى تنقر على «ابدأ».",
+  "projectsSetupWorkStart": "ابدأ",
+  "projectsSetupWorkSuggested": "الإعدادات المقترحة · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkTitleClone": "{work} في نسخة مستنسخة من {name}؟",
+  "projectsSetupWorkTitleFolder": "{work} في {name}؟",
+  "projectsSetupWorkTitleNew": "{work} في مشروع جديد؟"
 }

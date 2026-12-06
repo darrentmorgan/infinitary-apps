@@ -12,7 +12,7 @@ import {
 import { conversationPageRequestSchema, conversationPageSchema } from "../conversation";
 import { crewSendResultSchema } from "../crewTranscript";
 import { lastTurnSchema } from "../lastTurn";
-import { messagePicturesSchema, picturesFit } from "../pictureSets";
+import { messageFilesSchema, messagePicturesSchema, picturesFit } from "../pictureSets";
 import {
   folderOfferSchema,
   projectAccountChoicesSchema,
@@ -41,6 +41,7 @@ export const talkChannels = {
         z.object({
           text: z.string().min(0).max(CONVERSE_TEXT_MAX_CHARS).optional(),
           files: pastedFilesSchema.optional(),
+          attachedFiles: messageFilesSchema.optional(),
           images: z
             .array(
               z.object({
@@ -175,6 +176,7 @@ export const talkChannels = {
           notes: cardNotesSchema.optional(),
           images: messagePicturesSchema.optional(),
           files: pastedFilesSchema.optional(),
+          attachedFiles: messageFilesSchema.optional(),
         })
         .optional(),
     ]),

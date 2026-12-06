@@ -33,6 +33,23 @@ import { START_AGAIN_KEY, TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
 import { keyOrId, type TaskWriter } from "./taskWriter";
 
+/** Who gave a task's first start a go that outlasts a wait (`TaskStarts.recordGo`). */
+export type StartGo = "captain" | "firstmate" | "as-is";
+/** The folded line of the captain's queue, whose go waits for the task's waits to end. */
+export const QUEUED_GO_LINE = saidLine(said("recordGoQueued"));
+/** The folded line of a requested first start that ended short of its claim, by who asked. */
+export const REQUESTED_GO_LINES = {
+  captain: saidLine(said("recordGoCaptain")),
+  firstmate: saidLine(said("recordGoFirstmate")),
+} as const;
+/**
+ * The ref every go carries, so one indexed read finds it: the captain's
+ * queue's line, a requested start's line when it ended short of its claim,
+ * the start as is, and a claim's starting line, since a claim follows only
+ * a go.
+ */
+const START_GO_REF = "start-go";
+
 /** The record's status line when a start whose outcome is unknown goes back to the queue. */
 export const UNCONFIRMED_START_RETURNED = "returned to the queue - the start was not confirmed";
 /** The same line for a start a quit cut short, found at the next launch. */
@@ -491,6 +508,43 @@ export class TaskStarts {
     run();
   }
 
+  /**
+   * The go a task's first start rests on (docs/task-graph.md, "A queued
+   * task's go"): the captain's Start or queue, the first mate's start, or
+   * the start as is that stood in for the first mate. It is one line on the
+   * timeline, kept across a quit, so a start that went on to wait for room,
+   * a computer, a sign-in or a quota reset never asks for another. Only the
+   * first go is written; `news` lines reach Activity, the rest fold.
+   */
+  recordGo(id: string, go: StartGo, line: { text: string; said?: Said }, news: boolean): void {
+    const run = this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      if (record?.kind !== "work" || this.hadGo(id)) return;
+      const at = this.writer.now();
+      this.writer.patch(id, { updatedAt: at });
+      this.writer.addEvent({
+        taskId: id,
+        at,
+        actor: "host",
+        kind: "note",
+        text: line.text,
+        ref: START_GO_REF,
+        data: { startGo: go, news, ...(line.said ? { said: line.said } : {}) },
+        feed: false,
+      });
+    });
+    run();
+  }
+
+  /** Whether a go for the task's first start is on its timeline (`recordGo`). */
+  hadGo(id: string): boolean {
+    const events = this.writer.events;
+    return (
+      events.latestAtForRef(id, "note", START_GO_REF) !== undefined ||
+      events.latestAtForRef(id, "status", START_GO_REF) !== undefined
+    );
+  }
+
   /** The attempt is claimed, refused, or no longer the thing the board should preview. */
   clearStartAttempt(id: string): void {
     if (!this.startAttempts.has(id)) return;
@@ -696,6 +750,7 @@ export class TaskStarts {
         actor: from ? "captain" : "host",
         kind: "status",
         text: "starting",
+        ref: START_GO_REF,
         ...(from ? { data: { via: from, ...(panel ? { panel } : {}) } } : {}),
       });
       return true;

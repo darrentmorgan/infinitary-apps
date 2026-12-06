@@ -200,7 +200,7 @@ function fromRow(row: Row): AskRecord {
   const messageFiles = Array.isArray(entries)
     ? entries.filter(
         (entry): entry is MessageFile =>
-          entry?.kind === "text" &&
+          (entry?.kind === "text" || entry?.kind === "file") &&
           typeof entry.name === "string" &&
           typeof entry.path === "string" &&
           Number.isSafeInteger(entry.bytes) &&

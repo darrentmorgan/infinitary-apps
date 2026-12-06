@@ -78,6 +78,20 @@ export class CardDrafts {
     return [...byCard].map(([cardId, held]) => draftOf(cardId, held.lifecycle, held.rows));
   }
 
+  /** Whether an open card holds unsent reply words or queued notes in its reply field. */
+  hasReplyDraft(cardId: string): boolean {
+    for (const row of this.rows(cardId)) {
+      if (row.part === WORDS) {
+        const value: unknown = JSON.parse(row.value_json);
+        if (typeof value === "string" && value.trim().length > 0) return true;
+      } else if (row.part === NOTES) {
+        const value: unknown = JSON.parse(row.value_json);
+        if (Array.isArray(value) && value.length > 0) return true;
+      }
+    }
+    return false;
+  }
+
   /**
    * Takes what a window changed since it last heard the card's draft at
    * `change.since`. A part another window changed after that keeps the

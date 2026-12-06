@@ -667,6 +667,20 @@ export const KEYBOARD_COMMANDS = {
     risk: "navigate",
     keys: [],
   },
+  // Vim's normal-mode cursor in the shown card's body (docs/keyboard.md, "Selecting words by keys").
+  "cards.cursor": {
+    get label() {
+      return m.commandCardsCursor();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsCursorWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+  },
   // Vim's visual mode in the shown card's body (docs/keyboard.md, "Selecting words by keys").
   "cards.select-words": {
     get label() {

@@ -144,6 +144,7 @@ export function startHomeCrew({
   cardDrafts,
   emit,
   onCardsChanged,
+  onCardPlaced,
   later,
 }: {
   captainPlaces: CaptainPlaces;
@@ -215,6 +216,8 @@ export function startHomeCrew({
   emit: CoreEventSink;
   /** Late-bound: the first launch is built after the crew. */
   onCardsChanged: () => void;
+  /** Late-bound: a card was placed or released onto the stack. */
+  onCardPlaced: (card: import("@shared/cards").Card) => void;
   /** What is built after the crew, read only once a hook runs. */
   later: {
     projectContributions: () => ProjectContributions;
@@ -469,6 +472,7 @@ export function startHomeCrew({
       emit("inf:cards", cards);
       onCardsChanged();
     },
+    onCardPlaced,
     prefillCard: (cardId, lifecycle, answers) => cardDrafts.prefill(cardId, lifecycle, answers),
     // One card's thread, whole, after any message lands on it (cards-as-
     // threads phase 1). A thread never notifies natively and never pings:

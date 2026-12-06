@@ -55,6 +55,7 @@ import { lostComputer, lostStartLine, lostTwiceReason, type StartStep } from "./
 import { namedModelDiffers, namedModelFor, namedModelServed } from "./namedModel";
 import { heldForPremium, PremiumUnasked, stopUnaskedPremium } from "./premiumHold";
 import { servedTaskTitle, withReaderDataReminder } from "./readerData";
+import { heldForGo, keepAskedGo } from "./readyGo";
 import { ReasoningHolds } from "./reasoningHolds";
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
@@ -1001,15 +1002,14 @@ export class CrewStarts {
   }
 
   /**
-   * Dispatch one queued row through the shared start path. `requested` is a
-   * start someone asked for (`startQueuedNow`): its asker already knows, so
-   * no queued-started wake follows, and a failure says who asked. `from`
-   * writes the start on the history as the captain's task card click.
-   * `message` is the spawning message's pictures and files, for a start
-   * made before that message attaches to the task; a later start reads
-   * them from the record.
+   * Dispatch one queued row through the shared start path; resolves true
+   * when the start failed and its failure was told. `requested` is a start
+   * someone asked for (`startQueuedNow`): its asker already knows, so no
+   * queued-started wake follows, and a failure says who asked. `from` writes
+   * the start on the history as the captain's task card click. `message` is
+   * the spawning message's pictures and files, for a start made before that
+   * message attaches to the task; a later one reads them from the record.
    */
-  /** Resolves true when the start failed and its failure was told. */
   async dispatchQueuedTask(
     taskId: string,
     options: DispatchOptions = {},
@@ -1019,7 +1019,7 @@ export class CrewStarts {
     // waits on that start instead of comparing computers for it again.
     const running = this.dispatching.get(taskId);
     if (running && !options.requested) return running;
-    const dispatch = this.dispatchOnce(taskId, options);
+    const dispatch = keepAskedGo(this.core, taskId, options, this.dispatchOnce(taskId, options));
     this.dispatching.set(taskId, dispatch);
     try {
       return await dispatch;
@@ -1206,6 +1206,7 @@ export class CrewStarts {
     // The ready sweep's start, or any other, on a task assigned to the first mate.
     if (assignedToFirstmate(record))
       return void handToFirstmate(this.core, record, options.requested ?? { by: "host" });
+    if (heldForGo(this.core, record, options.requested)) return;
     // A start that lost a computer it needs waits for that computer to be
     // back, and its next start is a recovery nobody needs to hear of
     // (INF-5142 part 4). One whose computer is gone from the list waits no more.
@@ -1619,9 +1620,8 @@ export class CrewStarts {
       const by = audience === "captain" ? "captain" : "firstmate";
       return handToFirstmate(this.core, record, { by, from, panel }, handle);
     }
-    // The captain's Start goes to the Firstmate first, so his standing
-    // directions apply before a crewmate begins. The Firstmate's own
-    // start_now on that pending Start is the same press, finished.
+    // The captain's Start waits for the Firstmate, so his standing directions apply first;
+    // its start_now finishes that press, or gives the ready sweep's pending start its go.
     const pending = this.core.hostOps.pendingStarts.get(record.id);
     if (pending) {
       this.core.hostOps.pendingStarts.delete(record.id);
@@ -1634,7 +1634,7 @@ export class CrewStarts {
     ) {
       return `${handle} is starting. Your first mate applies your standing directions first.`;
     }
-    const asCaptain = audience === "captain" || pending !== undefined;
+    const asCaptain = audience === "captain" || (pending !== undefined && !pending.ready);
     // A refused or deferred start above changes nothing (INF-7712 part 1).
     if (asCaptain || options.captainAsked) this.captainStarts.add(record.id);
     // Publish before classification and routing, so both surfaces leave

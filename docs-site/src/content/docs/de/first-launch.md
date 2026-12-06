@@ -17,7 +17,7 @@ source:
   "#the-welcome-card":
     "75ff0a028c6250c3"
   "#your-first-crewmate":
-    "0473b70610543764"
+    "85583fbe60968b92"
   "#add-your-first-project":
     "aaad39535b001b2d"
   "#later-launches":
@@ -198,6 +198,7 @@ Wenn das Crewmitglied eine Antwort hat oder du etwas entscheiden musst, kommt da
 Nur die Karten brauchen dich.
 
 Ist die Karte „So arbeiten wir“ noch offen, tritt diese Karte an ihre Stelle.
+Kommt die erste Karte dieses Crewmitglieds an, solange diese Karte noch offen ist, tritt sie zur Seite, damit die Antwort direkt erscheint – es sei denn, du tippst gerade eine Antwort darin.
 Sie erscheint nur einmal.
 Drück **Verstanden**; die Arbeit geht weiter, und du kannst in der Zwischenzeit um etwas anderes bitten.
 Siehe [Deine erste Aufgabe](/de/your-first-task/).

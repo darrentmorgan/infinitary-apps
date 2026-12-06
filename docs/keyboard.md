@@ -112,6 +112,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `cards.next-question`, Go to the next question; `cards.previous-question`, Go to the previous question | window, run by the shell page | ⌘J and ⇧⌘J (Ctrl+J and Ctrl+Shift+J on Linux); the shown card's body ("Moving between a card's questions") |
 | `cards.unanswered-question`, Go to the next unanswered question | window, run by the shell page | none: chosen by name, or the footer's picked count clicked |
 | `cards.point-at`, Point at a part of the card | window, run by the shell page | ⇧⌘A (Ctrl+Shift+A on Linux) |
+| `cards.cursor`, Move a cursor in the card | window, run by the shell page | none: chosen by name (cursor, normal, vim, caret, move and copy find it too); tmux's prefix then `[`, and default at rest under Vim and tmux ("Selecting words by keys") |
 | `cards.select-words`, Select words in the card | window, run by the shell page | none: chosen by name (visual, vim, select, highlight and copy find it too); v while not typing in Vim and tmux ("Selecting words by keys") |
 | `viewer.save-picture`, Save the picture | window, run by the shell page | ⌘S (Ctrl+S on Linux and Windows), while the picture viewer is open |
 | `cards.thread`, Show or hide the card's thread | window, run by the shell page | ⌘\ (collapse, expand, chat, replies and messages find it too) |
@@ -551,7 +552,7 @@ A dot inside a control, or one whose words are already written beside it, stays 
 
 The shown card is one of the window's parts, and inside it a person reads its body, answers its questions, presses its buttons, replies and opens its pictures, all from the keyboard (FI3-800 piece 6).
 
-- F6 lands on the card whole, ringed; while it holds focus the reading keys scroll its body (`readingScrollTop`): ↑ and ↓ a line, Page Up, Page Down and Space (⇧Space back) a screen, Home and End to the ends.
+- F6 lands on the card whole, ringed; while it holds focus the reading keys scroll its body (`readingScrollTop`): ↑ and ↓ a line, Page Up, Page Down and Space (⇧Space back) a screen, and Home and End to the ends (under Vim and tmux, Home and End start the card cursor at the first or last character instead).
   Tab goes on into the card from there.
 - Page Up and Page Down from the main message or a card’s reply scroll the shown card, past card, conversation or task record a screen at a time.
   They leave the thread, the draft, the caret and focus alone, even at the top or bottom.
@@ -639,6 +640,7 @@ A preview's unnamed controls, hidden fields and staged settings are not steps; a
 - Inside the body the bridge adds the question keys a form lacks (`src/shared/plugins/frameScript.ts`): Enter on a radio option takes it and goes on, Shift+Enter goes back and takes nothing, and Enter on a checkbox, a closed select or a one-line field goes on without changing it; a multi-line field keeps Enter for a new line, and a Something else row stops at its own field.
   The number keys 1 to 9 on a radio or checkbox question take that option, a checkbox's as a tick or an untick; the arrows move between a question's checkboxes without ticking them, and ↑ at the start of a Something else field goes back to its row.
   A key a modifier holds, one an input method composes, one the body's own script took, and every key once the card is answered pass these by.
+- In cursor mode (Vim-style normal mode, "Selecting words by keys"), `{` and `}` step through the same questions with the cursor landing on the picked option, else Recommended, else first; Space picks or toggles an option and stays, Enter takes a radio option and goes on (or advances from a checkbox), 1 to 9 take that option anywhere in the question, Something else or Enter/i on a field gives the frame focus to type (Esc returns to the cursor), and stepping past the last question puts focus on the default button while `{` brings the cursor back.
 - With one or more reachable questions, the footer's count is the pointer's stepper (`QuestionStepper.tsx`): the count goes to the next unanswered question, and from two questions on the arrows beside it go to the previous and the next, round past either end; a pointer's step brings the question into view and leaves focus where it was, the main message's caret included.
 - The commands are refused, with the reason command search shows, while no card is shown, while the frame reports no reachable questions or has not reported a count, and while a key is being recorded (`commandRefusals.ts`).
 
@@ -674,25 +676,22 @@ The phone has no find field.
 
 ## Selecting words by keys
 
-Words in the shown card are selected from the keyboard as Vim's visual mode selects them, so a person picks words to copy or annotate without the pointer (INF-9001's plan, the captain: "vim style “visual selection mode” in cards. it should integrate well with annotations").
-Select words in the card (`cards.select-words`) is in command search under every preset, and Vim and tmux press it with v while not typing; it works wherever Find in this card reads a card's body, and is refused, with the reason, where Find in this card is, and where the shown entry draws no body.
+A Vim-style cursor (normal mode) and visual word selection work in the shown card's body, so a person moves through prose, answers decisions, and picks words to copy or annotate without the pointer (INF-9001 and INF-9440's approved plans).
+Move a cursor in the card (`cards.cursor`) and Select words in the card (`cards.select-words`) sit in command search under every preset and are refused wherever Find in this card is refused or where the shown entry draws no body.
+Under a saved Vim or tmux preset (changed keys included), the cursor is the default at rest: it waits unseen at the top of the view or where a pointer click left it, and the first move key (`h j k l`, `w b e`, `0 $`, `g g`, `⇧G`, `← →`) shows and moves it while focus stays on the card or its body; `↓ ↑`, Space and the page keys keep scrolling and carry the cursor at the view's edge. tmux's prefix then `[` goes to `cards.cursor`, while `g c` keeps `focus.card-body`; Emacs, VS Code and Legacy get no default key for `cards.cursor`.
 
-- The mode starts on a caret or words the pointer left in the body, else on the current find match, selected whole as Vim's gn does, else on the first words at the top of the body's view; one character is selected at the start, as in Vim.
-- The body's bridge keeps the selection as Vim does: the character it started on and the character its moving end is on, both inside it, the moving end drawn as a 2 px `--accent` caret (`frameVisualScript.ts`).
-  Every preset moves the end with the arrows by letter and line, Home and End to the body's ends and Page Up and Page Down; the movement commands press these keys into the focused body, so Vim's h j k l, g g, ⇧G and ⌃D, and Emacs's ⌃F ⌃B ⌃N ⌃P, move it with no keys of their own ("Moving by a key of your own").
-  Vim and tmux add w, b and e by word (`Intl.Segmenter`, since a Mac's own word step lands at a word's end), 0 and $ to the line's ends, { and } by part and o to swap the ends.
-- Enter or Tab opens the note popover on the words, through the same path as words selected with the pointer; after Queue, Cancel or Remove, focus goes back to the words in the card, so n, v or ⇧V go on at once (the captain's answer on INF-9001: "words").
-  Annotate is offered only where Point at works, on a card that takes replies; elsewhere the mode copies only, and words in a button or a field copy but offer no Annotate.
-- y copies the words with the browser's own copy command and leaves the mode; ⌘C copies as it always does.
-- The Copy and Annotate offer follows the selection as it moves, and the moving end is kept in sight as find keeps its match.
-- A strip at the window's bottom, the next-keys hint's own (`NextKeysHint.tsx`), shows Visual lit, then each key and its words for the chosen preset.
-- n and ⇧N still step through Find in this card's matches, and the moving end jumps to the new match's end; / opens the find field and ends the mode, the words left selected.
-- ⇧V, in Vim and tmux, points at the part holding the moving end (Point at), and v from Point at by keys starts on the lit part's first word.
-- One Esc each, in order: leave the mode, clearing the selection; close the find field; leave the body for the card; restore a maximized card. ⌃[ in Vim is Esc's cancel and leaves the mode too.
-- Leaving the body ends the mode: the note popover, the find field, command search, another card, tab or page, or a new revision of the card.
+- The cursor is a solid `--accent` block with its character in `--bg-0` (`aria-hidden="true"`), drawn by the body's bridge (`frameVisualScript.ts`); visual selection keeps the 2 px `--accent` bar and puts focus in the frame.
+- Both modes share visual mode's moves: arrows and `h j k l` step by letter and line (with `j` and `k` preserving a goal column across shorter lines), `Home`/`End` (`g g`, `⇧G`) and page keys (`⌃D`, `⌃U`) go further, and Vim/tmux add `w b e` (`Intl.Segmenter`), `0 $`, `{ }` (questions in cursor mode, parts in visual mode) and `o` in visual mode.
+- From the cursor: `v` or `Shift` with an arrow selects words, `⇧V` lights the part holding it (Point at), `n` and `⇧N` jump it to the next or previous find match's first character, and `/` opens Find and ends it.
+- On a decision option in cursor mode: Space picks or toggles and stays, Enter picks a radio and advances (or advances on a checkbox), 1 to 9 take that option anywhere in the question, Something else or Enter/`i` on a field gives the frame focus to type (Esc returns to the cursor, Enter in a one-line field advances), Enter opens a `<select>` or presses a link/body button once on a held press, and `{`/`}` step questions (focusing the default button past the last, with `{` returning).
+- Leaving visual mode with Esc, `⌃[`, `v` or `y` lands back on the cursor (`y` at the selection's first character, copying with the document's own copy command), returning focus to the card.
+- Visual mode starts on a lit Point at part's first word, dragged words, the current find match selected whole, a click, or the first words at the top of the view; Enter or Tab opens the note popover, and after Queue, Cancel or Remove the cursor lands at the end of those words with focus on the card (`startCardCursorAtWordsEnd`).
+- Esc order, one press each: selected words to the cursor, the cursor hidden or left, close Find, leave the body for the card, restore a maximized card.
+- Leaving the card or body (the note popover, Find, command search, another card, tab or page, or a new revision) ends the mode; a pointer press ends the cursor and its click marks where the cursor starts next.
+- The bottom strip (`NextKeysHint.tsx`) shows `Cursor` or `Visual` lit with the preset's keys (leading with `Space` Pick, `⏎` Pick and next and option numbers when the cursor rests on an option, and `Esc` Back to the cursor in visual mode).
 
-Only the window starts the mode, with the bridge's `visual` message, and only a trusted key or the window's own movement press moves or acts in it, so a card's script can neither move the selection nor copy it: y copies only inside a trusted key's press (`docs/live-prototype-security.md`, "Selecting words by keys").
-The phone has no visual mode.
+Only the window starts or moves the cursor and selection, with the bridge's `visual`, `cursor-key`, `cursor-scroll`, `cursor-question` and `move` messages, and only a trusted key or the window's own press moves or acts on them; the bridge posts only the box and closed mode/option/focus facts, never words (`docs/live-prototype-security.md`, "Selecting words by keys").
+The phone has no cursor or visual mode.
 
 ## Where focus lands
 
@@ -781,7 +780,7 @@ Each preset is the catalog's keys with the commands it changes replaced (`preset
   Anywhere, Alt+X searches commands, Ctrl+G cancels, which leaves a message too, Ctrl+N, Ctrl+P, Ctrl+F and Ctrl+B move, a message's cursor included, Alt+V pages up, Ctrl+S finds a task and Ctrl+Tab steps through a card's tabs; in a message Ctrl+K deletes to the end of the line and Alt+Y puts it back; while not typing, < and >, and Ctrl+H with b or n, do what they do on a Mac.
   So Ctrl+K no longer searches commands and Ctrl+B no longer opens the task board there, which Ctrl+X Ctrl+B does (the captain's picks on INF-3547's later piece 5), and Ctrl+S no longer saves the picture viewer's picture there, which Ctrl+X Ctrl+S, Emacs's own save, does; every other Linux key stays.
 - VS Code holds no plain key: ⇧⌘P and F1 search commands, ⌘P finds a task, ⌘K starts a second key (⌘K ⌘S Keyboard settings, ⌘K Z maximize, ⌘K W put aside, ⌘K ⌘ and an arrow the part that way), ⌃` shows the crewmate, ⌃R the project focus, ⌃Tab a card's tabs and F7 the next revised part.
-- tmux is Vim's keys, as tmux borrows Vim's to move inside content, and tmux's prefix layer, which works anywhere, in the middle of a sentence too: the prefix, ⌃B, then : for command search, ? for Keyboard settings, s for the project focus, w or f for Find a task, n and p for the next and the previous card, o for the next part and an arrow for the part that way, z to maximize a card, d to put it aside and [ for its body (`TMUX_LAYER`); a session is a project, a window a card and a pane a part of the window.
+- tmux is Vim's keys, as tmux borrows Vim's to move inside content, and tmux's prefix layer, which works anywhere, in the middle of a sentence too: the prefix, ⌃B, then : for command search, ? for Keyboard settings, s for the project focus, w or f for Find a task, n and p for the next and the previous card, o for the next part and an arrow for the part that way, z to maximize a card, d to put it aside and [ for the card cursor (`TMUX_LAYER`, while `g c` keeps Go to the card's body); a session is a project, a window a card and a pane a part of the window.
   Vim's keys that start with the prefix are left out, so with ⌃B Vim's ⌃B page up is gone on a Mac, and on a Ctrl system Open task board's Ctrl+B (Vim's ⌘B there), leaving it g b while not typing (`tmuxKeys`).
   A command lists Vim's own keys first, then the layer's, then the catalog's keys or a panel's suggested key Vim keeps, so a hint names a key of the preset's own: Find a task lists the layer's keys before the Tasks panel's ⇧⌘F.
 

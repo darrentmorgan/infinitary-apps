@@ -22,6 +22,7 @@ import type {
   ScheduleSpec,
   ScheduleStore,
 } from "../storage/scheduleStore";
+import { eventsFact, newItems } from "./automationEventItems";
 import { localTimeZone } from "./calendar";
 import { fileRuleRefusal } from "./fileRules";
 import { HEARTBEAT_LINE, HEARTBEAT_MINUTES, type HeartbeatBeat } from "./heartbeat";
@@ -259,6 +260,8 @@ type FailedLooks = {
   /** The first mate was told of this row. */
   told: boolean;
 };
+
+type PendingLook = { done: Promise<void>; cancel: AbortController };
 const PROMPT_EXCERPT = 80;
 const PREVIEW_COUNT = 3;
 
@@ -342,7 +345,7 @@ export class Scheduler {
   private ticks = 0;
   /** The tick each event rule last looked at. */
   private readonly looked = new Map<string, number>();
-  private readonly looking = new Map<string, Promise<void>>();
+  private readonly looking = new Map<string, PendingLook>();
   /** Rules asked to look at once while a look was running: they look again after it. */
   private readonly again = new Set<string>();
   /** Each event rule's failed looks in a row, cleared by a look that answers. */
@@ -543,7 +546,7 @@ export class Scheduler {
    * Gmail or an MCP server answers its first look over the network.
    */
   async placed(id: string): Promise<boolean> {
-    for (let look = this.looking.get(id); look; look = this.looking.get(id)) await look;
+    for (let look = this.looking.get(id); look; look = this.looking.get(id)) await look.done;
     const record = this.options.store.get(id);
     return record?.state === "enabled" && record.cursor !== undefined;
   }
@@ -563,7 +566,8 @@ export class Scheduler {
 
   /** Every look still running has answered and been acted on: for a test. */
   async settled(): Promise<void> {
-    while (this.looking.size > 0) await Promise.all([...this.looking.values()]);
+    while (this.looking.size > 0)
+      await Promise.all([...this.looking.values()].map(({ done }) => done));
   }
 
   /**
@@ -601,7 +605,8 @@ export class Scheduler {
     const last = this.looked.get(record.id);
     if (!now && last !== undefined && this.ticks - last < found.every) return;
     this.looked.set(record.id, this.ticks);
-    const look = this.look(record, found, reading)
+    const cancel = new AbortController();
+    const done = this.look(record, found, cancel.signal, reading)
       .catch((error: unknown) =>
         console.warn(
           `[automation] ${record.id} could not look at ${found.name}: ${error instanceof Error ? error.message : String(error)}`,
@@ -613,7 +618,7 @@ export class Scheduler {
         const current = this.options.store.get(record.id);
         if (current) this.listen(current, true);
       });
-    this.looking.set(record.id, look);
+    this.looking.set(record.id, { done, cancel });
   }
 
   /**
@@ -695,8 +700,6 @@ export class Scheduler {
     row.lasting = withheldFromFirstmate(record, found);
     this.failedLooks.set(record.id, row);
     if (row.told || !this.failingByLooks(row)) return;
-    const current = this.options.store.get(record.id);
-    if (current?.state !== "enabled" || current.revision !== record.revision) return;
     row.told = true;
     this.options.notify(
       {
@@ -778,15 +781,26 @@ export class Scheduler {
    * An event a run of this rule already carried is never sent again. What
    * is new is one run, recorded with the new cursor in one transaction with
    * its delivery, or folded into the rule's delivery still waiting unsent.
-   * A rule changed, paused or deleted meanwhile drops the answer.
+   * A changed, paused or deleted rule drops the answer, even after a resume.
    */
   private async look(
     record: ScheduleRecord,
     found: ListenedEvent,
+    signal: AbortSignal,
     reading?: EventReading,
   ): Promise<void> {
     const events = this.options.events;
     if (!events || record.spec.kind !== "event") return;
+    const unchanged = () => {
+      if (signal.aborted) return;
+      const current = this.options.store.get(record.id);
+      return current &&
+        current.state === "enabled" &&
+        current.revision === record.revision &&
+        current.cursor === record.cursor
+        ? current
+        : undefined;
+    };
     let answer: EventLook;
     try {
       answer = await (reading ?? events).look(
@@ -798,21 +812,12 @@ export class Scheduler {
         record.task,
       );
     } catch (error: unknown) {
-      this.lookFailed(record, found, error);
+      if (unchanged()) this.lookFailed(record, found, error);
       return;
     }
-    this.failedLooks.delete(record.id);
-    const unchanged = () => {
-      const current = this.options.store.get(record.id);
-      return current &&
-        current.state === "enabled" &&
-        current.revision === record.revision &&
-        current.cursor === record.cursor
-        ? current
-        : undefined;
-    };
     let current = unchanged();
     if (!current) return;
+    this.failedLooks.delete(record.id);
     if (answer.resynced) {
       this.options.store.setCursor(record.id, answer.cursor);
       this.announce(automationWords.resynced(record, found.name), {});
@@ -1262,11 +1267,18 @@ export class Scheduler {
   pause(id: string, options: SaysChange = {}): ScheduleRecord {
     const record = this.require(id);
     if (record.state !== "enabled") return record;
-    const next = { ...record, state: "paused" as const };
-    const recalled = this.recall(id, "paused");
-    this.options.store.save(next);
+    const { next, recalled } = this.pauseRule(record);
     this.announce(automationWords.paused(record, recalled), options);
     return next;
+  }
+
+  private pauseRule(record: ScheduleRecord): { next: ScheduleRecord; recalled: number } {
+    const next: ScheduleRecord = { ...record, state: "paused" };
+    const recalled = this.recall(record.id, "paused");
+    this.options.store.save(next);
+    this.looking.get(record.id)?.cancel.abort();
+    this.failedLooks.delete(record.id);
+    return { next, recalled };
   }
 
   /**
@@ -1306,8 +1318,7 @@ export class Scheduler {
     let recalled = 0;
     for (const record of this.options.store.list()) {
       if (record.state !== "enabled") continue;
-      recalled += this.recall(record.id, "paused");
-      this.options.store.save({ ...record, state: "paused" });
+      recalled += this.pauseRule(record).recalled;
       count += 1;
     }
     if (count > 0) this.announce(automationWords.pausedAll(count, recalled), options);
@@ -1745,23 +1756,4 @@ function unscreened(spec: ScheduleSpec): ScheduleSpec {
   if (spec.kind !== "event") return spec;
   const { waitsFor: _waitsFor, ...rest } = spec;
   return rest;
-}
-
-/** The events a run carries, as its wake names them, with the rule's Only if condition. */
-function eventsFact(found: ListenedEvent, count: number, spec: ScheduleSpec) {
-  const onlyIf = spec.kind === "event" ? spec.waitsFor?.trim() : undefined;
-  return { integration: found.name, label: found.label, count, ...(onlyIf ? { onlyIf } : {}) };
-}
-
-/** The items not yet carried by a run of this rule, each once. */
-function newItems(
-  items: readonly AutomationEventItem[],
-  carried: ReadonlySet<string>,
-): AutomationEventItem[] {
-  const seen = new Set(carried);
-  return items.filter((item) => {
-    if (seen.has(item.id)) return false;
-    seen.add(item.id);
-    return true;
-  });
 }

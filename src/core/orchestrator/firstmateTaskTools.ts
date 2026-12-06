@@ -3,7 +3,6 @@ import { standingOverride } from "@shared/holds";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { cutText } from "@shared/textCut";
 import type { TaskToolsDelegate } from "../pi/taskTools";
-import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { eventStartWait } from "../tasks/queueWait";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
@@ -13,8 +12,7 @@ import { TaskTagRefusal } from "../tasks/taskTags";
 import type { DeliveryNote } from "./answerDelivery";
 import type { AskCapture } from "./askCapture";
 import { captainWordsIn, SCHEDULED_CITES_DIRECTION } from "./captainOverrides";
-import { FIRSTMATE_CARD_PREFIX } from "./cardEmit";
-import { cardHeldStartRefusal } from "./cardHeldStart";
+import { cardHeldStartRefusal, unreadFirstmateChoices } from "./cardHeldStart";
 import { cardMutationText } from "./cardMutationText";
 import type { FirstmateAgentOptions, FirstmateTurn } from "./firstmateAgent";
 import { servedNewestBody, servedResolutionForTask } from "./readerResolution";
@@ -46,20 +44,9 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
   const cardHold = (taskId: string) => ({
     open: supervisor.cards,
     tasks,
-    // The captain's choices on the first mate's own cards, not yet handed to a
-    // turn; a row set aside is never delivered, so it holds nothing.
-    unreadChoices: () =>
-      host.options.inbox
-        .allFor(FIRSTMATE_RECIPIENT)
-        .flatMap((row) =>
-          row.escalatedAt === null &&
-          row.facts?.kind === "card-choice" &&
-          row.facts.card.id?.startsWith(FIRSTMATE_CARD_PREFIX)
-            ? [row.facts.card]
-            : [],
-        ),
+    unreadChoices: () => unreadFirstmateChoices(host.options.inbox),
     captainWords: host.turn.typed,
-    captainPressedStart: supervisor.hostOps.pendingStarts.has(taskId),
+    captainPressedStart: supervisor.hostOps.captainStartPending(taskId),
   });
   /**
    * The open parts under a task whose override changed (INF-1939 friction 5):
@@ -145,12 +132,18 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         ref: record.id,
       });
       // A when-ready row nothing waits on is dispatched by this very sweep:
-      // the answer says a crewmate starts, the fact the feed line states.
+      // the answer says a crewmate starts, the fact the feed line states, or
+      // that its first start waits for the go the ready-start wake asks for.
       // One assigned to the first mate and handed by its filing is its own now.
       const waiting = tasks.starts.handedToFirstmate(record.id)
         ? supervisor.intake.plannedWaiting(record)
         : (supervisor.facts.crewStatus(record.id)[0]?.gate ??
-          (record.startPolicy === "when-ready" ? "a crewmate starts on it now" : undefined));
+          (record.startPolicy !== "when-ready"
+            ? undefined
+            : supervisor.hostOps.readyStartAsks(record)
+              ? // i18n-exempt: a tool answer served only to the first mate
+                "it shows Starting until you give it the go on the ready-start wake that follows"
+              : "a crewmate starts on it now"));
       return {
         taskId: record.id,
         key: record.key,

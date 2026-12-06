@@ -19,18 +19,19 @@ import {
   firstCrewmateCard,
 } from "./scenarios/firstCrewmateCard";
 import { cardReply, expectNoCard, shownCard, stageAtRest } from "./stack";
-import { pressWindowKey } from "./windowKeys";
 
 /**
- * The first crewmate's note (INF-5532's approved plan; docs/first-launch.md
- * "The first crewmate's note"): when a new person's first crewmate starts,
- * the app shows one note that says the work goes on in the background and
- * that cards are the part that needs them, and puts away the welcome if it
- * is still up, so the crewmate's first card arrives on an open stage.
+ * The first crewmate's note (INF-5532's approved plan; INF-9573's approved
+ * note-arrival choice; docs/first-launch.md "The first crewmate's note"):
+ * when a new person's first crewmate starts, the app shows one note that says
+ * the work goes on in the background and that cards are the part that needs
+ * them, and puts away the welcome if it is still up; when that crewmate's
+ * first card arrives while the note is still up, the note steps aside so the
+ * card takes the open stage.
  *
  * Its data is a fresh profile and HOME, a git identity in that HOME, the
  * stand-in behind the key the gate signs in, and a crewmate whose first
- * card the journey holds until it has read the note and the open stage
+ * card the journey holds until it has read the note
  * (`tests/e2e/scenarios/firstCrewmateCard.ts`). It shares no sign-in,
  * keychain, account or folder with another journey and needs no Mac. Its
  * completion signal is a second crewmate started after a restart with no
@@ -148,21 +149,21 @@ test("a new person's first crewmate shows its note once, in place of the welcome
       await windowShot(page, picture("1-note"));
     });
 
-    await test.step("Got it by its key opens the stage on the working crewmate", async () => {
-      await pressWindowKey(app, "1", ["meta"]);
-      await expectNoCard(page, FIRST_CREWMATE_TITLE);
-      await expect(page.locator('[data-crew-state-word="working"][data-on="true"]')).toBeVisible({
-        timeout: 20_000,
-      });
-      await windowShot(page, picture("2-after-got-it"));
-    });
-
-    await test.step("the crewmate's first card takes the open stage", async () => {
+    // Source: user feedback that the first answer hid behind a first-run card as 1 NEW (INF-9573).
+    await test.step("the crewmate's first card takes the stage while the note is up", async () => {
       await expect.poll(() => mockProvider.heldThreadAnswers(), { timeout: 30_000 }).toBe(1);
       mockProvider.releaseThreadAnswer();
       await expect(shownCard(page, FIRST_CREWMATE_CARD_TITLE)).toBeVisible({ timeout: 30_000 });
+      await expectNoCard(page, FIRST_CREWMATE_TITLE);
+      expect(await openTitles(page)).toEqual([FIRST_CREWMATE_CARD_TITLE]);
+      const past = await page.evaluate((id) => window.infinitary.cards.past(id), noteId);
+      expect(past).toMatchObject({
+        id: noteId,
+        title: FIRST_CREWMATE_TITLE,
+        ending: { how: "host-withdrawal", by: "host" },
+      });
       await stageAtRest(page);
-      await windowShot(page, picture("3-first-card"));
+      await windowShot(page, picture("2-first-card"));
     });
 
     await test.step("after a restart, a second crewmate starts with no second note", async () => {
@@ -170,7 +171,13 @@ test("a new person's first crewmate shows its note once, in place of the welcome
       await launched.close();
       launched = await launch({ userDataDir, homeDir });
       const again = launched.page;
-      await expect(shownCard(again, FIRST_CREWMATE_CARD_TITLE)).toBeVisible({ timeout: 20_000 });
+      const firstCard = shownCard(again, FIRST_CREWMATE_CARD_TITLE);
+      await expect(firstCard).toBeVisible({ timeout: 20_000 });
+      // The captain's choice on INF-9608's review: put the first card away so
+      // the second crewmate's open stage still checks the crew's Working state
+      // word end to end.
+      await firstCard.getByRole("button", { name: "Keep the fix" }).click();
+      await expectNoCard(again, FIRST_CREWMATE_CARD_TITLE);
       const second = `${FIRST_CREWMATE_ASK} again`;
       await promptInput(again).fill(`${SPAWN_PROMPT_MARKER} ${second}`);
       await promptInput(again).press("Enter");
@@ -179,6 +186,9 @@ test("a new person's first crewmate shows its note once, in place of the welcome
       });
       // A note would commit in the same step that tells the window of the start.
       expect(await openTitles(again)).not.toContain(FIRST_CREWMATE_TITLE);
+      await expect(again.locator('[data-crew-state-word="working"][data-on="true"]')).toBeVisible({
+        timeout: 20_000,
+      });
       const record = await again.evaluate(() => window.infinitary.app.firstRun());
       expect(record.firstCrewmateNoteId).toBe(noteId);
     });

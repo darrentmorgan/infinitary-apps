@@ -418,7 +418,10 @@ export class CrewSupervisor {
         this.askEnding.captainResponded(card, response, action);
         this.hooks.asksMoved?.();
       },
-      cardPlaced: () => this.hooks.cardPlaced?.(),
+      cardPlaced: (card) => {
+        this.hooks.cardPlaced?.();
+        options.onCardPlaced?.(card);
+      },
       chooseAutomatically: (card) => this.cardActions.chooseAutomatically(card.id),
       recommendAgain: (card) => this.cardActions.recommendAgain(card.id),
       checkCardResponse: (_taskId, response, card) =>
@@ -1046,7 +1049,7 @@ export class CrewSupervisor {
       cards: this.cards,
       intake: this.intake,
       pendingStarts: {
-        has: (taskId) => this.hostOps.pendingStarts.has(taskId),
+        has: (taskId) => this.hostOps.captainStartPending(taskId),
         forget: (taskId) => this.hostOps.forgetPendingStart(taskId),
       },
       notifyOp: (wake, origin, ref) => this.hooks.notifyOp(wake, origin, ref),

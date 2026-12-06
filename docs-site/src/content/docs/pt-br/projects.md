@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "3fcd99fdee5c949d"
+    "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "b100558eb59d9466"
   "#several-repositories-in-one-project":
@@ -40,9 +40,9 @@ Seus projetos ficam listados em **Ajustes → Projetos**, e pressionar a linha d
 Você pode adicionar um projeto de dois jeitos.
 
 - **Peça ao seu imediato.**
-  Diga em qual projeto trabalhar, por exemplo “Clone o projeto em” seguido do link dele.
-  Seu imediato traz um cartão que diz qual é o projeto e os ajustes dele.
-  Nada é adicionado até você pressionar **Adicionar projeto** nesse cartão.
+  Diga em qual projeto trabalhar, por exemplo “Clone o projeto em” seguido do link dele, ou peça um trabalho para começar em um novo projeto.
+  Quando o seu pedido nomeia um trabalho a fazer, o cartão de configuração começa com esse trabalho, recolhe as configurações sugeridas em uma linha e começa quando você pressiona **Iniciar**.
+  Quando ainda não há trabalho para iniciar, o cartão diz qual é o projeto e os ajustes dele, e nada é adicionado até você pressionar **Adicionar projeto**.
 - **Adicione você mesmo.**
   Abra **Ajustes → Projetos** e use a linha **Adicionar projeto** no pé da lista.
 

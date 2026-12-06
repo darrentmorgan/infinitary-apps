@@ -9,9 +9,11 @@ import type { Scenario } from "../mockProvider";
  * app_change project-setup, naming the work it starts once it is added.
  */
 export const PROPOSE_PROJECT_PROMPT_MARKER = "report that the runner fixes need the folder at ";
+export const PROPOSE_NEW_WORK_PROMPT_MARKER = "propose new project with work:";
 export const PROPOSE_BATCH_PROMPT_MARKER = "propose batch projects:";
 const PROPOSE_PROJECT_REPORT_NEEDLE = "set up as a project first";
 export const MOCK_PROPOSED_WORK = "open the pull request for the runner fixes";
+export const MOCK_NEW_PROJECT_WORK = "Build a habit tracker web app";
 export const MOCK_BATCH_PROPOSED_WORK = "bring over the queued tasks";
 
 export const projectProposal: Scenario =
@@ -47,6 +49,27 @@ export const projectProposal: Scenario =
                 work: MOCK_BATCH_PROPOSED_WORK,
               },
               evidence: "the captain asked to add these projects together",
+            },
+          },
+        ],
+      };
+    }
+    if (isFirstmate && latestUserTail.includes(PROPOSE_NEW_WORK_PROMPT_MARKER)) {
+      const name =
+        latestUserTail
+          .slice(
+            latestUserTail.indexOf(PROPOSE_NEW_WORK_PROMPT_MARKER) +
+              PROPOSE_NEW_WORK_PROMPT_MARKER.length,
+          )
+          .split(/["\\\s]/)[0] || "habit-tracker";
+      return {
+        calls: [
+          {
+            name: "app_change",
+            args: {
+              action: "project-setup",
+              value: { kind: "init", name, work: MOCK_NEW_PROJECT_WORK },
+              evidence: "the captain asked to build a habit tracker web app in a new project",
             },
           },
         ],

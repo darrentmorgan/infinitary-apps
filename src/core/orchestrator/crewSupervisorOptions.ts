@@ -817,6 +817,8 @@ export type CrewSupervisorOptions = {
   };
   broadcastEvent: (event: FmEvent) => void;
   broadcastCards: (cards: Card[]) => void;
+  /** A card was placed or released onto the stack (`CardService`). */
+  onCardPlaced?: (card: Card) => void;
   /**
    * Picks answers in an open card's unsent draft, as a window's pick would
    * (Recommend defaults, docs/fleet.md "Decision cards"), through the drafts'

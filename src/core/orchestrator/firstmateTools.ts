@@ -169,6 +169,7 @@ export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: numbe
     // guidance: it holds a kept merge until its crewmate declares it (FI3-662).
     captainWords: host.turn.origin === "captain-turn",
     ...steeredPictures(host.asks),
+    ...(host.asks.actionFiles().length ? { attachedFiles: host.asks.actionFiles() } : {}),
     asks: host.asks.actionAsks().map((ask) => ask.id),
   });
   const steered = (taskId: string) => {

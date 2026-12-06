@@ -53,6 +53,8 @@ export const firstRunRecordSchema = z.object({
   firstCrewmateAt: z.number().nullable().optional(),
   /** The note that start presented, when the profile had the welcome; kept after it is put away. */
   firstCrewmateNoteId: z.string().optional(),
+  /** The first crewmate's task whose first on-stage card lets the note step aside; cleared once decided. */
+  firstCrewmateTaskId: z.string().optional(),
 });
 export type FirstRunRecord = z.infer<typeof firstRunRecordSchema>;
 

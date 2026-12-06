@@ -25,7 +25,6 @@ import { parseAnswerPage } from "../session/answerPages";
 import { FIRSTMATE_TOOLS } from "../session/tools";
 import { CardStore } from "../storage/cardStore";
 import { keepHandoverFiles } from "../tasks/handoverFiles";
-import { queueWaitOf } from "../tasks/queueWait";
 import { seedTask } from "../tasks/seedTask";
 import { queryTasks, taskResolutionBody } from "../tasks/taskQuery";
 import { formatFlagshipError } from "./firstmateSeat";
@@ -801,7 +800,7 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
   // INF-416 piece I, captain's retype-test yes: a queued update adds a declared
   // prerequisite that is not linked yet. INF-143's omitted list stays refused.
   it("adds a declared prerequisite that is not linked yet and never removes one", async () => {
-    const { agent, specs, tasks } = setup();
+    const { agent, specs, tasks, supervisor } = setup();
     await agent.converse(
       "file the ADR and its implementation; enable automatic work after linking",
     );
@@ -883,7 +882,10 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
         blocked_by: [],
       }),
     ).toMatch(/^Updated SCR-1:/);
-    expect(tasks.get(prerequisite.id)?.status).toBe("active");
+    // Its first start waits for the first mate's go (INF-9500's plan, part
+    // queued-start-go): it shows Starting, and the piece still waits on it.
+    expect(tasks.get(prerequisite.id)?.status).toBe("open");
+    expect(supervisor.hostOps.pendingStarts.get(prerequisite.id)?.ready).toBeDefined();
     expect(tasks.get(piece.id)?.status).toBe("open");
   });
 
@@ -1422,17 +1424,14 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     );
     const record = tasks.byKey("SCR-1");
     if (!record) throw new Error("The independent task was not filed");
-    // The receipt describes filing, before the plan's immediate sweep starts work.
-    const filed = filing.mock.results[0]?.value;
-    if (!filed) throw new Error("The filing snapshot was not recorded");
-    const wait = queueWaitOf(
-      filed,
-      tasks.graph.blockers(filed.id),
-      tasks.graph.linksTo(filed.id),
-    )?.line;
+    // The receipt says its first start waits for the first mate's go, which
+    // the plan's immediate sweep asks for (INF-9500's plan, part queued-start-go).
+    expect(filing).toHaveBeenCalledOnce();
     expect(planned.content[0]?.text).toBe(
-      `Planned ${record.key} "Fix the meter" (task_id ${record.id}) - ${wait}.`,
+      `Planned ${record.key} "Fix the meter" (task_id ${record.id}) - it shows Starting until you give it the go on the ready-start wake that follows.`,
     );
-    expect(record.status).toBe("active");
+    await tick();
+    expect(tasks.get(record.id)?.status).toBe("open");
+    expect(supervisor.hostOps.pendingStarts.get(record.id)?.ready).toBeDefined();
   });
 });

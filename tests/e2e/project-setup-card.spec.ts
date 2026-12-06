@@ -21,13 +21,15 @@ import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { type LaunchedApp, launchApp } from "./launch";
 import { type MockProviderServer, SPAWN_PROMPT_MARKER, startMockProvider } from "./mockProvider";
-import { addedProjects, addFromSetupCard, projectLine, showSetupCard } from "./projects";
+import { addedProjects, projectLine } from "./projects";
 import { promptInput } from "./prompt";
 import { providerMessages } from "./providerRequest";
 import {
   MOCK_BATCH_PROPOSED_WORK,
+  MOCK_NEW_PROJECT_WORK,
   MOCK_PROPOSED_WORK,
   PROPOSE_BATCH_PROMPT_MARKER,
+  PROPOSE_NEW_WORK_PROMPT_MARKER,
   PROPOSE_PROJECT_PROMPT_MARKER,
   projectProposal,
 } from "./scenarios/projectProposal";
@@ -78,7 +80,7 @@ function folderWithRemote(name = "dotfiles-private"): string {
   return folder;
 }
 
-test("Firstmate proposes a project after a crewmate's report, and Add project sets it up as the captain chose", async () => {
+test("Firstmate proposes a project with work, and opening Suggested settings changes a setting before Start", async () => {
   mock = await startMockProvider({ scenarios: [projectProposal] });
   const env = { INFINITARY_JOINS_FROM_ANOTHER_MAC: "1" };
   const app = await launchApp({ reuseMockProvider: mock, env });
@@ -86,7 +88,7 @@ test("Firstmate proposes a project after a crewmate's report, and Add project se
   const { page } = app;
   const folder = folderWithRemote();
   const name = basename(folder);
-  const title = SETUP_CARD_WORDS.title(name);
+  const title = SETUP_CARD_WORDS.titleWorkFolder(MOCK_PROPOSED_WORK, name);
 
   const deviceId = await test.step("a Mac mini joins to run work", async () => {
     const invite = await page.evaluate(() => window.infinitary.devices.invite({ kind: "work" }));
@@ -108,12 +110,21 @@ test("Firstmate proposes a project after a crewmate's report, and Add project se
     return joined.grant.deviceId;
   });
 
-  await test.step("a crewmate's report makes Firstmate propose the project, and nothing is added", async () => {
+  await test.step("a crewmate's report makes Firstmate propose the project with work, and nothing is added", async () => {
     const input = promptInput(page);
     await input.click();
     await input.fill(`${SPAWN_PROMPT_MARKER} ${PROPOSE_PROJECT_PROMPT_MARKER}${folder}`);
     await input.press("Enter");
-    await showSetupCard(page, name);
+    await expect
+      .poll(
+        async () =>
+          (await page.evaluate(() => window.infinitary.cards.list())).some(
+            (card) => card.title === title,
+          ),
+        { timeout: 30_000 },
+      )
+      .toBe(true);
+    await showCard(page, title);
     expect(await addedProjects(page)).toHaveLength(0);
     const card = (await page.evaluate(() => window.infinitary.cards.list())).find(
       (entry) => entry.title === title,
@@ -121,9 +132,17 @@ test("Firstmate proposes a project after a crewmate's report, and Add project se
     expect(card?.author).toBe("host");
   });
 
-  await test.step("the captain picks the Mac mini and Careful care, and clicks Add project", async () => {
+  await test.step("the captain opens Suggested settings, picks the Mac mini and Careful care, and clicks Start", async () => {
     const frame = cardBody(page, title);
-    await expect(frame.getByText(MOCK_PROPOSED_WORK, { exact: false })).toBeVisible();
+    const fold = frame.locator("details[data-setup-settings]");
+    await expect(fold).not.toHaveAttribute("open", "");
+    await expect(
+      fold
+        .locator("summary")
+        .getByText("Suggested settings · Pull requests · Asks first · Default"),
+    ).toBeVisible();
+    await fold.locator("summary").evaluate((summary: HTMLElement) => summary.click());
+    await expect(fold).toHaveAttribute("open", "");
     await expect(
       frame.locator(`input[name="${SETUP_CARD_FIELDS.landing}"][value="link"]`),
     ).toBeChecked();
@@ -137,7 +156,11 @@ test("Firstmate proposes a project after a crewmate's report, and Add project se
       .locator(`input[name="${SETUP_CARD_FIELDS.care}"][value="reviewed"]`)
       .evaluate((control: HTMLInputElement) => control.click());
     await page.screenshot({ path: test.info().outputPath("project-setup-card.png") });
-    await addFromSetupCard(page, name);
+    await page
+      .locator("[data-card-layer]")
+      .getByRole("button", { name: SETUP_CARD_WORDS.start(), exact: true })
+      .click();
+    await expect(shownCard(page, title)).toHaveCount(0, { timeout: 10_000 });
   });
 
   const repo =
@@ -210,6 +233,81 @@ test("Firstmate proposes a project after a crewmate's report, and Add project se
       runsOn: deviceId,
     });
   });
+});
+
+test("work-first setup card Start adds with suggested settings without opening the fold and starts the work", async () => {
+  mock = await startMockProvider({ scenarios: [projectProposal] });
+  const app = await launchApp({ reuseMockProvider: mock });
+  apps.push(app);
+  const { page } = app;
+  const name = "habit-tracker";
+  const title = SETUP_CARD_WORDS.titleWorkNew(MOCK_NEW_PROJECT_WORK);
+
+  const input = promptInput(page);
+  await input.click();
+  await input.fill(`${PROPOSE_NEW_WORK_PROMPT_MARKER}${name}`);
+  await input.press("Enter");
+
+  await expect
+    .poll(
+      async () =>
+        (await page.evaluate(() => window.infinitary.cards.list())).some(
+          (card) => card.title === title,
+        ),
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+  await showCard(page, title);
+  const frame = cardBody(page, title);
+  const fold = frame.locator("details[data-setup-settings]");
+  await expect(fold).not.toHaveAttribute("open", "");
+  await expect(
+    fold.locator("summary").getByText("Suggested settings · Local merge · Asks first · Default"),
+  ).toBeVisible();
+
+  await page
+    .locator("[data-card-layer]")
+    .getByRole("button", { name: SETUP_CARD_WORDS.start(), exact: true })
+    .click();
+  await expect(shownCard(page, title)).toHaveCount(0, { timeout: 10_000 });
+
+  await expect
+    .poll(async () => (await addedProjects(page))[0], { timeout: 30_000 })
+    .toMatchObject({
+      name,
+      setupKind: "init",
+      delivery: "local-only",
+      autonomy: false,
+      rigor: "standard",
+      runsOn: null,
+    });
+
+  const [added] = await addedProjects(page);
+  if (!added) throw new Error("The project must be on the list");
+  const devices = await page.evaluate(() => window.infinitary.devices.list());
+  const told = renderWake({
+    facts: {
+      kind: "project-setup",
+      outcome: "added",
+      name,
+      repoId: added.id,
+      settings: setupSettingsWords(added, devices),
+      work: MOCK_NEW_PROJECT_WORK,
+    },
+  });
+  await expect
+    .poll(
+      () =>
+        mock
+          ?.requestBodies()
+          .some((body) =>
+            providerMessages(body).some(
+              (message) => message.role === "user" && message.text.includes(told),
+            ),
+          ) ?? false,
+      { timeout: 30_000 },
+    )
+    .toBe(true);
 });
 
 test("batch project-setup card adds ticked rows with chosen settings, skips unticked, continues past failure, and wakes Firstmate once", async () => {

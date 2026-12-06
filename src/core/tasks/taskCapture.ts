@@ -1,4 +1,9 @@
-import type { AttachmentRef, SentPictureOwner, SentPictureRead } from "@shared/attachments";
+import {
+  type AttachmentRef,
+  keptFileRefSchema,
+  type SentPictureOwner,
+  type SentPictureRead,
+} from "@shared/attachments";
 import {
   type CardAnswer,
   type CardDecisionContext,
@@ -516,12 +521,27 @@ export class TaskCapture {
     this.writer.write(() => this.writer.asks.setCrewmateAsked(askId, at))();
   }
 
-  /** Complete text files the messages attached to this task kept at acceptance. */
+  /** Complete text and kept files the messages and card choices attached to this task kept at acceptance. */
   messageFiles(id: string): MessageFile[] {
-    return this.writer.events
-      .listFor(id)
-      .filter((event) => event.kind === "ask" && event.ref)
-      .flatMap((event) => this.writer.asks.get(event.ref as string)?.messageFiles ?? []);
+    return this.writer.events.listFor(id).flatMap((event) => {
+      if (event.kind === "card_resolved") {
+        const carried = choiceCarriedRecordSchema.safeParse(event.data?.carried);
+        return carried.success ? (carried.data.keptFiles ?? []) : [];
+      }
+      if (event.kind === "note") {
+        const origin = savedOriginOf(event);
+        if (origin?.kind === "chose" && Array.isArray(origin.keptFiles)) {
+          return origin.keptFiles.flatMap((entry) => {
+            const parsed = keptFileRefSchema.safeParse(entry);
+            return parsed.success ? [parsed.data] : [];
+          });
+        }
+        return [];
+      }
+      return event.kind === "ask" && event.ref && event.data?.refused !== true
+        ? (this.writer.asks.get(event.ref)?.messageFiles ?? [])
+        : [];
+    });
   }
 
   /**

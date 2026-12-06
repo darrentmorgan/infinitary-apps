@@ -1,4 +1,5 @@
 import { RELEASE_NOTES_PICTURE_OWNER } from "@shared/cardPictures";
+import type { Card } from "@shared/cards";
 import { isCustomApiProvider } from "@shared/customApi";
 import { GITHUB_COM } from "@shared/forge";
 import { WELCOME_NOTE } from "@shared/welcome";
@@ -7,6 +8,7 @@ import type { CoreEventSink } from "./events";
 import { crewFacts, FirstRunService, hasPriorActivity, presentFirstCrewmateNote } from "./firstRun";
 import { ForgeSignInStore } from "./forge";
 import type { HostCapabilities } from "./host";
+import type { CardDrafts } from "./orchestrator/cardDrafts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import { firstmateCanServe } from "./orchestrator/firstmateAvailability";
@@ -43,7 +45,9 @@ export type FirstLaunch = {
   /** The captain's turn was accepted: the first launch has its first exchange. */
   captainTurnAccepted: () => void;
   /** A crewmate started: a new person's first start shows the first crewmate's note. */
-  crewmateStarted: () => void;
+  crewmateStarted: (taskId?: string) => void;
+  /** A card reached the stage: the first crewmate's note steps aside for its crewmate's first card. */
+  cardPlaced: (card: Pick<Card, "id" | "taskId" | "awaiting">) => void;
 };
 
 export function startFirstLaunch(options: {
@@ -69,8 +73,12 @@ export function startFirstLaunch(options: {
   /** A project host's sign-in, another integration or a paired device is saved here, read without any value. */
   hasConnections: () => boolean;
   supervisor: {
-    cards: Pick<CrewSupervisor["cards"], "addRecordedFirstmateNote" | "has" | "takeDown">;
+    cards: Pick<
+      CrewSupervisor["cards"],
+      "addRecordedFirstmateNote" | "has" | "get" | "takeDown" | "values"
+    >;
   };
+  cardDrafts: Pick<CardDrafts, "hasReplyDraft">;
   sharing: Pick<SharingService, "record">;
   deviceSetup: Pick<DeviceSetup, "readsGate" | "firstmateAnswers">;
   now: () => number;
@@ -140,6 +148,9 @@ export function startFirstLaunch(options: {
       });
     },
     createFirstCrewmateNote: presentFirstCrewmateNote(supervisor.cards),
+    getCard: (cardId) => supervisor.cards.get(cardId),
+    isTypingInCard: (cardId) => options.cardDrafts.hasReplyDraft(cardId),
+    takeDownCard: (cardId, resolution) => supervisor.cards.takeDown(cardId, resolution),
     now,
     onStep: (step) => options.sharing.record({ name: `ftue_${step}`, data: {} }),
     // A computer that joined while no subscription answered gets its setup card now, behind the welcome.
@@ -206,6 +217,7 @@ export function startFirstLaunch(options: {
     firstRun,
     begin: () => {
       firstRun.reconcile();
+      firstRun.reconcileFirstCrewmateArrival([...supervisor.cards.values()]);
       reconcileReleaseNotes();
     },
     reconcile: () => {
@@ -218,8 +230,11 @@ export function startFirstLaunch(options: {
     captainTurnAccepted: () => {
       firstRun.noteCaptainTurn();
     },
-    crewmateStarted: () => {
-      firstRun.noteCrewmateStarted();
+    crewmateStarted: (taskId) => {
+      firstRun.noteCrewmateStarted(taskId);
+    },
+    cardPlaced: (card) => {
+      firstRun.noteCardArrived(card);
     },
   };
 }

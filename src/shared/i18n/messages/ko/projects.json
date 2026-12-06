@@ -55,5 +55,15 @@
     "other": "프로젝트 {count}개를 추가할까요?"
   },
   "projectsSetupBatchWork": "추가되면 일등항해사가 이 작업을 시작해요: {work}",
-  "projectsSetupLeftFolder": "폴더가 아직 프로젝트 폴더에 남아 있어서, 추가하면 다시 복제하지 않고 그 폴더를 연결해요."
+  "projectsSetupDeliveryDirectPr": "끌어오기 요청",
+  "projectsSetupDeliveryLocalOnly": "로컬 병합",
+  "projectsSetupDeliveryQueuePr": "일괄 끌어오기 요청",
+  "projectsSetupLeftFolder": "폴더가 아직 프로젝트 폴더에 남아 있어서, 추가하면 다시 복제하지 않고 그 폴더를 연결해요.",
+  "projectsSetupWorkLead": "\"시작\"을 누르면 {name}을(를) 프로젝트에 추가하고 선원이 작업을 시작해요. \"시작\"을 누르기 전에는 아무것도 바뀌지 않아요.",
+  "projectsSetupWorkLeadInto": "\"시작\"을 누르면 저장소 {name}을(를) {project}(키 {key})에 추가하고 선원이 작업을 시작해요. \"시작\"을 누르기 전에는 아무것도 바뀌지 않아요.",
+  "projectsSetupWorkStart": "시작",
+  "projectsSetupWorkSuggested": "추천 설정 · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkTitleClone": "{name} 복제본에서 {work} 작업을 시작할까요?",
+  "projectsSetupWorkTitleFolder": "{name}에서 {work} 작업을 시작할까요?",
+  "projectsSetupWorkTitleNew": "새 프로젝트에서 {work} 작업을 시작할까요?"
 }

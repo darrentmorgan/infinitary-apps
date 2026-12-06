@@ -138,6 +138,25 @@ export type StartFacts =
     }
   | {
       /**
+       * The ready sweep would start a queued task for the first time - a
+       * when-ready filing, a plan's part, work a merge or approval unblocked,
+       * or a set start time (docs/task-graph.md, "A queued task's go"): it
+       * is held as Starting until the turn that reads this starts or holds
+       * it, so the captain's standing directions apply first. `at` tells
+       * one sweep's ask from the next.
+       */
+      kind: "ready-start";
+      task: WakeKeyedTask;
+      at: number;
+      /**
+       * The ids of the tasks it waited on when asked, unserved: a wait added
+       * after, such as the first mate's link, is its hold, also once a quit
+       * restores this row (`HostOps.stillReady`).
+       */
+      waits?: string[];
+    }
+  | {
+      /**
        * A task assigned to the first mate (`WorkShape.doer`) was handed to
        * it by a start it did not make itself: the captain's Start, or the
        * ready sweep once nothing it waits for through `blocks` is open. No
@@ -465,6 +484,9 @@ export const START_WORDS: KindWords<StartFacts> = {
       : facts.move === "start"
         ? `[fm-op] the captain pressed Start on task ${facts.task.id} ${facts.task.key} "${facts.task.title}". It shows Starting and waits for you. Apply every standing direction that bears on it with update_task (merging, delivery, care, model, runs_on), passing direction with each direction's id, then update_task start_now. Never decline their Start; if no direction applies, just start_now.`
         : `[fm-op] the captain queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}". Apply every standing direction that bears on it with update_task (merging, delivery, care, model, runs_on), passing direction with each direction's id. Do not start it: the host starts it when its wait ends.`,
+  "ready-start": (facts) =>
+    // i18n-exempt: a wake served to the first mate's model
+    `[fm-op] queued task ${facts.task.id} ${facts.task.key} "${facts.task.title}" is ready to start for the first time. It shows Starting and waits for you. Apply every standing direction that bears on it with update_task (merging, delivery, care, model, runs_on), passing direction with each direction's id, then update_task start_now. Hold it only when a direction says when such work starts: update_task start_policy on-request with that reason, or link it to the task it waits on. If no direction applies, just start_now; a turn that does neither starts it as it is.`,
   "firstmate-task-handed": (facts) =>
     // i18n-exempt: a wake served to the first mate's model
     `[fm-op] ${facts.by === "captain" ? `the captain pressed Start on task ${facts.task.id} ${facts.task.key} "${facts.task.title}", which is assigned to you` : `task ${facts.task.id} ${facts.task.key} "${facts.task.title}", assigned to you, is ready: nothing it waits for is still open`}. It is yours now and no crewmate starts on it. Its goal: ${facts.goal} ${FIRSTMATE_TASK_CLOSE_WORDS}`,

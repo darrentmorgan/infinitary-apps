@@ -84,6 +84,7 @@ describe("the command catalog", () => {
       "cards.decline",
       "cards.maximize",
       "cards.find-or-task", // INF-8998's plan: Vim's / alone, no key in Legacy.
+      "cards.cursor", // INF-9440's plan: command search under every preset, tmux prefix [.
       "cards.select-words", // INF-9001's plan: Vim's v alone, no key in Legacy.
       "cards.next-revision",
       "cards.unanswered-question", // INF-3963's plan: chosen by name.
@@ -195,6 +196,8 @@ describe("the command catalog", () => {
       "cards.find-next",
       "cards.find-previous",
       "cards.find-or-task",
+      // INF-9440's approved plan: moving a cursor in the shown card before selecting.
+      "cards.cursor",
       // INF-9001's approved plan: picking words in the shown card by keys.
       "cards.select-words",
       "cards.next-revision",

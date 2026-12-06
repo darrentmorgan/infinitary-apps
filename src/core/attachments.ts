@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { lstat, open } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import {
   ATTACHMENT_HEAD_BYTES,
   ATTACHMENT_MAX_BYTES,
@@ -23,6 +23,8 @@ import {
   sniffImageType,
 } from "@shared/attachments";
 import type { TurnImage } from "@shared/cards";
+import { MESSAGE_FILES_MAX_BYTES, type TurnFile } from "@shared/pictureSets";
+import type { MessageFile } from "./overflow";
 
 /**
  * The one owner of the files a captain's message carries
@@ -142,6 +144,49 @@ export function keepImages(
 }
 
 /**
+ * Give an accepted message its own copies of its attached non-text or >5 MB files
+ * under `<userData>/attachments/<messageId>/` (0700 folders, 0600 files, temp-file
+ * write). Enforces `MESSAGE_FILES_MAX_BYTES` across the batch; a failure removes
+ * whatever files this call wrote without touching any pictures in the same folder.
+ */
+export function keepFiles(messageId: string, files: readonly TurnFile[]): MessageFile[] {
+  if (!/^[A-Za-z0-9-]{8,64}$/.test(messageId)) throw new Error("A message id is malformed.");
+  const kept: MessageFile[] = [];
+  const written: string[] = [];
+  let totalBytes = 0;
+  try {
+    for (const [index, entry] of files.entries()) {
+      const bytes = Buffer.from(entry.data, "base64");
+      totalBytes += bytes.length;
+      if (totalBytes > MESSAGE_FILES_MAX_BYTES) {
+        throw new Error(
+          `Attached files exceed ${MESSAGE_FILES_MAX_BYTES / (1024 * 1024)} MB together.`,
+        );
+      }
+      const name = safeDisplayName(entry.name);
+      const rawExt = extname(name).replace(/[^A-Za-z0-9.]/g, "");
+      const ext = rawExt.length > 1 && rawExt.length <= 16 ? rawExt : "";
+      const id = randomUUID();
+      const relFile = `${messageId}/file-${index + 1}-${id.slice(0, 8)}${ext}`;
+      const fullPath = attachmentPath({ file: relFile });
+      writePrivate(fullPath, bytes);
+      written.push(fullPath);
+      kept.push({
+        kind: "file",
+        name,
+        path: fullPath,
+        bytes: bytes.length,
+        sha256: createHash("sha256").update(bytes).digest("hex"),
+      });
+    }
+  } catch (caught) {
+    for (const path of written) rmSync(path, { force: true });
+    throw caught;
+  }
+  return kept;
+}
+
+/**
  * The pictures a message's refs name, read back and checked against their
  * recorded size, digest and type. A missing or changed copy throws: the
  * caller blocks delivery rather than sending the words without them.
@@ -189,9 +234,8 @@ export async function inspectPath(path: string): Promise<DroppedPath> {
 
 /**
  * Read one file the captain chose in the picker. A regular file only, opened
- * without following a link; the head says what it is, and only a supported
- * format is read on, up to the cap. An unsupported format returns its path
- * and nothing else.
+ * without following a link; the head says what it is, and any file within its
+ * cap is read on into an image, UTF-8 text, or kept file chip.
  */
 export async function importChosenFile(path: string): Promise<ChosenFile> {
   const name = safeDisplayName(basename(path));
@@ -207,12 +251,15 @@ export async function importChosenFile(path: string): Promise<ChosenFile> {
     const head = Buffer.alloc(Math.min(ATTACHMENT_HEAD_BYTES, before.size));
     const { bytesRead } = await handle.read(head, 0, head.length, 0);
     const kind = classifyHead(head.subarray(0, bytesRead), before.size);
-    if (kind.kind === "unsupported") return { kind: "unsupported", name, path };
-    if (before.size > ATTACHMENT_MAX_BYTES) {
-      return { kind: "too-big", name, image: kind.kind === "image" };
+    if (kind.kind === "image" && before.size > ATTACHMENT_MAX_BYTES) {
+      return { kind: "too-big", name };
     }
-    // Bounded while reading: a file that grows past the cap is refused.
-    const body = Buffer.alloc(Math.min(before.size, ATTACHMENT_MAX_BYTES) + 1);
+    const maxBytes = kind.kind === "image" ? ATTACHMENT_MAX_BYTES : MESSAGE_FILES_MAX_BYTES;
+    if (before.size > maxBytes) {
+      return { kind: "unsupported", name, path };
+    }
+    // Bounded while reading: a file that grows past its cap is refused.
+    const body = Buffer.alloc(Math.min(before.size, maxBytes) + 1);
     let filled = 0;
     while (filled < body.length) {
       const read = await handle.read(body, filled, body.length - filled, filled);
@@ -228,11 +275,16 @@ export async function importChosenFile(path: string): Promise<ChosenFile> {
       const mimeType = sniffImageType(data);
       return mimeType ? { kind: "image", name, mimeType, data } : { kind: "unreadable", name };
     }
-    // Text must hold up as strict UTF-8 over the whole file; if not, it is a
-    // binary format after all and only its path comes back.
-    return decodeText(data) === undefined
-      ? { kind: "unsupported", name, path }
-      : { kind: "text", name, data };
+    // Text up to 5 MB that holds up as strict UTF-8 goes with a preview;
+    // text over 5 MB, non-UTF-8 text, and any other file up to 25 MB become a kept file chip.
+    if (
+      kind.kind === "text" &&
+      before.size <= ATTACHMENT_MAX_BYTES &&
+      decodeText(data) !== undefined
+    ) {
+      return { kind: "text", name, data };
+    }
+    return { kind: "file", name, data, path };
   } catch {
     return { kind: "unreadable", name };
   } finally {

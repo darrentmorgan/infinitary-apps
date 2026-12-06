@@ -11,7 +11,6 @@ import {
 } from "@shared/codeNames";
 import {
   CONNECTION_CLOSE,
-  CONNECTION_MAX_FRAME_BYTES,
   type ConnectionCursor,
   FRAME_REFUSAL,
   type HomeFrame,
@@ -49,12 +48,7 @@ import {
 } from "../connection/contractChanges";
 import { FramePartsReader } from "../connection/frameParts";
 import { type LocalDoorRun, localDoorRunOf } from "../connection/localDoor";
-import {
-  STAGE_ABOVE_BYTES,
-  STAGED_CHANNELS,
-  type StageFrame,
-  stagedArgs,
-} from "../connection/stagedText";
+import { packInvokeFrames, STAGED_CHANNELS } from "../connection/stagedText";
 import { thisDeviceSystem } from "../platform";
 import { dialHome } from "./dial";
 import { FIRST_HOME_NUMBER, type HeardTakeOver } from "./homeNumber";
@@ -1117,29 +1111,19 @@ export class HomeLink {
 
   private send(socket: WebSocket, channel: string, args: unknown): Promise<unknown> {
     const id = this.nextId++;
-    const asked = { t: "invoke", id, channel: channelIn(channel, this.spelling) };
-    let text = JSON.stringify({ ...asked, args: invokeArgs(args) });
-    // A message longer than a frame goes as several to a home that reads them
-    // (`stagedText.ts`); the strings go first, and the request marked after them.
-    let ahead: StageFrame[] = [];
-    if (
-      Buffer.byteLength(text, "utf8") > STAGE_ABOVE_BYTES &&
-      STAGED_CHANNELS.has(channel) &&
-      listsChange(this.current.homeChanges, PICTURE_SETS)
-    ) {
-      const split = stagedArgs(id, invokeArgs(args));
-      ahead = split.staged;
-      text = JSON.stringify({ ...asked, args: split.args, staged: true });
-    }
-    // A frame past the home's limit would end the connection, every request on it included,
-    // so such a request is refused here before any of it goes.
-    const frames = [...ahead.map((frame) => JSON.stringify(frame)), text];
-    if (frames.some((frame) => Buffer.byteLength(frame, "utf8") > CONNECTION_MAX_FRAME_BYTES))
-      return Promise.reject(new Error(FRAME_REFUSAL));
+    const canStage =
+      STAGED_CHANNELS.has(channel) && listsChange(this.current.homeChanges, PICTURE_SETS);
+    const packed = packInvokeFrames(
+      id,
+      channelIn(channel, this.spelling),
+      invokeArgs(args),
+      canStage,
+    );
+    if (!packed) return Promise.reject(new Error(FRAME_REFUSAL));
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
       try {
-        for (const frame of frames) socket.send(frame);
+        for (const frame of packed.frames) socket.send(frame);
       } catch {
         this.pending.delete(id);
         reject(new HomeOutOfReachError());

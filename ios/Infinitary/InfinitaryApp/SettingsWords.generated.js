@@ -17912,6 +17912,13 @@ ${events}` : prompt;
        */
       pictureSets: literal(true).optional(),
       /**
+       * The first mate takes any attached file up to 25 MB together in one
+       * message (the `message-any-files` contract change), so a view turns
+       * non-text or >5 MB files into chips instead of refusing them
+       * (docs/composer.md, "Files").
+       */
+      anyFiles: literal(true).optional(),
+      /**
        * The first mate's computer names each browser sign-in's attempt (the
        * `integration-sign-in-attempts` contract change), so Settings →
        * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
@@ -19867,6 +19874,13 @@ ${events}` : prompt;
     /** The copy's path relative to the attachments folder: `<message id>/<file>`. */
     file: string().min(1).max(200)
   });
+  strictObject({
+    kind: literal("file"),
+    name: string().max(120),
+    path: string().min(1).max(4096),
+    bytes: number().int().nonnegative(),
+    sha256: string().length(64)
+  });
   discriminatedUnion("kind", [
     object({ kind: literal("regular"), path: string().min(1).max(4096) }),
     object({ kind: literal("no-path") }),
@@ -19887,13 +19901,20 @@ ${events}` : prompt;
       name: string().max(120),
       data: _instanceof(Uint8Array)
     }),
-    /** An unsupported format: only its path comes back, for the composer to type. */
+    /** A non-text file, or text over 5 MB / not strict UTF-8, up to 25 MB: carried as a chip. */
+    object({
+      kind: literal("file"),
+      name: string().max(120),
+      data: _instanceof(Uint8Array),
+      path: string().min(1).max(4096).optional()
+    }),
+    /** A non-picture file over 25 MB: too big to keep as a chip, so its path is typed instead. */
     object({
       kind: literal("unsupported"),
       name: string().max(120),
       path: string().min(1).max(4096)
     }),
-    object({ kind: literal("too-big"), name: string().max(120), image: boolean() }),
+    object({ kind: literal("too-big"), name: string().max(120) }),
     object({ kind: literal("folder"), name: string().max(120) }),
     object({ kind: literal("shortcut"), name: string().max(120) }),
     object({ kind: literal("unreadable"), name: string().max(120) })

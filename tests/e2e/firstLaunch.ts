@@ -114,15 +114,33 @@ export async function committedWelcome(page: Page) {
 
 /**
  * A new person's first crewmate started (docs/first-launch.md, "The first
- * crewmate's note"): its note is the shown card, and its Got it puts it
- * away, so the crewmate's own card arrives on an open stage. A journey that
- * signs a new profile in through the gate and starts a crewmate calls it
- * once the start shows.
+ * crewmate's note"): verifies the once-only note was created and ensures it is
+ * off the stage. If the note is still up, Got it puts it away; if the
+ * crewmate's first card already arrived and let the note step aside, it
+ * returns cleanly once the note is gone.
  */
 export async function putAwayFirstCrewmateNote(page: Page): Promise<void> {
+  await expect
+    .poll(
+      async () => (await page.evaluate(() => window.infinitary.app.firstRun())).firstCrewmateNoteId,
+    )
+    .toBeTruthy();
   const note = shownCard(page, FIRST_CREWMATE_TITLE);
-  await expect(note).toBeVisible();
-  await noteDone(page, note).click();
+  const noteStillOpen = () =>
+    page.evaluate(
+      async (title) => (await window.infinitary.cards.list()).some((card) => card.title === title),
+      FIRST_CREWMATE_TITLE,
+    );
+  // Wait until the broadcast draws the note or the crewmate's first card has already taken it down.
+  await expect.poll(async () => (await note.isVisible()) || !(await noteStillOpen())).toBe(true);
+  if (await note.isVisible()) {
+    await noteDone(page, note)
+      .click({ timeout: 5_000 })
+      .catch(async (error) => {
+        // The crewmate's first card may have arrived mid-click and let the note step aside.
+        if (await noteStillOpen()) throw error;
+      });
+  }
   await expectNoCard(page, FIRST_CREWMATE_TITLE);
 }
 

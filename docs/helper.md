@@ -1195,6 +1195,7 @@ The new task's own project and requirements decide compatibility, including for 
 When locality changes the ordinary winner, the snapshot's optional `basis` records the task id, key and execution computer, and the existing computer-choice sentence and Activity line explain it.
 Older snapshots keep their original explanation without invented provenance, and eligible alternatives are not falsely described as having less room when locality won.
 The preference never writes `runs_on_ask`, extends Automatic to project-free work, changes explicit choices or review placement, copies files, or moves started work.
+A queued task's first start from the ready sweep waits for the first mate's go before any placement (`docs/task-graph.md`, "A queued task's go"), so a standing direction naming a computer reaches it through `update_task runs_on` before Automatic chooses.
 A task's first committed computer wins over every later project edit, including a committed home selection represented by null.
 If routing names no model for the home, it can still qualify when its local runtime serves a default model of its own.
 It ranks after every computer whose routing names a model, and it needs room like any other.

@@ -1,5 +1,6 @@
 {
   "composerContinueWriting": "入力を続ける",
+  "composerFilesBudget": "1 件のメッセージに付けられるファイルは合計 {max} MB までです。",
   "composerFolderNotProject": "そのフォルダをプロジェクトとして追加できませんでした。",
   "composerFolderProject": "そのフォルダはすでにプロジェクトに入っています。",
   "composerHintFeedback": "{command}：Infinitary の開発者に問題やアイデアを伝えます",

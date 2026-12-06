@@ -970,6 +970,8 @@ public enum PhoneMessages {
     public static func `commandCardsChoice3Words`() -> String { PhoneWords.format("commandCardsChoice3Words", []) }
     public static func `commandCardsChoice4`() -> String { PhoneWords.format("commandCardsChoice4", []) }
     public static func `commandCardsChoice4Words`() -> String { PhoneWords.format("commandCardsChoice4Words", []) }
+    public static func `commandCardsCursor`() -> String { PhoneWords.format("commandCardsCursor", []) }
+    public static func `commandCardsCursorWords`() -> String { PhoneWords.format("commandCardsCursorWords", []) }
     public static func `commandCardsDecline`() -> String { PhoneWords.format("commandCardsDecline", []) }
     public static func `commandCardsDeclineWords`() -> String { PhoneWords.format("commandCardsDeclineWords", []) }
     public static func `commandCardsDone`() -> String { PhoneWords.format("commandCardsDone", []) }
@@ -1179,6 +1181,7 @@ public enum PhoneMessages {
     public static func `commandWhatsNewShow`() -> String { PhoneWords.format("commandWhatsNewShow", []) }
     public static func `commandWhatsNewShowWords`() -> String { PhoneWords.format("commandWhatsNewShowWords", []) }
     public static func `composerContinueWriting`() -> String { PhoneWords.format("composerContinueWriting", []) }
+    public static func `composerFilesBudget`(`max`: String) -> String { PhoneWords.format("composerFilesBudget", [`max`]) }
     public static func `composerFolderNotProject`() -> String { PhoneWords.format("composerFolderNotProject", []) }
     public static func `composerFolderProject`() -> String { PhoneWords.format("composerFolderProject", []) }
     public static func `composerHintFeedback`(`command`: String) -> String { PhoneWords.format("composerHintFeedback", [`command`]) }
@@ -3347,7 +3350,17 @@ public enum PhoneMessages {
     public static func `projectsSetupBatchSuggested`() -> String { PhoneWords.format("projectsSetupBatchSuggested", []) }
     public static func `projectsSetupBatchTitle`(`count`: Int) -> String { PhoneWords.format("projectsSetupBatchTitle", [`count`]) }
     public static func `projectsSetupBatchWork`(`work`: String) -> String { PhoneWords.format("projectsSetupBatchWork", [`work`]) }
+    public static func `projectsSetupDeliveryDirectPr`() -> String { PhoneWords.format("projectsSetupDeliveryDirectPr", []) }
+    public static func `projectsSetupDeliveryLocalOnly`() -> String { PhoneWords.format("projectsSetupDeliveryLocalOnly", []) }
+    public static func `projectsSetupDeliveryQueuePr`() -> String { PhoneWords.format("projectsSetupDeliveryQueuePr", []) }
     public static func `projectsSetupLeftFolder`() -> String { PhoneWords.format("projectsSetupLeftFolder", []) }
+    public static func `projectsSetupWorkLead`(`name`: String) -> String { PhoneWords.format("projectsSetupWorkLead", [`name`]) }
+    public static func `projectsSetupWorkLeadInto`(`key`: String, `name`: String, `project`: String) -> String { PhoneWords.format("projectsSetupWorkLeadInto", [`key`, `name`, `project`]) }
+    public static func `projectsSetupWorkStart`() -> String { PhoneWords.format("projectsSetupWorkStart", []) }
+    public static func `projectsSetupWorkSuggested`(`autonomy`: String, `care`: String, `delivery`: String) -> String { PhoneWords.format("projectsSetupWorkSuggested", [`autonomy`, `care`, `delivery`]) }
+    public static func `projectsSetupWorkTitleClone`(`name`: String, `work`: String) -> String { PhoneWords.format("projectsSetupWorkTitleClone", [`name`, `work`]) }
+    public static func `projectsSetupWorkTitleFolder`(`name`: String, `work`: String) -> String { PhoneWords.format("projectsSetupWorkTitleFolder", [`name`, `work`]) }
+    public static func `projectsSetupWorkTitleNew`(`work`: String) -> String { PhoneWords.format("projectsSetupWorkTitleNew", [`work`]) }
     public static func `recordAgeDays`(`count`: Int) -> String { PhoneWords.format("recordAgeDays", [`count`]) }
     public static func `recordAgeHours`(`count`: Int) -> String { PhoneWords.format("recordAgeHours", [`count`]) }
     public static func `recordAgeJustNow`() -> String { PhoneWords.format("recordAgeJustNow", []) }
@@ -3386,6 +3399,9 @@ public enum PhoneMessages {
     public static func `recordFactTags`() -> String { PhoneWords.format("recordFactTags", []) }
     public static func `recordFoldedMore`(`count`: Int) -> String { PhoneWords.format("recordFoldedMore", [`count`]) }
     public static func `recordFromTask`(`key`: String) -> String { PhoneWords.format("recordFromTask", [`key`]) }
+    public static func `recordGoCaptain`() -> String { PhoneWords.format("recordGoCaptain", []) }
+    public static func `recordGoFirstmate`() -> String { PhoneWords.format("recordGoFirstmate", []) }
+    public static func `recordGoQueued`() -> String { PhoneWords.format("recordGoQueued", []) }
     public static func `recordHelperAskFirstMate`() -> String { PhoneWords.format("recordHelperAskFirstMate", []) }
     public static func `recordHelperClosed`() -> String { PhoneWords.format("recordHelperClosed", []) }
     public static func `recordHelperLocalCare`() -> String { PhoneWords.format("recordHelperLocalCare", []) }
@@ -5651,6 +5667,15 @@ public enum PhoneMessages {
     public static func `shellConversationYesterday`() -> String { PhoneWords.format("shellConversationYesterday", []) }
     public static func `shellConversationYouChose`(`label`: String) -> String { PhoneWords.format("shellConversationYouChose", [`label`]) }
     public static func `shellConversationYouReplied`(`words`: String) -> String { PhoneWords.format("shellConversationYouReplied", [`words`]) }
+    public static func `shellCursorHide`() -> String { PhoneWords.format("shellCursorHide", []) }
+    public static func `shellCursorLabel`() -> String { PhoneWords.format("shellCursorLabel", []) }
+    public static func `shellCursorMatches`() -> String { PhoneWords.format("shellCursorMatches", []) }
+    public static func `shellCursorMode`() -> String { PhoneWords.format("shellCursorMode", []) }
+    public static func `shellCursorOption`() -> String { PhoneWords.format("shellCursorOption", []) }
+    public static func `shellCursorPick`() -> String { PhoneWords.format("shellCursorPick", []) }
+    public static func `shellCursorPickNext`() -> String { PhoneWords.format("shellCursorPickNext", []) }
+    public static func `shellCursorQuestions`() -> String { PhoneWords.format("shellCursorQuestions", []) }
+    public static func `shellCursorSelect`() -> String { PhoneWords.format("shellCursorSelect", []) }
     public static func `shellDiagnosticsOk`() -> String { PhoneWords.format("shellDiagnosticsOk", []) }
     public static func `shellDiagnosticsRetry`() -> String { PhoneWords.format("shellDiagnosticsRetry", []) }
     public static func `shellDiagnosticsSaving`() -> String { PhoneWords.format("shellDiagnosticsSaving", []) }
@@ -5734,6 +5759,7 @@ public enum PhoneMessages {
     public static func `shellUpdateInstalled`(`version`: String) -> String { PhoneWords.format("shellUpdateInstalled", [`version`]) }
     public static func `shellUpdateSource`(`branch`: String) -> String { PhoneWords.format("shellUpdateSource", [`branch`]) }
     public static func `shellUpdateStable`() -> String { PhoneWords.format("shellUpdateStable", []) }
+    public static func `shellVisualBackToCursor`() -> String { PhoneWords.format("shellVisualBackToCursor", []) }
     public static func `shellVisualEnds`() -> String { PhoneWords.format("shellVisualEnds", []) }
     public static func `shellVisualLabel`() -> String { PhoneWords.format("shellVisualLabel", []) }
     public static func `shellVisualLeave`() -> String { PhoneWords.format("shellVisualLeave", []) }
@@ -7097,6 +7123,8 @@ extension PhoneWords {
         "commandCardsChoice3Words": [],
         "commandCardsChoice4": [],
         "commandCardsChoice4Words": [],
+        "commandCardsCursor": [],
+        "commandCardsCursorWords": [],
         "commandCardsDecline": [],
         "commandCardsDeclineWords": [],
         "commandCardsDone": [],
@@ -7306,6 +7334,7 @@ extension PhoneWords {
         "commandWhatsNewShow": [],
         "commandWhatsNewShowWords": [],
         "composerContinueWriting": [],
+        "composerFilesBudget": ["max"],
         "composerFolderNotProject": [],
         "composerFolderProject": [],
         "composerHintFeedback": ["command"],
@@ -9474,7 +9503,17 @@ extension PhoneWords {
         "projectsSetupBatchSuggested": [],
         "projectsSetupBatchTitle": ["count"],
         "projectsSetupBatchWork": ["work"],
+        "projectsSetupDeliveryDirectPr": [],
+        "projectsSetupDeliveryLocalOnly": [],
+        "projectsSetupDeliveryQueuePr": [],
         "projectsSetupLeftFolder": [],
+        "projectsSetupWorkLead": ["name"],
+        "projectsSetupWorkLeadInto": ["key", "name", "project"],
+        "projectsSetupWorkStart": [],
+        "projectsSetupWorkSuggested": ["autonomy", "care", "delivery"],
+        "projectsSetupWorkTitleClone": ["name", "work"],
+        "projectsSetupWorkTitleFolder": ["name", "work"],
+        "projectsSetupWorkTitleNew": ["work"],
         "recordAgeDays": ["count"],
         "recordAgeHours": ["count"],
         "recordAgeJustNow": [],
@@ -9513,6 +9552,9 @@ extension PhoneWords {
         "recordFactTags": [],
         "recordFoldedMore": ["count"],
         "recordFromTask": ["key"],
+        "recordGoCaptain": [],
+        "recordGoFirstmate": [],
+        "recordGoQueued": [],
         "recordHelperAskFirstMate": [],
         "recordHelperClosed": [],
         "recordHelperLocalCare": [],
@@ -11778,6 +11820,15 @@ extension PhoneWords {
         "shellConversationYesterday": [],
         "shellConversationYouChose": ["label"],
         "shellConversationYouReplied": ["words"],
+        "shellCursorHide": [],
+        "shellCursorLabel": [],
+        "shellCursorMatches": [],
+        "shellCursorMode": [],
+        "shellCursorOption": [],
+        "shellCursorPick": [],
+        "shellCursorPickNext": [],
+        "shellCursorQuestions": [],
+        "shellCursorSelect": [],
         "shellDiagnosticsOk": [],
         "shellDiagnosticsRetry": [],
         "shellDiagnosticsSaving": [],
@@ -11861,6 +11912,7 @@ extension PhoneWords {
         "shellUpdateInstalled": ["version"],
         "shellUpdateSource": ["branch"],
         "shellUpdateStable": [],
+        "shellVisualBackToCursor": [],
         "shellVisualEnds": [],
         "shellVisualLabel": [],
         "shellVisualLeave": [],

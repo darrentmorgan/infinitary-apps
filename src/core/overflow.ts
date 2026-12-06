@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { PASTED_TEXT_NAME, safeDisplayName } from "@shared/attachments";
+import { fileSizeWords, PASTED_TEXT_NAME, safeDisplayName } from "@shared/attachments";
 import { cutText, cutTextEnd } from "@shared/textCut";
 
 /**
@@ -90,7 +90,7 @@ export function appendOverflow(file: string, chunk: string): void {
  * characters and the pointer is the managed full copy.
  */
 export type MessageFile = {
-  kind: "text";
+  kind: "text" | "file";
   name: string;
   path: string;
   bytes: number;
@@ -113,9 +113,41 @@ export type MessageFile = {
 export const CUT_FILE_FIRSTMATE_HINT =
   "[First mate: only the part above reached you. If the ask needs the rest, start a crewmate from this message; it gets the whole file. Do not ask for the text again.]";
 
-/** A first mate's copy of cut files as a crewmate reads it: the same pointers, without the line. */
+/**
+ * The line under attached non-text or >5 MB files in the first mate's copy
+ * only: the first mate cannot open files, and a crewmate started or steered
+ * from the message gets the kept copy through the verified hand-over.
+ * Served to a model, so English.
+ */
+// i18n-exempt: served to a model, never shown to a person
+export const ATTACHED_FILE_FIRSTMATE_HINT =
+  "[First mate: you cannot open attached files. If the ask needs this file, start or steer a crewmate from this message; it gets the copy. Do not ask for the file again.]";
+
+/** A first mate's copy of cut or attached files as a crewmate reads it: without the hint lines. */
 export function withoutFirstmateHint(files: string): string {
-  return files.replaceAll(`\n${CUT_FILE_FIRSTMATE_HINT}`, "");
+  return files
+    .replaceAll(`\n${CUT_FILE_FIRSTMATE_HINT}`, "")
+    .replaceAll(`\n${ATTACHED_FILE_FIRSTMATE_HINT}`, "");
+}
+
+/**
+ * Format kept non-text or >5 MB files into the message's words: `[attached file: name, size]`,
+ * never the original's local path. The first mate's copy adds one served hint line.
+ */
+export function withKeptFiles(
+  text: string,
+  files: readonly MessageFile[],
+  reader: "firstmate" | "crewmate" = "crewmate",
+): string {
+  const kept = files.filter((file) => file.kind === "file");
+  if (kept.length === 0) return text;
+  // i18n-exempt: served to a model, never shown to a person
+  const lines = kept.map((file) => `[attached file: ${file.name}, ${fileSizeWords(file.bytes)}]`);
+  const block =
+    reader === "firstmate"
+      ? `${lines.join("\n")}\n${ATTACHED_FILE_FIRSTMATE_HINT}`
+      : lines.join("\n");
+  return [text, block].filter(Boolean).join("\n\n");
 }
 
 export function withPastedFiles(

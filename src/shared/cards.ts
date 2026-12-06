@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { afterMergeShownListSchema } from "./afterMerge.ts";
-import { attachmentRefSchema, sentLineFields, sentPicturesSchema } from "./attachments.ts";
+import { sentLineFields, sentPicturesSchema } from "./attachments.ts";
 import {
   cardEffectSchema,
   forgeSignInOnSchema,
@@ -15,6 +15,7 @@ import { cardCornerSchema, noteDoneSchema } from "./cardLeave.ts";
 import { cardNotesSchema, pointedAtLines } from "./cardNotes.ts";
 import { cardLiveReadsShape } from "./cardReads.ts";
 import { cardWidthSchema } from "./cardWidth.ts";
+import { type ChoiceCarriedRecord, choiceCarriedRecordSchema } from "./choiceCarriedRecord.ts";
 import { automaticChoiceRecordSchema } from "./decisionCards.ts";
 import { deviceMakeSchema } from "./deviceArrival.ts";
 import { cardEndedSchema } from "./endedCard.ts";
@@ -1627,23 +1628,7 @@ export const cardAvailabilityPayloadSchema = z.strictObject({
   predecessor: z.string().optional(),
 });
 
-/**
- * What the card's field sent with a choice besides its words, as the record
- * keeps it (`choice-attachments.md`): the queued notes, the pasted files as
- * the author read them (`withPastedFiles`), and the message's own copies of
- * its pictures, marked ones included.
- */
-export const choiceCarriedRecordSchema = z.strictObject({
-  notes: cardNotesSchema.optional(),
-  files: z
-    .string()
-    .max(64 * 1024)
-    .optional(),
-  pictures: z.array(attachmentRefSchema).optional(),
-  /** The text files in `files` by name and size alone, drawn as rows; absent from a choice saved before. */
-  sentFiles: sentLineFields.files,
-});
-export type ChoiceCarriedRecord = z.infer<typeof choiceCarriedRecordSchema>;
+export { type ChoiceCarriedRecord, choiceCarriedRecordSchema };
 
 /**
  * One interaction with an offer's actions - closing or not - as the host

@@ -258,7 +258,8 @@ The first mate's `start_now` also waits while its own open decision still asks t
 The decision is one kept on the task, or one filed as its own record that names the task in `related`.
 The captain's click takes the card off the stack at once, but the choice reaches the first mate on its next turn, so the hold stays while that choice waits unread on the first mate's lane.
 It holds only a start not yet made - queued work, or started work in the backlog - and only on a turn that carries no words the captain typed - a message or a steer, never only a click on another card; the first mate's read of the captain's choice on that card, their typed words, their Start on the task, or the first mate's withdrawal of the card lifts it, the refusal names the card, and the first mate then starts the task again.
-A decision kept on another task, which names this one only for context, holds nothing, and work already set to start when ready before the card went up still starts when its wait ends.
+A decision kept on another task, which names this one only for context, holds nothing.
+Work already set to start when ready before the card went up is held too when its wait ends, since its first start waits for the first mate's go (`docs/task-graph.md`, "A queued task's go"): the ready sweep asks the first mate nothing and the task stays queued until the choice is read or the card withdrawn, and a turn that ends while the card still asks leaves it queued rather than starting it as it is (INF-9572's review).
 Goal edits atomically update `tasks.goal`, the structured intent and the host-rendered goal in the stored template.
 The captain's verbatim words, constraints, delivery and escalation context are not rewritten.
 Queued intent tasks render from saved intent at dispatch (escalations retain their host-authored context).

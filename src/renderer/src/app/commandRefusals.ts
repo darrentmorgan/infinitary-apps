@@ -282,6 +282,7 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   "cards.find-next",
   "cards.find-previous",
   "cards.find-or-task",
+  "cards.cursor",
   "cards.select-words",
   "focus.card-reply",
 ]);
@@ -402,7 +403,9 @@ const REFUSALS: Readonly<
   // The shown card where it can be found, otherwise a task: refused only when neither can run.
   "cards.find-or-task": (s, facts) =>
     findRefusal(s) === null ? null : (facts.panelCommand?.(FIND_A_TASK, s.recording) ?? null),
-  // Words are selected where they are found, in a body the card draws.
+  // Words are moved through and selected where they are found, in a body the card draws.
+  "cards.cursor": (s, facts) =>
+    findRefusal(s) ?? (facts.cardBodyShown ? null : m.refuseThisCardHasNoBodyToSelect()),
   "cards.select-words": (s, facts) =>
     findRefusal(s) ?? (facts.cardBodyShown ? null : m.refuseThisCardHasNoBodyToSelect()),
   // A thread exists once its first message is sent; a recording keeps focus
