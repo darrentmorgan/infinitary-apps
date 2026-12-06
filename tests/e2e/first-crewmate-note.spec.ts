@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { FIRST_CREWMATE_TITLE } from "@shared/firstCrewmateNote";
 import { STAGE_GREETING_TITLE } from "@shared/stageGreeting";
-import { WELCOME_BODY, WELCOME_TITLE } from "@shared/welcome";
+import { WELCOME_BODY, WELCOME_CHAPTERS, WELCOME_STARTERS, WELCOME_TITLE } from "@shared/welcome";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
@@ -23,7 +23,7 @@ import {
   firstCrewmateCard,
 } from "./scenarios/firstCrewmateCard";
 import { cardReply, expectNoCard, shownCard, stageAtRest } from "./stack";
-import { pressWindowKey } from "./windowKeys";
+import { pressKey, pressWindowKey } from "./windowKeys";
 
 /**
  * The first crewmate's note (INF-5532's approved plan; docs/first-launch.md
@@ -228,9 +228,12 @@ test("an existing profile keeps its saved How we work card until the first crewm
     env: { INFINITARY_CLAUDE_CLI: writeMockClaudeClient(scratchDir("infinitary-claude-stub-")) },
   });
   try {
-    const { page } = launched;
+    const { page, mockProvider } = launched;
+    if (!mockProvider) throw new Error("The journey needs its stand-in provider.");
     await expect(shownCard(page, WELCOME_TITLE)).toBeVisible({ timeout: 20_000 });
-    await expect(cardBody(page, WELCOME_TITLE).locator("figure")).toBeVisible({ timeout: 20_000 });
+    const frame = cardBody(page, WELCOME_TITLE);
+    const figure = frame.locator("figure[data-chapter]");
+    await expect(figure).toBeVisible({ timeout: 20_000 });
     await expect(cardReply(page).field).toHaveCount(0);
     await expect(page.locator("[data-stage-greeting]")).toHaveCount(0);
     const record = await page.evaluate(() => window.infinitary.app.firstRun());
@@ -241,7 +244,33 @@ test("an existing profile keeps its saved How we work card until the first crewm
     });
     expect(record.greetingState).toBeUndefined();
 
+    // Next and Back step the chapter by keys.
+    const next = frame.getByRole("button", { name: "Next" });
+    const back = frame.getByRole("button", { name: "Back" });
+    await expect(figure).toHaveAttribute("data-chapter", "1");
+    await expect(figure.locator("[data-count]")).toHaveText(`1 / ${WELCOME_CHAPTERS}`);
+    await expect(back).toHaveAttribute("aria-disabled", "true");
+    await pressKey(next, "Enter");
+    await expect(figure).toHaveAttribute("data-chapter", "2");
+    await expect(figure.locator("[data-count]")).toHaveText(`2 / ${WELCOME_CHAPTERS}`);
+    await pressKey(back, "Enter");
+    await expect(figure).toHaveAttribute("data-chapter", "1");
+    await expect(figure.locator("[data-count]")).toHaveText(`1 / ${WELCOME_CHAPTERS}`);
+
+    // A starter puts its words in the message box by keys, caret after them, sending nothing.
     const input = promptInput(page);
+    const requests = mockProvider.requests();
+    const [clone] = WELCOME_STARTERS;
+    await pressKey(frame.getByRole("button", { name: clone.label }), "Enter");
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue(clone.words);
+    expect(await input.evaluate((field: HTMLTextAreaElement) => field.selectionStart)).toBe(
+      clone.words.length,
+    );
+    await expect(shownCard(page, WELCOME_TITLE)).toBeVisible();
+    expect(mockProvider.requests()).toBe(requests);
+    expect((await page.evaluate(() => window.infinitary.app.firstRun())).firstTurnAt).toBeNull();
+
     await input.fill(`${SPAWN_PROMPT_MARKER} ${FIRST_CREWMATE_ASK}`);
     await input.press("Enter");
     await expect(startedLine(page, await taskKey(page, FIRST_CREWMATE_ASK))).toBeVisible({
