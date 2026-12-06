@@ -69,6 +69,7 @@
   "taskPinUnpin": "إلغاء التثبيت",
   "taskPostureChangesRequested": "طلب {who} تغييرات",
   "taskPostureChangesRequestedUnnamed": "طُلبت تغييرات",
+  "taskPostureCloud": "يعمل في {cloud}",
   "taskPostureMaintainers": "بانتظار المشرفين على المشروع",
   "taskPosturePutOffDate": "مؤجَّلة حتى وقت محدد",
   "taskPosturePutOffEvent": "مؤجَّلة حتى حدث من {source}",

@@ -5027,6 +5027,7 @@
   {"said":{"m":"taskPinUnpin"},"words":"Unpin"},
   {"said":{"m":"taskPostureChangesRequested","a":{"who":"‹who›"}},"words":"Changes requested by ‹who›"},
   {"said":{"m":"taskPostureChangesRequestedUnnamed"},"words":"Changes requested"},
+  {"said":{"m":"taskPostureCloud","a":{"cloud":"‹cloud›"}},"words":"Working in ‹cloud›"},
   {"said":{"m":"taskPostureMaintainers"},"words":"Waiting for the maintainers"},
   {"said":{"m":"taskPosturePutOffDate"},"words":"Put off until a set time"},
   {"said":{"m":"taskPosturePutOffEvent","a":{"source":"‹source›"}},"words":"Put off until an event from ‹source›"},

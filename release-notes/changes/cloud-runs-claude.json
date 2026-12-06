@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "cloud-runs-claude",
+      "kind": "feature",
+      "title": "Let a crewmate do coding in Claude's cloud",
+      "body": "With Claude cloud turned on for a project under Settings, Projects, a crewmate can hand a task's coding to Claude's cloud while it waits. It uses your Claude plan's allowance. When the run ends the crewmate brings the work home, checks it with your project's own checks and shows the usual card. The task shows that it is working in Claude cloud.",
+      "area": "projects",
+      "noPicture": "The visible part is a label on a task while a run works, and a run needs a signed-in Claude account to show it.",
+      "docsSite": ["what-leaves-your-computer"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

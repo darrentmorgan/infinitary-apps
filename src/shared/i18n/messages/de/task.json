@@ -61,6 +61,7 @@
   "taskPinUnpin": "Nicht mehr anheften",
   "taskPostureChangesRequested": "Änderungen angefordert von {who}",
   "taskPostureChangesRequestedUnnamed": "Änderungen angefordert",
+  "taskPostureCloud": "Arbeitet in {cloud}",
   "taskPostureMaintainers": "Wartet auf die Maintainer",
   "taskPosturePutOffDate": "Bis zu einer festgelegten Zeit verschoben",
   "taskPosturePutOffEvent": "Bis zu einem Ereignis von {source} verschoben",

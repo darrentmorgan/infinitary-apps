@@ -2,6 +2,7 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { type CardMutation, isRoutineMergeCard, mergeEffectOf } from "@shared/cards";
 import { readyPresentation } from "@shared/changePresentation";
+import { cloudRunWatched } from "@shared/cloudRuns";
 import { waitingForMaintainers } from "@shared/contributions";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { computerForgeName } from "@shared/deviceSetup";
@@ -806,11 +807,12 @@ export class CrewSupervisor {
       putOffAwaits: (taskId) => this.cards.putOffs.awaits(taskId),
       cardPutOff: (cardId) => this.cards.putOffs.kept(cardId) !== undefined,
       putOffsOnTasks: () => this.cards.putOffs.onTasks(),
-      ...(options.readCheckWatch || options.readRunWatch
+      ...(options.readCheckWatch || options.readRunWatch || options.readCloudRun
         ? {
             checksWatched: (record: TaskRecord) =>
               record.delivery?.ciWatch !== undefined ||
               (record.delivery?.runWatches?.length ?? 0) > 0 ||
+              (record.delivery?.cloudRuns?.some(cloudRunWatched) ?? false) ||
               waitingForMaintainers(record.delivery),
           }
         : {}),

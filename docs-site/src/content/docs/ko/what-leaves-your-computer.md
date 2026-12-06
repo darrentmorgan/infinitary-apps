@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#your-projects-go-where-they-live":
-    "47d8b40919f72ac5"
+    "cd194539d8a9dc48"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
   "#integrations-you-connect":
@@ -47,6 +47,7 @@ Claude를 쓰면 Infinitary는 설치된 Claude Code를 사용하고, 그 Claude
 선원은 컴퓨터에 있는 프로젝트의 작업 사본에서 일해요.
 작업을 끌어오기 요청으로 올릴 때는 그 분기를 GitHub, GitLab, Bitbucket 같은 프로젝트가 있는 곳에 푸시하고, 그곳에서 끌어오기 요청을 열어요.
 이 컴퓨터에만 있는 프로젝트는 이 컴퓨터에만 남아요.
+프로젝트에서 **클라우드 실행** 을 켜면 작업이 Claude의 클라우드에서 실행될 수도 있어요. 시작 분기가 프로젝트가 있는 호스트로 푸시되고, Claude의 클라우드가 선장님의 Claude 로그인으로 그곳에서 프로젝트를 읽어요.
 
 선원은 작업 사본을 준비하거나 작업을 할 때, 선장님이 직접 하듯이 프로젝트에 필요한 것을 가져올 수 있어요.
 

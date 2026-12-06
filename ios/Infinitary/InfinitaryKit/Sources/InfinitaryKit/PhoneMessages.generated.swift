@@ -5852,6 +5852,7 @@ public enum PhoneMessages {
     public static func `taskPinUnpin`() -> String { PhoneWords.format("taskPinUnpin", []) }
     public static func `taskPostureChangesRequested`(`who`: String) -> String { PhoneWords.format("taskPostureChangesRequested", [`who`]) }
     public static func `taskPostureChangesRequestedUnnamed`() -> String { PhoneWords.format("taskPostureChangesRequestedUnnamed", []) }
+    public static func `taskPostureCloud`(`cloud`: String) -> String { PhoneWords.format("taskPostureCloud", [`cloud`]) }
     public static func `taskPostureMaintainers`() -> String { PhoneWords.format("taskPostureMaintainers", []) }
     public static func `taskPosturePutOffDate`() -> String { PhoneWords.format("taskPosturePutOffDate", []) }
     public static func `taskPosturePutOffEvent`(`source`: String) -> String { PhoneWords.format("taskPosturePutOffEvent", [`source`]) }
@@ -12014,6 +12015,7 @@ extension PhoneWords {
         "taskPinUnpin": [],
         "taskPostureChangesRequested": ["who"],
         "taskPostureChangesRequestedUnnamed": [],
+        "taskPostureCloud": ["cloud"],
         "taskPostureMaintainers": [],
         "taskPosturePutOffDate": [],
         "taskPosturePutOffEvent": ["source"],

@@ -1,5 +1,6 @@
 import { BATCH_CHECK } from "@shared/batches";
 import { checksStillRunning, waitsToStart } from "@shared/checkSnapshot";
+import { CLOUD_RUNNER_NAMES, cloudRunWatched } from "@shared/cloudRuns";
 import { waitingForMaintainers } from "@shared/contributions";
 import { reviewWho } from "@shared/pullReview";
 import type { AccountHold, WorkPosture } from "@shared/workPosture";
@@ -52,6 +53,10 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
   if (facts.turnRunning) return { state: "active", reason: "turn" };
   if (facts.liveJobs || (facts.clientJobs ?? 0) > 0) return { state: "active", reason: "job" };
   if (facts.pendingSettle) return { state: "active", reason: "settlement" };
+  // A run in a vendor's cloud is work the app watches for the crewmate, so it
+  // stays active and quiet on the idle ladder until the run ends.
+  const cloud = record.delivery?.cloudRuns?.find(cloudRunWatched);
+  if (cloud) return { state: "active", reason: "job", cloud: CLOUD_RUNNER_NAMES[cloud.runner] };
   // A held lane is not evidence that its queued delivery can proceed.
   if (facts.accountHeld || record.gate?.kind === "quota-reset")
     return {

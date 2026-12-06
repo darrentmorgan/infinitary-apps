@@ -6,6 +6,7 @@ import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { type ClaudeComputers, claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
+import { startHomeCloud } from "../cloud/homeCloud";
 import { selectorsAttachment } from "../computers/accountChoice";
 import { quotaGateWhere } from "../computers/quotaGateWhere";
 import type { DecisionModels } from "../decisions/decisionModel";
@@ -125,6 +126,7 @@ export function startHomeCrew({
   githubGateway,
   panelAsks,
   workflowEvidence,
+  cloudCredential,
   batches,
   forgeFor,
   leftoverPrograms,
@@ -194,6 +196,8 @@ export function startHomeCrew({
   githubGateway: GithubGatewayService;
   panelAsks: HomeIntegrations["panelAsks"];
   workflowEvidence: WorkflowEvidenceService;
+  /** An account's own Claude sign-in, for the cloud runs' vendor reads. */
+  cloudCredential: Parameters<typeof startHomeCloud>[0]["credential"];
   batches: Pick<import("../batches/batches").Batches, "record" | "stackDisposition">;
   forgeFor: HomeForges["forgeFor"];
   leftoverPrograms: LeftoverPrograms;
@@ -248,6 +252,14 @@ export function startHomeCrew({
   const limits = accountLimits({
     home: () => vault.list(),
     there: (deviceId) => homeDevices.signIns.lastSaid(deviceId)?.accounts,
+  });
+  const cloud = startHomeCloud({
+    tasks,
+    repos,
+    vault,
+    credential: cloudCredential,
+    accountOf: (taskId) => tasks.get(taskId)?.accountId ?? undefined,
+    now: ticker.now,
   });
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
@@ -404,9 +416,14 @@ export function startHomeCrew({
     readComments: (taskId) => changeDelivery.comments.readTask(taskId),
     readMainChecks: (repoId) => changeDelivery.checks.readDefaultBranchChecks(repoId),
     readRunWatch: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
+    cloudRunner: cloud,
+    readCloudRun: (_taskId, run) => cloud.reading(run),
     stackDisposition: batches.stackDisposition.bind(batches),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),
-    killJobs: (taskId) => jobs.killForOwner(taskId),
+    killJobs: (taskId) => {
+      jobs.killForOwner(taskId);
+      void cloud.stopAll(taskId).catch(() => undefined);
+    },
     leftovers: leftoverPrograms,
     step,
     personal: homePersonal.live,

@@ -656,6 +656,12 @@ export type TaskDelivery = {
   branchAbsence?: import("@shared/mergeReview").AbsentChecksDeclaration & { branch: string };
   /** Non-PR run watches, saved until their named terminal wake or a crewmate outcome read. */
   runWatches?: RunWatch[];
+  /**
+   * Runs this task handed to a vendor's cloud and the app watches until each
+   * ends (docs/cloud-runs.md): kept until the crewmate has cleaned up its
+   * branches, so a restart resumes the watch.
+   */
+  cloudRuns?: import("@shared/cloudRuns").CloudRun[];
   /** Contract 4.66's unversioned kept click; retired at boot, never run. */
   mergeOrder?: MergeOrder;
   /**

@@ -916,6 +916,7 @@ export async function createServices(
     githubGateway,
     panelAsks,
     workflowEvidence,
+    cloudCredential: own.allowance.credential,
     batches,
     forgeFor,
     leftoverPrograms,

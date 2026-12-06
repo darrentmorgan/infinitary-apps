@@ -59,6 +59,7 @@
   "taskPinUnpin": "取消釘選",
   "taskPostureChangesRequested": "{who} 要求修改",
   "taskPostureChangesRequestedUnnamed": "已要求修改",
+  "taskPostureCloud": "正在 {cloud} 中工作",
   "taskPostureMaintainers": "正在等待維護者",
   "taskPosturePutOffDate": "已延後到設定的時間",
   "taskPosturePutOffEvent": "已延後到 {source} 傳來事件",

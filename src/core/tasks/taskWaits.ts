@@ -1,3 +1,4 @@
+import { CLOUD_RUNNER_NAMES, cloudRunWatched } from "@shared/cloudRuns";
 import * as m from "@shared/i18n/messages.generated";
 import { providerLabel } from "@shared/modelSlots";
 import type { TaskWait } from "@shared/taskWaits";
@@ -65,6 +66,15 @@ export function taskWaitsOf(input: {
         since: watch.since,
         next: { kind: "next-read", at: watch.nextAt },
       });
+    for (const run of delivery?.cloudRuns ?? [])
+      if (cloudRunWatched(run))
+        waits.push({
+          id: `cloud:${run.sessionId}`,
+          kind: "run",
+          label: CLOUD_RUNNER_NAMES[run.runner],
+          since: run.since,
+          next: { kind: "next-read", at: run.nextAt },
+        });
     for (const run of delivery?.runWatches ?? [])
       waits.push({
         id: `run:${run.runId}:${run.attempt}`,
@@ -76,7 +86,8 @@ export function taskWaitsOf(input: {
   }
   const gate = record.gate;
   const back = delivery?.checkBack;
-  const job = facts?.job ?? posture?.reason === "job";
+  // A cloud run has its own wait above, so it adds no generic background-work wait.
+  const job = facts?.job ?? (posture?.reason === "job" && !posture.cloud);
   const ownsBack = Boolean(
     back &&
       record.backlogSince == null &&

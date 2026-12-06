@@ -203,7 +203,12 @@ export type CrewmateForgeWakeKind = Extract<
 /** The crewmate kinds about checks and runs: `wakes.words.crewmate.checks.test.ts`. */
 export type CrewmateChecksWakeKind = Extract<
   CrewmateWakeKind,
-  "repair-assessed" | "main-check-observed" | "checks-settled" | "run-watch" | "job-exit"
+  | "repair-assessed"
+  | "main-check-observed"
+  | "checks-settled"
+  | "run-watch"
+  | "job-exit"
+  | "cloud-run"
 >;
 
 /** The crewmate kinds `wakes.words.crewmate.test.ts` keeps. */

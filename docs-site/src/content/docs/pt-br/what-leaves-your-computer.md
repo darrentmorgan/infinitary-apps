@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#your-projects-go-where-they-live":
-    "47d8b40919f72ac5"
+    "cd194539d8a9dc48"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
   "#integrations-you-connect":
@@ -47,6 +47,7 @@ Seus logins ficam no seu computador.
 Um tripulante trabalha em uma cópia de trabalho do seu projeto no seu computador.
 Quando uma tarefa é oferecida como solicitação de pull, o branch dela recebe um push para onde seu projeto fica, como o GitHub, o GitLab ou o Bitbucket, e a solicitação de pull é aberta lá.
 Um projeto guardado só neste computador fica só neste computador.
+Com as **Execuções na nuvem** ativadas em um projeto, uma tarefa também pode rodar na nuvem do Claude: o branch inicial dela recebe um push para o host do seu projeto e a nuvem do Claude lê o projeto de lá, com o seu próprio login do Claude.
 
 Quando um tripulante prepara uma cópia de trabalho ou faz a tarefa dele, ele pode buscar o que seu projeto precisa, como você faria à mão.
 

@@ -48,6 +48,11 @@ export const workPostureSchema = z.object({
    * refusal stopped the retry. Older views ignore it and keep the reason's words.
    */
   atProvider: z.enum(["retrying", "stuck"]).optional(),
+  /**
+   * The run the crew handed to a vendor's cloud while it works there (docs/cloud-runs.md):
+   * the cloud's own name, as a person reads it. Older views keep the reason's words.
+   */
+  cloud: z.string().min(1).optional(),
   /** Pending batch status on the offered version; older views keep their checks look. */
   batch: z.enum(["waiting", "in-batch", "paused"]).optional(),
   /**
@@ -85,6 +90,7 @@ export const AT_PROVIDER_WORDS = {
 } as const;
 
 export function workPostureLabel(posture: WorkPosture): string {
+  if (posture.cloud) return m.taskPostureCloud({ cloud: posture.cloud });
   if (posture.maintainers) return m.taskPostureMaintainers();
   if (posture.putOff === "event" && posture.outside)
     return m.taskPosturePutOffEvent({ source: posture.outside });

@@ -29,7 +29,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `inbox.md`: the durable inbox every steer and wake rides.
 - `routing.md`: how a crewmate's model is chosen.
 - `kind-classifier.md`: the kind classifier behind model levels.
-- `cloud-runs.md`: the per-project Cloud runs setting that decides whether a crewmate may hand a task's coding to a Claude or Codex cloud service.
+- `cloud-runs.md`: the per-project Cloud runs setting, the `cloud_run` tool, Claude cloud's runner and the watch that wakes the crewmate once.
 - `decision-models.md`: the models that make the first mate's decisions.
 - `task-tags-eval.md`: the tagging question and the eval that scores it.
 - `sequences.md`: how the first mate works an ask through opinionated steps without a workflow engine.

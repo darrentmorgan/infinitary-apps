@@ -384,6 +384,23 @@ export type DeliveryFacts =
       problem?: string;
       /** The run checks a batch of the captain's approved changes the watcher is not part of (INF-4574). */
       batch?: RunBatchFacts;
+    }
+  | {
+      /** A cloud run handed to a vendor's cloud has ended, or the app stopped watching it (docs/cloud-runs.md). */
+      kind: "cloud-run";
+      outcome: "completed" | "failed" | "cancelled" | "timed-out" | "gone" | "unreadable";
+      /** The vendor's name for the cloud, as a person reads it ("Claude cloud"). */
+      cloud: string;
+      sessionId: string;
+      url: string;
+      /** The branch the brief told the cloud agent to push its work to. */
+      branch: string;
+      base: string;
+      /** The branch the app pushed for the run to start from, still to delete. */
+      startBranch?: string;
+      /** The vendor's own state word for an ended run. */
+      state?: string;
+      problem?: string;
     };
 
 /** What a check watch reports: the first red check, the finish, or the host stopping. */
@@ -628,6 +645,37 @@ function renderRunWatch(facts: Extract<WakeFacts, { kind: "run-watch" }>): strin
       return `${run} is no longer available, so the app stopped watching it. Read the run and report what stopped your work.`;
     case "unreadable":
       return `The app could not read ${run}, so it stopped watching it: ${facts.problem ?? "the host did not answer"}. Report a sign-in or access blocker; the captain signs in, never you.`;
+  }
+}
+
+/**
+ * What a cloud run's end tells the crewmate (docs/cloud-runs.md): the outcome
+ * as a fact, then the steps that bring the work home. Whether the work is
+ * good is the crewmate's judgment, so nothing here calls a completed run done.
+ */
+function renderCloudRun(facts: Extract<WakeFacts, { kind: "cloud-run" }>): string {
+  const run = `${facts.cloud} run ${facts.sessionId} (${facts.url})`;
+  // i18n-exempt: served to the crewmate as its steer, stays English
+  const branches = `${facts.branch}${facts.startBranch ? ` and ${facts.startBranch}` : ""}`;
+  switch (facts.outcome) {
+    case "completed":
+      // i18n-exempt: served to the crewmate as its steer, stays English
+      return `${run} ended${facts.state ? ` (${facts.state})` : ""}. This is the run's outcome, not a verdict on its work. Read what it did with cloud_run read, fetch ${facts.branch} with cloud_run fetch, and check it against the project's own gate before any card. Once the work is home, cloud_run cleanup deletes ${branches} where the project lives.`;
+    case "failed":
+      // i18n-exempt: served to the crewmate as its steer, stays English
+      return `${run} failed${facts.state ? ` (${facts.state})` : ""}. Read its log with cloud_run read, and decide whether to follow up, start it again or do the work here. It may have pushed ${facts.branch} before it failed; cloud_run cleanup deletes what you do not need.`;
+    case "cancelled":
+      // i18n-exempt: served to the crewmate as its steer, stays English
+      return `${run} was cancelled. The app stopped watching it; read it with cloud_run read and report what stopped your work.`;
+    case "timed-out":
+      // i18n-exempt: served to the crewmate as its steer, stays English
+      return `${run} is still going after 6 hours. The app stopped watching it; take a short read with cloud_run read, stop it with cloud_run stop if it will never end, and report a blocker.`;
+    case "gone":
+      // i18n-exempt: served to the crewmate as its steer, stays English
+      return `${run} is no longer available, so the app stopped watching it. Report what stopped your work; ${facts.branch} may still hold what it pushed.`;
+    case "unreadable":
+      // i18n-exempt: served to the crewmate as its steer, stays English
+      return `The app could not read ${run}, so it stopped watching it: ${facts.problem ?? "the vendor did not answer"}. Report a sign-in or access blocker; the captain signs in, never you.`;
   }
 }
 
@@ -1169,6 +1217,7 @@ export const DELIVERY_WORDS: KindWords<DeliveryFacts> = {
   "batch-clash-merged": (facts) => renderBatchClashMerged(facts),
   "merge-card-behind": (facts) => renderMergeCardBehind(facts),
   "run-watch": (facts) => renderRunWatch(facts),
+  "cloud-run": (facts) => renderCloudRun(facts),
   "checks-settled": (facts) =>
     facts.approval ? `${renderChecksSettled(facts)} ${facts.approval}` : renderChecksSettled(facts),
   "main-check-observed": (facts) =>

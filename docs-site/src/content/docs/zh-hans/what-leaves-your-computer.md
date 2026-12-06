@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#your-projects-go-where-they-live":
-    "47d8b40919f72ac5"
+    "cd194539d8a9dc48"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
   "#integrations-you-connect":
@@ -47,6 +47,7 @@ Infinitary 在你的电脑上运行，使用的是你已有的订阅。
 船员在你电脑上的项目工作副本中工作。
 当任务以拉取请求的形式提交时，它的分支会被推送到你的项目托管处，例如 GitHub、GitLab 或 Bitbucket，拉取请求也在那里创建。
 保存在这台电脑上的项目只会留在这台电脑上。
+为项目开启 **云端运行** 后，任务也可以在 Claude 的云端运行：它的起始分支会被推送到项目的托管处，Claude 的云端从那里读取项目，使用你自己的 Claude 登录。
 
 当船员准备工作副本或执行任务时，它可能会获取你的项目所需的内容，就像你手动操作那样。
 

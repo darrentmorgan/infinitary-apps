@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#your-projects-go-where-they-live":
-    "47d8b40919f72ac5"
+    "cd194539d8a9dc48"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
   "#integrations-you-connect":
@@ -47,6 +47,7 @@ Claude の場合、Infinitary はインストール済みの Claude Code を、�
 乗組員は、コンピューター上にあるプロジェクトの作業コピーで作業します。
 タスクがプルリクエストとして提示されると、そのブランチが GitHub、GitLab、Bitbucket などのプロジェクトの保管先へプッシュされ、そこでプルリクエストが作成されます。
 このコンピューターだけに置いているプロジェクトは、このコンピューターから出ません。
+プロジェクトで **クラウド実行** をオンにすると、タスクは Claude のクラウドでも実行できます。開始用のブランチがプロジェクトのホストへプッシュされ、Claude のクラウドが、あなた自身の Claude サインインでそこからプロジェクトを読み取ります。
 
 乗組員が作業コピーを用意するときやタスクを行うときは、あなたが手作業でするのと同じように、プロジェクトに必要なものを取得することがあります。
 

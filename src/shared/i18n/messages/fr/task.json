@@ -63,6 +63,7 @@
   "taskPinUnpin": "Désépingler",
   "taskPostureChangesRequested": "Modifications demandées par {who}",
   "taskPostureChangesRequestedUnnamed": "Modifications demandées",
+  "taskPostureCloud": "Travaille dans {cloud}",
   "taskPostureMaintainers": "Attend les mainteneurs",
   "taskPosturePutOffDate": "Reporté à une heure fixée",
   "taskPosturePutOffEvent": "Reporté jusqu'à un événement de {source}",

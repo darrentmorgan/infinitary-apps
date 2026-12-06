@@ -124,6 +124,51 @@ describe("host-derived work posture", () => {
   });
 });
 
+// INA-17's plan: a watched cloud run keeps the task working while its crewmate waits
+// at home, and an ended one does not.
+describe("a watched cloud run", () => {
+  const run = {
+    runner: "claude",
+    sessionId: "session_01A",
+    url: "https://claude.ai/code/session_01A",
+    accountId: "acct-1",
+    branch: "claude/t-1",
+    base: "main",
+    since: 0,
+    nextAt: 60_000,
+  } as const;
+  it("reads a watched run as working in Claude cloud, which keeps the idle ladder quiet", () => {
+    const fixture = record();
+    try {
+      seedDelivery(fixture.tasks, "t", { cloudRuns: [run] });
+      const saved = fixture.tasks.get("t");
+      if (!saved) throw new Error("missing fixture task");
+      expect(deriveWorkPosture(saved, () => ({ ...base, observable: false }))).toEqual({
+        state: "active",
+        reason: "job",
+        cloud: "Claude cloud",
+      });
+    } finally {
+      fixture.db.close();
+    }
+  });
+  it("names no cloud once the run ended", () => {
+    const fixture = record();
+    try {
+      seedDelivery(fixture.tasks, "t", {
+        cloudRuns: [{ ...run, endedAt: 1, outcome: "completed" }],
+      });
+      const saved = fixture.tasks.get("t");
+      if (!saved) throw new Error("missing fixture task");
+      expect(deriveWorkPosture(saved, () => ({ ...base, observable: false }))).not.toHaveProperty(
+        "cloud",
+      );
+    } finally {
+      fixture.db.close();
+    }
+  });
+});
+
 // INF-7344's approved plan, and the captain's words "waits on a clock should
 // count. my own put off should not": a task only someone outside the captain
 // and crew can move, or the captain's own put-off, rests idle; moving work and

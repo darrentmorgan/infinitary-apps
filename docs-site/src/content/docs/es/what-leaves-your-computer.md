@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#your-projects-go-where-they-live":
-    "47d8b40919f72ac5"
+    "cd194539d8a9dc48"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
   "#integrations-you-connect":
@@ -47,6 +47,7 @@ Tus inicios de sesión se quedan en tu computadora.
 Un tripulante trabaja en una copia de trabajo de tu proyecto en tu computadora.
 Cuando una tarea se ofrece como solicitud de incorporación de cambios, su rama se inserta donde se aloja tu proyecto, como GitHub, GitLab o Bitbucket, y la solicitud de incorporación de cambios se abre ahí.
 Un proyecto que solo se guarda en esta computadora se queda en esta computadora.
+Con las **Ejecuciones en la nube** activadas en un proyecto, una tarea también puede ejecutarse en la nube de Claude: su rama de partida se inserta en el host de tu proyecto y la nube de Claude lee el proyecto desde ahí, con tu propio inicio de sesión de Claude.
 
 Cuando un tripulante prepara una copia de trabajo o hace su tarea, puede obtener lo que tu proyecto necesita, como lo harías a mano.
 

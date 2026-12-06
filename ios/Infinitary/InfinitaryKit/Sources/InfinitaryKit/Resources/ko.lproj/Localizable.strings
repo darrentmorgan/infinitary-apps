@@ -5643,6 +5643,7 @@
 "taskPinUnpin" = "고정 해제";
 "taskPostureChangesRequested" = "%1$@님이 변경 요청";
 "taskPostureChangesRequestedUnnamed" = "변경 요청됨";
+"taskPostureCloud" = "%1$@에서 작업 중";
 "taskPostureMaintainers" = "메인테이너 기다리는 중";
 "taskPosturePutOffDate" = "정한 시각까지 미룸";
 "taskPosturePutOffEvent" = "%1$@의 이벤트까지 미룸";

@@ -4,6 +4,7 @@ import { reportSummary } from "@shared/feed";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { cutText } from "@shared/textCut";
 import { interruptedJobNote } from "../bootRecovery";
+import { CloudWatcher } from "../cloud/cloudWatch";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { unstepped } from "../freeze/passSteps";
 import { crewmateJobEndWake, type JobExit } from "../jobs/jobManager";
@@ -90,6 +91,7 @@ export class CrewWatch {
   /** Wakes baseline waits when the default branch's own run of that check passes. */
   private readonly mainCheckWake: MainCheckWatcher | undefined;
   private readonly runWatch: RunWatcher | undefined;
+  private readonly cloudWatch: CloudWatcher | undefined;
 
   constructor(private readonly core: CrewCore) {
     const options = core.options;
@@ -101,6 +103,15 @@ export class CrewWatch {
           read: readRunWatch,
           steer: (taskId, wake) => this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),
           ...(options.readRunBatch ? { batchOf: options.readRunBatch } : {}),
+        })
+      : undefined;
+    const readCloudRun = options.readCloudRun;
+    this.cloudWatch = readCloudRun
+      ? new CloudWatcher({
+          tasks: options.tasks,
+          inbox: options.inbox,
+          read: readCloudRun,
+          steer: (taskId, wake) => this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),
         })
       : undefined;
     const readCheckWatch = options.readCheckWatch;
@@ -1096,6 +1107,7 @@ export class CrewWatch {
     await Promise.all([
       this.checkWatch?.poll(now),
       this.runWatch?.poll(now),
+      this.cloudWatch?.poll(now),
       this.mainCheckWake?.poll(now),
     ]);
     // The work after the reads come back is outside the pass's own step.

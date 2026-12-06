@@ -497,6 +497,42 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
         '[job] background job j-14 did not finish: "pnpm vitest run" was stopped after 1h 2m, when the Claude Code process it ran in ended. No exit will come; run it again if you still need its result.',
     },
   ],
+  "cloud-run": [
+    {
+      name: "a run that ended asks for a read, a fetch and the project's gate",
+      wake: {
+        facts: {
+          kind: "cloud-run",
+          outcome: "completed",
+          cloud: "Claude cloud",
+          sessionId: "session_01ABC",
+          url: "https://claude.ai/code/session_01ABC",
+          branch: "claude/ina-25-1",
+          base: "main",
+          startBranch: "inf/cloud-start-ina-25-1",
+          state: "completed",
+        },
+      },
+      words:
+        "Claude cloud run session_01ABC (https://claude.ai/code/session_01ABC) ended (completed). This is the run's outcome, not a verdict on its work. Read what it did with cloud_run read, fetch claude/ina-25-1 with cloud_run fetch, and check it against the project's own gate before any card. Once the work is home, cloud_run cleanup deletes claude/ina-25-1 and inf/cloud-start-ina-25-1 where the project lives.",
+    },
+    {
+      name: "a run still going after the bound is stopped being watched",
+      wake: {
+        facts: {
+          kind: "cloud-run",
+          outcome: "timed-out",
+          cloud: "Claude cloud",
+          sessionId: "session_01ABC",
+          url: "https://claude.ai/code/session_01ABC",
+          branch: "claude/ina-25-1",
+          base: "main",
+        },
+      },
+      words:
+        "Claude cloud run session_01ABC (https://claude.ai/code/session_01ABC) is still going after 6 hours. The app stopped watching it; take a short read with cloud_run read, stop it with cloud_run stop if it will never end, and report a blocker.",
+    },
+  ],
 };
 
 pinWakeWords("every wake a crewmate hears, byte for byte", CASES);

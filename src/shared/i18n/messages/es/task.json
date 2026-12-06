@@ -63,6 +63,7 @@
   "taskPinUnpin": "Desfijar",
   "taskPostureChangesRequested": "{who} pidió cambios",
   "taskPostureChangesRequestedUnnamed": "Cambios solicitados",
+  "taskPostureCloud": "Trabajando en {cloud}",
   "taskPostureMaintainers": "Esperando a los mantenedores",
   "taskPosturePutOffDate": "Pospuesto hasta una hora fijada",
   "taskPosturePutOffEvent": "Pospuesto hasta un evento de {source}",

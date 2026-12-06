@@ -62475,6 +62475,10 @@
                         "stuck"
                       ]
                     },
+                    "cloud": {
+                      "type": "string",
+                      "minLength": 1
+                    },
                     "batch": {
                       "type": "string",
                       "enum": [
@@ -64444,6 +64448,10 @@
                   "stuck"
                 ]
               },
+              "cloud": {
+                "type": "string",
+                "minLength": 1
+              },
               "batch": {
                 "type": "string",
                 "enum": [
@@ -66328,6 +66336,10 @@
                         "retrying",
                         "stuck"
                       ]
+                    },
+                    "cloud": {
+                      "type": "string",
+                      "minLength": 1
                     },
                     "batch": {
                       "type": "string",
@@ -72239,6 +72251,10 @@
                     "stuck"
                   ]
                 },
+                "cloud": {
+                  "type": "string",
+                  "minLength": 1
+                },
                 "batch": {
                   "type": "string",
                   "enum": [
@@ -74121,6 +74137,10 @@
                     "retrying",
                     "stuck"
                   ]
+                },
+                "cloud": {
+                  "type": "string",
+                  "minLength": 1
                 },
                 "batch": {
                   "type": "string",
@@ -129220,6 +129240,10 @@
                                         "stuck"
                                       ]
                                     },
+                                    "cloud": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
                                     "batch": {
                                       "type": "string",
                                       "enum": [
@@ -135077,6 +135101,10 @@
                       "stuck"
                     ]
                   },
+                  "cloud": {
+                    "type": "string",
+                    "minLength": 1
+                  },
                   "batch": {
                     "type": "string",
                     "enum": [
@@ -138292,6 +138320,10 @@
                         "stuck"
                       ]
                     },
+                    "cloud": {
+                      "type": "string",
+                      "minLength": 1
+                    },
                     "batch": {
                       "type": "string",
                       "enum": [
@@ -140223,6 +140255,10 @@
                         "retrying",
                         "stuck"
                       ]
+                    },
+                    "cloud": {
+                      "type": "string",
+                      "minLength": 1
                     },
                     "batch": {
                       "type": "string",

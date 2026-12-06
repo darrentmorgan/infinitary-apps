@@ -102,6 +102,11 @@ export type SensorOptions = Pick<
 };
 
 export type OwnAllowance = {
+  /**
+   * An account's own sign-in as the sensor reads it, with no macOS ask, for a
+   * first-party read made on its behalf (docs/cloud-runs.md). Never printed or stored.
+   */
+  credential: (accountId: string) => Promise<ManagedAuth | undefined>;
   /** One sensor call per enabled sensed account, its credential from that account's own store. */
   sensor: (options: SensorOptions) => QuotaRefresh;
   /**
@@ -340,6 +345,7 @@ export function ownAllowance(
   };
 
   return {
+    credential: (accountId) => resolve(accountId),
     sensor: (sensorOptions) => {
       refusalEnded = sensorOptions.refusalEnded;
       return createQuotaFetcher({

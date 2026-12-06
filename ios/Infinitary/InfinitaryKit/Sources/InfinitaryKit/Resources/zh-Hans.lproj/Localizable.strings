@@ -5641,6 +5641,7 @@
 "taskPinUnpin" = "取消固定";
 "taskPostureChangesRequested" = "%1$@ 要求修改";
 "taskPostureChangesRequestedUnnamed" = "已要求修改";
+"taskPostureCloud" = "正在 %1$@ 中工作";
 "taskPostureMaintainers" = "正在等待维护者";
 "taskPosturePutOffDate" = "已推迟到设定的时间";
 "taskPosturePutOffEvent" = "已推迟到 %1$@ 传来事件";

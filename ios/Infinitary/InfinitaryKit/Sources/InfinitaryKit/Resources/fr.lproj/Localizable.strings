@@ -5641,6 +5641,7 @@
 "taskPinUnpin" = "Désépingler";
 "taskPostureChangesRequested" = "Modifications demandées par %1$@";
 "taskPostureChangesRequestedUnnamed" = "Modifications demandées";
+"taskPostureCloud" = "Travaille dans %1$@";
 "taskPostureMaintainers" = "Attend les mainteneurs";
 "taskPosturePutOffDate" = "Reporté à une heure fixée";
 "taskPosturePutOffEvent" = "Reporté jusqu'à un événement de %1$@";

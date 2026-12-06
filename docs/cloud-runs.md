@@ -2,7 +2,8 @@
 
 A project's Cloud runs setting decides which cloud services a crewmate may hand a task's coding to.
 This page owns the setting.
-The crewmate's tool reads it; the runner behind the tool is separate work, so a start that passes every refusal says the build has no runner yet.
+The crewmate's tool reads it, Claude cloud's runner sits behind the tool, and a watch wakes the crewmate once when a run ends.
+The Codex Cloud runner is separate work, so a start naming it is refused with what passes.
 
 ## The setting
 
@@ -34,3 +35,27 @@ A start and a follow-up are refused by the first fact that fails, each refusal n
 
 A read and a stop pass whatever the setting now says, so a run can always come home or end.
 The brief carries no secrets, and when a task goes to the cloud is the crewmate's judgment, never the host's.
+
+## Claude cloud's runner
+
+`ClaudeRunner` (`src/core/cloud/claudeRunner.ts`) is the `CloudRunner` the home holds (`src/core/cloud/homeCloud.ts`), and only the home: it reads the run and holds the branches.
+It runs on the routed account's own Claude sign-in, read the way the quota sensor reads it, and falls back to the first enabled Claude account when the task's account is another provider's.
+A start finds or creates the project's routine, named `Infinitary: <project name>`, fires it with the crewmate's brief and the base and result branch, and keeps the run on the task's delivery record with one timeline line carrying the run's link.
+A run's name for the crewmate is its session id.
+A follow-up goes through `claude -p --cloud` under the account's own folder.
+The vendor has no stop call, so a stop sends a follow-up asking the run to stop and ends the watch, and its answer says so.
+Cancel, settle and a stronger-model takeover end every watched run the same way and write a timeline line saying whether it was reached.
+The crewmate fetches the result branch and deletes the branches it pushed with its own git.
+
+## The watch
+
+`CloudWatcher` (`src/core/cloud/cloudWatch.ts`) reads each watched run on the supervisor's 60 second check tick with no model turn, as the CI run watch does.
+A run is bound at 6 hours, then ends as timed out.
+A transient answer waits for the next tick, a run the vendor no longer lists ends as gone, and a refused sign-in ends as unreadable.
+The end writes one timeline line with the run's link, steers the crewmate once under the inbox name `cloud-run:<session>:<since>:end`, and only then records the end, so a restart between the two never loses or repeats the wake.
+While a run is watched the task's posture is working in Claude cloud, so the idle ladder stays quiet, and its Tasks row and card name the place.
+
+## The vendor's side
+
+`src/core/cloud/claudeCloudApi.ts` reads Claude's code-session routes on `api.anthropic.com` with the account's own sign-in: it lists routines, fires one, lists sessions and reads a session's events.
+Those routes are not published, so every parser is one function over a vendor answer and the wire format lives in that file alone.

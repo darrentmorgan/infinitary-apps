@@ -3,6 +3,7 @@ import type { CutOff } from "@shared/authFailure";
 import type { Card, CardAnswer, CardThread, TurnImage } from "@shared/cards";
 import type { CheckChangeInput } from "@shared/checkRepair";
 import type { ClaudeAccessSource } from "@shared/claudeAccess";
+import type { CloudRun } from "@shared/cloudRuns";
 import type { ComputerReach } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { IntegrationApprovalChoice, IntegrationRule } from "@shared/integrations";
@@ -17,6 +18,7 @@ import type {
   TaskBrowserRequest,
 } from "@shared/taskBrowser";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
+import type { CloudRunReading } from "../cloud/cloudWatch";
 import type { TaskFiles } from "../files/taskFiles";
 import type {
   DownloadArtifactInput,
@@ -663,6 +665,8 @@ export type CrewSupervisorOptions = {
    */
   readMainChecks?: (repoId: string) => Promise<MainBranchReading>;
   readRunWatch?: (taskId: string, runId: number) => Promise<RunReading>;
+  /** Reads one cloud run for the cloud watch (docs/cloud-runs.md), with no model turn. */
+  readCloudRun?: (taskId: string, run: CloudRun) => Promise<CloudRunReading>;
   /**
    * The batch of the captain's approved changes a watched run checks, read
    * from the project's batch record (`runBatchFacts`, INF-4574). Absent

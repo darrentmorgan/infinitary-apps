@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#your-projects-go-where-they-live":
-    "47d8b40919f72ac5"
+    "cd194539d8a9dc48"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
   "#integrations-you-connect":
@@ -47,6 +47,7 @@ Infinitary 在你的電腦上執行，透過你已經有的訂閱方案運作。
 船員在你電腦上的專案工作副本裡工作。
 當一項任務以 pull request 提出時，它的分支會推送到專案所在處，例如 GitHub、GitLab 或 Bitbucket，pull request 也會在那裡開啟。
 只放在這台電腦上的專案，就只會留在這台電腦上。
+為專案開啟 **雲端執行** 後，任務也可以在 Claude 的雲端執行：它的起始分支會推送到專案的主機，Claude 的雲端從那裡讀取專案，使用你自己的 Claude 登入。
 
 船員準備工作副本或執行任務時，可能會擷取專案需要的東西，就像你手動做的那樣。
 

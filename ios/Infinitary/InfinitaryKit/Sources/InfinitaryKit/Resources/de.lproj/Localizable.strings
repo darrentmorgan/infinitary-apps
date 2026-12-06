@@ -5641,6 +5641,7 @@
 "taskPinUnpin" = "Nicht mehr anheften";
 "taskPostureChangesRequested" = "Änderungen angefordert von %1$@";
 "taskPostureChangesRequestedUnnamed" = "Änderungen angefordert";
+"taskPostureCloud" = "Arbeitet in %1$@";
 "taskPostureMaintainers" = "Wartet auf die Maintainer";
 "taskPosturePutOffDate" = "Bis zu einer festgelegten Zeit verschoben";
 "taskPosturePutOffEvent" = "Bis zu einem Ereignis von %1$@ verschoben";

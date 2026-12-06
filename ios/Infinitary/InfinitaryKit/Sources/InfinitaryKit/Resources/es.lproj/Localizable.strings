@@ -5641,6 +5641,7 @@
 "taskPinUnpin" = "Desfijar";
 "taskPostureChangesRequested" = "%1$@ pidió cambios";
 "taskPostureChangesRequestedUnnamed" = "Cambios solicitados";
+"taskPostureCloud" = "Trabajando en %1$@";
 "taskPostureMaintainers" = "Esperando a los mantenedores";
 "taskPosturePutOffDate" = "Pospuesto hasta una hora fijada";
 "taskPosturePutOffEvent" = "Pospuesto hasta un evento de %1$@";

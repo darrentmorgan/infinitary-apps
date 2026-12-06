@@ -59,6 +59,7 @@
   "taskPinUnpin": "固定を解除",
   "taskPostureChangesRequested": "{who} が変更を要求",
   "taskPostureChangesRequestedUnnamed": "変更が要求されています",
+  "taskPostureCloud": "{cloud} で作業中",
   "taskPostureMaintainers": "メンテナー待ち",
   "taskPosturePutOffDate": "指定の時刻まで後回し",
   "taskPosturePutOffEvent": "{source} からのイベントまで後回し",

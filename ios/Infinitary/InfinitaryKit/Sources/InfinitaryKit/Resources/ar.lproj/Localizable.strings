@@ -5641,6 +5641,7 @@
 "taskPinUnpin" = "إلغاء التثبيت";
 "taskPostureChangesRequested" = "طلب %1$@ تغييرات";
 "taskPostureChangesRequestedUnnamed" = "طُلبت تغييرات";
+"taskPostureCloud" = "يعمل في %1$@";
 "taskPostureMaintainers" = "بانتظار المشرفين على المشروع";
 "taskPosturePutOffDate" = "مؤجَّلة حتى وقت محدد";
 "taskPosturePutOffEvent" = "مؤجَّلة حتى حدث من %1$@";
