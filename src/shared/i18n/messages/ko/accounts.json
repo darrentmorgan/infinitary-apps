@@ -9,6 +9,7 @@
   "accountsAntigravityLoginCodePlaceholder": "코드 붙여 넣기",
   "accountsAntigravityLoginFinish": "브라우저에서 로그인을 마친 뒤 여기로 돌아오세요.",
   "accountsAntigravityLoginKeyRefused": "Google AI 요금제는 키가 아니라 Antigravity로 로그인해요.",
+  "accountsAntigravityLoginNoToken": "Antigravity가 이 계정의 폴더에 로그인을 저장하지 않았습니다. 다시 시도하세요.",
   "accountsAntigravityLoginOpening": "Antigravity에 로그인하려고 브라우저에서 Google을 여는 중...",
   "accountsAntigravityLoginTimedOut": "Antigravity 로그인이 너무 오래 걸렸어요. 다시 시도하세요.",
   "accountsAntigravityLoginUnfinished": "Antigravity 로그인이 끝나지 않았어요. 다시 시도하세요.",

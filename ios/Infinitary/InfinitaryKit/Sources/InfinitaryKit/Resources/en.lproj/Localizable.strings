@@ -9,6 +9,7 @@
 "accountsAntigravityLoginCodePlaceholder" = "paste the code";
 "accountsAntigravityLoginFinish" = "Finish signing in with your browser, then come back here.";
 "accountsAntigravityLoginKeyRefused" = "A Google AI plan signs in through Antigravity, not with a key.";
+"accountsAntigravityLoginNoToken" = "Antigravity did not save a sign-in in this account's folder. Try again.";
 "accountsAntigravityLoginOpening" = "Opening Google in your browser to sign in to Antigravity...";
 "accountsAntigravityLoginTimedOut" = "The Antigravity sign-in took too long. Try again.";
 "accountsAntigravityLoginUnfinished" = "The Antigravity sign-in did not finish. Try again.";
@@ -520,6 +521,11 @@
 "cardAnswerDoneRest" = "Done · closes %1$@ as answered; the answer stays on its record";
 "cardAnswersChanged" = "%2$@ · %1$@ changed";
 "cardAnswersPicked" = "%1$@ of %2$@ picked";
+"cardAntigravityOwnFolderBody" = "Each Antigravity account now keeps its own folder, separate from your Terminal. %1$@ still uses the Antigravity sign-in your Terminal uses.";
+"cardAntigravityOwnFolderBodyThere" = "Each Antigravity account now keeps its own folder, separate from your Terminal. %1$@ %2$@ still uses the Antigravity sign-in that computer's Terminal uses.";
+"cardAntigravityOwnFolderKeeps" = "Sign in once and %1$@ moves into its own folder. Your Terminal's Antigravity sign-in stays as it is.";
+"cardAntigravityOwnFolderKeepsThere" = "Sign in once with a pasted code and %1$@ moves into its own folder there. That computer's Terminal sign-in stays as it is.";
+"cardAntigravityOwnFolderMoved" = "It has its own Antigravity folder now";
 "cardAskNoticeAskAgain" = "Ask again";
 "cardAskNoticeCardRefused" = "Your first mate tried to answer with a card the app refused.";
 "cardAskNoticeClosedCard" = "Your first mate showed you “%1$@” for it, then closed that card before you chose.";
@@ -4957,6 +4963,7 @@
 "settingsSteppedDownSay" = "This Mac was your first mate's computer until %1$@ took over from its copy of %2$@. What this Mac saved after that never reached %1$@:";
 "settingsSteppedDownSayNone" = "This Mac was your first mate's computer until %1$@ took over. What this Mac saved that never reached %1$@:";
 "settingsSubscriptionsAddAccount" = "Add account";
+"settingsSubscriptionsAntigravityTerminalLogin" = "the Antigravity sign-in your terminal uses";
 "settingsSubscriptionsApiKeySet" = "%1$@ set";
 "settingsSubscriptionsAsOfDays" = "as of %1$@d ago";
 "settingsSubscriptionsAsOfHours" = "as of %1$@h ago";
@@ -5016,7 +5023,7 @@
 "settingsSubscriptionsMenuRename" = "Rename";
 "settingsSubscriptionsMenuResetSlots" = "Reset model slots";
 "settingsSubscriptionsMenuSignInAnother" = "Sign in with another Google account";
-"settingsSubscriptionsMenuSignInAnotherDetail" = "Also switches the account your terminal's Antigravity uses";
+"settingsSubscriptionsMenuSignInAnotherDetail" = "Signs into this row's own folder; your terminal's Antigravity stays as it is";
 "settingsSubscriptionsMenuStopUsingResets" = "Stop using saved resets on their own";
 "settingsSubscriptionsMenuUseOn" = "Use on";
 "settingsSubscriptionsMenuUseReset" = "Use a saved reset";

@@ -19,7 +19,7 @@
  */
 
 import { spawn } from "node:child_process";
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import type { AgyScenario } from "./agyStandIn";
@@ -39,6 +39,8 @@ export type AgyCommandPlay = {
    * as a helper the program left running would; logs that program's pid.
    */
   holdOutput?: boolean;
+  /** For `acp --login` with `--gemini-dir`: write the token file on exit 0 (default true). */
+  writeToken?: boolean;
   exit?: number;
 };
 
@@ -60,13 +62,34 @@ const log = (entry: Record<string, unknown>) =>
   appendFileSync(logPath, `${JSON.stringify(entry)}\n`);
 /** What it was started with: its arguments and the environment switches it was given. */
 function logStart(): void {
+  const fileToken = process.env.AGY_CLI_FORCE_FILE_TOKEN_STORAGE;
   log({
     args,
     env: {
       AGY_CLI_DISABLE_AUTO_UPDATE: process.env.AGY_CLI_DISABLE_AUTO_UPDATE ?? null,
       AGY_CLI_HIDE_ACCOUNT_INFO: process.env.AGY_CLI_HIDE_ACCOUNT_INFO ?? null,
+      ...(fileToken !== undefined
+        ? {
+            AGY_CLI_FORCE_FILE_TOKEN_STORAGE: fileToken,
+            HOME: process.env.HOME ?? null,
+            ...(process.env.USERPROFILE !== undefined
+              ? { USERPROFILE: process.env.USERPROFILE }
+              : {}),
+          }
+        : {}),
     },
   });
+}
+
+function writeFolderTokenIfNeeded(exitCode: number, scenario: AgyCommandPlay): void {
+  if (exitCode !== 0 || scenario.writeToken === false) return;
+  if (args[0] !== "acp" || !args.includes("--login")) return;
+  const idx = args.indexOf("--gemini-dir");
+  const geminiDir = idx >= 0 ? args[idx + 1] : undefined;
+  if (!geminiDir) return;
+  const appDataDir = join(geminiDir, "antigravity-cli");
+  mkdirSync(appDataDir, { recursive: true, mode: 0o700 });
+  writeFileSync(join(appDataDir, "antigravity-oauth-token"), "{}", { mode: 0o600 });
 }
 
 if (args[0] === "acp" && !args.includes("--login") && scenarios.acp) {
@@ -122,11 +145,15 @@ function playCommand(): void {
     lines.once("line", (code) => {
       log({ code });
       lines.close();
-      process.exit(scenario.exit ?? 0);
+      const exitCode = scenario.exit ?? 0;
+      writeFolderTokenIfNeeded(exitCode, scenario);
+      process.exit(exitCode);
     });
   } else if (scenario.hang) {
     setInterval(() => {}, 60_000);
   } else {
-    process.exit(scenario.exit ?? 0);
+    const exitCode = scenario.exit ?? 0;
+    writeFolderTokenIfNeeded(exitCode, scenario);
+    process.exit(exitCode);
   }
 }

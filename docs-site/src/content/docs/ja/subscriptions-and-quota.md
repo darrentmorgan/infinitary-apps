@@ -9,7 +9,7 @@ source:
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "db110b4126b9a6a7"
+    "929b90bc58499424"
   "#read-your-plans-allowance":
     "768b25fe184bdda6"
   "#claude-code-access-through-a-hub":
@@ -107,15 +107,15 @@ Anthropic の規約はサインインの共有を認めておらず、プラン�
 
 ペアリングした作業用コンピュータも、自分の Antigravity と Google ログインを使用できます。
 両方のコンピュータを更新し、そのコンピュータのアカウント追加欄で **Antigravity** を選びます。
-既存のログインがあれば Infinitary はそれを使用します。なければ Google のリンクを開き、設定にコードを貼り付けます。
+ホームのコンピュータで Google のリンクを開き、設定にコードを貼り付けると、作業用コンピュータ上の専用フォルダにそのアカウントがサインインされます。
 一等航海士もこれで動かせます。**一等航海士のモデル** で Gemini モデルを選んでください。
 Antigravity で動いている間、一等航海士は Gmail、カレンダー、その他の Google の内容を自分では読みません。Antigravity は会話の独自のコピーを保持しており、**Google の内容を削除** がそこまで届かないためです。乗組員は引き続き読めます。
 サインインの前に、Infinitary は Google の規約の内容を表示します。規約では、ほかのアプリが Antigravity を改変せずに動かすことが認められています。Google がある使い方を規約違反と判断した場合、Antigravity へのアクセスが停止されることがあり、異議を申し立てることができます。
-サインインは Antigravity 自身の Google サインインで行うため、Infinitary があなたのパスワードやトークンを見ることはありません。つなげられる Antigravity アカウントは 1 つです。
-このコンピューターの Antigravity がすでにサインインしている場合、**Google でサインイン** は Google のページを開かずにそのサインインを使い、アカウントには Antigravity Starter Quota のようなプランが表示されます。
+Antigravity 独自の Google サインインが各アカウントを Infinitary 内の専用フォルダにサインインさせるため、ターミナルの Antigravity サインインとは分離され、Infinitary がパスワードやトークンを見ることはありません。
+既存の Antigravity アカウントは、Infinitary が表示するカードでもう一度サインインするまで、引き続きターミナルのサインインを使います。
 Infinitary は起動時、数時間ごと、そして設定の **インテリジェンス** を開いたときに、プランで使える Gemini モデルをメッセージを送らずに Antigravity に尋ねます。そのため、Google がプランに追加したモデルは自動で表示されます。
 Antigravity の Orchestrator モデルは Antigravity 内でのみ動作するため、対象外です。
-別の Google アカウントを使うには、アカウントのメニューで **別の Google アカウントでサインイン** を選びます。ターミナルの Antigravity が使うアカウントも切り替わります。
+別の Google アカウントを使うには、アカウントメニューで **別の Google アカウントでサインイン** を選びます。その行の専用フォルダにサインインし、ターミナルの Antigravity はそのまま残ります。
 利用枠は、乗組員や一等航海士がそれで作業しているあいだ 5 分ごとに、また **インテリジェンス** を開いたときに確認されます。
 
 ## プランの利用枠を確認する {#read-your-plans-allowance}

@@ -9,6 +9,7 @@
   "accountsAntigravityLoginCodePlaceholder": "cole o código",
   "accountsAntigravityLoginFinish": "Termine o login no navegador e depois volte aqui.",
   "accountsAntigravityLoginKeyRefused": "Um plano do Google AI faz login pelo Antigravity, não com uma chave.",
+  "accountsAntigravityLoginNoToken": "O Antigravity não salvou um login na pasta desta conta. Tente novamente.",
   "accountsAntigravityLoginOpening": "Abrindo o Google no navegador para fazer login no Antigravity...",
   "accountsAntigravityLoginTimedOut": "O login no Antigravity demorou demais. Tente de novo.",
   "accountsAntigravityLoginUnfinished": "O login no Antigravity não terminou. Tente de novo.",

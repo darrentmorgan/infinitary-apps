@@ -1,3 +1,4 @@
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { Said } from "@shared/i18n/said";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { wordedPlace } from "@shared/signIns";
@@ -17,13 +18,24 @@ export type ClaudeComputer = Pick<Computer, "id" | "place"> & {
 /** The computer port as these rules read it: null is the home. */
 export type ClaudeComputers = { at: (deviceId: string | null) => ClaudeComputer };
 
-/** A computer's Claude accounts now, each by `accountKeyOn`; null while it has said nothing. */
-function claudeAccountsAt(computers: ClaudeComputers, computer: string | null) {
+/** A computer's Claude and Antigravity accounts now, each by `accountKeyOn`; null while it has said nothing. */
+function cardAccountsAt(computers: ClaudeComputers, computer: string | null) {
   const now = computers.at(computer).signIns.now();
   if (!now) return null;
   return now.accounts
-    .filter((account) => account.providerId === CLAUDE_PROVIDER_ID)
+    .filter(
+      (account) =>
+        account.providerId === CLAUDE_PROVIDER_ID || account.providerId === ANTIGRAVITY_PROVIDER_ID,
+    )
     .map((account) => ({ ...account, id: accountKeyOn(computer, account.id) }));
+}
+
+function claudeAccountsAt(computers: ClaudeComputers, computer: string | null) {
+  return (
+    cardAccountsAt(computers, computer)?.filter(
+      (account) => account.providerId === CLAUDE_PROVIDER_ID,
+    ) ?? null
+  );
 }
 
 /**
@@ -108,7 +120,8 @@ export function startClaudeAccountCards(deps: {
   const kept = new Map<string | null, ClaudeAccountsAt>();
   const open = (computer: string | null): ClaudeAccountsAt => {
     const accounts = () => claudeAccountsAt(deps.computers(), computer) ?? [];
-    const account = (key: string) => accounts().find((row) => row.id === key);
+    const cardAccounts = () => cardAccountsAt(deps.computers(), computer) ?? [];
+    const account = (key: string) => cardAccounts().find((row) => row.id === key);
     const startedOn = (key: string) =>
       deps.tasks
         .listActive()
@@ -124,7 +137,7 @@ export function startClaudeAccountCards(deps: {
       failed: deps.couldNotMove,
     });
     const cards = new ClaudeAccountCards({
-      accounts,
+      accounts: cardAccounts,
       where: () => {
         const place = deps.computers().at(computer).place;
         return place ? wordedPlace(place).where : undefined;

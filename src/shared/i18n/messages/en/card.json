@@ -23,6 +23,11 @@
     "one": "{count} to answer",
     "other": "{count} to answer"
   },
+  "cardAntigravityOwnFolderBody": "Each Antigravity account now keeps its own folder, separate from your Terminal. {account} still uses the Antigravity sign-in your Terminal uses.",
+  "cardAntigravityOwnFolderBodyThere": "Each Antigravity account now keeps its own folder, separate from your Terminal. {account} {where} still uses the Antigravity sign-in that computer's Terminal uses.",
+  "cardAntigravityOwnFolderKeeps": "Sign in once and {account} moves into its own folder. Your Terminal's Antigravity sign-in stays as it is.",
+  "cardAntigravityOwnFolderKeepsThere": "Sign in once with a pasted code and {account} moves into its own folder there. That computer's Terminal sign-in stays as it is.",
+  "cardAntigravityOwnFolderMoved": "It has its own Antigravity folder now",
   "cardAskNoticeAskAgain": "Ask again",
   "cardAskNoticeCardRefused": "Your first mate tried to answer with a card the app refused.",
   "cardAskNoticeClosedCard": "Your first mate showed you “{title}” for it, then closed that card before you chose.",

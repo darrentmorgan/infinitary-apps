@@ -9,6 +9,7 @@
   "accountsAntigravityLoginCodePlaceholder": "コードを貼り付け",
   "accountsAntigravityLoginFinish": "ブラウザでサインインを終えたら、ここに戻ってください。",
   "accountsAntigravityLoginKeyRefused": "Google AI のプランはキーではなく Antigravity でサインインします。",
+  "accountsAntigravityLoginNoToken": "Antigravity がこのアカウントのフォルダにサインインを保存しませんでした。もう一度お試しください。",
   "accountsAntigravityLoginOpening": "Antigravity にサインインするため、ブラウザで Google を開いています...",
   "accountsAntigravityLoginTimedOut": "Antigravity のサインインに時間がかかりすぎました。もう一度お試しください。",
   "accountsAntigravityLoginUnfinished": "Antigravity のサインインが完了しませんでした。もう一度お試しください。",

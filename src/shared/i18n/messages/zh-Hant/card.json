@@ -20,6 +20,11 @@
     "plural": "count",
     "other": "待回答 {count} 項"
   },
+  "cardAntigravityOwnFolderBody": "每個 Antigravity 帳號現在都有獨立於終端機的專用資料夾。{account} 仍在使用終端機的 Antigravity 登入。",
+  "cardAntigravityOwnFolderBodyThere": "每個 Antigravity 帳號現在都有獨立於終端機的專用資料夾。{where}的 {account} 仍在使用那台電腦終端機的 Antigravity 登入。",
+  "cardAntigravityOwnFolderKeeps": "登入一次，{account} 就會移入自己的資料夾。終端機的 Antigravity 登入維持不變。",
+  "cardAntigravityOwnFolderKeepsThere": "用貼上的代碼登入一次，{account} 就會移入那裡它自己的資料夾。那台電腦終端機的登入維持不變。",
+  "cardAntigravityOwnFolderMoved": "它現在有了自己的 Antigravity 資料夾",
   "cardAskNoticeAskAgain": "再問一次",
   "cardAskNoticeCardRefused": "你的大副試圖用一張被程式拒絕的卡片回答。",
   "cardAskNoticeClosedCard": "你的大副為它給你看了「{title}」，然後在你選擇前關閉了那張卡片。",

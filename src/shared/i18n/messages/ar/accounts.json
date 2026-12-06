@@ -9,6 +9,7 @@
   "accountsAntigravityLoginCodePlaceholder": "الصق الرمز",
   "accountsAntigravityLoginFinish": "أكمل تسجيل الدخول في متصفحك، ثم عُد إلى هنا.",
   "accountsAntigravityLoginKeyRefused": "تسجّل خطة Google AI الدخول عبر Antigravity، وليس باستخدام مفتاح.",
+  "accountsAntigravityLoginNoToken": "لم يحفظ Antigravity تسجيل دخول في مجلد هذا الحساب. حاول مرة أخرى.",
   "accountsAntigravityLoginOpening": "جارٍ فتح Google في متصفحك لتسجيل الدخول إلى Antigravity...",
   "accountsAntigravityLoginTimedOut": "استغرق تسجيل الدخول إلى Antigravity وقتًا طويلًا. حاول مرة أخرى.",
   "accountsAntigravityLoginUnfinished": "لم يكتمل تسجيل الدخول إلى Antigravity. حاول مرة أخرى.",

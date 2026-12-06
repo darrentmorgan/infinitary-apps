@@ -1,3 +1,4 @@
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { describe, expect, it } from "vitest";
 import { ClaudeAccountCards } from "./claudeAccountCards";
 
@@ -96,6 +97,31 @@ describe("the card asking an older Claude account to sign in once more", () => {
     state.access.add("acct_max");
     cards.sync();
     expect(state.up.size).toBe(0);
+  });
+
+  it("asks an Antigravity account on the Terminal's sign-in once, and withdraws once it moves", () => {
+    const { state, cards } = world();
+    (state.accounts as { id: string; label: string; enabled: boolean; providerId?: string }[]).push(
+      {
+        id: "acct_agy",
+        label: "Antigravity",
+        enabled: true,
+        providerId: ANTIGRAVITY_PROVIDER_ID,
+      },
+    );
+    state.terminal.add("acct_agy");
+    cards.sync();
+    const card = state.up.get("card-antigravity-own-folder-acct_agy");
+    expect(card?.title).toBe("Sign in to Antigravity once more");
+    expect(card?.body).toContain("Each Antigravity account now keeps its own folder");
+    expect(card?.actions?.[0]?.effect).toEqual({
+      kind: "host",
+      op: "restore-account",
+      arg: "acct_agy",
+    });
+    state.terminal.delete("acct_agy");
+    cards.sync();
+    expect(state.withdrawn).toContain("card-antigravity-own-folder-acct_agy");
   });
 });
 
