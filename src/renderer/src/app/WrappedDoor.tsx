@@ -1,6 +1,6 @@
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import type { UsageSummary } from "@shared/usage";
+import { DEFAULT_USAGE_QUERY, type UsageSummary } from "@shared/usage";
 import { nextWrappedDay, wrappedDoor } from "@shared/wrappedDoor";
 import type React from "react";
 import { useEffect, useState } from "react";
@@ -32,15 +32,13 @@ function useFinishedEver(asking: boolean): number {
   const reading = asking && finishedEver === 0;
   useEffect(() => {
     if (!reading) return;
-    return appReadExecutor().subscribe(
-      "usage.summary",
-      { period: "7d", scope: "task" },
-      {
-        onValue: (value) => setFinishedEver((value as UsageSummary).finishedEver),
-        // A first mate that cannot answer shows no door.
-        onError: () => {},
-      },
-    );
+    // finishedEver counts every finished task whatever the period, so
+    // Usage's own opening request serves, which the browser tests' home answers.
+    return appReadExecutor().subscribe("usage.summary", DEFAULT_USAGE_QUERY, {
+      onValue: (value) => setFinishedEver((value as UsageSummary).finishedEver),
+      // A first mate that cannot answer shows no door.
+      onError: () => {},
+    });
   }, [reading]);
   return finishedEver;
 }
