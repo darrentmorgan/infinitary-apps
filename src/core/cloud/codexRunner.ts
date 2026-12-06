@@ -50,9 +50,9 @@ export type CodexRunnerHost = {
    * Codex environment reads: a fork's own address, never the upstream it was
    * made from. Undefined when the project is not on GitHub.
    */
-  repositoryOf: (taskId: string) => Promise<{ slug: string; url: string } | undefined>;
-  /** Whether the repository at `url` holds `branch` now, read with `git ls-remote`. */
-  remoteBranch: (url: string, branch: string) => Promise<boolean>;
+  repositoryOf: (taskId: string) => Promise<{ slug: string; url: string; dir: string } | undefined>;
+  /** Whether the repository at `url` holds `branch` now, read with `git ls-remote` run in `dir`, the project's own folder. */
+  remoteBranch: (dir: string, url: string, branch: string) => Promise<boolean>;
   now: () => number;
 };
 
@@ -235,7 +235,7 @@ export class CodexRunner implements CloudRunner {
       const repository = await this.host.repositoryOf(taskId);
       // i18n-exempt: a developer-facing failure reason
       if (!repository) throw new Error("the task's project is not on GitHub");
-      pushed = await this.host.remoteBranch(repository.url, run.branch);
+      pushed = await this.host.remoteBranch(repository.dir, repository.url, run.branch);
     } catch (caught) {
       throw new CloudReadError(
         "transient",
@@ -256,7 +256,9 @@ export class CodexRunner implements CloudRunner {
    */
   async stopAll(taskId: string): Promise<void> {
     const task = this.host.tasks.get(taskId);
-    for (const run of task ? this.runsOf(task).filter(cloudRunWatched) : []) {
+    for (const run of task
+      ? this.runsOf(task).filter((run) => run.runner === "codex" && cloudRunWatched(run))
+      : []) {
       const asked = await this.endRun(taskId, run).catch(
         // i18n-exempt: a host timeline line, recorded in English
         () => "I could not reach it, so it may still be working.",
@@ -315,7 +317,7 @@ export class CodexRunner implements CloudRunner {
   /**
    * Starts a command and answers with its thread's id once the command names
    * it. The command stays alive and keeps the thread's state current, unless
-   * `keep` is false, which ends the command at once: the thread does not stop.
+   * `keep` is false, which ends the command once the thread's turn has started: the thread does not stop.
    */
   private open(
     accountId: string,
@@ -343,6 +345,16 @@ export class CodexRunner implements CloudRunner {
         THREAD_TIMEOUT_MS,
       );
       const apply = (event: CodexStreamEvent) => {
+        if (event.kind === "thread" && options.keep === false) {
+          // The server has taken the message only once its turn starts; a command ended before that may cut it off.
+          known = event.id;
+          return;
+        }
+        if (event.kind === "turn-started" && options.keep === false && known) {
+          command?.kill();
+          finish();
+          return;
+        }
         if (event.kind === "thread") {
           known = event.id;
           const entry = this.live.get(event.id);
@@ -351,10 +363,6 @@ export class CodexRunner implements CloudRunner {
           // A follow-up keeps what the run already said.
           state = { state: "running", messages: entry?.thread.messages ?? [] };
           this.live.set(event.id, { command, thread: state });
-          if (options.keep === false) {
-            command?.kill();
-            this.live.delete(event.id);
-          }
           finish();
           return;
         }
@@ -366,6 +374,11 @@ export class CodexRunner implements CloudRunner {
       command = this.host.launch(accountId, args, {
         line: (line) => apply(parseCodexLine(line)),
         exit: (code, stderr) => {
+          if (options.keep === false) {
+            // i18n-exempt: a developer-facing failure reason
+            finish(new CloudReadError("transient", codexProblem(stderr)));
+            return;
+          }
           if (!known) {
             // i18n-exempt: a developer-facing failure reason
             finish(new CloudReadError("access", codexProblem(stderr)));

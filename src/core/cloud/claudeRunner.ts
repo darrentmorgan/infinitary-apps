@@ -199,7 +199,9 @@ export class ClaudeRunner implements CloudRunner {
    */
   async stopAll(taskId: string): Promise<void> {
     const task = this.host.tasks.get(taskId);
-    for (const run of task ? this.runsOf(task).filter(cloudRunWatched) : []) {
+    for (const run of task
+      ? this.runsOf(task).filter((run) => run.runner === "claude" && cloudRunWatched(run))
+      : []) {
       const asked = await this.endRun(taskId, run).catch(
         // i18n-exempt: a host timeline line, recorded in English
         () => "I could not reach it, so it may still be working.",

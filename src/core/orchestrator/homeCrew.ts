@@ -259,6 +259,8 @@ export function startHomeCrew({
     vault,
     credential: cloudCredential,
     accountOf: (taskId) => tasks.get(taskId)?.accountId ?? undefined,
+    allows: (accountId, taskId) => limits.allows(accountId, selectors.at(null).projectOf(taskId)),
+    cutOff: (accountId) => vault.cutOff(accountId),
     now: ticker.now,
   });
   const supervisor: CrewSupervisor = new CrewSupervisor({

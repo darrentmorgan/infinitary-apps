@@ -193,6 +193,19 @@ describe("a start the host passes", () => {
       await ok.call({ id: "t" }, { action: "follow_up", runner: "claude", run: "r1" }),
     ).toContain("needs message");
   });
+
+  it("judges a follow-up by the service that holds the named run, whatever runner it names", async () => {
+    // Intent: the review's F4. A follow-up to a Codex run naming claude must meet Codex Cloud's setting.
+    const host = hostOf(project({ cloudRuns: "claude" }), {
+      runVendorOf: (_task, run) => (run === "thread-1" ? "codex" : undefined),
+    });
+    expect(
+      await host.call(
+        { id: "t" },
+        { action: "follow_up", runner: "claude", run: "thread-1", message: "Go on." },
+      ),
+    ).toContain("does not allow Codex Cloud");
+  });
 });
 
 describe("the cloud_run tool", () => {

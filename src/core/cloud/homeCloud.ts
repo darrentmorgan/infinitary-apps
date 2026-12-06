@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { tmpdir } from "node:os";
 import { createInterface } from "node:readline";
 import { type CloudRun, type CloudVendor, CODEX_CLOUD_FLOOR } from "@shared/cloudRuns";
 import { runClaude } from "../claude/claudeCli";
@@ -22,7 +23,31 @@ import { CodexRunner } from "./codexRunner";
 const FOLLOW_UP_TIMEOUT_MS = 120_000;
 
 /**
- * The home's Claude cloud runner (docs/cloud-runs.md): the `cloud_run` tool's
+ * `codex exec` after the options every cloud command carries: the account's
+ * sign-in stays in the file in its own Codex home, as the app-server's does,
+ * and a command run from a scratch folder needs no git repository around it.
+ */
+export function codexCloudArgs(args: readonly string[]): string[] {
+  const [exec, ...rest] = args;
+  return [
+    ...(exec ? [exec] : []),
+    "--skip-git-repo-check",
+    "-c",
+    'cli_auth_credentials_store="file"',
+    ...rest,
+  ];
+}
+
+/** The account's own Codex home, and no API key from the person's shell: the run bills the sign-in. */
+export function codexCloudEnv(codexHome: string): NodeJS.ProcessEnv {
+  const env = hostEnv({ CODEX_HOME: codexHome });
+  delete env.OPENAI_API_KEY;
+  delete env.CODEX_API_KEY;
+  return env;
+}
+
+/**
+ * The home's cloud runners (docs/cloud-runs.md): the `cloud_run` tool's
  * runner and the cloud watch's reader, over the account's own Claude sign-in.
  * Home only: the home reads the run and holds the branches.
  */
@@ -34,10 +59,17 @@ export function startHomeCloud(options: {
   credential: (accountId: string) => Promise<ManagedAuth | undefined>;
   /** The account a started task's turns run on. */
   accountOf: (taskId: string) => string | undefined;
+  /** Whether the project of `taskId` may use `accountId` (the account's Use limits). */
+  allows: (accountId: string, taskId: string) => boolean;
+  /** The cut-off standing on an account, as the crew's delivery reads it. */
+  cutOff: (accountId: string) => unknown;
   now: () => number;
   http?: QuotaHttp;
 }): HomeCloud {
   const { vault } = options;
+  // Another account stands in for the routed one only where the project may use it and no cut-off stands on it.
+  const spare = (accountId: string, taskId: string) =>
+    options.allows(accountId, taskId) && !options.cutOff(accountId);
   const claude = new ClaudeCloudApi({
     http: options.http ?? createQuotaHttp(),
     credential: options.credential,
@@ -60,13 +92,16 @@ export function startHomeCloud(options: {
       if (own && claudeStoreDirOf(vault, own)) return { accountId: own };
       const other = vault
         .list()
-        .find((account) => account.enabled && claudeStoreDirOf(vault, account.id));
+        .find(
+          (account) =>
+            account.enabled && claudeStoreDirOf(vault, account.id) && spare(account.id, taskId),
+        );
       return other
         ? { accountId: other.id }
         : // i18n-exempt: served to the crewmate as a tool refusal, stays English
           {
             refusal:
-              "no Claude account is signed in here. The captain signs in under Settings, Subscriptions; do the coding here meanwhile.",
+              "no Claude account is signed in here. The captain signs in under Settings, Intelligence; do the coding here meanwhile.",
           };
     },
     followUp: async (accountId, sessionId, message) => {
@@ -95,13 +130,13 @@ export function startHomeCloud(options: {
       };
       const own = options.accountOf(taskId);
       if (own && usable(own)) return { accountId: own };
-      const other = vault.list().find((account) => usable(account.id));
+      const other = vault.list().find((account) => usable(account.id) && spare(account.id, taskId));
       return other
         ? { accountId: other.id }
         : // i18n-exempt: served to the crewmate as a tool refusal, stays English
           {
             refusal:
-              "no ChatGPT account here has a Codex sign-in. The captain adds one under Settings, Subscriptions, on a ChatGPT account's row (Use a saved reset signs Codex in); do the coding here meanwhile.",
+              "no Codex account here is signed in. The captain adds one under Settings, Intelligence, on a Codex account's row (Use saved resets on their own signs Codex in); do the coding here meanwhile.",
           };
     },
     check: async () => {
@@ -129,8 +164,9 @@ export function startHomeCloud(options: {
           return;
         }
         let stderr = "";
-        child = spawn(check.executable, args, {
-          env: hostEnv({ CODEX_HOME: vault.codexHome(accountId) }),
+        child = spawn(check.executable, codexCloudArgs(args), {
+          cwd: tmpdir(),
+          env: codexCloudEnv(vault.codexHome(accountId)),
           stdio: ["ignore", "pipe", "pipe"],
           windowsHide: true,
         });
@@ -159,11 +195,11 @@ export function startHomeCloud(options: {
       );
       const url = pushed?.trim() || repo.origin;
       const slug = githubSlugOf(url);
-      return slug && url ? { slug, url } : undefined;
+      return slug && url ? { slug, url, dir: repo.path } : undefined;
     },
-    remoteBranch: async (url, branch) =>
+    remoteBranch: async (dir, url, branch) =>
       (
-        await git(process.cwd(), ["ls-remote", "--heads", url, `refs/heads/${branch}`], {
+        await git(dir, ["ls-remote", "--heads", "--", url, `refs/heads/${branch}`], {
           timeoutMs: 30_000,
         })
       ).trim() !== "",

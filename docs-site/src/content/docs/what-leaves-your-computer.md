@@ -22,7 +22,7 @@ Your sign-ins stay on your computer.
 A crewmate works in a working copy of your project on your computer.
 When a task is offered as a pull request, its branch is pushed to where your project lives, such as GitHub, GitLab or Bitbucket, and the pull request is opened there.
 A project kept on this computer only stays on this computer.
-With **Cloud runs** on for a project, a task can also run in Claude's cloud: its starting branch is pushed to your project's host and Claude's cloud reads the project from there, under your own Claude sign-in.
+With **Cloud runs** on for a project, a task can also run in Claude's cloud or Codex Cloud: its starting branch is pushed to your project's host and the cloud service reads the project from there, under your own Claude or ChatGPT sign-in.
 
 When a crewmate prepares a working copy or does its task, it may fetch what your project needs, the way you would by hand.
 

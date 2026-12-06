@@ -192,6 +192,7 @@ To set it for one task alone, ask your first mate.
 **Cloud runs** decides whether a crewmate may hand a task's coding to a cloud service instead of coding on your computers.
 **Off**, the default, keeps every task's coding on your own computers.
 **Claude cloud**, **Codex Cloud** or **Both** let a crewmate use those services for this project's tasks.
+Codex Cloud also needs the project's Codex environment, made on chatgpt.com under Codex, Environments; tell your first mate its id and it saves it for the project.
 
 **Rigor** sets how thoroughly work is checked: **Quick**, **Default** or **Careful**.
 A pull request's description holds the change's story with no hidden lines.

@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "76d6ae7557b6188a"
+    "78259ff3e4e90de2"
   "#settings-from-a-projects-files":
     "3fa2081ce847ec3d"
   "#the-accounts-a-project-uses":
@@ -219,6 +219,7 @@ iPhone や iPad では、上部バーの右にある **フィルタ** をタッ�
 **クラウド実行** は、乗組員がタスクのコーディングを、お使いのコンピューターではなくクラウドサービスに任せてよいかを決めます。
 既定の **オフ** では、すべてのタスクのコーディングがお使いのコンピューターだけで行われます。
 **Claude cloud**、**Codex Cloud**、**両方** にすると、このプロジェクトのタスクでそれらのサービスを使えます。
+Codex Cloud には、chatgpt.com の Codex、Environments で作るプロジェクトの Codex 環境も必要です。その ID を一等航海士に伝えると、プロジェクトに保存します。
 
 **慎重さ** は、作業をどれだけ念入りに確認するかを **クイック**、**標準**、**慎重** から設定します。
 プルリクエストの説明には、変更のストーリーが隠し行なしで入ります。

@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "76d6ae7557b6188a"
+    "78259ff3e4e90de2"
   "#settings-from-a-projects-files":
     "3fa2081ce847ec3d"
   "#the-accounts-a-project-uses":
@@ -219,6 +219,7 @@ Infinitary 重新啟動後會記得你的聚焦設定。
 **雲端執行** 決定船員是否可以把任務的編碼交給雲端服務，而不是在你的電腦上編碼。
 預設的 **關** 會讓每個任務的編碼都留在你自己的電腦上。
 選擇 **Claude cloud**、**Codex Cloud** 或 **兩者**，船員就可以在這個專案的任務中使用這些服務。
+Codex Cloud 還需要專案的 Codex 環境，在 chatgpt.com 的 Codex、Environments 中建立；把它的 id 告訴大副，大副會為專案儲存。
 
 **謹慎度** 設定工作要檢查得多仔細：**快速**、**預設** 或 **謹慎**。
 pull request 的描述包含變更說明，沒有隱藏的行。

@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "76d6ae7557b6188a"
+    "78259ff3e4e90de2"
   "#settings-from-a-projects-files":
     "3fa2081ce847ec3d"
   "#the-accounts-a-project-uses":
@@ -219,6 +219,7 @@ iPhone이나 iPad에서는 위쪽 막대 오른쪽의 **필터**를 탭해 휴�
 **클라우드 실행** 은 선원이 작업의 코딩을 내 컴퓨터 대신 클라우드 서비스에 맡겨도 되는지 정해요.
 기본값인 **끔** 은 모든 작업의 코딩을 내 컴퓨터에서만 하게 해요.
 **Claude cloud**, **Codex Cloud**, **둘 다** 를 고르면 이 프로젝트의 작업에서 해당 서비스를 쓸 수 있어요.
+Codex Cloud에는 chatgpt.com의 Codex, Environments에서 만든 프로젝트의 Codex 환경도 필요해요. 그 ID를 일등 항해사에게 알려 주면 프로젝트에 저장해 줘요.
 
 **주의 수준**은 일을 얼마나 꼼꼼하게 확인할지 정해요: **빠르게**, **기본**, **신중하게**예요.
 끌어오기 요청의 설명에는 변경의 스토리가 숨은 줄 없이 담겨요.

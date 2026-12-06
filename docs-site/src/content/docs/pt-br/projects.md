@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "76d6ae7557b6188a"
+    "78259ff3e4e90de2"
   "#settings-from-a-projects-files":
     "3fa2081ce847ec3d"
   "#the-accounts-a-project-uses":
@@ -219,6 +219,7 @@ Para definir só em uma tarefa, peça ao seu imediato.
 **Execuções na nuvem** decide se um tripulante pode passar a programação de uma tarefa para um serviço na nuvem em vez de programar nos seus computadores.
 **Desativado**, o padrão, mantém a programação de cada tarefa nos seus próprios computadores.
 **Claude cloud**, **Codex Cloud** ou **Ambos** deixam um tripulante usar esses serviços nas tarefas deste projeto.
+O Codex Cloud também precisa do ambiente do Codex do projeto, criado em chatgpt.com em Codex, Environments; diga o id dele ao seu imediato e ele o guardará para o projeto.
 
 **Cuidado** define o quanto o trabalho é verificado: **Rápido**, **Padrão** ou **Cuidadoso**.
 A descrição de uma solicitação de pull traz a história da mudança sem linhas ocultas.

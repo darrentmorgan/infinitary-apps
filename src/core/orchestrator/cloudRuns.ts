@@ -49,6 +49,8 @@ export type CloudRunFacts = {
   ):
     | Pick<RepoView, "kind" | "name" | "cloudRuns" | "host" | "origin" | "codexEnvironment">
     | undefined;
+  /** The service that holds the run a task's `run` names, when the task has it. */
+  runVendorOf?(taskId: string, run: string): CloudVendor | undefined;
   /** The cut-off standing on an account (`AccountServeability.cutOff`). */
   cutOff?(accountId: string): { class: string; resetsAt?: number } | undefined;
   now(): number;
@@ -98,7 +100,9 @@ export class CloudRuns {
     if (input.action === "follow_up" && !input.message?.trim())
       // i18n-exempt: served only to the crewmate's model, in English
       return "Nothing was sent. follow_up needs message, the words for the run.";
-    const vendor = input.runner;
+    // A follow-up goes to the service that holds the named run, whatever runner it names.
+    const named = input.action === "follow_up" ? input.run?.trim() : undefined;
+    const vendor = (named && this.facts.runVendorOf?.(task.id, named)) || input.runner;
     // i18n-exempt: served only to the crewmate's model, in English
     if (vendor !== "claude" && vendor !== "codex")
       // i18n-exempt: served only to the crewmate's model, in English

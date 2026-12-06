@@ -29,10 +29,11 @@ A start and a follow-up are refused by the first fact that fails, each refusal n
 1. The project does not allow the runner: its Cloud runs setting must read that service or Both.
    A task in no project, and the personal workspace, are refused the same way.
 2. The build cannot run that service: the refusal lists the ones it can.
-3. A Codex Cloud start only: the project has no Codex Cloud environment saved (`RepoView.codexEnvironment`), or the installed Codex has not reached `CODEX_CLOUD_FLOOR` (`CloudRunner.unavailable`).
-   The refusal says who makes the environment and who saves its id, or which Codex version passes.
-4. The project's origin is not on GitHub (`RepoView.host`), so the run could not read its starting point.
-5. The allowance behind the run is spent: the account the runner names has a `no_headroom` cut-off (`AccountServeability.cutOff`), and the refusal says when it resets.
+3. A start only: the project's origin is not on GitHub (`RepoView.host`), so the run could not read its starting point.
+4. A Codex Cloud start only: the project has no Codex Cloud environment saved (`RepoView.codexEnvironment`).
+   The refusal says who makes the environment and who saves its id.
+5. A Codex Cloud start or follow-up: the installed Codex has not reached `CODEX_CLOUD_FLOOR` (`CloudRunner.unavailable`), and the refusal says which version passes.
+6. The allowance behind the run is spent: the account the runner names has a `no_headroom` cut-off (`AccountServeability.cutOff`), and the refusal says when it resets.
 
 A read and a stop pass whatever the setting now says, so a run can always come home or end.
 The brief carries no secrets, and when a task goes to the cloud is the crewmate's judgment, never the host's.
@@ -40,7 +41,7 @@ The brief carries no secrets, and when a task goes to the cloud is the crewmate'
 ## Claude cloud's runner
 
 `ClaudeRunner` (`src/core/cloud/claudeRunner.ts`) is the `CloudRunner` the home holds (`src/core/cloud/homeCloud.ts`), and only the home: it reads the run and holds the branches.
-It runs on the routed account's own Claude sign-in, read the way the quota sensor reads it, and falls back to the first enabled Claude account when the task's account is another provider's.
+It runs on the routed account's own Claude sign-in, read the way the quota sensor reads it, and falls back to the first enabled Claude account the project may use, with no cut-off standing, when the task's account is another provider's.
 A start finds or creates the project's routine, named `Infinitary: <project name>`, fires it with the crewmate's brief and the base and result branch, and keeps the run on the task's delivery record with one timeline line carrying the run's link.
 A routine found by name is updated to the same body before it is fired, so one made by hand or by an older app gets it too.
 The body (`claudeRoutineBody`) holds:
@@ -66,7 +67,7 @@ A routine's run keeps the status `active` after its turn is over, so its worker'
 A run is bound at 6 hours, then ends as timed out.
 A transient answer waits for the next tick, a run the vendor no longer lists ends as gone, and a refused sign-in ends as unreadable.
 The end writes one timeline line with the run's link, steers the crewmate once under the inbox name `cloud-run:<session>:<since>:end`, and only then records the end, so a restart between the two never loses or repeats the wake.
-While a run is watched the task's posture is working in Claude cloud, so the idle ladder stays quiet, and its Tasks row and card name the place; its crewmate on the center crew animation wears a cloud beside its solid (`docs/crew-orbits.md`, "Cloud mark"), on the phone's scene too.
+While a run is watched the task's posture is working in a cloud service, so the idle ladder stays quiet, and its Tasks row and card name the place; its crewmate on the center crew animation wears a cloud beside its solid (`docs/crew-orbits.md`, "Cloud mark"), on the phone's scene too.
 The card's checks cell reads the run as a watched wait (`TaskWait.url`, set from `CloudRun.url`) and links the run's page, opened through the same handler as a pull request's link.
 
 ## The vendor's side
@@ -82,7 +83,7 @@ Those routes are not published, so every parser is one function over a vendor an
 ## Codex Cloud's runner
 
 `CodexRunner` (`src/core/cloud/codexRunner.ts`) is the second `CloudRunner` the home holds, behind `HomeCloud`, which sends a start to the runner its vendor names and a read, follow-up or stop to the runner that holds the named run.
-It runs on the routed account's own Codex sign-in: the task's account when it is a ChatGPT account signed in to Codex here, else the first enabled one, in that account's own Codex home (`AccountVault.codexHome`).
+It runs on the routed account's own Codex sign-in: the task's account when it is a ChatGPT account signed in to Codex here, else the first enabled one the project may use with no cut-off standing, in that account's own Codex home (`AccountVault.codexHome`).
 A run's name for the crewmate is its Codex thread id.
 
 - **Offered from stable 0.176.0.**
@@ -91,6 +92,7 @@ A run's name for the crewmate is its Codex thread id.
 - **The project's environment.**
   Codex's program cannot list environments, so the project keeps its environment's id as `repos.codex_environment`, written only by `RepoRegistry.configure` (`codexEnvironment`, null clears it) on the captain's exact words through the first mate; a repository's settings file never writes it.
   Without one, Codex starts a thread in no repository, which cannot push the result, so a start is refused.
+- **Every command** keeps the account's sign-in in its Codex home's file (`cli_auth_credentials_store="file"`), drops `OPENAI_API_KEY` and `CODEX_API_KEY` from its environment so the run bills the sign-in, and runs from a scratch folder with `--skip-git-repo-check`.
 - **A start** runs `codex exec --cloud --env <id> --json -- <brief>` with standard input closed, and answers once the command prints `thread.started`.
   The brief names the repository the project pushes to (its push address, which for a fork is the fork, not the upstream), the base branch and the result branch the agent pushes.
 - **A follow-up** runs `codex exec --cloud resume --json <thread> -- <message>`.
@@ -101,5 +103,5 @@ A run's name for the crewmate is its Codex thread id.
   A run whose command was ended right after it named its thread went on and pushed its branch.
   So a stop asks the thread to stop in a follow-up, ends the command and the watch, and says the thread may work until it reads that; Codex has no stop call.
 - **After an app restart,** or when a signal ended the command, no stream is alive and the thread goes on without it.
-  The watch then reads the result branch (`git ls-remote --heads` on the push address): a pushed branch ends the run as completed, and until then the run reads running, bound by the 6 hours like any run.
+  The watch then reads the result branch (`git ls-remote --heads` on the push address, run in the project's folder): a pushed branch ends the run as completed, and until then the run reads running, bound by the 6 hours like any run.
   The pushed branch is the only sign of an end then, so a follow-up that pushes to a branch already pushed ends early; the crewmate reads the branch either way.

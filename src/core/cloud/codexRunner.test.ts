@@ -57,9 +57,13 @@ function harness(over: { scripts?: Script[]; pushed?: boolean | Error } = {}) {
       }, 0);
       return { kill: () => (call.killed = true) };
     },
-    repositoryOf: async () => ({ slug: "o/apps", url: "https://github.com/o/apps.git" }),
-    remoteBranch: async (url, branch) => {
-      remote.push(`${url} ${branch}`);
+    repositoryOf: async () => ({
+      slug: "o/apps",
+      url: "https://github.com/o/apps.git",
+      dir: "/projects/apps",
+    }),
+    remoteBranch: async (dir, url, branch) => {
+      remote.push(`${dir} ${url} ${branch}`);
       if (over.pushed instanceof Error) throw over.pushed;
       return over.pushed ?? false;
     },
@@ -193,7 +197,7 @@ describe("CodexRunner", () => {
     await new Promise((resolve) => setTimeout(resolve, 5));
     const run = first.saved()[0] as never;
     expect(await first.runner.reading("t1", run)).toEqual({ state: "running" });
-    expect(first.remote).toEqual(["https://github.com/o/apps.git codex/t1"]);
+    expect(first.remote).toEqual(["/projects/apps https://github.com/o/apps.git codex/t1"]);
     const pushed = harness({ scripts: [{ lines: ended, code: null }], pushed: true });
     await pushed.runner.start({ id: "t1" }, START);
     await new Promise((resolve) => setTimeout(resolve, 5));
@@ -265,7 +269,7 @@ describe("CodexRunner", () => {
     const { runner, launched, saved } = harness({
       scripts: [
         { lines: [lines("run.jsonl")[0] as string], code: undefined as never },
-        { lines: lines("follow-up.jsonl").slice(0, 1), code: undefined as never },
+        { lines: lines("follow-up.jsonl").slice(0, 2), code: undefined as never },
       ],
     });
     await runner.start({ id: "t1" }, START);
@@ -274,6 +278,40 @@ describe("CodexRunner", () => {
     expect(launched[0]?.killed).toBe(true);
     expect(launched[1]?.args.at(-1)).toContain("Stop now.");
     expect(saved()[0]).toMatchObject({ outcome: "cancelled", state: "ended", endedAt: NOW });
+  });
+
+  it("keeps the stop command alive until the thread's turn has started, so the stop is not cut off", async () => {
+    // Intent: the review's F3. A command ended on thread.started alone may not have delivered the message.
+    const { runner, saved } = harness({
+      scripts: [
+        { lines: [lines("run.jsonl")[0] as string], code: undefined as never },
+        { lines: lines("follow-up.jsonl").slice(0, 1), code: 1, stderr: "Error: connection lost" },
+      ],
+    });
+    await runner.start({ id: "t1" }, START);
+    const answer = await runner.stop({ id: "t1" }, THREAD);
+    expect(answer).toContain("I could not reach it");
+    expect(saved()[0]).toMatchObject({ outcome: "cancelled" });
+  });
+
+  it("ends only its own runs when a task's runs are all stopped", async () => {
+    // Intent: the review's F1. A Claude run on the same task is never sent a Codex stop.
+    const { runner, launched, saved, tasks } = harness({
+      scripts: [
+        { lines: [lines("run.jsonl")[0] as string], code: undefined as never },
+        { lines: lines("follow-up.jsonl").slice(0, 2), code: undefined as never },
+      ],
+    });
+    await runner.start({ id: "t1" }, START);
+    const codex = saved()[0];
+    if (!codex) throw new Error("no run");
+    const claude = { ...codex, runner: "claude" as const, sessionId: "session_01" };
+    tasks.delivery.recordChangeEvidence("t1", { cloudRuns: [codex, claude] });
+    await runner.stopAll("t1");
+    expect(launched).toHaveLength(2);
+    const runs = tasks.get("t1")?.delivery?.cloudRuns ?? [];
+    expect(runs.find((run) => run.runner === "codex")?.outcome).toBe("cancelled");
+    expect(runs.find((run) => run.runner === "claude")?.outcome).toBeUndefined();
   });
 
   it("names the task's runs when a name matches none", async () => {

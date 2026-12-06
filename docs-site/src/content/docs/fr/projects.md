@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "76d6ae7557b6188a"
+    "78259ff3e4e90de2"
   "#settings-from-a-projects-files":
     "3fa2081ce847ec3d"
   "#the-accounts-a-project-uses":
@@ -219,6 +219,7 @@ Pour le régler sur une seule tâche, demandez à votre second.
 **Exécutions dans le cloud** décide si un équipier peut confier le code d'une tâche à un service cloud plutôt que de coder sur vos ordinateurs.
 **Désactivé**, la valeur par défaut, garde le code de chaque tâche sur vos propres ordinateurs.
 **Claude cloud**, **Codex Cloud** ou **Les deux** permettent à un équipier d'utiliser ces services pour les tâches de ce projet.
+Codex Cloud a aussi besoin de l'environnement Codex du projet, créé sur chatgpt.com dans Codex, Environments ; donnez son identifiant à votre second et il l'enregistrera pour le projet.
 
 **Soin** règle le degré de vérification du travail : **Rapide**, **Par défaut** ou **Minutieux**.
 La description d’une demande de tirage contient l’histoire du changement, sans lignes cachées.

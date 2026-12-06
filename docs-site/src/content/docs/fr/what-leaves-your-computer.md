@@ -5,7 +5,7 @@ source:
   "#your-work-goes-to-the-provider-you-chose":
     "d55dc74bf411fb34"
   "#your-projects-go-where-they-live":
-    "cd194539d8a9dc48"
+    "54fc407bb10993dc"
   "#your-other-computers-and-your-phone":
     "e58b76ef31690fec"
   "#integrations-you-connect":
@@ -47,7 +47,7 @@ Vos connexions restent sur votre ordinateur.
 Un équipier travaille dans une copie de travail de votre projet sur votre ordinateur.
 Quand une tâche est proposée sous forme de demande de tirage, sa branche est envoyée là où votre projet est hébergé, comme GitHub, GitLab ou Bitbucket, et la demande de tirage y est ouverte.
 Un projet gardé uniquement sur cet ordinateur reste sur cet ordinateur.
-Avec les **Exécutions cloud** activées pour un projet, une tâche peut aussi s’exécuter dans le cloud de Claude : sa branche de départ est envoyée à l’hébergeur de votre projet et le cloud de Claude lit le projet à partir de là, avec votre propre connexion Claude.
+Avec les **Exécutions cloud** activées pour un projet, une tâche peut aussi s’exécuter dans le cloud de Claude ou dans Codex Cloud : sa branche de départ est envoyée à l’hébergeur de votre projet et le service cloud lit le projet à partir de là, avec votre propre connexion Claude ou ChatGPT.
 
 Quand un équipier prépare une copie de travail ou fait sa tâche, il peut récupérer ce dont votre projet a besoin, comme vous le feriez à la main.
 

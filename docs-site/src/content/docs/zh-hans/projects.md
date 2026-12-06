@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "76d6ae7557b6188a"
+    "78259ff3e4e90de2"
   "#settings-from-a-projects-files":
     "3fa2081ce847ec3d"
   "#the-accounts-a-project-uses":
@@ -219,6 +219,7 @@ Infinitary 重新启动后会记住你的聚焦。
 **云端运行** 决定船员是否可以把任务的编码交给云服务，而不是在你的电脑上编码。
 默认的 **关** 会让每个任务的编码都留在你自己的电脑上。
 选择 **Claude cloud**、**Codex Cloud** 或 **两者**，船员就可以在这个项目的任务中使用这些服务。
+Codex Cloud 还需要项目的 Codex 环境，在 chatgpt.com 的 Codex、Environments 中创建；把它的 id 告诉大副，大副会为项目保存。
 
 **把关** 设置工作检查的严格程度：**快速**、**默认** 或 **谨慎**。
 拉取请求的描述包含改动说明，没有隐藏的行。

@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "76d6ae7557b6188a"
+    "78259ff3e4e90de2"
   "#settings-from-a-projects-files":
     "3fa2081ce847ec3d"
   "#the-accounts-a-project-uses":
@@ -219,6 +219,7 @@ Um es nur für eine Aufgabe festzulegen, bitte deinen ersten Offizier.
 **Cloud-Läufe** legt fest, ob ein Crewmitglied das Programmieren einer Aufgabe an einen Cloud-Dienst übergeben darf, statt auf deinen Computern zu programmieren.
 **Aus**, die Voreinstellung, lässt das Programmieren jeder Aufgabe auf deinen eigenen Computern.
 **Claude cloud**, **Codex Cloud** oder **Beide** erlauben einem Crewmitglied, diese Dienste für die Aufgaben dieses Projekts zu nutzen.
+Codex Cloud braucht außerdem die Codex-Umgebung des Projekts, die du auf chatgpt.com unter Codex, Environments anlegst; nenne deinem Ersten Offizier ihre ID, und er speichert sie für das Projekt.
 
 **Sorgfalt** legt fest, wie gründlich Arbeit geprüft wird: **Schnell**, **Standard** oder **Sorgfältig**.
 Die Beschreibung eines Pull Requests enthält die Geschichte der Änderung ohne versteckte Zeilen.
