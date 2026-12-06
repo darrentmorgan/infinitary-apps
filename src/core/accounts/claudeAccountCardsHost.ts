@@ -165,7 +165,7 @@ export function startClaudeAccountCards(deps: {
       providerCardKey: (providerId) => accountKeyOn(computer, providerId),
       removedWaiting: () => {
         const selector = deps.selectors().at(computer);
-        const current = new Set(accounts().map((row) => row.id));
+        const current = new Set(cardAccounts().map((row) => row.id));
         const byFrom = new Map<
           string,
           {
