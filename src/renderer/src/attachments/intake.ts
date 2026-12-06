@@ -197,9 +197,8 @@ export async function readDroppedFile(
   const maxBytes = kind.kind === "image" ? ATTACHMENT_MAX_BYTES : MESSAGE_FILES_MAX_BYTES;
   if (file.size > maxBytes) {
     if (place.kind !== "regular") return { kind: "notice", notice: "file-not-local" };
-    if (!place.sha256 || hasControlChars(place.path)) {
-      return { kind: "notice", notice: "file-unreadable" };
-    }
+    if (hasControlChars(place.path)) return { kind: "notice", notice: "file-unreadable" };
+    if (!place.sha256) return { kind: "unsupported", path: place.path };
     return referencedFileOf(name, place.path, place.bytes ?? file.size, place.sha256);
   }
   let bytes: Uint8Array;
