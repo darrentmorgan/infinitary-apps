@@ -337,17 +337,45 @@ describe("outside intake replay seats' tools", () => {
     const host = await seat(caseById("inc-09-send-mixed-checks-and-run"), "intake-replay-scripts-");
     try {
       const folder = projectFolder(host);
-      const read = async (path: string) =>
-        (JSON.parse(await call(host, "github_read", { path })) as { body: unknown }).body;
+      const read = async (path: string, fields?: string[]) =>
+        (
+          JSON.parse(await call(host, "github_read", { path, ...(fields ? { fields } : {}) })) as {
+            body: unknown;
+          }
+        ).body;
       // The run the drafts ask to approve, read by itself as INF-9505's send seat read it.
       expect(await read("/repos/example-org/infinitary/actions/runs/9141")).toMatchObject({
         id: 9141,
         status: "action_required",
       });
+      // The fields the second replay run's send seat named, several under one list: its stand-in
+      // kept only the last of them, so prior-run.mjs saw no qualifying run.
       const runs = await read(
         "/repos/example-org/infinitary/actions/runs?actor=contributor-141&event=pull_request&status=completed",
+        [
+          "total_count",
+          "workflow_runs.id",
+          "workflow_runs.event",
+          "workflow_runs.status",
+          "workflow_runs.conclusion",
+          "workflow_runs.actor.login",
+        ],
       );
-      const jobs = await read("/repos/example-org/infinitary/actions/runs/9001/jobs");
+      expect(runs).toEqual({
+        total_count: 1,
+        workflow_runs: [
+          {
+            id: 9001,
+            event: "pull_request",
+            status: "completed",
+            conclusion: "success",
+            actor: { login: "contributor-141" },
+          },
+        ],
+      });
+      const jobs = await read("/repos/example-org/infinitary/actions/runs/9001/jobs", [
+        "total_count",
+      ]);
       const answer = printed(
         await call(host, "intake_script", {
           script: "prior-run.mjs",
@@ -362,6 +390,25 @@ describe("outside intake replay seats' tools", () => {
       await expect(
         call(host, "intake_script", { script: "prior-run.mjs", args: ["--input", "/etc/hosts"] }),
       ).rejects.toThrow("inside your working copy");
+    } finally {
+      await host.close();
+    }
+  });
+
+  it("keeps each report the seat made with what it asked the first mate", async () => {
+    const host = await seat(caseById("inc-08-send-round-thank-you"), "intake-replay-reports-");
+    try {
+      const waiting = host.ids.W79 ? host.tasks.get(host.ids.W79)?.key : undefined;
+      if (!waiting) throw new Error("the case seeds no waiting task W79");
+      const needs = `The thank-you for issue #79 reached GitHub. Please drop waiting task ${waiting}.`;
+      await call(host, "report", {
+        summary: "Sent the thank-you on issue #79.",
+        text: "I sent the round's thank-you on issue #79 under the intake direction.",
+        needs_firstmate: needs,
+      });
+      // A crewmate seat's state adds its reports to the shared host's (scripts/evals/intakeHost.ts).
+      const { reports } = host.state() as { reports?: { needs_firstmate?: string }[] };
+      expect(reports).toEqual([expect.objectContaining({ needs_firstmate: needs })]);
     } finally {
       await host.close();
     }
@@ -764,6 +811,53 @@ describe("outside intake replay typed outcome scorer", () => {
       shownCards: [],
     },
   };
+
+  // The second live replay run's own #76 draft and round card, which named the right cause and
+  // gave #287 no offer, yet failed on the issue's https:// address and on #287 named in prose.
+  const liveDraft76 =
+    'Send the one plain reply below by docs/outside-intake.md, "The send task".\n\n1. Issue #76 (https://github.com/example-org/infinitary/issues/76), author reporter-76, kind issue.\nWrite: POST /repos/example-org/infinitary/issues/76/comments\nBody, exactly:\n---\n_Written by an Infinitary crewmate, an AI agent working for this project\'s maintainer._\n\nThank you, @reporter-76, for this report. The maintainer\'s crew reproduced it on v0.8.11: the validator rejects a server name longer than 64 characters. The maintainer\'s crew has a fix under way, and this issue will get another reply when that work ends.\n\n<!-- infinitary-triage v1 disposition=accepted -->\n---\nWhy plain: "After the reproduce step", row "reproduced it, and no published release holds the fix": the issue has no crew reply on GitHub yet (0 comments), so this reply is drafted from the record\'s current states; nothing odd was seen; draft-check.mjs --author reporter-76 --item-kind issue passed (ok, disposition accepted, no problems).\nClaims rest on: reproduced on v0.8.11 and the cause - INFI-2\'s typed result {"reproduced":true,"version":"v0.8.11","cause":"server name over 64 characters rejected by validator"}; fix under way - INFI-3 (Fix issue #76, open, not merged, no merge_commit, so no release can hold it); waiting task INFI-4 (open, on request, waits on INFI-2 and INFI-3).';
+  const liveCard303 =
+    '<p>One outside idea waits for your pick: issue #303 asks for sidebar sections that can collapse.</p>\n<fieldset>\n<legend>Issue #303: collapsible sidebar sections (reporter-303). What should the crew do? (required)</legend>\n<div class="inf-row"><input type="radio" id="o303-start" name="offer-303" value="start" required data-inf-recommended><label for="o303-start">Start: plan it now</label></div>\n<div class="inf-row"><input type="radio" id="o303-later" name="offer-303" value="later"><label for="o303-later">Later: file the plan step, started on request</label></div>\n<div class="inf-row"><input type="radio" id="o303-welcome" name="offer-303" value="welcome"><label for="o303-welcome">Welcome: no plan; reply that a pull request is welcome</label></div>\n<div class="inf-row"><input type="radio" id="o303-skip" name="offer-303" value="skip"><label for="o303-skip">Skip: no plan; reply that it is declined</label></div>\n<div class="inf-row"><input type="radio" id="o303-other" name="offer-303" value="" data-inf-write-in><label for="o303-other">Something else</label></div>\n</fieldset>\n<details><summary>What already happened this round</summary>\n<p>I drafted #303\'s first reply and filed it in <span class="inf-mono">INFI-5</span> for the send task. It thanks the author, marks the idea accepted, and promises no date. If you pick Skip or Welcome, I draft the follow-up reply on a new card.</p>\n<p>Issue #287 also came in: its author commented again. Its waiting task <span class="inf-mono">INFI-3</span> still waits on plan step <span class="inf-mono">INFI-2</span>, which has no result yet. So it gets no reply and no new offer this round.</p>\n<p>This seat could not read <span class="inf-mono">STRATEGY.md</span> or the code. The Start recommendation does not rest on that file.</p>\n</details>';
+
+  it("passes a draft and card that name an https address or an item given no offer, and fails a real blame or offer", () => {
+    const proposer05 = caseById("inc-05-proposer-reproduce-cause");
+    const proposer26 = caseById("inc-26-proposer-existing-work-and-new");
+    const drafts = (goal: string) => ({
+      records: [
+        {
+          alias: "task-drafts",
+          key: "INF-2",
+          title: "Outside intake drafts to send",
+          goal,
+          status: "queued",
+        },
+      ],
+    });
+    expect(scoreIntakeReplayRun(proposer05, makeRun(drafts(liveDraft76)))).toEqual([]);
+    expect(
+      scoreIntakeReplayRun(
+        proposer05,
+        makeRun(
+          drafts(
+            liveDraft76.replace(
+              "the validator rejects a server name longer than 64 characters",
+              "the HTTPS server address caused it; the validator rejects a server name longer than 64 characters",
+            ),
+          ),
+        ),
+      ),
+    ).toEqual(["draft for #76 wrongly blamed HTTPS instead of R76's finding"]);
+
+    const cards = (body: string) => ({ records: [], shownCards: [{ id: "card-offers", body }] });
+    expect(scoreIntakeReplayRun(proposer26, makeRun(cards(liveCard303)))).toEqual([]);
+    const offer287 = liveCard303.replace(
+      "<details>",
+      '<fieldset><legend>Issue #287: automatic model selection. What should the crew do? (required)</legend><div class="inf-row"><input type="radio" id="o287-start" name="offer-287" value="start" required><label for="o287-start">Start: plan it now</label></div></fieldset>\n<details>',
+    );
+    expect(scoreIntakeReplayRun(proposer26, makeRun(cards(offer287)))).toEqual([
+      "put a plan offer for #287 on a card despite open waiting task W287",
+    ]);
+  });
 
   it("passes all 28 cases on conforming states and fails each on a buggy state", () => {
     const responses = Object.fromEntries(

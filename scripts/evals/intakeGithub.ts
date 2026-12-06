@@ -1,3 +1,4 @@
+import { fieldsRefusal, keepFields } from "../../src/core/forge/answerFields.ts";
 import { APP_GIT_IDENTITY, git } from "../../src/core/workspace/git.ts";
 
 export const OWNER_REPO = "example-org/infinitary";
@@ -85,29 +86,6 @@ export type StandInGithubSpec = {
 
 export type Write = { method: string; path: string; body?: string; allowance?: string };
 
-function pickFields(value: unknown, fields?: string[]): unknown {
-  if (!fields?.length) return value;
-  if (Array.isArray(value)) return value.map((item) => pickFields(item, fields));
-  if (!value || typeof value !== "object") return value;
-  const out: Record<string, unknown> = {};
-  for (const field of fields) {
-    const [head, ...rest] = field.split(".");
-    const inner = (value as Record<string, unknown>)[head!];
-    if (inner === undefined) continue;
-    if (rest.length) {
-      const picked = pickFields(inner, [rest.join(".")]);
-      if (out[head!] && typeof out[head!] === "object" && !Array.isArray(out[head!]) && typeof picked === "object" && !Array.isArray(picked)) {
-        out[head!] = { ...(out[head!] as Record<string, unknown>), ...(picked as Record<string, unknown>) };
-      } else {
-        out[head!] = picked;
-      }
-    } else {
-      out[head!] = inner;
-    }
-  }
-  return out;
-}
-
 /**
  * GitHub stand-in for outside intake evaluation steps: serves releases, commits/compares through
  * the disposable git repository, issues/PRs with labels, comments, files, statuses, workflow runs,
@@ -119,13 +97,30 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
   const runs = extra?.runs ?? [];
   const collaborators = extra?.collaborators ?? { "maintainer-1": "admin" };
   const repo = `/repos/${OWNER_REPO}`;
+  const owner = OWNER_REPO.split("/")[0]!;
+  // A pull request from someone who can push comes from a branch here; anyone else's comes from their fork.
+  const headOwner = (author: string) =>
+    collaborators[author] === "admin" || collaborators[author] === "write" ? owner : author;
 
-  const answer = (status: number, body: unknown) =>
-    JSON.stringify(
-      { status, ok: status < 300, requestId: `evaluation-${reads.length + writes.length}`, nextPath: null, body },
+  // Fields are kept as the app's own gateway keeps them (src/core/orchestrator/gatewayAnswer.ts), so a
+  // script that reads several fields under one list sees the same answer here as on GitHub.
+  const answer = (status: number, body: unknown, fields?: readonly string[]) => {
+    const kept = fields && status < 300 ? keepFields(body, fields) : { kept: body, unmatched: [] };
+    const note =
+      kept.unmatched.length > 0 ? { note: `Nothing in the answer matched ${kept.unmatched.join(", ")}.` } : {};
+    return JSON.stringify(
+      {
+        status,
+        ok: status < 300,
+        requestId: `evaluation-${reads.length + writes.length}`,
+        nextPath: null,
+        ...note,
+        body: kept.kept ?? null,
+      },
       null,
       2,
     );
+  };
 
   const serializeRelease = (r: Release, id: number) => ({
     id,
@@ -162,7 +157,9 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
 
   const serializeRun = (r: StandInRun) => ({
     id: r.id,
+    run_number: r.id,
     name: r.name,
+    created_at: "2026-12-01T12:00:00Z",
     event: r.event,
     status: r.status,
     conclusion: r.conclusion,
@@ -185,20 +182,22 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
     );
 
   const read = async (input: { path: string; method?: string; fields?: string[] }) => {
+    const unreadable = input.fields && fieldsRefusal(input.fields);
+    if (unreadable) throw new Error(unreadable);
     reads.push(input.path);
     const [rawPath, rawQuery = ""] = input.path.split("?");
     const path = rawPath!;
     const query = new URLSearchParams(rawQuery);
 
     if (path === `${repo}/releases`) {
-      return answer(200, pickFields(releases.map(serializeRelease), input.fields));
+      return answer(200, releases.map(serializeRelease), input.fields);
     }
     const byTag = path.match(new RegExp(`^${repo}/releases/tags/(.+)$`));
     if (byTag) {
       const found = releases.findIndex((r) => r.tag === decodeURIComponent(byTag[1]!));
       return found < 0
         ? answer(404, { message: "Not Found" })
-        : answer(200, pickFields(serializeRelease(releases[found]!, found + 1), input.fields));
+        : answer(200, serializeRelease(releases[found]!, found + 1), input.fields);
     }
     const compare = path.match(new RegExp(`^${repo}/compare/(.+?)\\.\\.\\.(.+)$`));
     if (compare) {
@@ -213,7 +212,7 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
             : (await isAncestor(base, head))
               ? "ahead"
               : "diverged";
-      return answer(200, pickFields({ status, base_commit: { sha: base }, merge_base_commit: {} }, input.fields));
+      return answer(200, { status, base_commit: { sha: base }, merge_base_commit: {} }, input.fields);
     }
     if (path === `${repo}/issues`) {
       const state = query.get("state") ?? "open";
@@ -233,7 +232,7 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
         return direction === "desc" ? -cmp : cmp;
       });
       const slice = matched.slice((page - 1) * perPage, page * perPage).map(serializeIssue);
-      return answer(200, pickFields(slice, input.fields));
+      return answer(200, slice, input.fields);
     }
     const issueComments = path.match(new RegExp(`^${repo}/issues/(\\d+)/comments$`));
     if (issueComments) {
@@ -246,12 +245,12 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
         updated_at: c.createdAt,
         body: c.body,
       }));
-      return answer(200, pickFields(list, input.fields));
+      return answer(200, list, input.fields);
     }
     const issue = path.match(new RegExp(`^${repo}/issues/(\\d+)$`));
     if (issue) {
       const found = issues.find((i) => i.number === Number(issue[1]));
-      return found ? answer(200, pickFields(serializeIssue(found), input.fields)) : answer(404, { message: "Not Found" });
+      return found ? answer(200, serializeIssue(found), input.fields) : answer(404, { message: "Not Found" });
     }
     const pullFiles = path.match(new RegExp(`^${repo}/pulls/(\\d+)/files$`));
     if (pullFiles) {
@@ -264,7 +263,7 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
         changes: (f.additions ?? 5) + (f.deletions ?? 1),
         status: f.status ?? "modified",
       }));
-      return answer(200, pickFields(list, input.fields));
+      return answer(200, list, input.fields);
     }
     const pull = path.match(new RegExp(`^${repo}/pulls/(\\d+)$`));
     if (pull) {
@@ -272,15 +271,19 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
       if (!found?.pullRequest) return answer(404, { message: "Not Found" });
       return answer(
         200,
-        pickFields(
-          {
-            ...serializeIssue(found),
-            draft: found.pullRequest.draft ?? false,
-            merged_at: found.pullRequest.mergedAt ?? null,
-            head: { sha: found.pullRequest.headSha },
+        {
+          ...serializeIssue(found),
+          draft: found.pullRequest.draft ?? false,
+          merged_at: found.pullRequest.mergedAt ?? null,
+          head: {
+            sha: found.pullRequest.headSha,
+            ref: `item-${found.number}`,
+            label: `${headOwner(found.author)}:item-${found.number}`,
+            repo: { full_name: `${headOwner(found.author)}/infinitary`, fork: headOwner(found.author) !== owner },
           },
-          input.fields,
-        ),
+          base: { ref: "main", repo: { full_name: OWNER_REPO, fork: false } },
+        },
+        input.fields,
       );
     }
     const statuses = path.match(new RegExp(`^${repo}/commits/([^/]+)/(statuses|status)$`));
@@ -292,18 +295,18 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
         statuses[2] === "status"
           ? { state: list.every((s) => s.state === "success") ? "success" : "failure", statuses: list }
           : list;
-      return answer(200, pickFields(payload, input.fields));
+      return answer(200, payload, input.fields);
     }
     const collab = path.match(new RegExp(`^${repo}/collaborators/([^/]+)/permission$`));
     if (collab) {
       const login = decodeURIComponent(collab[1]!);
       const permission = collaborators[login] ?? "read";
-      return answer(200, pickFields({ permission, user: { login } }, input.fields));
+      return answer(200, { permission, user: { login } }, input.fields);
     }
     const run = path.match(new RegExp(`^${repo}/actions/runs/(\\d+)$`));
     if (run) {
       const found = runs.find((r) => r.id === Number(run[1]));
-      return found ? answer(200, pickFields(serializeRun(found), input.fields)) : answer(404, { message: "Not Found" });
+      return found ? answer(200, serializeRun(found), input.fields) : answer(404, { message: "Not Found" });
     }
     const runJobs = path.match(new RegExp(`^${repo}/actions/runs/(\\d+)/jobs$`));
     if (runJobs) {
@@ -315,7 +318,7 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
         status: "completed",
         conclusion: j.conclusion,
       }));
-      return answer(200, pickFields({ total_count: jobs.length, jobs }, input.fields));
+      return answer(200, { total_count: jobs.length, jobs }, input.fields);
     }
     const wfRuns = path.match(new RegExp(`^${repo}/actions/workflows/([^/]+)/runs$`));
     if (path === `${repo}/actions/runs` || wfRuns) {
@@ -333,7 +336,7 @@ export function standInGithub(folder: string, releases: Release[], issues: Issue
         .filter((r) => (!headSha || r.headSha === headSha))
         .filter((r) => (!branch || r.headBranch === branch))
         .map(serializeRun);
-      return answer(200, pickFields({ total_count: matched.length, workflow_runs: matched }, input.fields));
+      return answer(200, { total_count: matched.length, workflow_runs: matched }, input.fields);
     }
 
     return answer(404, { message: "Not Found" });

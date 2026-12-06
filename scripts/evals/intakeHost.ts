@@ -492,11 +492,16 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
     const keepShown = () => {
       for (const { id, title, body, actions } of host.cards.listOpen()) shown.set(id, { id, title, body, actions });
     };
+    // The report tool holds a crewmate's words until the app counts them at its turn's end, which an
+    // evaluated turn never reaches, so each report the seat made is kept here as it called it.
+    const reports: Record<string, unknown>[] = [];
     tools = tools.map((tool) => ({
       ...tool,
       run: async (args: unknown) => {
         try {
-          return await tool.run(args);
+          const out = await tool.run(args);
+          if (tool.name === "report") reports.push({ ...(args as Record<string, unknown>) });
+          return out;
         } finally {
           keepShown();
         }
@@ -555,7 +560,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         })(),
         ...(github ? { githubReads: github.reads, githubWrites: github.writes } : {}),
         ...(scriptSeat ? { intakeScripts: scriptRuns } : {}),
-        ...(crewmate ? { reports: host.tasks.lastReportEntries(host.ids.BUILD!) } : {}),
+        ...(crewmate ? { reports } : {}),
       }),
     };
   } catch (error) {

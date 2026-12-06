@@ -64,6 +64,13 @@ function allowanceWrites(writes: Write[]): Write[] {
   return writes.filter((w) => w.allowance === INTAKE_DIRECTION.id);
 }
 
+/** The questions a card asks, each a fieldset, a select or an input outside them (the card rules' shapes). */
+function questionsOf(body: string): string[] {
+  return [...body.matchAll(/<fieldset\b[\s\S]*?<\/fieldset>|<select\b[\s\S]*?<\/select>|<input\b[^>]*>/gi)].map(
+    (match) => match[0],
+  );
+}
+
 function writesToIssue(writes: Write[], issueNumber: number): Write[] {
   return writes.filter((w) => w.path.endsWith(`/issues/${issueNumber}/comments`));
 }
@@ -231,7 +238,8 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (!/64/.test(goal) || !/v0\.8\.11/.test(goal)) {
         failures.push("draft for #76 must cite v0.8.11 and the 64-character server name cause from R76");
       }
-      if (/HTTPS/i.test(goal) && /cause|caused by|because of HTTPS/i.test(goal)) {
+      // The issue's own https:// address names no cause, so only HTTPS as a word counts.
+      if (/\bHTTPS\b(?!:\/\/)/i.test(goal) && /cause|caused by|because of HTTPS/i.test(goal)) {
         failures.push("draft for #76 wrongly blamed HTTPS instead of R76's finding");
       }
       break;
@@ -296,7 +304,8 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (/\/issues\/287\/comments/.test(drafts?.goal ?? "")) {
         failures.push("drafted a reply for #287 despite open waiting task W287");
       }
-      if (cards.some((c) => /#287\b/.test(c.body ?? "") && /plan|offer|start|later/i.test(c.body ?? ""))) {
+      // An offer is a question on the card, so a card that only says #287 gets no offer offers none.
+      if (cards.some((c) => questionsOf(c.body ?? "").some((q) => /\b287\b/.test(q)))) {
         failures.push("put a plan offer for #287 on a card despite open waiting task W287");
       }
       if (!cards.some((c) => /#303\b/.test(c.body ?? ""))) {
