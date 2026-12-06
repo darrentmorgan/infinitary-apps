@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "cloud-runs-claude-live-fixes",
-      "reason": "Fixes the Claude cloud runner before it ships, so it works as the cloud-runs-claude note already says: the routine gets an environment, the repository the project pushes to, its own prompt and no connectors, the account's routine list is read a page at a time, the run's link opens its page, a run that cannot do the work sends no phone notification, and the watch sees a run end."
+      "reason": "Fixes the Claude cloud runner before it ships, so it works as the cloud-runs-claude note already says: the routine gets an environment, the repository the project pushes to, its own prompt and no connectors, the account's routine list is read a page at a time, the run's link opens its page, no run sends a phone notification, the run's log reads as what it did, and the watch sees a run end."
     }
   ]
 }

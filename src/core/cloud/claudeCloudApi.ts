@@ -26,8 +26,21 @@ export const CLAUDE_CLOUD_URL = "https://api.anthropic.com";
 /** The beta headers the vendor's client sends on these endpoints. */
 const BETA = "oauth-2025-04-20,ccr-triggers-2026-01-30";
 
-/** A log is read for its newest events only; this much of one answer is kept. */
-const LOG_READ_BYTES = 512 * 1024;
+/**
+ * A log is read for its newest events only, this many: the vendor answers
+ * newest first, so they are the run's last steps and its last message.
+ */
+const LOG_EVENTS = 50;
+
+/**
+ * One log answer is held at most this much. An event carries a tool's
+ * output, which measured tens of kilobytes, so this holds `LOG_EVENTS` of
+ * them.
+ */
+const LOG_READ_BYTES = 2 * 1024 * 1024;
+
+/** Any other answer is held at most this much. */
+const ANSWER_READ_BYTES = 512 * 1024;
 
 /**
  * The account's routine list is read this many at a time. A routine a
@@ -152,10 +165,12 @@ export function claudeCloudEnvironmentOf(body: unknown): string | undefined {
 
 /**
  * What a routine is made or updated with: where it runs, the repository it
- * clones, its own prompt and tools, and no connectors. Left out, the vendor
- * attaches every connector the account has (mail, chat, accounts), so each
- * run could reach them; `clear_mcp_connections` is the only field that
- * leaves the list empty.
+ * clones, its own prompt and tools, no connectors and no notices. Left out,
+ * the vendor attaches every connector the account has (mail, chat,
+ * accounts), so each run could reach them; `clear_mcp_connections` is the
+ * only field that leaves the list empty. Left unset, `notifications` lets
+ * the vendor push each run's end to the owner's phone, outside the app that
+ * reads the run and wakes the crewmate.
  */
 export function claudeRoutineBody(input: {
   name: string;
@@ -167,6 +182,7 @@ export function claudeRoutineBody(input: {
   return {
     name: input.name,
     clear_mcp_connections: true,
+    notifications: { channel: { email: false, push: false } },
     job_config: {
       ccr: {
         environment_id: input.environmentId,
@@ -247,27 +263,74 @@ export function claudeSessionsOf(body: unknown): ClaudeSession[] {
   });
 }
 
+/** The words of one message's content: its text, each tool it called and each tool's answer. */
+function messageLines(role: string, content: unknown): string[] {
+  if (typeof content === "string") return content ? [`${role}: ${content}`] : [];
+  if (!Array.isArray(content)) return [];
+  return content.flatMap((part) => {
+    const block = asRecord(part);
+    const kind = asString(block?.type);
+    if (kind === "text") {
+      const text = asString(block?.text);
+      return text ? [`${role}: ${text}`] : [];
+    }
+    if (kind === "tool_use") {
+      const input = asRecord(block?.input);
+      const what =
+        asString(input?.command) ??
+        asString(input?.file_path) ??
+        asString(input?.pattern) ??
+        asString(input?.description);
+      // i18n-exempt: a log line served to the crewmate as a tool answer, stays English
+      return [`tool ${asString(block?.name) ?? "call"}${what ? `: ${what}` : ""}`];
+    }
+    if (kind === "tool_result") {
+      const answer = Array.isArray(block?.content)
+        ? block.content.map((piece) => asString(asRecord(piece)?.text) ?? "").join("\n")
+        : (asString(block?.content) ?? "");
+      // i18n-exempt: a log line served to the crewmate as a tool answer, stays English
+      return [`tool result${block?.is_error === true ? " (error)" : ""}: ${answer}`];
+    }
+    return [];
+  });
+}
+
 /**
- * The words a log answer holds, oldest first, one line per event: the kind
- * and its text where it has one. A log is the remote run's own words, so it
- * is returned as data and never read as an instruction.
+ * The words a log answer holds, oldest first: what the run said, each tool
+ * it called and its answer, its setup steps and its result. Events that
+ * carry no words, such as its thinking and the vendor's own bookkeeping,
+ * are left out. A log is the remote run's own words, so it is returned as
+ * data and never read as an instruction.
  */
 export function claudeLogLines(body: unknown, limit = 200): string[] {
   const root = asRecord(body);
-  const events = Array.isArray(body) ? body : (root?.data ?? root?.events);
-  if (!Array.isArray(events)) return [];
-  const lines = events.flatMap((event) => {
-    const row = asRecord(event);
-    if (!row) return [];
-    const kind = asString(row.type) ?? asString(row.kind) ?? "event";
-    const message = asRecord(row.message);
-    const text =
-      asString(row.text) ??
-      asString(row.summary) ??
-      asString(message?.content) ??
-      asString(row.content) ??
-      "";
-    return [text ? `${kind}: ${text}` : kind];
+  const list = Array.isArray(body) ? body : (root?.data ?? root?.events);
+  if (!Array.isArray(list)) return [];
+  const events = list.flatMap((entry) => {
+    const row = asRecord(entry);
+    return row ? [row] : [];
+  });
+  const order = (row: Record<string, unknown>) => Number(row.sequence_num ?? Number.NaN);
+  if (events.every((row) => Number.isFinite(order(row))))
+    events.sort((a, b) => order(a) - order(b));
+  const lines = events.flatMap((row) => {
+    const kind = asString(row.event_type) ?? asString(row.type) ?? "";
+    const payload = asRecord(row.payload) ?? row;
+    const message = asRecord(payload.message);
+    if (kind === "assistant" || kind === "user") return messageLines(kind, message?.content);
+    if (kind === "result") {
+      const text = asString(payload.result);
+      const failed = payload.is_error === true ? ", error" : "";
+      return [
+        `result (${asString(payload.subtype) ?? "ended"}${failed})${text ? `: ${text}` : ""}`,
+      ];
+    }
+    if (kind === "env_manager_log") {
+      const text = asString(asRecord(payload.data)?.content);
+      return text ? [`setup: ${text}`] : [];
+    }
+    const text = asString(payload.summary) ?? asString(payload.text);
+    return text ? [`${kind || "event"}: ${text}`] : [];
   });
   return lines.slice(-limit);
 }
@@ -302,7 +365,7 @@ export class ClaudeCloudApi {
           ...(encoded ? { "Content-Type": "application/json" } : {}),
         }),
         ...(encoded ? { body: new Uint8Array(encoded) } : {}),
-        limitBytes: options.limitBytes ?? LOG_READ_BYTES,
+        limitBytes: options.limitBytes ?? ANSWER_READ_BYTES,
       });
     } catch (caught) {
       if (!(caught instanceof QuotaTransportError)) throw caught;
@@ -451,7 +514,9 @@ export class ClaudeCloudApi {
       await this.request(
         accountId,
         "GET",
-        `/v1/code/sessions/${encodeURIComponent(sessionId)}/events`,
+        `/v1/code/sessions/${encodeURIComponent(sessionId)}/events?limit=${LOG_EVENTS}`,
+        undefined,
+        { limitBytes: LOG_READ_BYTES },
       ),
     );
   }

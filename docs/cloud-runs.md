@@ -50,6 +50,7 @@ The body (`claudeRoutineBody`) holds:
 - No connectors (`clear_mcp_connections`): left out, the vendor attaches every connector the account has to the routine, and each run could reach them.
 - Its own prompt, `CLAUDE_ROUTINE_PROMPT`: the vendor hands a fire's text to the run as data, to be followed only when the routine's prompt says so, and the prompt says to follow it.
 - The vendor's own list of tools a run may use without asking, and no phone push tool (`CLAUDE_CLOUD_DENIED_TOOLS`), so a run that cannot do the work says why in its last message instead of reaching the person's phone.
+- No notices (`notifications` with email and push off): left unset, the vendor pushes each run's end to the person's phone, beside the wake the app gives the crewmate.
 
 A run's name for the crewmate is its session id, which the vendor writes `cse_…`; its page is `claude.ai/code/session_…` with the same rest (`claudeRunPage`).
 A follow-up goes through `claude -p --cloud` under the account's own folder.
@@ -74,4 +75,5 @@ The environment list is asked for the organization the account's own client save
 The routine list is read five routines a page, following the vendor's cursor and leaving out one-shot routines bound to a session as the vendor's client does, because one routine a person makes on the vendor's site can pass half a megabyte.
 A page past 8 MiB, or a search past 100 pages, is refused in words and makes nothing.
 An answer that cannot be read (a timeout, the network, or one past its bound) is a transient failure: a start is refused in words, and the watch reads again on the next tick.
+A run's log is its newest 50 events, which the vendor sends newest first; `claudeLogLines` gives them oldest first as what the run said, each tool it called and its answer, its setup steps and its result, and leaves out events with no words.
 Those routes are not published, so every parser is one function over a vendor answer and the wire format lives in that file alone.

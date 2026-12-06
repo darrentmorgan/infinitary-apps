@@ -12,9 +12,9 @@ import {
 import { CloudReadError } from "./cloudWatch";
 
 /**
- * Answers recorded from a live Claude cloud run on a fork, trimmed to the
+ * Answers recorded from live Claude cloud runs on a fork, trimmed to the
  * fields these readers take and with their ids changed. The readers and the
- * routine's body were wrong in six ways that run found; each test below that
+ * routine's body were wrong in ways those runs found; each test below that
  * names one of them fails on the code that had it.
  */
 const FIRE_ANSWER = {
@@ -51,6 +51,119 @@ function runList(workerStatus: string) {
     next_cursor: null,
   };
 }
+/**
+ * A run's events as the log route answers them, newest first, recorded from
+ * a live run that refused a brief whose start branch did not exist, trimmed
+ * to the fields the reader takes.
+ */
+const REFUSAL_EVENTS = {
+  data: [
+    {
+      event_type: "result",
+      sequence_num: "23",
+      payload: {
+        type: "result",
+        subtype: "success",
+        is_error: false,
+        result:
+          "I didn't do this run's work and changed nothing: the brief says to start from `no-such-branch`, and that branch isn't on `origin`.",
+      },
+    },
+    {
+      event_type: "assistant",
+      sequence_num: "22",
+      payload: {
+        type: "assistant",
+        message: {
+          role: "assistant",
+          type: "message",
+          content: [
+            {
+              type: "text",
+              text: "I didn't do this run's work and changed nothing: the brief says to start from `no-such-branch`, and that branch isn't on `origin`.",
+            },
+          ],
+        },
+      },
+    },
+    {
+      event_type: "user",
+      sequence_num: "21",
+      payload: {
+        type: "user",
+        message: {
+          role: "user",
+          content: [
+            {
+              type: "tool_result",
+              tool_use_id: "toolu_016gbhtMRhLLsP9NDzyoV8Gx",
+              is_error: false,
+              content: "fatal: couldn't find remote ref no-such-branch",
+            },
+          ],
+        },
+      },
+    },
+    { event_type: "rate_limit_event", sequence_num: "20", payload: { type: "rate_limit_event" } },
+    {
+      event_type: "assistant",
+      sequence_num: "19",
+      payload: {
+        type: "assistant",
+        message: {
+          role: "assistant",
+          type: "message",
+          content: [
+            {
+              type: "tool_use",
+              name: "Bash",
+              input: {
+                command: "git fetch origin no-such-branch 2>&1",
+                description: "Check whether the start branch exists",
+              },
+            },
+          ],
+        },
+      },
+    },
+    {
+      event_type: "assistant",
+      sequence_num: "18",
+      payload: {
+        type: "assistant",
+        message: {
+          role: "assistant",
+          type: "message",
+          content: [{ type: "thinking", thinking: "" }],
+        },
+      },
+    },
+    { event_type: "system", sequence_num: "17", payload: { type: "system", subtype: "init" } },
+    {
+      event_type: "env_manager_log",
+      sequence_num: "13",
+      payload: {
+        type: "env_manager_log",
+        data: {
+          category: "init",
+          level: "info",
+          content: "Claude Code process started (warm spare)",
+        },
+      },
+    },
+    {
+      event_type: "env_manager_log",
+      sequence_num: "4",
+      payload: {
+        type: "env_manager_log",
+        data: { category: "init", level: "info", content: "Allocating sandbox" },
+      },
+    },
+  ],
+  next_cursor: "MTc5NjU1OTUwNw==",
+  resume_cursor: "4",
+};
+
 describe("Claude cloud readers", () => {
   it("reads a routine list given bare or under data, and skips a nameless row", () => {
     expect(
@@ -102,13 +215,19 @@ describe("Claude cloud readers", () => {
     expect(claudeRunReading({ status })).toEqual(reading);
   });
 
-  it("keeps the newest log lines, oldest first, one per event", () => {
-    const events = Array.from({ length: 5 }, (_, index) => ({
-      type: "assistant",
-      text: `step ${index}`,
-    }));
-    expect(claudeLogLines({ data: events }, 2)).toEqual(["assistant: step 3", "assistant: step 4"]);
-    expect(claudeLogLines({ data: [{ type: "system" }] })).toEqual(["system"]);
+  it("reads a run's newest-first events as its words, oldest first, leaving out events with none", () => {
+    expect(claudeLogLines(REFUSAL_EVENTS)).toEqual([
+      "setup: Allocating sandbox",
+      "setup: Claude Code process started (warm spare)",
+      "tool Bash: git fetch origin no-such-branch 2>&1",
+      "tool result: fatal: couldn't find remote ref no-such-branch",
+      "assistant: I didn't do this run's work and changed nothing: the brief says to start from `no-such-branch`, and that branch isn't on `origin`.",
+      "result (success): I didn't do this run's work and changed nothing: the brief says to start from `no-such-branch`, and that branch isn't on `origin`.",
+    ]);
+    expect(claudeLogLines(REFUSAL_EVENTS, 2)).toEqual([
+      "assistant: I didn't do this run's work and changed nothing: the brief says to start from `no-such-branch`, and that branch isn't on `origin`.",
+      "result (success): I didn't do this run's work and changed nothing: the brief says to start from `no-such-branch`, and that branch isn't on `origin`.",
+    ]);
   });
 
   it("lists sessions under data or sessions", () => {
@@ -148,6 +267,7 @@ describe("ClaudeCloudApi over the account's own sign-in", () => {
     name: string;
     clear_mcp_connections?: boolean;
     mcp_connections?: unknown;
+    notifications?: unknown;
     job_config: {
       ccr: {
         environment_id: string;
@@ -161,7 +281,7 @@ describe("ClaudeCloudApi over the account's own sign-in", () => {
     return JSON.parse(new TextDecoder().decode(call?.request.body));
   }
 
-  it("makes the routine on first use, in the account's cloud environment, with no connectors and its own prompt", async () => {
+  it("makes the routine on first use, in the account's cloud environment, with no connectors, no phone push and its own prompt", async () => {
     const { client, seen } = account([]);
     const routine = await client.routine("a", {
       name: "Infinitary: apps",
@@ -178,6 +298,7 @@ describe("ClaudeCloudApi over the account's own sign-in", () => {
     expect(body.name).toBe("Infinitary: apps");
     expect(body.clear_mcp_connections).toBe(true);
     expect(body.mcp_connections).toBeUndefined();
+    expect(body.notifications).toEqual({ channel: { email: false, push: false } });
     expect(body.job_config.ccr.environment_id).toBe("env_01FxCloudDefault0000001");
     expect(body.job_config.ccr.session_context.sources).toEqual([
       { git_repository: { url: "https://github.com/o/r" } },
@@ -211,6 +332,7 @@ describe("ClaudeCloudApi over the account's own sign-in", () => {
     expect(seen[0]?.request.headers?.["anthropic-beta"]).toContain("ccr-triggers-2026-01-30");
     const body = sent(seen[2]);
     expect(body.clear_mcp_connections).toBe(true);
+    expect(body.notifications).toEqual({ channel: { email: false, push: false } });
     expect(body.job_config.ccr.events[0]?.data.message.content).toBe(CLAUDE_ROUTINE_PROMPT);
   });
 
@@ -231,6 +353,16 @@ describe("ClaudeCloudApi over the account's own sign-in", () => {
       outcome: "completed",
       vendorState: "idle",
     });
+  });
+
+  it("asks the log route for the run's newest events and reads them oldest first", async () => {
+    const { client, seen } = api(() => ({ status: 200, json: REFUSAL_EVENTS }));
+    const lines = await client.log("a", "cse_01Fx7k2PqRsTuVwXyZaBcDeF");
+    expect(seen.map((call) => call.url)).toEqual([
+      "https://api.anthropic.com/v1/code/sessions/cse_01Fx7k2PqRsTuVwXyZaBcDeF/events?limit=50",
+    ]);
+    expect(lines[0]).toBe("setup: Allocating sandbox");
+    expect(lines.at(-1)).toMatch(/^result \(success\): I didn't do this run's work/);
   });
 
   it("says a run the vendor no longer lists is gone", async () => {
