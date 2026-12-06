@@ -371,13 +371,14 @@ export type WindowsPlaces = { folder?: string; image?: string };
 
 /**
  * Each program's working folder and, when `image` is asked for, its
- * program file, for those this account may read; a program it may not
+ * program file, for those this account may read (`folder: false` asks for the
+ * program file alone and never opens a program's memory); a program it may not
  * read, or one that ended, is left out. Serial, one handle at a time, so a
  * large table cannot use up handles.
  */
 export function readWindowsPlaces(
   pids: readonly number[],
-  { image: withImage }: { image: boolean },
+  { image: withImage, folder: withFolder = true }: { image: boolean; folder?: boolean },
 ): Map<number, WindowsPlaces> | null {
   try {
     system();
@@ -388,11 +389,13 @@ export function readWindowsPlaces(
   const places = new Map<number, WindowsPlaces>();
   for (const pid of pids) {
     const read: WindowsPlaces | undefined =
-      withProcess(pid, PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_VM_READ, (process) => {
-        const folder = workingFolder(process);
-        const image = withImage ? imagePath(process, buffer) : undefined;
-        return { ...(folder ? { folder } : {}), ...(image ? { image } : {}) };
-      }) ??
+      (withFolder
+        ? withProcess(pid, PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_VM_READ, (process) => {
+            const folder = workingFolder(process);
+            const image = withImage ? imagePath(process, buffer) : undefined;
+            return { ...(folder ? { folder } : {}), ...(image ? { image } : {}) };
+          })
+        : undefined) ??
       (withImage
         ? withProcess(pid, PROCESS_QUERY_LIMITED_INFORMATION, (process) => {
             const image = imagePath(process, buffer);

@@ -38,6 +38,8 @@ export const MAC_UNIT_FILES = [
   // The automatic fseventsd restart's reader and its program: the reader answers nothing off
   // macOS, and the program is built only on a Mac (scripts/build-load-supervisor.ts).
   "src/core/placed/fseventsdAutoRestart.integration.test.ts",
+  // The boat reader asks /bin/ps for program names, which Linux reads from /proc instead.
+  "src/core/placed/boatPrograms.integration.test.ts",
   // Native same-group fork/exec, macOS birth identities and receipt cancellation.
   "src/core/placed/loadLine.integration.test.ts",
   // The disk floor reads native descriptors and process stops.

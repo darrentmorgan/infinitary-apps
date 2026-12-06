@@ -290,8 +290,16 @@ export class ResourceSampler {
             await this.folderOwners(lastProcesses, diskTasks),
           )
         : new Map<number, string>();
-      if (this.options.boat && lastProcesses)
-        this.boatTasks = await this.options.boat.tasks(diskAndProcessOwners);
+      if (this.options.boat) {
+        // An exited program keeps its row until reaped and still reads as boat; an
+        // unreadable table counts as a reading with no boat, so the hold runs out.
+        const living = new Map<number, string>();
+        for (const row of lastProcesses ?? []) {
+          const owner = diskAndProcessOwners.get(row.pid);
+          if (owner && !row.exited) living.set(row.pid, owner);
+        }
+        this.boatTasks = await this.options.boat.tasks(living);
+      }
       const processes =
         firstProcesses && lastProcesses
           ? processResources(

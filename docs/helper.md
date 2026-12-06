@@ -668,6 +668,7 @@ A process outside those trees belongs to the open task whose working copy or tem
 A registered root or group decides before any folder does.
 The working folders come from `lsof -d cwd` on a Mac and `/proc/<pid>/cwd` on Linux, are read only when a task here is open, and never cross the connection; an unreadable listing attributes nothing by folder.
 Every other process, including simulators started by launchd, remains in everything else.
+The one program-name read is a boat program: for a task's own living programs only, `readBoatPids` compares the program file name to `boat` where it reads it and lets out only the matching task ids, which the load snapshot carries as `boat` ([heavy-runs.md](heavy-runs.md), "A boat program").
 Processor use comes from cumulative process-time deltas across the sample, not macOS’s lifetime-average percentage.
 A process missing from the first reading, or reborn under the same number, counts all its processor time when its birth stamp is not earlier than the first reading's wall-clock time, since all that work happened inside the window; the comparison allows the whole second a Mac's `lstart` stamp truncates.
 Wait loops start new processes in most two-second windows, so without this the whole task's figure went blank in most readings.

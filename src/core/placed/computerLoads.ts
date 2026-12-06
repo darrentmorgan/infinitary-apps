@@ -18,6 +18,7 @@ export class ComputerLoads {
     | undefined;
 
   private localTasks: Set<string> | undefined;
+  private localBoat: Set<string> | undefined;
 
   /** One roster or board read shares each computer's declared-run snapshot. */
   readProjection<T>(read: () => T): T {
@@ -28,6 +29,7 @@ export class ComputerLoads {
     } finally {
       this.projection = undefined;
       this.localTasks = undefined;
+      this.localBoat = undefined;
     }
   }
 
@@ -45,7 +47,7 @@ export class ComputerLoads {
 
   constructor(
     private readonly options: {
-      local: Pick<LoadLine, "snapshot" | "reconsider" | "taskIds">;
+      local: Pick<LoadLine, "snapshot" | "reconsider" | "taskIds" | "boatTasks">;
       work: Pick<WorkDevices, "ask" | "inReach" | "takesCurrentWork" | "onWorkDevice">;
       overrides: (computerId: string) => string[];
       /** Tasks whose move off this computer waits: their waiting runs leave its line. */
@@ -151,6 +153,11 @@ export class ComputerLoads {
 
   /** Whether a boat program runs under the task on its computer, from a fresh reading only. */
   boat(taskId: string, computerId: string | null): boolean {
+    if (computerId === null) {
+      const boats = this.localBoat ?? new Set(this.options.local.boatTasks());
+      if (this.projection) this.localBoat = boats;
+      return boats.has(taskId);
+    }
     const reading = this.read(computerId);
     return reading?.status === "fresh" && (reading.boat?.includes(taskId) ?? false);
   }
@@ -168,6 +175,7 @@ export class ComputerLoads {
     if (computerId === null) {
       this.projection?.delete(null);
       this.localTasks = undefined;
+      this.localBoat = undefined;
       this.options.local.reconsider();
       return true;
     }

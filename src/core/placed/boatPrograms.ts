@@ -39,10 +39,10 @@ const PS_CHUNK = 400;
 /**
  * Which of these programs run a program named `boat`, by file name alone
  * (the one exception to the process reading's "metadata only" rule,
- * docs/heavy-runs.md, "A boat program"): no name, path or argument is returned. Null when the
- * names cannot be read at all.
+ * docs/heavy-runs.md, "A boat program"): no name, path or argument is returned. A program
+ * whose name cannot be read is not counted.
  */
-export async function readBoatPids(pids: readonly number[]): Promise<Set<number> | null> {
+export async function readBoatPids(pids: readonly number[]): Promise<Set<number>> {
   const found = new Set<number>();
   if (pids.length === 0) return found;
   const platform = hostPlatform();
@@ -57,50 +57,46 @@ export async function readBoatPids(pids: readonly number[]): Promise<Set<number>
         })
           .then((done) => done.stdout)
           // ps exits 1 when any listed program has already ended, yet still lists the rest.
-          .catch((error: { stdout?: unknown }) =>
-            typeof error.stdout === "string" ? error.stdout : "",
+          // A killed ps may have cut a longer name short, so its partial output is dropped.
+          .catch((error: { stdout?: unknown; killed?: boolean; signal?: unknown }) =>
+            typeof error.stdout === "string" && !error.killed && !error.signal ? error.stdout : "",
           );
         for (const pid of boatPidsFromPs(stdout)) found.add(pid);
       }
-      return found;
-    }
-    if (platform === "linux") {
+    } else if (platform === "linux") {
       for (const pid of pids) {
         const comm = await readFile(`/proc/${pid}/comm`, "utf8").catch(() => "");
         if (isBoatProgram(comm)) found.add(pid);
       }
-      return found;
-    }
-    if (platform === "win32") {
-      const places = readWindowsPlaces(pids, { image: true });
-      if (!places) return null;
-      for (const [pid, place] of places)
+    } else if (platform === "win32") {
+      // No folder: reading it opens the program's memory, which a name never needs.
+      const places = readWindowsPlaces(pids, { image: true, folder: false });
+      for (const [pid, place] of places ?? [])
         if (place.image && isBoatProgram(programName(place.image))) found.add(pid);
-      return found;
     }
   } catch {
-    return null;
+    // A listing that cannot be read counts as no boat for this reading.
   }
-  return null;
+  return found;
 }
 
 /**
  * The tasks with a boat program running, kept for `BOAT_KEPT_READINGS`
  * readings after the last one ends so back-to-back commands do not blink.
- * An unreadable reading changes nothing but the count of readings missed.
+ * A reading that finds no boat, readable or not, counts as one missed.
  */
 export class BoatWatch {
   private readonly missed = new Map<string, number>();
 
   constructor(
-    private readonly read: (pids: readonly number[]) => Promise<Set<number> | null> = readBoatPids,
+    private readonly read: (pids: readonly number[]) => Promise<Set<number>> = readBoatPids,
   ) {}
 
   /** `owners` maps each program of a task's own to that task; others are never read. */
   async tasks(owners: ReadonlyMap<number, string>): Promise<string[]> {
     const boats = await this.read([...owners.keys()]);
     const seen = new Set<string>();
-    for (const pid of boats ?? []) {
+    for (const pid of boats) {
       const task = owners.get(pid);
       if (task) seen.add(task);
     }

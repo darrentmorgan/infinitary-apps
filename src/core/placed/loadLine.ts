@@ -230,7 +230,7 @@ export class LoadLine {
   private failure: unknown;
   private stopped = false;
   /** Tasks the sampler's newest reading found running a boat program. */
-  private boatTasks: string[] = [];
+  private boatHeld: string[] = [];
   /**
    * The sampler's newest process table and when its reading began, so a
    * claim verifies a caller it already lists without another listing.
@@ -347,9 +347,12 @@ export class LoadLine {
       this.cpuSequence = observation.sequence;
     }
     this.latest = { observation, at: cpuWindow ? Math.min(started, cpuWindow.end) : started };
-    const boatChanged = (boat ?? []).join("\n") !== this.boatTasks.join("\n");
-    this.boatTasks = boat ?? [];
-    if (boatChanged) this.options.changed?.();
+    // An unreadable sample says nothing about boat programs; the watch's own hold decides.
+    if (boat && observation.status === "sampled") {
+      const changed = boat.join("\n") !== this.boatHeld.join("\n");
+      this.boatHeld = boat;
+      if (changed) this.options.changed?.();
+    }
     // An unreadable table leaves no older one to verify callers by.
     this.table = processes ? { rows: processes, at: this.latest.at } : undefined;
     try {
@@ -438,6 +441,11 @@ export class LoadLine {
     return [...new Set(this.held.map((held) => held.taskId))];
   }
 
+  /** Tasks the newest sample found running a boat program; no capacity is computed. */
+  boatTasks(): string[] {
+    return this.boatHeld;
+  }
+
   snapshot(): LoadSnapshot {
     this.check();
     let waiting = 0;
@@ -448,7 +456,7 @@ export class LoadLine {
     const unavailable = this.capacity();
     const memory = this.observation()?.value.memory;
     return {
-      ...(this.boatTasks.length ? { boat: this.boatTasks } : {}),
+      ...(this.boatHeld.length ? { boat: this.boatHeld } : {}),
       runs: this.held.map((held): LoadRun => {
         if (held.state === "running") {
           return {

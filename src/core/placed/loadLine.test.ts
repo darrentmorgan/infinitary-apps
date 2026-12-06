@@ -104,6 +104,23 @@ function setup() {
   return { line, rows, claim, clock, receipt, sample };
 }
 
+// INA-110 part boat-fact: an unreadable sample is no evidence that a boat program ended.
+it("keeps the boat tasks through an unreadable sample and drops them on a sampled one without", () => {
+  const f = setup();
+  f.line.observe({ ...reading, sequence: 100 }, null, 1, undefined, undefined, ["INA-1"]);
+  expect(f.line.boatTasks()).toEqual(["INA-1"]);
+  expect(f.line.snapshot().boat).toEqual(["INA-1"]);
+  f.line.observe(
+    { epoch: reading.epoch, sequence: 101, status: "unknown", reason: "unavailable" },
+    null,
+    2,
+  );
+  expect(f.line.boatTasks()).toEqual(["INA-1"]);
+  f.line.observe({ ...reading, sequence: 102 }, null, 3, undefined, undefined, []);
+  expect(f.line.boatTasks()).toEqual([]);
+  expect(f.line.snapshot().boat).toBeUndefined();
+});
+
 // INF-2186: a posture witness needs live command ids, never a capacity sample.
 it("reads declared task ids without checking capacity or sampling resources", async () => {
   const f = setup();

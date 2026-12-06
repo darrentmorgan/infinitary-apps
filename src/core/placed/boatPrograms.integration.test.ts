@@ -1,45 +1,69 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { hostEnv } from "../hostEnv";
 import { BoatWatch, boatPidsFromPs, isBoatProgram, readBoatPids } from "./boatPrograms";
+import { type ProcessReading, readProcesses } from "./processResources";
+import { processRoots } from "./processRoots";
+import { ResourceSampler } from "./resourceSampler";
 
 // INA-110 part boat-fact: a program named boat under a task shows as a fact; no name leaves the reader.
 const children: ChildProcess[] = [];
-const folders: string[] = [];
-afterEach(() => {
-  for (const child of children.splice(0)) child.kill("SIGKILL");
-  for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true });
+afterEach(async () => {
+  const ended = children.splice(0).map(
+    (child) =>
+      new Promise<void>((resolve) => {
+        if (child.exitCode !== null || child.signalCode !== null) return resolve();
+        child.once("exit", () => resolve());
+        child.kill("SIGKILL");
+      }),
+  );
+  await Promise.all(ended);
 });
 
 /**
  * A long-lived program under the given file name: no Boat sign-in or spend.
  * A copied /bin/sleep is killed on launch by macOS (its platform signature does
- * not survive the copy), so the stand-in is a copy of node that waits.
+ * not survive the copy), so the stand-in is a copy of node that says when it runs.
  */
-function runAs(name: string): number {
-  const folder = mkdtempSync(join(tmpdir(), "boat-stand-in-"));
-  folders.push(folder);
-  const program = join(folder, name);
+async function runAs(name: string): Promise<number> {
+  const program = join(scratchDir("boat-stand-in-"), name);
   copyFileSync(process.execPath, program);
-  const child = spawn(program, ["-e", "setTimeout(() => {}, 60000)"], { stdio: "ignore" });
+  const child = spawn(program, ["-e", "console.log('up'); setTimeout(() => {}, 60000)"], {
+    env: hostEnv(),
+    stdio: ["ignore", "pipe", "ignore"],
+  });
   children.push(child);
   if (!child.pid) throw new Error("stand-in did not start");
+  await new Promise<void>((resolve, reject) => {
+    child.once("error", reject);
+    child.stdout?.once("data", () => resolve());
+  });
   return child.pid;
 }
 
+const row = (pid: number, exited = false): ProcessReading => ({
+  pid,
+  parent: 1,
+  group: pid,
+  started: "Tue Oct 27 11:03:29 2026",
+  cpuMs: 0,
+  residentBytes: 1,
+  ...(exited ? { exited: true } : {}),
+});
+const memory = () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 3 * 1024 ** 3 });
+
 describe.skipIf(process.platform === "win32")("the boat program reader", () => {
   it("finds a running program named boat and no other, by its file name", async () => {
-    const boat = runAs("boat");
-    const other = runAs("boats");
-    // Give the new programs time to exec, so ps lists their copied file name.
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    expect([...((await readBoatPids([boat, other, process.pid])) ?? [])]).toEqual([boat]);
+    const boat = await runAs("boat");
+    const other = await runAs("boats");
+    expect([...(await readBoatPids([boat, other, process.pid]))]).toEqual([boat]);
   });
 
   it("answers nothing for no programs", async () => {
-    expect([...((await readBoatPids([])) ?? [])]).toEqual([]);
+    expect([...(await readBoatPids([]))]).toEqual([]);
   });
 });
 
@@ -84,12 +108,12 @@ describe("the boat fact across readings", () => {
     expect(await watch.tasks(owners)).toEqual([]);
   });
 
-  it("counts an unreadable reading as one with no boat", async () => {
-    let result: Set<number> | null = new Set([10]);
+  it("counts a reading that finds nothing as one with no boat", async () => {
+    let result = new Set([10]);
     const watch = new BoatWatch(async () => result);
     const owners = new Map([[10, "INA-1"]]);
     await watch.tasks(owners);
-    result = null;
+    result = new Set();
     await watch.tasks(owners);
     await watch.tasks(owners);
     expect(await watch.tasks(owners)).toEqual([]);
@@ -98,17 +122,13 @@ describe("the boat fact across readings", () => {
 
 describe.skipIf(process.platform === "win32")("the sampler's boat reading", () => {
   it("hands the home a task's boat id while its program runs, and only that task's", async () => {
-    const { ResourceSampler } = await import("./resourceSampler");
-    const { readProcesses } = await import("./processResources");
-    const { processRoots } = await import("./processRoots");
-    const boat = runAs("boat");
-    const quiet = runAs("sleeper");
+    const boat = await runAs("boat");
+    const quiet = await runAs("sleeper");
     const forget = [processRoots.add(boat, "INA-1"), processRoots.add(quiet, "INA-2")];
     try {
-      await new Promise((resolve) => setTimeout(resolve, 300));
       const heard: (string[] | undefined)[] = [];
       const sampler = new ResourceSampler({
-        memory: () => ({ totalBytes: 8 * 1024 ** 3, freeBytes: 3 * 1024 ** 3 }),
+        memory,
         processes: readProcesses,
         boat: new BoatWatch(),
         observed: (_observation, _processes, _started, _window, _cpu, tasks) => {
@@ -119,6 +139,47 @@ describe.skipIf(process.platform === "win32")("the sampler's boat reading", () =
       expect(heard).toEqual([["INA-1"]]);
     } finally {
       for (const stop of forget) stop();
+    }
+  });
+
+  it("ignores an exited program that is not yet reaped", async () => {
+    const forget = [processRoots.add(910001, "INA-1"), processRoots.add(910002, "INA-2")];
+    try {
+      const heard: (string[] | undefined)[] = [];
+      const sampler = new ResourceSampler({
+        memory,
+        processes: async () => [row(910001, true), row(910002)],
+        boat: new BoatWatch(async (pids) => new Set(pids)),
+        observed: (_observation, _processes, _started, _window, _cpu, tasks) => {
+          heard.push(tasks);
+        },
+      });
+      await sampler.read();
+      expect(heard).toEqual([["INA-2"]]);
+    } finally {
+      for (const stop of forget) stop();
+    }
+  });
+
+  it("holds the boat through an unreadable process table, then lets it go", async () => {
+    const forget = processRoots.add(910003, "INA-1");
+    try {
+      let table: ProcessReading[] | null = [row(910003)];
+      const heard: (string[] | undefined)[] = [];
+      const sampler = new ResourceSampler({
+        memory,
+        processes: async () => table,
+        boat: new BoatWatch(async (pids) => new Set(pids)),
+        observed: (_observation, _processes, _started, _window, _cpu, tasks) => {
+          heard.push(tasks);
+        },
+      });
+      await sampler.read();
+      table = null;
+      for (let reading = 0; reading < 3; reading += 1) await sampler.read();
+      expect(heard).toEqual([["INA-1"], ["INA-1"], ["INA-1"], []]);
+    } finally {
+      forget();
     }
   });
 });

@@ -43,8 +43,9 @@ function fixture() {
   );
   const localReads = vi.fn(() => snapshot);
   const taskIds = vi.fn(() => snapshot.runs.map((run) => run.taskId));
+  const boatTasks = vi.fn((): string[] => []);
   const reader = new ComputerLoads({
-    local: { snapshot: localReads, taskIds, reconsider: () => {} },
+    local: { snapshot: localReads, taskIds, boatTasks, reconsider: () => {} },
     overrides: () => ["captain-approved"],
     moving: () => moving,
     work: {
@@ -64,6 +65,7 @@ function fixture() {
     ask,
     localReads,
     taskIds,
+    boatTasks,
     age: (age: number) => {
       now = age;
     },
@@ -91,7 +93,7 @@ function fixture() {
 describe("a computer's boat tasks at the home", () => {
   it("reads them from a fresh reading, here and on a paired computer", async () => {
     const f = fixture();
-    f.localReads.mockReturnValue({ runs: [], boat: ["here"] });
+    f.boatTasks.mockReturnValue(["here"]);
     f.ask.mockResolvedValue({ runs: [], boat: ["there"] });
     await f.reader.refresh("mini");
     expect(f.reader.boat("here", null)).toBe(true);
@@ -99,6 +101,17 @@ describe("a computer's boat tasks at the home", () => {
     expect(f.reader.boat("there", "mini")).toBe(true);
     f.contact("gone");
     expect(f.reader.boat("there", "mini")).toBe(false);
+  });
+
+  // INF-2186: a roster read asks the local line once, never rebuilding its snapshot per row.
+  it("reads this computer's boat tasks once per roster read, without the line's snapshot", () => {
+    const f = fixture();
+    f.boatTasks.mockReturnValue(["here"]);
+    f.reader.readProjection(() => {
+      for (let row = 0; row < 40; row += 1) expect(f.reader.boat("here", null)).toBe(true);
+    });
+    expect(f.boatTasks).toHaveBeenCalledTimes(1);
+    expect(f.localReads).not.toHaveBeenCalled();
   });
 
   it("shows no boat for a computer that sends none", async () => {
