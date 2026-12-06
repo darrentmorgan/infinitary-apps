@@ -1006,7 +1006,9 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
   A crewmate's choice message reads the files, each note with where it points, and the pictures by name after its answers, with the pictures in its turn; a first mate card's choice turn reads the same, its pictures loaded from the row.
   An answer task's closing choice keeps them on `card_resolved` too, so the first mate's closing notice carries them, and a builder built on that answer reads them after the answers in its basis section, with the pictures among its brief's own.
   A reviewer's finding card hands them to the builder in its review hand-off; the captain's action that reopens a card sends them with the reply it writes.
-  Where no author hears the choice - a merge, a discard or an app card's own button the app carried out, or a card nobody reads - the first mate is told once, as a choice the app already carried out, with what went with it.
+  Where no author hears the choice - a merge, a discard or an app card's own button the app carried out, or a card nobody reads - the first mate is told once, as a choice the app already carried out, with what went with it, words typed alone included, so work it files from them names that card as its source (INF-9547).
+  Two buttons already carry the words to a reader, so the first mate hears only the notes, files and pictures that went with them: an open-browser or saved sign-in button whose browser is gone at the press tells its crewmate, and Yes, and make it standing wakes the first mate with the whole choice once its write is sent.
+  Merge anyway is the one button whose words reach both: the first mate in the carried-out choice, and the crewmate in the captain's override of its checks.
   A note's Done, Got it or Close sends them as the reply under the note, as its words go.
   A request's open-browser button that leaves the card docked beside the page answers nothing, so the field gets back what the press took and Return control sends them as a reply first (INF-4587); one whose browser is gone answers the card, and they go with that answer.
   A body script's own choice carries nothing from the field.
