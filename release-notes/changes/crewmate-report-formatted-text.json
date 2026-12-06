@@ -6,7 +6,11 @@
       "title": "A crewmate's report reads as formatted text",
       "body": "When you open a report on a task's Crewmate tab, headings, bold words, code in backticks and lists now show as formatted text instead of raw asterisks, hyphens and hashes. Anything else stays as plain text.",
       "area": "crewmates",
-      "noPicture": "The change is how marks inside an opened report's text are drawn; this note ships without a hero picture pair.",
+      "picture": {
+        "dark": "crewmate-report-formatted-text-dark.webp",
+        "light": "crewmate-report-formatted-text-light.webp",
+        "alt": "An opened report on the Crewmate tab with a bold heading, a bold phrase, code and a bulleted list drawn as formatted text"
+      },
       "noDocsSite": "No docs site page describes how a report's text is drawn.",
       "provenance": { "origin": "change" }
     }

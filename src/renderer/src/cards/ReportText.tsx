@@ -2,20 +2,20 @@ import type React from "react";
 
 /**
  * A crewmate's report on the Crewmate tab, drawn from the Markdown models
- * write by default (upstream issue 243). It reads a small subset - headings,
+ * write by default (issue #243). It reads a small subset - headings,
  * bullet and numbered lists, **bold**, `inline code` - and shows everything
  * else, a lone mark included, as the text it was. It builds React elements
  * and never HTML, so a tag in a report stays a word on screen.
  */
 
 type Block =
-  | { kind: "heading"; level: number; text: string }
-  | { kind: "list"; ordered: boolean; items: string[] }
+  | { kind: "heading"; text: string }
+  | { kind: "list"; ordered: boolean; start: number; items: string[] }
   | { kind: "text"; text: string };
 
 const HEADING = /^(#{1,6})\s+(\S.*)$/;
 const BULLET = /^\s*[-*]\s+(\S.*)$/;
-const NUMBERED = /^\s*\d+[.)]\s+(\S.*)$/;
+const NUMBERED = /^\s*(\d+)[.)]\s+(\S.*)$/;
 
 export function parseReport(text: string): Block[] {
   const blocks: Block[] = [];
@@ -24,20 +24,22 @@ export function parseReport(text: string): Block[] {
     if (prose.length) blocks.push({ kind: "text", text: prose.join("\n") });
     prose = [];
   };
-  for (const row of text.split("\n")) {
+  for (const row of text.split(/\r?\n/)) {
     const heading = HEADING.exec(row);
     const bullet = BULLET.exec(row);
     const numbered = bullet ? null : NUMBERED.exec(row);
     if (heading) {
       endProse();
-      blocks.push({ kind: "heading", level: (heading[1] ?? "").length, text: heading[2] ?? "" });
+      blocks.push({ kind: "heading", text: heading[2] ?? "" });
     } else if (bullet || numbered) {
       endProse();
       const ordered = numbered !== null;
-      const item = (bullet ?? numbered)?.[1] ?? "";
+      const item = (bullet ? bullet[1] : numbered?.[2]) ?? "";
       const last = blocks[blocks.length - 1];
       if (last?.kind === "list" && last.ordered === ordered) last.items.push(item);
-      else blocks.push({ kind: "list", ordered, items: [item] });
+      else blocks.push({ kind: "list", ordered, start: Number(numbered?.[1] ?? 1), items: [item] });
+    } else if (row.trim() === "") {
+      endProse();
     } else {
       prose.push(row);
     }
@@ -47,7 +49,7 @@ export function parseReport(text: string): Block[] {
 }
 
 /** A pair of marks closes only when something sits between them. */
-const INLINE = /\*\*(\S(?:[^*]*\S)?)\*\*|`([^`\n]+)`/g;
+const INLINE = /\*\*([^*\s](?:[^*]*[^*\s])?)\*\*|`([^`\r\n]+)`/g;
 
 function inline(text: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
@@ -75,19 +77,21 @@ export function ReportText({ text }: { text: string }) {
         const key = `${block.kind}-${at}`;
         if (block.kind === "heading")
           return (
-            <div key={key} className="h" data-level={block.level}>
+            <div key={key} className="h">
               {inline(block.text)}
             </div>
           );
         if (block.kind === "list") {
-          const List = block.ordered ? "ol" : "ul";
-          return (
-            <List key={key}>
-              {block.items.map((item, index) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: a static list that never reorders
-                <li key={index}>{inline(item)}</li>
-              ))}
-            </List>
+          const items = block.items.map((item, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a static list that never reorders
+            <li key={index}>{inline(item)}</li>
+          ));
+          return block.ordered ? (
+            <ol key={key} start={block.start}>
+              {items}
+            </ol>
+          ) : (
+            <ul key={key}>{items}</ul>
           );
         }
         return (

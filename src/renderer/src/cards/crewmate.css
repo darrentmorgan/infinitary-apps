@@ -239,26 +239,28 @@
 .fm-crew-block .text {
   margin-top: var(--space-1);
 }
-.fm-crew-block .text .p {
-  margin: 0;
-  white-space: pre-wrap;
-}
-.fm-crew-block .text .p + .p,
-.fm-crew-block .text .h,
-.fm-crew-block .text ul,
-.fm-crew-block .text ol {
+.fm-crew-block .text > * + * {
   margin-top: var(--space-2);
+}
+.fm-crew-block .text .p {
+  margin-block: 0;
+  white-space: pre-wrap;
 }
 .fm-crew-block .text .h {
   color: var(--fg-1);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 .fm-crew-block .text ul,
 .fm-crew-block .text ol {
-  margin-block-end: 0;
+  margin-block: 0;
   padding-inline-start: var(--space-4);
 }
+.fm-crew-block .text strong {
+  color: var(--fg-1);
+  font-weight: var(--weight-semibold);
+}
 .fm-crew-block .text code {
+  color: var(--fg-1);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
