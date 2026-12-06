@@ -169279,11 +169279,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "kept-files": ["destructive", "A shorter time deletes kept working files at once"],
     "panels-switch": ["consent", "The panels switch is the captain's consent to run panels at all"],
     dictation: true,
-    // i18n-exempt: coverage reason, never shown
-    "dictation-words": [
-      "ruling",
-      "The cleanup instructions go to a model with every dictation, so only the captain's own words write them"
-    ],
+    "dictation-words": true,
     "firstmate-model": true,
     "firstmate-account": true,
     "crew-slots": true,

@@ -2549,6 +2549,8 @@
 "phoneDictationFailed" = "無法轉錄這段錄音。你的草稿已保留。";
 "phoneDictationKeyMissing" = "尚未儲存金鑰。請在電腦的「設定」中加入 OpenAI 金鑰。";
 "phoneDictationKeySaved" = "金鑰已儲存在你的電腦上。";
+"phoneDictationLimitCount" = "索引最多容納 %1$@ 個詞。";
+"phoneDictationLimitLine" = "第 %1$@ 行超出限制:詞或寫法超過 50 個字元、寫法超過 8 個,或該詞重複出現。";
 "phoneDictationMicDenied" = "請在這台 iPhone 的「設定」中允許 Infinitary 使用麥克風。";
 "phoneDictationNoKey" = "請先在電腦的「設定」中儲存 OpenAI 金鑰，才能聽寫。";
 "phoneDictationOffline" = "你的電腦無法連線至 OpenAI。";
@@ -2560,7 +2562,6 @@
 "phoneDictationStop" = "停止聽寫";
 "phoneDictationWords" = "聽寫詞彙";
 "phoneDictationWordsHelp" = "每行一個詞，後面寫它常被聽錯成的樣子：詞：聽錯一，聽錯二。";
-"phoneDictationWorking" = "正在轉錄…";
 "phoneFilterCounts" = "%2$@ 項等你處理 · %3$@ 項進行中 · %1$@ 項閒置";
 "phoneFilterProject" = "專案";
 "phoneFilterTitle" = "篩選";

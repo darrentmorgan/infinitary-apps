@@ -108,3 +108,67 @@ describe("index limits", () => {
     expect(indexLimitBreak("Claude: a\nOther\nclaude: b")).toEqual({ line: 3, reason: "line" });
   });
 });
+
+// Intent: docs/composer.md, "OpenAI dictation and the word index" - the replace holds for every text,
+// not only the examples above. Bounded check: every text of up to 4 tokens over a 5-token vocabulary
+// (a form that nests another, one that sits inside a longer token, and a cased word), against three
+// indexes. The expected text comes from a token scan that never touches a pattern.
+describe("replaceWords, every short text", () => {
+  const VOCAB = ["in", "finitary", "INFINITARY", "a", "ab"];
+  const INDEXES = [
+    "Infinitary: in finitary\nA Thing: a",
+    "In finitary: ab\nInfinitary: in finitary, in",
+    "Ab: a ab\nIn: in\nFinitary: finitary",
+  ];
+
+  function expected(text: string, index: string): string {
+    const target = new Map<string, string>();
+    for (const { word, forms } of parseWordIndex(index)) {
+      for (const form of [word, ...forms]) {
+        const key = form.toLowerCase();
+        if (!target.has(key)) target.set(key, word);
+      }
+    }
+    const tokens = text.split(" ");
+    const out: string[] = [];
+    for (let at = 0; at < tokens.length; ) {
+      let took = 0;
+      for (let length = tokens.length - at; length >= 1 && !took; length--) {
+        const hit = target.get(
+          tokens
+            .slice(at, at + length)
+            .join(" ")
+            .toLowerCase(),
+        );
+        if (hit !== undefined) {
+          out.push(hit);
+          took = length;
+        }
+      }
+      if (!took) out.push(tokens[at] as string);
+      at += took || 1;
+    }
+    return out.join(" ");
+  }
+
+  function* texts(longest: number, prefix: string[] = []): Generator<string> {
+    if (prefix.length > 0) yield prefix.join(" ");
+    if (prefix.length === longest) return;
+    for (const token of VOCAB) yield* texts(longest, [...prefix, token]);
+  }
+
+  it("matches the token scan for every text, whatever the case", () => {
+    let checked = 0;
+    for (const index of INDEXES) {
+      const entries = parseWordIndex(index);
+      for (const text of texts(4)) {
+        expect(
+          replaceWords(text, entries),
+          `${JSON.stringify(text)} over ${JSON.stringify(index)}`,
+        ).toBe(expected(text, index));
+        checked++;
+      }
+    }
+    expect(checked).toBe(3 * (5 + 25 + 125 + 625));
+  });
+});

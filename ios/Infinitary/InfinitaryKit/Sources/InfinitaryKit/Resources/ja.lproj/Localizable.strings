@@ -2549,6 +2549,8 @@
 "phoneDictationFailed" = "この録音を文字にできませんでした。下書きはそのままです。";
 "phoneDictationKeyMissing" = "キーがまだ保存されていません。コンピュータの設定で OpenAI キーを追加してください。";
 "phoneDictationKeySaved" = "キーはコンピュータに保存されています。";
+"phoneDictationLimitCount" = "索引に入れられる語は最大 %1$@ 語です。";
+"phoneDictationLimitLine" = "%1$@ 行目が上限を超えています。語または形が 50 文字を超えるか、形が 8 つを超えるか、同じ語が重複しています。";
 "phoneDictationMicDenied" = "このiPhoneの設定で、Infinitaryのマイクを許可してください。";
 "phoneDictationNoKey" = "音声入力するには、コンピュータの設定でOpenAIのキーを保存してください。";
 "phoneDictationOffline" = "コンピュータがOpenAIに接続できませんでした。";
@@ -2560,7 +2562,6 @@
 "phoneDictationStop" = "音声入力を止める";
 "phoneDictationWords" = "音声入力の単語";
 "phoneDictationWordsHelp" = "1行に1語。続けて聞き間違えられやすい形を書きます。単語: 聞き間違い, 聞き間違い";
-"phoneDictationWorking" = "文字にしています…";
 "phoneFilterCounts" = "%2$@件があなた待ち · %3$@件が作業中 · %1$@件がアイドル";
 "phoneFilterProject" = "プロジェクト";
 "phoneFilterTitle" = "フィルタ";

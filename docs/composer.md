@@ -367,7 +367,8 @@ The Mac's own dictation stays on local Whisper and takes no key, but its words g
 - The raw words then go to the low-slot question session (`ProgramQuestions.answerJson`) with the cleanup instructions and the index, answering `{"text"}`; the call is bounded at 15 seconds and any failure keeps the raw words.
 - An exact replace (`replaceWords`, `src/shared/wordIndex.ts`) runs last: whole words only, any case, longest phrase first, never inside a longer word, listed casing restored.
 - The index is one line per word, `Word: misheard, misheard`: at most 100 words, 8 forms each, 50 characters per word or form, and no word twice.
-  `wordIndexTextSchema` refuses a save that breaks a limit and names the line (`indexLimitBreak`, `src/shared/wordIndex.ts`).
+  Both Settings pages check `indexLimitBreak` (`src/shared/wordIndex.ts`; `PhoneWordIndex.limitBreak` on the phone) before saving, name the line that breaks a limit and keep the draft; the computer refuses the same texts through `wordIndexTextSchema`.
+  A save sends only the field the person changed, and the Mac's rows read again when the window regains focus.
   It and the cleanup instructions live in `userData/voice-cloud/words.json` and are edited from Settings on the computer and on the phone (`inf:voice:cloud:edit`); the first mate may also set them through the `dictation-words` action.
 - A missing key, a refused key, a rate limit and an offline computer come back as `no-key`, `rejected-key`, `rate-limit` and `offline`; the phone shows a line and keeps the draft.
 

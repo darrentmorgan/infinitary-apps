@@ -4,10 +4,14 @@
       "id": "phone-openai-dictation",
       "kind": "feature",
       "area": "message-box",
-      "title": "Dictate on your iPhone with OpenAI and your own word list",
-      "body": "Tap the microphone in the message box, a card's reply field or a task's steer box and talk. Your computer sends the recording to OpenAI with the key you saved in Settings, tidies the words with a low-cost model, and puts your own spellings in, such as product names and people. Edit the word list and the cleanup instructions from Settings on the iPhone or on the computer.",
-      "noPicture": "The change needs an OpenAI key and a microphone recording, which a sample picture cannot show.",
-      "docsSite": ["iphone-and-ipad", "settings", "what-leaves-your-computer"],
+      "title": "Dictate with OpenAI and your own word list",
+      "body": "On your iPhone, tap or hold the microphone in the message box, a card's reply field or a task's steer box and talk. Your computer sends the recording to OpenAI with the key you saved in Settings. The words, never the audio, then go to the model your first mate uses for quick questions, which tidies them, and your own spellings, such as product names and people, are put in. Dictation on the Mac keeps its local speech model, and its words get the same tidying and word list. Edit the word list and the cleanup instructions from Settings on the iPhone or on the computer.",
+      "noPicture": "The change is a spoken recording turned into words, which a still picture cannot show; the Settings rows are two plain text boxes.",
+      "docsSite": [
+        "iphone-and-ipad",
+        "settings",
+        "what-leaves-your-computer"
+      ],
       "provenance": {
         "origin": "change"
       }

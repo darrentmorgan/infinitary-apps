@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "9b187b6da8f72923"
+    "5a9f2a4e6c96c2e3"
   "#appearance":
     "ab2db7813aa64607"
   "#fonts":
@@ -57,7 +57,7 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 - **Dictado** te deja presionar o mantener una tecla para hablar en lugar de escribir, y lo convierte en palabras en tu computadora.
   Desactivado deja la tecla y el micrófono a otras apps.
   Consulta [El primer oficial](/es/the-first-mate/#talk-instead-of-typing).
-- **Clave de OpenAI**, **Palabras de dictado** e **Instrucciones de limpieza** definen cómo funciona el dictado del iPhone. La clave se queda en este equipo. Cada palabra va en una línea, como `Word: misheard, misheard`, y las instrucciones indican al modelo cómo ordenar lo que dijiste.
+- **Clave de OpenAI**, **Palabras de dictado** e **Instrucciones de limpieza** definen cómo funciona el dictado del iPhone. La clave se queda en este equipo. Cada palabra va en una línea, como `Word: misheard, misheard`, y las instrucciones indican al modelo cómo ordenar lo que dijiste. Las mismas filas rigen también el dictado en este equipo.
 - **Tus paneles** retira todos los paneles que tu primer oficial construyó para ti, y los que agregaste, hasta que lo vuelvas a activar.
 - **Conservar los archivos de trabajo de una tarea cerrada** elige cuánto tiempo se conservan las pruebas, la carpeta temporal y los borradores de un tripulante después de que su tarea se cierra: **Una semana**, **30 días**, **90 días**, **Un año** o **Hasta que los elimine**.
   Un tiempo más largo los mueve a una carpeta de archivos de trabajo conservados, aparte del registro de la tarea, y los elimina cuando termina el tiempo.

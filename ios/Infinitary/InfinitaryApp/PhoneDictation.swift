@@ -25,8 +25,11 @@ import SwiftUI
         // Set before the permission await so a second tap cannot start a second recording behind the prompt.
         phase = .starting
         guard await AVAudioApplication.requestRecordPermission() else {
-            phase = .idle; micRefused = true; problem = PhoneMessages.phoneDictationMicDenied(); return
+            if phase == .starting { phase = .idle; micRefused = true; problem = PhoneMessages.phoneDictationMicDenied() }
+            return
         }
+        // A field that left the screen behind the first prompt cancelled this start: record nothing.
+        guard phase == .starting else { return }
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.record, mode: .measurement)
@@ -208,7 +211,19 @@ struct PhoneDictationWordsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var words = ""
     @State private var cleanup = ""
+    /// What the computer held when the drafts were filled; a field equal to it is not sent.
+    @State private var savedWords = ""
+    @State private var savedCleanup = ""
     @State private var problem: String?
+
+    private var wordsBreak: PhoneWordIndex.Break? { PhoneWordIndex.limitBreak(words) }
+
+    private func fill() {
+        savedWords = session.cloudVoice?.words ?? ""
+        savedCleanup = session.cloudVoice?.cleanup ?? ""
+        words = savedWords
+        cleanup = savedCleanup
+    }
 
     var body: some View {
         NavigationStack {
@@ -221,6 +236,10 @@ struct PhoneDictationWordsView: View {
                     TextEditor(text: $words).frame(minHeight: 160).font(PhoneFont.callout)
                         .autocorrectionDisabled().textInputAutocapitalization(.never)
                         .accessibilityIdentifier("dictation-words")
+                    if let wordsBreak {
+                        Text(PhoneWordIndex.words(for: wordsBreak)).font(PhoneFont.caption).foregroundStyle(PhoneTheme.warning)
+                            .accessibilityIdentifier("dictation-words-limit")
+                    }
                     Text(PhoneMessages.phoneDictationCleanup()).font(PhoneFont.headline)
                     TextEditor(text: $cleanup).frame(minHeight: 120).font(PhoneFont.callout)
                         .accessibilityIdentifier("dictation-cleanup")
@@ -233,17 +252,18 @@ struct PhoneDictationWordsView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(PhoneMessages.phoneDictationSave()) {
                         Task {
-                            do { try await session.editCloudVoice(words: words, cleanup: cleanup); dismiss() }
-                            catch { problem = (error as? PhoneError)?.errorDescription ?? PhoneMessages.phoneDictationFailed() }
+                            do {
+                                try await session.editCloudVoice(words: words == savedWords ? nil : words,
+                                                                 cleanup: cleanup == savedCleanup ? nil : cleanup)
+                                dismiss()
+                            } catch { problem = (error as? PhoneError)?.errorDescription ?? PhoneMessages.phoneDictationFailed() }
                         }
-                    }.disabled(!session.canChange).accessibilityIdentifier("dictation-save")
+                    }.disabled(!session.canChange || wordsBreak != nil).accessibilityIdentifier("dictation-save")
                 }
             }
         }
-        .onAppear {
-            words = session.cloudVoice?.words ?? ""
-            cleanup = session.cloudVoice?.cleanup ?? ""
-        }
-        .task { await session.refreshCloudVoice() }
+        .onAppear { fill() }
+        // The reading from the computer lands after the sheet opens: fill from it, so a stale copy is never saved over it.
+        .task { await session.refreshCloudVoice(); fill() }
     }
 }

@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   type CloudClip,
@@ -74,7 +74,7 @@ export class CloudVoice {
   view(): CloudVoiceView {
     const kept = this.kept();
     return {
-      keySaved: existsSync(this.keyFile) && this.readKey() !== undefined,
+      keySaved: this.readKey() !== undefined,
       words: kept.words,
       cleanup: kept.cleanup || DEFAULT_CLEANUP_INSTRUCTIONS,
       defaultCleanup: DEFAULT_CLEANUP_INSTRUCTIONS,
@@ -117,17 +117,23 @@ export class CloudVoice {
     const entries = parseWordIndex(kept.words);
     const raw = await this.openai(key, clip, indexKeywords(entries), signal);
     if ("reason" in raw) return { ok: false, reason: raw.reason };
-    return { ok: true, text: await this.tidyWith(raw.text, kept, signal) };
+    return { ok: true, text: await this.tidyWith(raw.text, kept, entries, signal) };
   }
 
   /** The same cleanup and word replacement for text another transcriber made, such as the Mac's local Whisper. */
   tidy(text: string, signal: AbortSignal): Promise<string> {
-    return this.tidyWith(text, this.kept(), signal);
+    const kept = this.kept();
+    return this.tidyWith(text, kept, parseWordIndex(kept.words), signal);
   }
 
-  private async tidyWith(text: string, kept: KeptWords, signal: AbortSignal): Promise<string> {
-    const cleaned = text.trim() ? await this.cleanup(text, kept, signal) : text;
-    return replaceWords(cleaned, parseWordIndex(kept.words)).trim();
+  private async tidyWith(
+    text: string,
+    kept: KeptWords,
+    entries: ReturnType<typeof parseWordIndex>,
+    signal: AbortSignal,
+  ): Promise<string> {
+    const cleaned = text.trim() ? await this.cleanup(text, kept, entries, signal) : text;
+    return replaceWords(cleaned, entries).trim();
   }
 
   private async openai(
@@ -165,9 +171,13 @@ export class CloudVoice {
   }
 
   /** The raw words on any failure: a cleanup that fails must cost nothing but its polish. */
-  private async cleanup(raw: string, kept: KeptWords, signal: AbortSignal): Promise<string> {
+  private async cleanup(
+    raw: string,
+    kept: KeptWords,
+    words: ReturnType<typeof parseWordIndex>,
+    signal: AbortSignal,
+  ): Promise<string> {
     const instructions = kept.cleanup || DEFAULT_CLEANUP_INSTRUCTIONS;
-    const words = parseWordIndex(kept.words);
     // i18n-exempt: served to a model, which stays English
     const heading = 'Words to use, as "Word: forms it gets misheard as":';
     // i18n-exempt: served to a model, which stays English

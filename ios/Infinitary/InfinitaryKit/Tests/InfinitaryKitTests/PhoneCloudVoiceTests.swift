@@ -25,4 +25,14 @@ struct PhoneCloudVoiceTests {
             #expect(try decoder.decode(PhoneTranscript.self, from: body) == .failure(failure))
         }
     }
+
+    // Intent: the plan's limits - 100 words, 8 forms, 50 characters each, no duplicates - named by line before a save.
+    @Test func namesTheLineThatBreaksAWordLimit() {
+        #expect(PhoneWordIndex.limitBreak("Claude Code: cloud code\nInfinitary") == nil)
+        #expect(PhoneWordIndex.limitBreak("A: a\nB: " + (0...8).map { "f\($0)" }.joined(separator: ", ")) == .line(2))
+        #expect(PhoneWordIndex.limitBreak("Word: " + String(repeating: "x", count: 51)) == .line(1))
+        #expect(PhoneWordIndex.limitBreak("Word: " + String(repeating: "x", count: 50)) == nil)
+        #expect(PhoneWordIndex.limitBreak("Claude: a\nOther\nclaude: b") == .line(3))
+        #expect(PhoneWordIndex.limitBreak((0..<101).map { "W\($0)" }.joined(separator: "\n")) == .count)
+    }
 }

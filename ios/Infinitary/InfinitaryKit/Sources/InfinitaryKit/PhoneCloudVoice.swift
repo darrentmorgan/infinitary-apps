@@ -79,8 +79,12 @@ extension ReadOnlySession {
     }
 
     /// Saves the word index and cleanup instructions on the computer, which answers with its own reading of both.
-    public func editCloudVoice(words: String, cleanup: String) async throws {
-        dictation.reading = try await request(.cloudVoiceEdit, args: [["words": words, "cleanup": cleanup]], as: PhoneCloudVoice.self)
+    /// Only the fields given go, so a field the person did not touch never overwrites a newer one from the computer.
+    public func editCloudVoice(words: String?, cleanup: String?) async throws {
+        var edit: [String: String] = [:]
+        if let words { edit["words"] = words }
+        if let cleanup { edit["cleanup"] = cleanup }
+        dictation.reading = try await request(.cloudVoiceEdit, args: [edit], as: PhoneCloudVoice.self)
     }
 
     /// One recording, 16 kHz mono 16-bit PCM, to the computer; its words come back, or why there are none.
@@ -93,5 +97,38 @@ extension ReadOnlySession {
         guard homeTakesCloudVoice, contact == "in-reach",
               let value = try? await request(.cloudVoice, as: PhoneCloudVoice.self) else { return }
         dictation.reading = value
+    }
+}
+
+/// The word index's limits (docs/composer.md, "OpenAI dictation and the word index"), checked before a save so the
+/// person is told which line to fix; the computer refuses the same texts.
+public enum PhoneWordIndex {
+    public static let maxWords = 100, maxForms = 8, maxEntryCharacters = 50
+
+    public enum Break: Equatable, Sendable { case count, line(Int) }
+
+    /// The first limit the text breaks, or nil.
+    public static func limitBreak(_ text: String) -> Break? {
+        var seen = Set<String>(), words = 0
+        for (at, line) in text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).enumerated() {
+            let parts = line.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
+            let word = parts[0].trimmingCharacters(in: .whitespaces)
+            if word.isEmpty { continue }
+            words += 1
+            if words > maxWords { return .count }
+            let forms = parts.count > 1
+                ? parts[1].split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } : []
+            if !seen.insert(word.lowercased()).inserted || forms.count > maxForms
+                || ([word] + forms).contains(where: { $0.count > maxEntryCharacters }) { return .line(at + 1) }
+        }
+        return nil
+    }
+
+    /// The words that name a limit break, in the person's language.
+    public static func words(for broke: Break) -> String {
+        switch broke {
+        case .count: PhoneMessages.phoneDictationLimitCount(count: String(maxWords))
+        case .line(let at): PhoneMessages.phoneDictationLimitLine(line: String(at))
+        }
     }
 }

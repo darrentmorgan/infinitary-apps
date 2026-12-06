@@ -2549,6 +2549,8 @@
 "phoneDictationFailed" = "No se pudo transcribir esa grabación. Tu borrador se conserva.";
 "phoneDictationKeyMissing" = "Aún no hay una clave guardada. Añade una clave de OpenAI en Ajustes de tu ordenador.";
 "phoneDictationKeySaved" = "Hay una clave guardada en tu ordenador.";
+"phoneDictationLimitCount" = "El índice admite como máximo %1$@ palabras.";
+"phoneDictationLimitLine" = "La línea %1$@ supera un límite: una palabra o forma pasa de 50 caracteres, tiene más de 8 formas o la palabra está repetida.";
 "phoneDictationMicDenied" = "Permite el micrófono para Infinitary en Ajustes de este iPhone.";
 "phoneDictationNoKey" = "Guarda una clave de OpenAI en Ajustes en tu computadora para dictar.";
 "phoneDictationOffline" = "Tu computadora no pudo conectarse con OpenAI.";
@@ -2560,7 +2562,6 @@
 "phoneDictationStop" = "Dejar de dictar";
 "phoneDictationWords" = "Palabras de dictado";
 "phoneDictationWordsHelp" = "Una palabra por línea y, después, cómo se entiende mal: Palabra: error, error.";
-"phoneDictationWorking" = "Transcribiendo…";
 "phoneFilterCounts" = "%2$@ esperándote · %3$@ trabajando · %1$@ en reposo";
 "phoneFilterProject" = "Proyecto";
 "phoneFilterTitle" = "Filtro";

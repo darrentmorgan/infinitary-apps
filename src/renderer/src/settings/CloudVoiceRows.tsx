@@ -1,5 +1,6 @@
 import type { CloudVoiceView } from "@shared/cloudVoice";
 import * as m from "@shared/i18n/messages.generated";
+import { indexLimitBreak, WORD_INDEX_MAX_WORDS } from "@shared/wordIndex";
 import { useEffect, useState } from "react";
 import { Button, Input } from "../design";
 import { SettingRow } from "./settingRows";
@@ -34,12 +35,23 @@ export function CloudVoiceRows() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
-  // A saved view, from this window or a phone's edit, becomes the draft.
+  // A saved index or instructions, from this window or a phone's edit, becomes
+  // the draft; a refused save re-reads the same text and leaves the draft alone.
+  const savedWords = view?.words;
+  const savedCleanup = view?.cleanup;
   useEffect(() => {
-    if (!view) return;
-    setWords(view.words);
-    setCleanup(view.cleanup);
-  }, [view]);
+    if (savedWords !== undefined) setWords(savedWords);
+  }, [savedWords]);
+  useEffect(() => {
+    if (savedCleanup !== undefined) setCleanup(savedCleanup);
+  }, [savedCleanup]);
+  // A phone may have edited them while Settings stayed open.
+  useEffect(() => {
+    const again = () => void refresh();
+    window.addEventListener("focus", again);
+    return () => window.removeEventListener("focus", again);
+  }, [refresh]);
+  const wordsBreak = indexLimitBreak(words);
 
   // A refusal shows under the row that asked, once.
   const [asked, setAsked] = useState<"key" | "words" | "cleanup">("key");
@@ -104,12 +116,20 @@ export function CloudVoiceRows() {
         id="cloud-voice-words"
         title={m.settingsDictationWords()}
         description={m.settingsDictationWordsHelp()}
-        error={asked === "words" ? save.error : null}
+        error={
+          wordsBreak
+            ? wordsBreak.reason === "count"
+              ? m.settingsDictationLimitCount({ count: String(WORD_INDEX_MAX_WORDS) })
+              : m.settingsDictationLimitLine({ line: String(wordsBreak.line) })
+            : asked === "words"
+              ? save.error
+              : null
+        }
         control={
           <Button
             variant="secondary"
             size="sm"
-            disabled={!view || words === view.words}
+            disabled={!view || words === view.words || wordsBreak !== null}
             onClick={() =>
               void write("words", () => window.infinitary.settings.editCloudVoice({ words }))
             }

@@ -2659,6 +2659,8 @@ public enum PhoneMessages {
     public static func `phoneDictationFailed`() -> String { PhoneWords.format("phoneDictationFailed", []) }
     public static func `phoneDictationKeyMissing`() -> String { PhoneWords.format("phoneDictationKeyMissing", []) }
     public static func `phoneDictationKeySaved`() -> String { PhoneWords.format("phoneDictationKeySaved", []) }
+    public static func `phoneDictationLimitCount`(`count`: String) -> String { PhoneWords.format("phoneDictationLimitCount", [`count`]) }
+    public static func `phoneDictationLimitLine`(`line`: String) -> String { PhoneWords.format("phoneDictationLimitLine", [`line`]) }
     public static func `phoneDictationMicDenied`() -> String { PhoneWords.format("phoneDictationMicDenied", []) }
     public static func `phoneDictationNoKey`() -> String { PhoneWords.format("phoneDictationNoKey", []) }
     public static func `phoneDictationOffline`() -> String { PhoneWords.format("phoneDictationOffline", []) }
@@ -2670,7 +2672,6 @@ public enum PhoneMessages {
     public static func `phoneDictationStop`() -> String { PhoneWords.format("phoneDictationStop", []) }
     public static func `phoneDictationWords`() -> String { PhoneWords.format("phoneDictationWords", []) }
     public static func `phoneDictationWordsHelp`() -> String { PhoneWords.format("phoneDictationWordsHelp", []) }
-    public static func `phoneDictationWorking`() -> String { PhoneWords.format("phoneDictationWorking", []) }
     public static func `phoneFilterCounts`(`idle`: String, `waiting`: String, `working`: String) -> String { PhoneWords.format("phoneFilterCounts", [`idle`, `waiting`, `working`]) }
     public static func `phoneFilterProject`() -> String { PhoneWords.format("phoneFilterProject", []) }
     public static func `phoneFilterTitle`() -> String { PhoneWords.format("phoneFilterTitle", []) }
@@ -8843,6 +8844,8 @@ extension PhoneWords {
         "phoneDictationFailed": [],
         "phoneDictationKeyMissing": [],
         "phoneDictationKeySaved": [],
+        "phoneDictationLimitCount": ["count"],
+        "phoneDictationLimitLine": ["line"],
         "phoneDictationMicDenied": [],
         "phoneDictationNoKey": [],
         "phoneDictationOffline": [],
@@ -8854,7 +8857,6 @@ extension PhoneWords {
         "phoneDictationStop": [],
         "phoneDictationWords": [],
         "phoneDictationWordsHelp": [],
-        "phoneDictationWorking": [],
         "phoneFilterCounts": ["idle", "waiting", "working"],
         "phoneFilterProject": [],
         "phoneFilterTitle": [],
