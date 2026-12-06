@@ -3241,12 +3241,12 @@ export async function startPhoneHome(
         case "POST scene-batch-waiting":
         case "POST scene-batch-in-batch":
         case "POST scene-batch-paused":
+        case "POST scene-cloud":
           result = await scene.create(
-            command === "scene-batch-in-batch"
-              ? "in-batch"
-              : command === "scene-batch-paused"
-                ? "paused"
-                : "waiting",
+            command === "scene-cloud"
+              ? undefined
+              : (command?.replace("scene-batch-", "") as "waiting" | "in-batch" | "paused"),
+            command === "scene-cloud",
           );
           break;
         case "POST scene-stage-finished":

@@ -244,6 +244,20 @@ describe("crew orbit wiring", () => {
     expect(run(m, 4016, 6000).crew[0]?.captain).toBeGreaterThan(0.99);
   });
 
+  it("draws the cloud beside a crewmate whose task works in a vendor's cloud, here and on another computer", () => {
+    const inClaude = { state: "active", reason: "job", cloud: "Claude cloud" } as const;
+    for (const model of [new CrewOrbit(0), new ComputerOrbits(0)]) {
+      seedCrew(model, [view({ activity: "idle", workPosture: inClaude })], 0);
+      expect(model.update(0).crew[0]).toMatchObject({ cloud: 1 });
+      applyCrewDependencies(model, [
+        view({ activity: "idle", workPosture: { state: "idle", reason: "captain" } }),
+      ]);
+      expect(run(model, 16, 4000).crew[0]?.cloud).toBeUndefined();
+      applyCrewDependencies(model, [view({ activity: "idle", workPosture: inClaude })]);
+      expect(run(model, 4016, 8000).crew[0]?.cloud).toBeGreaterThan(0.99);
+    }
+  });
+
   it("lights the beacon on a crewmate on another computer too", () => {
     const m = new ComputerOrbits(0);
     const task = view({ activity: "idle", waitingCardId: "card-1", executionDeviceId: "mini" });

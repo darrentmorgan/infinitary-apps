@@ -520,6 +520,7 @@ export class ComputerOrbits extends CrewOrbit {
     this.locals.set(id, local);
     for (const [reviewer, builder] of this.reviewEdges) local.model.setReview(reviewer, builder);
     local.model.setCaptainWaits(this.captainIds);
+    local.model.setCloudRuns(this.cloudIds);
     local.model.setPinned(this.pinnedIds);
     this.routeDependencies();
     return local;
@@ -636,6 +637,13 @@ export class ComputerOrbits extends CrewOrbit {
     else this.local(this.groupOf(id)).model.setStatus(id, status);
   }
   private captainIds: string[] = [];
+  private cloudIds: string[] = [];
+
+  override setCloudRuns(ids: Iterable<string>): void {
+    this.cloudIds = [...ids];
+    super.setCloudRuns(this.cloudIds);
+    for (const local of this.locals.values()) local.model.setCloudRuns(this.cloudIds);
+  }
   /** Every orbit hears the whole set; each paints only the crew it holds. */
   override setCaptainWaits(ids: Iterable<string>): void {
     this.captainIds = [...ids];

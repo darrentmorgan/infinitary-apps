@@ -1,4 +1,5 @@
 import { BATCH_GATE } from "@shared/batchGate";
+import { CLOUD_MARK } from "@shared/cloudMark";
 // The crew orbit: where every live crewmate sits around the Firstmate, how
 // it got there, and how it leaves. One DOM-free, time-injected model in the
 // style of the character's machine (../machine.ts): the shell feeds it the
@@ -230,6 +231,10 @@ export type CrewmateFrame = {
   /** The batch gate replaces the dashed ring; only an active batch turns. */
   batch?: true;
   batchTurn?: number;
+  /** 0..1 eased blend of its task working in a vendor's cloud (`CLOUD_MARK`); absent when it is not. */
+  cloud?: number;
+  /** The cloud's slow lift, -1..1; absent on a settled frame, which holds it level. */
+  cloudBob?: number;
   /**
    * 0..1 eased blend of waiting on the captain (INF-1543, the captain's
    * direction A): the Tasks row's Waiting on you ring, round the solid,
@@ -399,6 +404,7 @@ type Crewmate = {
   /** 0..1 eased blend of waiting on the captain, and when that wait began (its breath's phase). */
   captainBlend: number;
   captainSince: number;
+  cloudBlend: number;
   seed: number;
   spin: number;
   spinVel: number;
@@ -475,6 +481,8 @@ export class CrewOrbit {
   private offMain = new Set<string>();
   /** The crew the Tasks panel lists under Waiting on you. */
   private captainWaits = new Set<string>();
+  /** The crew whose task works in a vendor's cloud. */
+  private cloudRuns = new Set<string>();
   /** The crew listed under Pinned, oldest pin first, and the same ids as a set: fixed stars take no seat. */
   private pinned: string[] = [];
   private stars = new Set<string>();
@@ -705,6 +713,7 @@ export class CrewOrbit {
       jobBlend: waits && wait === "job" ? 1 : 0,
       captainBlend: this.captainWaits.has(id) ? 1 : 0,
       captainSince: now,
+      cloudBlend: this.cloudRuns.has(id) ? 1 : 0,
       seed: this.random() * 1000,
       spin: this.random() * TAU,
       spinVel: hot ? 1.5 : 0.35,
@@ -747,6 +756,15 @@ export class CrewOrbit {
     const c = this.crew.get(id);
     if (!c || c.wait === wait) return;
     c.wait = wait;
+    this.bump();
+  }
+
+  /** The crew whose task works in a vendor's cloud (`inCloud`): only the look follows. */
+  setCloudRuns(ids: Iterable<string>): void {
+    const next = new Set(ids);
+    if (next.size === this.cloudRuns.size && [...next].every((id) => this.cloudRuns.has(id)))
+      return;
+    this.cloudRuns = next;
     this.bump();
   }
 
@@ -1263,6 +1281,7 @@ export class CrewOrbit {
       const captainTarget = this.captainWaits.has(c.id) ? 1 : 0;
       if (captainTarget && c.captainBlend < 0.001) c.captainSince = now;
       c.captainBlend += (captainTarget - c.captainBlend) * ease;
+      c.cloudBlend += ((this.cloudRuns.has(c.id) ? 1 : 0) - c.cloudBlend) * ease;
       const spinTarget = 0.35 + 1.15 * c.work;
       c.spinVel += (spinTarget - c.spinVel) * Math.min(dt * 3, 1);
       c.spin += c.spinVel * dt * (1 + (travel - 1) * CREW_RUSH.spinShare);
@@ -1437,6 +1456,14 @@ export class CrewOrbit {
                 : settled
                   ? {}
                   : { waitArc: (now / 1000) * WAIT_ARC_RATE + c.seed }),
+            }
+          : {}),
+        ...(c.cloudBlend > 0.001
+          ? {
+              cloud: c.cloudBlend,
+              ...(settled
+                ? {}
+                : { cloudBob: Math.sin((now / 1000) * CLOUD_MARK.bobRate * TAU + c.seed) }),
             }
           : {}),
         ...(c.captainBlend > 0.001

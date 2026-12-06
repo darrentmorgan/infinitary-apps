@@ -650,6 +650,18 @@ The near crew canvas publishes the settled stars as `data-crew-stars`, and `data
 
 `fixedStars.test.ts` covers the staged settings and their later revision, the places at every crew size, the room between neighbours, the joins, the seat re-spacing, the easing, the rush and the unpin, and who is listed; `tests/e2e/crew-fixed-stars.spec.ts` pins a task by keys and reads its star off the stage; the phone reads the same places and look from the generated scene data.
 
+## Cloud mark
+
+A crewmate whose task works in a vendor's cloud (`workPosture.cloud`, set while a run is watched, `docs/cloud-runs.md`) wears a small outlined cloud beside its solid, to the right, clear of the name above it and the wait ring (captain's INF-17 plan, written in over the star: "a discreet styled cloud like option 2, but cloud instead of star").
+`CLOUD_MARK` in `src/shared/cloudMark.ts` owns the outline, size, place, line, light and lift, and `inCloud` the fact; the stage (`drawCloudMark` in `crew/crewmate.ts`) and the phone's scene (`PhoneCrewPainter.drawCloud`, from the generated scene data) draw from the same numbers.
+`applyCrewDependencies` and `seedCrew` hand the crew to `CrewOrbit.setCloudRuns`, which `ComputerOrbits` passes to every computer's orbit, so a crewmate on another computer wears it too.
+The cloud eases in and out with the crewmate, in the accent at 0.7 light with a faint wash inside, and lifts and settles a few percent of a glyph on a slow beat; reduced motion holds it level.
+It is a separate mark from the wait ring and the fixed star's glint: a cloud run's crewmate keeps its banked look, and a pinned one keeps its glint.
+Keyboard: Browse crew's Tab stop for the crewmate reads "{name} - working in {cloud}" (`crewCloudName`), and its summary names the place as its status does.
+The near crew canvas's model-name buttons carry `data-crew-cloud` while it holds.
+
+`cloudMark.test.ts` covers the fact, the outline's place, no cloud when none or unfolded, the blend and the settled frame; `crewSignal.test.ts` covers a task's posture reaching the orbit, on another computer too.
+
 ## Batch gate
 
 A pending batch status on the offered version adds `workPosture.batch` to the checks posture, preserving older views' checks fallback.

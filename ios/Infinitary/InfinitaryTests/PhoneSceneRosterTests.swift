@@ -66,6 +66,39 @@ import XCTest
         XCTAssertNotEqual(during.first?.rotation, during.last?.rotation, "The scene moves while the main thread is held; \(summary)")
     }
 
+    /// The cloud mark: a task whose watched run works in a vendor's cloud wears a cloud beside its solid on the native scene,
+    /// as on the desktop, and a still frame holds it level. Disposable paired home, no vendor sign-in; completion is the
+    /// roster and rendered pixels.
+    func testACloudRunDrawsTheCloudBesideItsCrewmate() async throws {
+        let fixture = try await home("scene-cloud")
+        do {
+            let board = try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: XCTUnwrap(fixture["board"])))
+            let computers = try JSONDecoder().decode([PhoneComputerPresence].self, from: JSONSerialization.data(withJSONObject: XCTUnwrap(fixture["computers"])))
+            let id = try XCTUnwrap(fixture["cloud"] as? String)
+            let roster = PhoneSceneRoster(board: board, presence: computers, homeName: "Test computer", inReach: true, generation: 1)
+            let frame = PhoneSceneMotion().frame(roster: roster, now: 0, settled: true)
+            XCTAssertEqual(frame.glyphs.filter { $0.cloud > 0 }.map(\.task.id), [id])
+            var glyph = try XCTUnwrap(frame.glyphs.first { $0.task.id == id })
+            XCTAssertEqual(glyph.task.workPosture?.cloud, "Claude cloud")
+            glyph.point = CGPoint(x: 60, y: 60); glyph.spin = 0
+            let with = glyph
+            var without = glyph; without.cloud = 0
+            func picture(_ glyph: PhoneSceneMotion.Glyph, _ at: Double, _ still: Bool) throws -> Data {
+                let cache = CharacterPainter.Cache()
+                let renderer = ImageRenderer(content: Canvas { context, _ in
+                    PhoneCrewPainter.draw(PhoneSceneMotion.Frame(glyphs: [glyph], marks: [], packets: [], links: []), roster: roster,
+                                          now: at, still: still, in: &context, palette: cache.palette(context.environment))
+                }.frame(width: 120, height: 120).background(PhoneTheme.background).environment(\.colorScheme, .dark))
+                renderer.scale = 3
+                return try XCTUnwrap(XCTUnwrap(renderer.uiImage).pngData())
+            }
+            XCTAssertNotEqual(try picture(with, 0, true), try picture(without, 0, true))
+            XCTAssertEqual(try picture(with, 0, true), try picture(with, 2, true))
+            XCTAssertNotEqual(try picture(with, 0, false), try picture(with, 0.3, false))
+        } catch { _ = try? await home("scene-cleanup"); throw error }
+        _ = try await home("scene-cleanup")
+    }
+
     /// Approved batch gate: real task delivery facts name the batch; the native painter turns only an active batch.
     /// Disposable paired home, no provider or external forge. Completion is the roster, row words and rendered pixels.
     func testBatchGateMatchesTheDesktopAndOnlyAnActiveBatchTurns() async throws {

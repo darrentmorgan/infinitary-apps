@@ -1504,7 +1504,8 @@ export function CrewOrbit({
                 type="button"
                 className="fm-crew-model-name"
                 data-crew-model-name={id}
-                aria-label={name}
+                aria-label={cloudNameOf(name, facts?.[id]?.task.workPosture?.cloud)}
+                data-crew-cloud={facts?.[id]?.task.workPosture?.cloud ? "" : undefined}
                 aria-expanded={inspecting === id}
                 tabIndex={interactive ? 0 : -1}
                 style={{ pointerEvents: interactive ? "auto" : "none" }}
@@ -1692,4 +1693,9 @@ function ComputerPageButton({
       )}
     </button>
   );
+}
+
+/** A crewmate's name for assistive technology, saying the cloud its task works in when it does. */
+function cloudNameOf(name: string, cloud: string | undefined): string {
+  return cloud ? m.crewCloudName({ name, cloud }) : name;
 }

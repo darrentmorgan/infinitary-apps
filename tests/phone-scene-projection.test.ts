@@ -77,3 +77,27 @@ test("the phone scene receives each pending batch posture and the shared status 
     vi.unstubAllEnvs();
   }
 });
+
+// The cloud mark: the native painter receives the cloud its watched run works in through the same public board.
+// Disposable TLS home, real delivery and posture owners, no vendor sign-in; the board is the completion signal.
+test("the phone scene receives the cloud a task's watched run works in", async () => {
+  vi.stubEnv("PI_OFFLINE", "1");
+  for (const name of ["INFINITARY_CONNECTION_LOOPBACK_PORT", "INFINITARY_DNS_SD"])
+    vi.stubEnv(name, process.env[name]);
+  const home = await startPhoneHome(scratchDir("infinitary-phone-cloud-"));
+  try {
+    const response = await fetch(`${home.url}/scene-cloud`, { method: "POST" });
+    const scene = await response.json();
+    expect(response.ok, JSON.stringify(scene)).toBe(true);
+    const postures = scene.board.tasks
+      .filter((task: { workPosture?: { cloud?: string } }) => task.workPosture?.cloud)
+      .map((task: { id: string; workPosture: unknown }) => [task.id, task.workPosture]);
+    expect(postures).toEqual([
+      [scene.cloud, { state: "active", reason: "job", cloud: "Claude cloud" }],
+    ]);
+    await fetch(`${home.url}/scene-cleanup`, { method: "POST" });
+  } finally {
+    await home.close();
+    vi.unstubAllEnvs();
+  }
+});

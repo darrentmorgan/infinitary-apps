@@ -1134,6 +1134,7 @@
 "composerTooLongShorten" = "長すぎて送信できません。先に短くしてください。";
 "composerWordsOnly" = "Infinitary が更新されるまで、送れるのは文字だけです。送るには画像とファイルを取り除いてください。";
 "crewAPart" = "パート";
+"crewCloudName" = "%2$@ - %1$@ で作業中";
 "crewFirstmateLabel" = "一等航海士 - %1$@";
 "crewModelNames" = "乗組員のモデル名";
 "crewNextComputers" = "次のコンピューター";

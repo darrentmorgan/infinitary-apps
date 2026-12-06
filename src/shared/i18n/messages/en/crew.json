@@ -1,5 +1,6 @@
 {
   "crewAPart": "A part",
+  "crewCloudName": "{name} - working in {cloud}",
   "crewFirstmateLabel": "First mate - {state}",
   "crewModelNames": "Crew model names",
   "crewNextComputers": "Next computers",

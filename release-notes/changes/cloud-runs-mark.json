@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "cloud-runs-mark",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "A crewmate working in the cloud wears a small cloud",
+      "body": "When a task's coding runs in Claude's cloud or Codex Cloud, its crewmate in the center animation wears a small outlined cloud beside it, on the Mac and on iPhone and iPad. With the keyboard, Browse crew reads its name followed by where it is working.",
+      "picture": {
+        "dark": "cloud-runs-mark-dark.webp",
+        "light": "cloud-runs-mark-light.webp",
+        "alt": "The center crew animation: the first mate with two crewmates in orbit, the lower one wearing a small outlined cloud to its right"
+      },
+      "provenance": {
+        "origin": "change"
+      },
+      "noDocsSite": "No docs site page describes what the crew animation draws beside a crewmate."
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 {
   "crewAPart": "부분",
+  "crewCloudName": "{name} - {cloud}에서 작업 중",
   "crewFirstmateLabel": "일등항해사 - {state}",
   "crewModelNames": "선원 모델 이름",
   "crewNextComputers": "다음 컴퓨터",
