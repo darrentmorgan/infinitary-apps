@@ -142319,6 +142319,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Changes requested`;
   }
+  function taskPostureCloud(input2) {
+    const cloud = input2.cloud;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل في ${cloud}`;
+      case "de":
+        return `Arbeitet in ${cloud}`;
+      case "es":
+        return `Trabajando en ${cloud}`;
+      case "fr":
+        return `Travaille dans ${cloud}`;
+      case "ja":
+        return `${cloud} で作業中`;
+      case "ko":
+        return `${cloud}에서 작업 중`;
+      case "pt-BR":
+        return `Trabalhando em ${cloud}`;
+      case "zh-Hans":
+        return `正在 ${cloud} 中工作`;
+      case "zh-Hant":
+        return `正在 ${cloud} 中工作`;
+      case "en-XA":
+        return `[Ŵöŕķîñĝ îñ ${cloud} ~~~~]`;
+      case "ar-XB":
+        return `‮Working in ‬${cloud}`;
+    }
+    return `Working in ${cloud}`;
+  }
   function taskPostureMaintainers() {
     switch (currentLanguage()) {
       case "ar":
@@ -156166,6 +156194,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskPinUnpin,
     taskPostureChangesRequested,
     taskPostureChangesRequestedUnnamed,
+    taskPostureCloud,
     taskPostureMaintainers,
     taskPosturePutOffDate,
     taskPosturePutOffEvent,
@@ -161094,6 +161123,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskPinUnpin": [],
     "taskPostureChangesRequested": ["who"],
     "taskPostureChangesRequestedUnnamed": [],
+    "taskPostureCloud": ["cloud"],
     "taskPostureMaintainers": [],
     "taskPosturePutOffDate": [],
     "taskPosturePutOffEvent": ["source"],
@@ -174272,6 +174302,11 @@ ${FRAME_KEYBOARD_SCRIPT}
      * refusal stopped the retry. Older views ignore it and keep the reason's words.
      */
     atProvider: _enum(["retrying", "stuck"]).optional(),
+    /**
+     * The run the crew handed to a vendor's cloud while it works there (docs/cloud-runs.md):
+     * the cloud's own name, as a person reads it. Older views keep the reason's words.
+     */
+    cloud: string().min(1).optional(),
     /** Pending batch status on the offered version; older views keep their checks look. */
     batch: _enum(["waiting", "in-batch", "paused"]).optional(),
     /**
@@ -174303,6 +174338,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     stuck: "Stuck at its provider"
   };
   function workPostureLabel(posture) {
+    if (posture.cloud) return taskPostureCloud({ cloud: posture.cloud });
     if (posture.maintainers) return taskPostureMaintainers();
     if (posture.putOff === "event" && posture.outside)
       return taskPosturePutOffEvent({ source: posture.outside });

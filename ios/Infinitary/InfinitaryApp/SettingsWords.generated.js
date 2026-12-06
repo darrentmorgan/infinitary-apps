@@ -20262,6 +20262,11 @@ ${events}` : prompt;
      * refusal stopped the retry. Older views ignore it and keep the reason's words.
      */
     atProvider: _enum(["retrying", "stuck"]).optional(),
+    /**
+     * The run the crew handed to a vendor's cloud while it works there (docs/cloud-runs.md):
+     * the cloud's own name, as a person reads it. Older views keep the reason's words.
+     */
+    cloud: string().min(1).optional(),
     /** Pending batch status on the offered version; older views keep their checks look. */
     batch: _enum(["waiting", "in-batch", "paused"]).optional(),
     /**
