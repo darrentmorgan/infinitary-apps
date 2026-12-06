@@ -36,7 +36,7 @@ import {
 } from "../session/requestLimit";
 import { LOCAL_MACHINE_ID, type ModelSession, type SessionEvent } from "../session/session";
 import { wrapToolSlots } from "../session/toolCrossing";
-import type { SecretUsesElsewhere } from "../session/tools";
+import type { CloudRunInput, SecretUsesElsewhere } from "../session/tools";
 import {
   queryTasksAsync,
   type TaskQueryInput,
@@ -46,6 +46,7 @@ import {
 import type { WebReadInput } from "../web/publicPage";
 import { cardMutationText } from "./cardMutationText";
 import { declareRunCheck } from "./checkRepair";
+import { CloudRuns } from "./cloudRuns";
 import type { CrewCore } from "./crewCore";
 import { heardDirections } from "./crewDirections";
 import { CrewmatePrograms } from "./crewmatePrograms";
@@ -91,11 +92,21 @@ const MODEL_OUTPUT: ReadonlySet<FmEvent["type"]> = new Set([
  */
 export class CrewToolHooks {
   private readonly programs: CrewmatePrograms;
+  private readonly cloudRuns: CloudRuns;
   /** The home's limit on each request a crewmate's own tool asks (INF-7527 part B). */
   readonly requests: RequestLimit;
 
   constructor(private readonly core: CrewCore) {
     this.programs = new CrewmatePrograms(core);
+    this.cloudRuns = new CloudRuns({
+      repoOf: (taskId) => {
+        const repoId = core.options.tasks.get(taskId)?.repoId;
+        return repoId ? core.options.repos.get(repoId) : undefined;
+      },
+      cutOff: (accountId) => core.options.serveability?.cutOff(accountId),
+      now: () => core.now(),
+      ...(core.options.cloudRunner ? { runner: core.options.cloudRunner } : {}),
+    });
     this.requests = new RequestLimit({
       now: () => core.now(),
       onLimit: (limited) => this.requestLimited(limited),
@@ -221,6 +232,16 @@ export class CrewToolHooks {
       ...(!reader && this.programs.servedTo(task.id)
         ? { onStartProgram: (input) => this.programs.start(task, input) }
         : {}),
+      // Served to every crewmate that reads the project's setting; a reader has no project's work to hand off.
+      ...(reader
+        ? {}
+        : {
+            onCloudRun: (input: CloudRunInput) =>
+              this.cloudRuns.call(
+                { id: task.id, ...(task.accountId ? { accountId: task.accountId } : {}) },
+                input,
+              ),
+          }),
       onProgress: (text, plan) => this.core.reportIntake.noteProgress(task, text, plan),
       onReport: (text, summary, declared) => {
         if (!reader) return this.core.turns.recordReportFromSession(task, text, summary, declared);

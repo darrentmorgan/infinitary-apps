@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "cloud-run-tool",
+      "reason": "A crewmate gets a cloud_run tool whose start the host refuses, with what passes, unless the project's Cloud runs setting allows it, the allowance is not spent and the project is on GitHub; no cloud runner is behind it yet, so no person sees a difference."
+    }
+  ]
+}

@@ -313,6 +313,21 @@ export type StartProgramInput = {
   stop?: boolean;
 };
 
+/**
+ * A crewmate's cloud-run call (docs/cloud-runs.md, "The crewmate's tool"):
+ * start a run, read one, send it a follow-up or stop it. `run` names the run
+ * a read, a follow-up or a stop acts on.
+ */
+export type CloudRunInput = {
+  action: "start" | "read" | "follow_up" | "stop";
+  runner?: "claude" | "codex";
+  brief?: string;
+  base?: string;
+  branch?: string;
+  run?: string;
+  message?: string;
+};
+
 type Awaitable<T> = T | Promise<T>;
 
 export type KnowledgeReadInput = {
@@ -422,6 +437,11 @@ export type CrewmateToolDelegate = {
    * served. Returns the tool text.
    */
   onStartProgram?: (input: StartProgramInput, signal?: AbortSignal) => Awaitable<string>;
+  /**
+   * Start, read, follow up or stop a cloud run for this crewmate's task
+   * (docs/cloud-runs.md). Answers in words, a refusal naming what passes.
+   */
+  onCloudRun?: (input: CloudRunInput, signal?: AbortSignal) => Awaitable<string>;
   /**
    * One progress line onto this crewmate's own timeline (P2), with the
    * whole plan when the note carries one (FI3-734). Returns the tool text.

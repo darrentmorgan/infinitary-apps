@@ -254,6 +254,55 @@ export const START_PROGRAM_TOOL = crewmateTool({
     })),
 });
 
+export const CLOUD_RUN_TOOL_NAME = "cloud_run";
+
+/**
+ * When to hand a task's coding to the cloud is the crewmate's judgment, so
+ * this says only how to call the tool and what the host does on its own: it
+ * refuses a start with what passes (docs/cloud-runs.md).
+ */
+export const CLOUD_RUN_TOOL_DESCRIPTION = [
+  "Hand your task's coding to a cloud agent and bring the result home: start, read, follow_up or stop a run.",
+  "A start needs runner, brief, base (a branch already pushed to GitHub) and branch (the result branch the run pushes).",
+  "The brief carries no secrets.",
+  "The app watches the run and wakes you once when it ends; you fetch the branch, run the project's checks and deliver as usual.",
+  "The host refuses a start with what passes when the project's Cloud runs setting does not allow the runner, the allowance behind it is spent, or the project is not on GitHub.",
+].join(" ");
+
+export const CLOUD_RUN_TOOL = crewmateTool({
+  name: CLOUD_RUN_TOOL_NAME,
+  label: "Cloud run",
+  description: CLOUD_RUN_TOOL_DESCRIPTION,
+  parameters: Type.Object({
+    action: stringEnum(["start", "read", "follow_up", "stop"]),
+    runner: Type.Optional(stringEnum(["claude", "codex"])),
+    brief: Type.Optional(Type.String()),
+    base: Type.Optional(Type.String()),
+    branch: Type.Optional(Type.String()),
+    run: Type.Optional(Type.String({ description: "The run a read, follow_up or stop acts on." })),
+    message: Type.Optional(Type.String({ description: "A follow_up's words." })),
+  }),
+  bind: ({ onCloudRun }) =>
+    onCloudRun &&
+    (async (params, signal) => ({
+      text: await callWithSignal(
+        onCloudRun,
+        [
+          {
+            action: params.action,
+            ...(params.runner ? { runner: params.runner } : {}),
+            ...(params.brief !== undefined ? { brief: params.brief } : {}),
+            ...(params.base !== undefined ? { base: params.base } : {}),
+            ...(params.branch !== undefined ? { branch: params.branch } : {}),
+            ...(params.run !== undefined ? { run: params.run } : {}),
+            ...(params.message !== undefined ? { message: params.message } : {}),
+          },
+        ],
+        signal,
+      ),
+    })),
+});
+
 export const REPORT_TOOL = crewmateTool({
   name: REPORT_TOOL_NAME,
   label: "Report",
@@ -642,6 +691,7 @@ export const CREWMATE_TOOLS = [
   CLOSE_CARD_TOOL,
   FILE_FOLLOWUP_TOOL,
   START_PROGRAM_TOOL,
+  CLOUD_RUN_TOOL,
   NOTE_PROGRESS_TOOL,
   REPORT_TOOL,
   REPLY_TOOL,
@@ -679,6 +729,7 @@ export const HOME_ONLY_TOOLS = {
   integrations: "an unsafe data reader runs only at the home",
   use_integration: "an unsafe data reader runs only at the home",
   web_read: "an unsafe data reader runs only at the home",
+  cloud_run: "the cloud services' sign-ins, allowance and watch are the home's own",
 } as const satisfies Partial<Record<CrewmateToolName, string>>;
 
 /** Fails the build when `T` names anything: each name is a tool to declare. */

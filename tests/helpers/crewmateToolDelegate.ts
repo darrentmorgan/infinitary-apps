@@ -43,6 +43,7 @@ export function crewmateToolDelegate(): Required<
     onCloseCard: answer("onCloseCard", "closed"),
     onFollowup: answer("onFollowup", "filed"),
     onStartProgram: answer("onStartProgram", "started"),
+    onCloudRun: answer("onCloudRun", "cloud run answered"),
     onProgress: answer("onProgress", "noted"),
     onReport: answer("onReport", "reported"),
     onReply: answer("onReply", "replied"),

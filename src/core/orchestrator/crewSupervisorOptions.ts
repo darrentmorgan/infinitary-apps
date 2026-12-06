@@ -423,6 +423,11 @@ export type CrewSupervisorOptions = {
    * Absent = no account is ever held.
    */
   serveability?: AccountServeability;
+  /**
+   * The runner behind a crewmate's cloud_run (docs/cloud-runs.md). Absent,
+   * a start that passes the host's refusals says this build has no runner.
+   */
+  cloudRunner?: import("./cloudRuns").CloudRunner;
   /** The latest available ledger reading, without aggregating historical rows. */
   latestUsage?: (
     taskId: string,

@@ -116,6 +116,10 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
     },
     callback: "onStartProgram",
   },
+  cloud_run: {
+    params: { action: "follow_up", runner: "claude", run: "run-1", message: "Keep the cap at 99." },
+    callback: "onCloudRun",
+  },
   note_progress: { params: { text: "Reproduced it" }, callback: "onProgress" },
   report: {
     params: { text: "Done and verified", summary: "The search reads keys." },
