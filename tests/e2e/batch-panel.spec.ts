@@ -387,8 +387,13 @@ test("a held batch whose repair is working names it and asks nothing of the capt
     const repairKey = keys.repair as string;
 
     await test.step("the panel says the repair is working, with its latest report, and no answer", async () => {
+      await expect(
+        body.getByRole("button", {
+          name: `${words.batchesPanelBatchTitle({ number: "31", count: 2 })} · ${words.batchesPanelRepairing({ duration: "" }).trim()}`,
+        }),
+      ).toBeVisible();
       await expect(body.locator("[data-batches-open]")).toContainText(
-        words.batchesPanelRepairing({ duration: "" }).trim(),
+        words.batchesPanelHeld({ duration: "" }).trim(),
       );
       await expect(body.locator('[data-batches-who="repairing"]')).toHaveText(
         words.batchesPanelWhoRepairing({ key: repairKey }),
