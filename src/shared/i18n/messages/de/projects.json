@@ -64,5 +64,15 @@
     "other": "{count} Projekte hinzufügen?"
   },
   "projectsSetupBatchWork": "Sobald sie hinzugefügt sind, beginnt dein erster Offizier mit dieser Arbeit: {work}",
-  "projectsSetupLeftFolder": "Sein Ordner liegt noch in deinem Projektordner, daher verknüpft das Hinzufügen diesen Ordner, statt das Projekt ein zweites Mal zu klonen."
+  "projectsSetupDeliveryDirectPr": "Pull Requests",
+  "projectsSetupDeliveryLocalOnly": "Lokal zusammengeführt",
+  "projectsSetupDeliveryQueuePr": "Gebündelte Pull Requests",
+  "projectsSetupLeftFolder": "Sein Ordner liegt noch in deinem Projektordner, daher verknüpft das Hinzufügen diesen Ordner, statt das Projekt ein zweites Mal zu klonen.",
+  "projectsSetupWorkLead": "„Starten“ fügt {name} zu deinen Projekten hinzu und ein Crewmitglied beginnt mit der Arbeit. Nichts ändert sich, bis du auf „Starten“ klickst.",
+  "projectsSetupWorkLeadInto": "„Starten“ fügt das Repository {name} zu {project} (Kürzel {key}) hinzu und ein Crewmitglied beginnt mit der Arbeit. Nichts ändert sich, bis du auf „Starten“ klickst.",
+  "projectsSetupWorkStart": "Starten",
+  "projectsSetupWorkSuggested": "Vorgeschlagene Einstellungen · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkTitleClone": "{work} in einem Klon von {name}?",
+  "projectsSetupWorkTitleFolder": "{work} in {name}?",
+  "projectsSetupWorkTitleNew": "{work} in einem neuen Projekt?"
 }

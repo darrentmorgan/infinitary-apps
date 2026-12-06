@@ -73,5 +73,15 @@
     "other": "¿Añadir {count} proyectos?"
   },
   "projectsSetupBatchWork": "En cuanto se añadan, tu primer oficial inicia este trabajo: {work}",
-  "projectsSetupLeftFolder": "Su carpeta sigue en tu carpeta de proyectos, así que al agregarlo se vincula esa carpeta en lugar de clonar el proyecto otra vez."
+  "projectsSetupDeliveryDirectPr": "Solicitudes de incorporación de cambios",
+  "projectsSetupDeliveryLocalOnly": "Fusión local",
+  "projectsSetupDeliveryQueuePr": "Solicitudes de incorporación de cambios por lotes",
+  "projectsSetupLeftFolder": "Su carpeta sigue en tu carpeta de proyectos, así que al agregarlo se vincula esa carpeta en lugar de clonar el proyecto otra vez.",
+  "projectsSetupWorkLead": "«Empezar» añade {name} a tus proyectos y un tripulante comienza el trabajo. Nada cambia hasta que hagas clic en «Empezar».",
+  "projectsSetupWorkLeadInto": "«Empezar» añade el repositorio {name} a {project} (clave {key}) y un tripulante comienza el trabajo. Nada cambia hasta que hagas clic en «Empezar».",
+  "projectsSetupWorkStart": "Empezar",
+  "projectsSetupWorkSuggested": "Ajustes sugeridos · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkTitleClone": "¿{work} en un clon de {name}?",
+  "projectsSetupWorkTitleFolder": "¿{work} en {name}?",
+  "projectsSetupWorkTitleNew": "¿{work} en un proyecto nuevo?"
 }

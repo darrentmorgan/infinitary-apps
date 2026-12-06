@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "3fcd99fdee5c949d"
+    "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "b100558eb59d9466"
   "#several-repositories-in-one-project":
@@ -40,9 +40,9 @@ Tus proyectos aparecen en **Configuración → Proyectos**, y presionar la líne
 Puedes agregar un proyecto de dos formas.
 
 - **Pídeselo a tu primer oficial.**
-  Di en qué proyecto trabajar, por ejemplo «Clona el proyecto en» seguido de su enlace.
-  Tu primer oficial te trae una tarjeta que nombra el proyecto y sus ajustes.
-  No se agrega nada hasta que presionas **Agregar proyecto** en esa tarjeta.
+  Di en qué proyecto trabajar, por ejemplo «Clona el proyecto en» seguido de su enlace, o pide trabajo para iniciar en un proyecto nuevo.
+  Cuando tu petición nombra trabajo por hacer, la tarjeta de configuración empieza con ese trabajo, pliega los ajustes sugeridos en una línea y comienza cuando presionas **Empezar**.
+  Cuando aún no hay trabajo por iniciar, la tarjeta nombra el proyecto y sus ajustes, y no se agrega nada hasta que presionas **Agregar proyecto**.
 - **Agrégalo tú mismo.**
   Abre **Configuración → Proyectos** y usa la fila **Agregar proyecto** al pie de la lista.
 

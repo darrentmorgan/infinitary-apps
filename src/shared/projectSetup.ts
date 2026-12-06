@@ -23,7 +23,7 @@ import {
  * design skill `components/projects/SetupCard`): Firstmate proposes a
  * project at any time, the app checks the request without changing
  * anything and writes the card from what it checked, and only the
- * captain's click on its Add project adds it, with the settings he chose
+ * captain's click on its Start or Add project button adds it, with the settings they chose
  * there. Settings' own Add project adds at once and never shows it.
  */
 
@@ -123,7 +123,7 @@ export type SingleProjectSetupProposal = Exclude<ProjectSetupProposal, { kind: "
 export type BatchProjectSetupProposal = Extract<ProjectSetupProposal, { kind: "batch" }>;
 
 /**
- * What the card's Add project does, carried on its own host effect: the
+ * What the card's Start or Add project does, carried on its own host effect: the
  * setup it runs, the clone it runs instead when the captain picks one, and
  * what the card showed selected, which an answer that did not arrive keeps.
  */
@@ -187,15 +187,29 @@ export function batchSetupField(
   return `p_${token}_${field}`;
 }
 
+/** Normalize proposed work for a card title: leading capital, no trailing sentence punctuation. */
+export function workTitleText(work: string): string {
+  const trimmed = work.trim().replace(/[.!?]+$/, "");
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
+
 export const SETUP_CARD_WORDS = {
   title: (name: string) => `Add ${name} as a project?`,
   /** A repository joining an existing project (INF-4220). */
   titleInto: (name: string, project: string) => `Add ${name} to ${project}?`,
+  /** A single setup card that carries work (INF-9573 part 2). */
+  titleWorkNew: (work: string) =>
+    englishOf(said("projectsSetupWorkTitleNew", { work: workTitleText(work) })),
+  titleWorkFolder: (work: string, name: string) =>
+    englishOf(said("projectsSetupWorkTitleFolder", { work: workTitleText(work), name })),
+  titleWorkClone: (work: string, name: string) =>
+    englishOf(said("projectsSetupWorkTitleClone", { work: workTitleText(work), name })),
   /** A batch card proposing several projects at once. */
   titleBatch: (count: number) => englishOf(said("projectsSetupBatchTitle", { count })),
   add: "Add project",
   addInto: "Add repository",
   addBatch: () => englishOf(said("projectsSetupBatchAdd")),
+  start: () => englishOf(said("projectsSetupWorkStart")),
   notNow: "Not now",
   landing: `How it lands on ${HERE.this}`,
   link: "Link the folder where it is",

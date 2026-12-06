@@ -64,5 +64,15 @@
     "other": "Add {count} projects?"
   },
   "projectsSetupBatchWork": "Once they are added, your first mate starts this work: {work}",
-  "projectsSetupLeftFolder": "Its folder is still in your projects folder, so adding it links that folder instead of cloning a second copy."
+  "projectsSetupDeliveryDirectPr": "Pull requests",
+  "projectsSetupDeliveryLocalOnly": "Local merge",
+  "projectsSetupDeliveryQueuePr": "Batched pull requests",
+  "projectsSetupLeftFolder": "Its folder is still in your projects folder, so adding it links that folder instead of cloning a second copy.",
+  "projectsSetupWorkLead": "Start adds {name} to your projects, and a crewmate begins the work. Nothing changes until you click Start.",
+  "projectsSetupWorkLeadInto": "Start adds the repository {name} to {project} (key {key}), and a crewmate begins the work. Nothing changes until you click Start.",
+  "projectsSetupWorkStart": "Start",
+  "projectsSetupWorkSuggested": "Suggested settings · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkTitleClone": "{work} in a clone of {name}?",
+  "projectsSetupWorkTitleFolder": "{work} in {name}?",
+  "projectsSetupWorkTitleNew": "{work} in a new project?"
 }

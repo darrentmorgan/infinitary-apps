@@ -101,13 +101,13 @@ const CASES: WordsCases<FirstmateCaptainWakeKind> = {
         },
       },
       words:
-        "[fm-op] infinitary (repo_id b3483155) was already on the captain's list when they clicked Add project on its setup card, so nothing changed. The card said you start this once it is added: the large-file audit. Start it now.",
+        "[fm-op] infinitary (repo_id b3483155) was already on the captain's list when they confirmed its setup card, so nothing changed. The card said you start this once it is added: the large-file audit. Start it now.",
     },
     {
       name: "already there, bare",
       wake: { facts: { kind: "project-setup", outcome: "already", name: "infinitary" } },
       words:
-        "[fm-op] infinitary (repo_id unknown) was already on the captain's list when they clicked Add project on its setup card, so nothing changed.",
+        "[fm-op] infinitary (repo_id unknown) was already on the captain's list when they confirmed its setup card, so nothing changed.",
     },
     {
       name: "not now",
@@ -126,13 +126,13 @@ const CASES: WordsCases<FirstmateCaptainWakeKind> = {
         },
       },
       words:
-        "[fm-op] the captain clicked Add project on the setup card for infinitary, and it could not be added: the clone was refused. Nothing was added.",
+        "[fm-op] the captain confirmed the setup card for infinitary, and it could not be added: the clone was refused. Nothing was added.",
     },
     {
       name: "failed with none",
       wake: { facts: { kind: "project-setup", outcome: "failed", name: "infinitary" } },
       words:
-        "[fm-op] the captain clicked Add project on the setup card for infinitary, and it could not be added: no reason was given. Nothing was added.",
+        "[fm-op] the captain confirmed the setup card for infinitary, and it could not be added: no reason was given. Nothing was added.",
     },
     {
       name: "batch answered with mixed row outcomes and work",

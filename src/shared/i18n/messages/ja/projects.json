@@ -55,5 +55,15 @@
     "other": "{count}件のプロジェクトを追加しますか？"
   },
   "projectsSetupBatchWork": "追加されると、一等航海士は次の作業を開始します: {work}",
-  "projectsSetupLeftFolder": "フォルダがまだプロジェクトのフォルダに残っているので、追加するともう一度クローンせずにそのフォルダをリンクします。"
+  "projectsSetupDeliveryDirectPr": "プルリクエスト",
+  "projectsSetupDeliveryLocalOnly": "ローカルマージ",
+  "projectsSetupDeliveryQueuePr": "一括プルリクエスト",
+  "projectsSetupLeftFolder": "フォルダがまだプロジェクトのフォルダに残っているので、追加するともう一度クローンせずにそのフォルダをリンクします。",
+  "projectsSetupWorkLead": "「開始」をクリックすると {name} がプロジェクトに追加され、乗組員が作業を始めます。「開始」をクリックするまで、何も変更されません。",
+  "projectsSetupWorkLeadInto": "「開始」をクリックするとリポジトリ {name} が {project}（キー {key}）に追加され、乗組員が作業を始めます。「開始」をクリックするまで、何も変更されません。",
+  "projectsSetupWorkStart": "開始",
+  "projectsSetupWorkSuggested": "提案された設定 · {delivery} · {autonomy} · {care}",
+  "projectsSetupWorkTitleClone": "{name} のクローンで「{work}」を始めますか？",
+  "projectsSetupWorkTitleFolder": "{name} で「{work}」を始めますか？",
+  "projectsSetupWorkTitleNew": "新しいプロジェクトで「{work}」を始めますか？"
 }

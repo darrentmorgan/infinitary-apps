@@ -7,7 +7,7 @@ import { FIRSTMATE_CARD_META } from "@shared/cards";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import { type DeviceView, deviceRunsWork } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
-import { cardWordsMark, englishOf, said, saidMark } from "@shared/i18n/said";
+import { cardWordsMark, englishOf, type Said, said, saidMark, saidPart } from "@shared/i18n/said";
 import { AUTOMATIC_COMPUTER, AUTOMATIC_WORD } from "@shared/placement";
 import {
   type BatchProjectSetupProposal,
@@ -23,6 +23,7 @@ import {
   type SingleProjectSetupProposal,
   setupSettingsWords,
   SETUP_CARD_WORDS as WORDS,
+  workTitleText,
 } from "@shared/projectSetup";
 import type { RepoSetupCheck } from "@shared/repos";
 import {
@@ -56,7 +57,7 @@ import type { RepoRegistry } from "./repoRegistry";
  * INF-9424 part 1): `app_change project-setup`, from any wake, reaches
  * `propose`, which checks every request without writing anything and puts up
  * one card the app writes from what it checked. Only the captain's click on
- * its Add project / Add projects button (a host effect, which no body script
+ * its Start / Add project / Add projects button (a host effect, which no body script
  * or agent can run) sets up each ticked project, through the same dispatcher
  * Settings uses, as the captain: the setup, then its settings, all before the
  * Firstmate hears once. Explicit Not now declines and tells the Firstmate
@@ -359,13 +360,14 @@ export class ProjectSetups {
     };
     const cardId = setupCardId(spec);
     this.options.raiseCard(setupCard(cardId, offer, checked, computers));
+    const actionLabel = offer.work ? WORDS.start() : checked.project ? WORDS.addInto : WORDS.add;
     return {
       cardId,
-      text: `The captain's setup card for ${offer.name} is up (${cardId}): where it comes from, how it lands, and its settings, with your suggestions selected. Nothing is added until they click ${checked.project ? WORDS.addInto : WORDS.add} there, and you hear once how they answered; start work that needs it only once they have added it. Say nothing more about it now.`,
+      text: `The captain's setup card for ${offer.name} is up (${cardId}): where it comes from, how it lands, and its settings, with your suggestions selected. Nothing is added until they click ${actionLabel} there, and you hear once how they answered; start work that needs it only once they have added it. Say nothing more about it now.`,
     };
   }
 
-  /** The captain's Add project / Add projects: sets up each ticked row, then the Firstmate hears once. */
+  /** The captain's Start / Add project / Add projects: sets up each ticked row, then the Firstmate hears once. */
   async add(arg: string | undefined, answers?: readonly CardAnswer[]): Promise<void> {
     const parsed = readOffer(arg);
     if (!parsed) return;
@@ -787,7 +789,41 @@ function settingRows(
   ].filter(Boolean);
 }
 
-/** Today's single-project setup card. */
+const DELIVERY_SAID = {
+  "direct-pr": "projectsSetupDeliveryDirectPr",
+  "queue-pr": "projectsSetupDeliveryQueuePr",
+  "local-only": "projectsSetupDeliveryLocalOnly",
+} as const;
+
+const CARE_SAID = {
+  quick: "recordCareQuick",
+  standard: "recordCareDefault",
+  reviewed: "recordCareCareful",
+} as const;
+
+function workTitleSaid(offer: ProjectSetupOffer, checked: CheckedProjectSetup): Said {
+  const work = workTitleText(offer.work ?? "");
+  if (checked.project) {
+    return said("projectsSetupWorkTitleFolder", { work, name: checked.project.name });
+  }
+  if (offer.setup.kind === "init") {
+    return said("projectsSetupWorkTitleNew", { work });
+  }
+  if (offer.setup.kind === "clone" && !checked.leftFolder) {
+    return said("projectsSetupWorkTitleClone", { work, name: offer.name });
+  }
+  return said("projectsSetupWorkTitleFolder", { work, name: offer.name });
+}
+
+function workSuggestedSaid(proposed: ProjectSetupOffer["proposed"]): Said {
+  return said("projectsSetupWorkSuggested", {
+    delivery: saidPart(DELIVERY_SAID[proposed.delivery]),
+    autonomy: saidPart(proposed.autonomy ? "recordMergingOnItsOwn" : "recordMergingAsksFirst"),
+    care: saidPart(CARE_SAID[proposed.rigor]),
+  });
+}
+
+/** Single-project setup card: leads with the work when `offer.work` is set (INF-9573 part 2). */
 export function setupCard(
   id: string,
   offer: ProjectSetupOffer,
@@ -797,12 +833,51 @@ export function setupCard(
   const left = checked.leftFolder;
   const into = checked.project;
   const facts = setupFacts(offer, checked);
-  const work = offer.work
-    ? `<p>Once it is added, your first mate starts this work: ${escapeCardText(offer.work)}${/[.!?]$/.test(offer.work) ? "" : "."}</p>`
-    : "";
   const startsGit = checked.startsGit ? STARTS_GIT_NOTE : "";
   const settings = settingRows(offer, checked, computers, (field) => field);
   const arg = JSON.stringify(offer);
+  if (offer.work) {
+    const titleSaid = workTitleSaid(offer, checked);
+    const startSaid = said("projectsSetupWorkStart");
+    const notNowSaid = said("projectsMoveNotNow");
+    const leadSaid = into
+      ? said("projectsSetupWorkLeadInto", {
+          name: offer.name,
+          project: into.name,
+          key: into.key,
+        })
+      : said("projectsSetupWorkLead", { name: offer.name });
+    const suggestedSaid = workSuggestedSaid(offer.proposed);
+    return {
+      id,
+      title: englishOf(titleSaid),
+      meta: FIRSTMATE_CARD_META,
+      body: [
+        `${cardWordsMark([titleSaid, startSaid, notNowSaid])}${saidMark(leadSaid, "p")}`,
+        left ? saidMark(said("projectsSetupLeftFolder"), "p") : "",
+        `<div class="inf-facts">${facts.join("")}</div>`,
+        startsGit,
+        `<details data-setup-settings style="margin-top: var(--space-3)"><summary style="cursor: pointer">${saidMark(suggestedSaid, "span")}</summary><div style="margin-top: var(--space-2); border-bottom: 1px solid var(--line-1)">${settings.join("")}</div></details>`,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      actions: [
+        {
+          id: "add",
+          label: englishOf(startSaid),
+          variant: "primary",
+          default: true,
+          effect: { kind: "host", op: "add-project", arg },
+        },
+        {
+          id: "not-now",
+          label: englishOf(notNowSaid),
+          variant: "ghost",
+          effect: { kind: "host", op: "decline-project", arg },
+        },
+      ],
+    };
+  }
   return {
     id,
     title: into ? WORDS.titleInto(offer.name, into.name) : WORDS.title(offer.name),
@@ -813,7 +888,6 @@ export function setupCard(
         : into
           ? `<p>Your first mate asks to add the repository <b>${escapeCardText(offer.name)}</b> to your project <b>${escapeCardText(into.name)}</b>. Its tasks take the key ${escapeCardText(into.key)}. Nothing changes until you click ${WORDS.addInto}.</p>`
           : `<p>Your first mate asks to add <b>${escapeCardText(offer.name)}</b> to your projects. Nothing changes until you click ${WORDS.add}.</p>`,
-      work,
       left ? saidMark(said("projectsSetupLeftFolder"), "p") : "",
       `<div class="inf-facts">${facts.join("")}</div>`,
       startsGit,

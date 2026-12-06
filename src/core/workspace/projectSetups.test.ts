@@ -2,10 +2,13 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Card, CardAnswer } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
+import { inLanguage } from "@shared/i18n/current";
+import { wordedCardText, wordSaidMarks } from "@shared/i18n/said";
 import {
   batchSetupField,
   projectSetupProposalSchema,
   SETUP_CARD_FIELDS,
+  SETUP_CARD_WORDS,
 } from "@shared/projectSetup";
 import type { RepoSetupCheck, RepoSetupSpec, RepoView } from "@shared/repos";
 import { describe, expect, it } from "vitest";
@@ -698,5 +701,198 @@ describe("batch project-setup proposals", () => {
       }
     }
     expect(checkedCases).toBe(36);
+  });
+});
+
+/**
+ * Work-first single setup card (INF-9573 part 2, source: user feedback that
+ * the first setup card showed settings before the work): when a single-project
+ * proposal carries `work` (including a batch falling back to one project), the
+ * title names the work, the lead sentence says Start adds the project and a
+ * crewmate begins, the facts row stays, the five settings fold under one
+ * Suggested settings line, and the primary button reads Start. A proposal
+ * without `work`, or a batch with 2+ projects, keeps its existing card.
+ */
+describe("work-first single setup card", () => {
+  type RaisedCard = Omit<Card, "author" | "priority" | "status" | "createdAt">;
+
+  const proposer = (check: (spec: RepoSetupSpec) => Promise<RepoSetupCheck>) => {
+    const cards: RaisedCard[] = [];
+    const setups = new ProjectSetups({
+      repos: {
+        check,
+        batchesOffered: () => true,
+        list: () => [],
+      },
+      devices: () => [],
+      raiseCard: (card) => cards.push(card),
+      tell: () => undefined,
+      broadcast: () => undefined,
+    });
+    return { setups, cards };
+  };
+
+  it("leads with the work, folds settings under Suggested settings, and uses Start for a new project", async () => {
+    const { setups, cards } = proposer(async () => ({
+      name: "habit-tracker",
+      origin: null,
+      host: null,
+      startsGit: false,
+    }));
+    const answer = await setups.propose({
+      kind: "init",
+      name: "habit-tracker",
+      work: "Build a habit tracker web app.",
+    });
+    expect(answer.text).toContain("Nothing is added until they click Start there");
+    const card = cards[0];
+    if (!card) throw new Error("expected a setup card");
+    expect(card.title).toBe("Build a habit tracker web app in a new project?");
+    expect(card.actions.map((action) => action.label)).toEqual(["Start", "Not now"]);
+    expect(card.body).toContain(
+      "Start adds habit-tracker to your projects, and a crewmate begins the work. Nothing changes until you click Start.",
+    );
+    expect(card.body).toContain("A new project");
+    expect(card.body).toContain("Started in your projects folder");
+    expect(card.body).toContain("<details data-setup-settings");
+    expect(card.body).toContain("Suggested settings · Local merge · Asks first · Default");
+    expect(card.body).toContain(`name="${SETUP_CARD_FIELDS.delivery}"`);
+    expect(card.body).toContain(`name="${SETUP_CARD_FIELDS.autonomy}"`);
+    expect(card.body).toContain(`name="${SETUP_CARD_FIELDS.care}"`);
+
+    // Catalog facts translate the title, buttons, lead, and summary in other languages.
+    inLanguage("zh-Hans", () => {
+      expect(wordedCardText(card.title, card.body)).toBe(
+        "在新项目中Build a habit tracker web app？",
+      );
+      expect(wordedCardText(card.actions[0]?.label ?? "", card.body)).toBe("开始");
+      expect(wordedCardText(card.actions[1]?.label ?? "", card.body)).toBe("暂不");
+      const translatedBody = wordSaidMarks(card.body);
+      expect(translatedBody).toContain("建议设置 · 本地合并 · 先询问 · 默认");
+      expect(translatedBody).toContain("点击“开始”会将 habit-tracker 添加到你的项目");
+    });
+  });
+
+  it("uses matching title forms for a folder, a clone, a left-folder clone, and joining an existing project", async () => {
+    const home = scratchDir("infinitary-work-first-folder-");
+    const folder = join(home, "meter");
+    mkdirSync(folder, { recursive: true });
+
+    const adopt = proposer(async () => ({
+      name: "meter",
+      origin: "https://github.com/octo/meter.git",
+      host: { kind: "github", name: "github.com" },
+      startsGit: false,
+    }));
+    await adopt.setups.propose({
+      kind: "adopt",
+      path: folder,
+      autonomy: true,
+      rigor: "reviewed",
+      work: "open the pull request for the runner fixes",
+    });
+    expect(adopt.cards[0]?.title).toBe("Open the pull request for the runner fixes in meter?");
+    expect(adopt.cards[0]?.body).toContain(
+      "Suggested settings · Pull requests · Merges on its own · Careful",
+    );
+
+    const clone = proposer(async () => ({
+      name: "meter",
+      origin: "https://github.com/octo/meter.git",
+      host: { kind: "github", name: "github.com" },
+      startsGit: false,
+    }));
+    await clone.setups.propose({
+      kind: "clone",
+      origin: "https://github.com/octo/meter.git",
+      work: "fix the login timeout",
+    });
+    expect(clone.cards[0]?.title).toBe("Fix the login timeout in a clone of meter?");
+    expect(clone.cards[0]?.body).toContain(
+      "Suggested settings · Pull requests · Asks first · Default",
+    );
+
+    const leftClone = proposer(async () => ({
+      name: "meter",
+      origin: "https://github.com/octo/meter.git",
+      host: { kind: "github", name: "github.com" },
+      startsGit: false,
+      leftFolder: folder,
+    }));
+    await leftClone.setups.propose({
+      kind: "clone",
+      origin: "https://github.com/octo/meter.git",
+      work: "fix the login timeout",
+    });
+    expect(leftClone.cards[0]?.title).toBe("Fix the login timeout in meter?");
+
+    const into = proposer(async () => ({
+      name: "wallet-service",
+      origin: null,
+      host: null,
+      startsGit: false,
+      project: { id: "proj-wallet", name: "Wallet App", key: "WAL" },
+    }));
+    await into.setups.propose({
+      kind: "init",
+      name: "wallet-service",
+      project: "WAL",
+      work: "add ledger retries",
+    });
+    expect(into.cards[0]?.title).toBe("Add ledger retries in Wallet App?");
+    expect(into.cards[0]?.body).toContain(
+      "Start adds the repository wallet-service to Wallet App (key WAL), and a crewmate begins the work.",
+    );
+    expect(into.cards[0]?.actions[0]?.label).toBe("Start");
+  });
+
+  it("keeps the work-first card on a batch single-card fallback when work is present, and keeps today's card without work", async () => {
+    const withWork = proposer(async (spec) => {
+      const name = spec.kind === "init" ? spec.name : "x";
+      if (name === "already-there") {
+        return {
+          existing: {
+            id: "r-existing",
+            projectId: "proj-existing",
+            projectKey: "EX",
+            name,
+            path: "/tmp/already-there",
+            kind: "project",
+            setupKind: "init",
+            origin: null,
+            host: null,
+            delivery: "local-only",
+            autonomy: false,
+            rigor: "standard",
+            runsOn: null,
+            createdAt: 0,
+          },
+        };
+      }
+      return { name, origin: null, host: null, startsGit: false };
+    });
+    await withWork.setups.propose({
+      kind: "batch",
+      projects: [
+        { kind: "init", name: "already-there" },
+        { kind: "init", name: "fresh-app" },
+      ],
+      work: "ship the onboarding flow",
+    });
+    expect(withWork.cards).toHaveLength(1);
+    expect(withWork.cards[0]?.title).toBe("Ship the onboarding flow in a new project?");
+    expect(withWork.cards[0]?.body).toContain("<details data-setup-settings");
+    expect(withWork.cards[0]?.actions[0]?.label).toBe("Start");
+
+    const withoutWork = proposer(async () => ({
+      name: "plain-app",
+      origin: null,
+      host: null,
+      startsGit: false,
+    }));
+    await withoutWork.setups.propose({ kind: "init", name: "plain-app" });
+    expect(withoutWork.cards[0]?.title).toBe(SETUP_CARD_WORDS.title("plain-app"));
+    expect(withoutWork.cards[0]?.body).not.toContain("data-setup-settings");
+    expect(withoutWork.cards[0]?.actions[0]?.label).toBe(SETUP_CARD_WORDS.add);
   });
 });
