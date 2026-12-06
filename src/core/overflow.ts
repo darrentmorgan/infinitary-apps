@@ -2,7 +2,12 @@ import { createHash, randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileSizeWords, PASTED_TEXT_NAME, safeDisplayName } from "@shared/attachments";
+import {
+  fileSizeWords,
+  PASTED_TEXT_NAME,
+  safeDisplayName,
+  stripControlChars,
+} from "@shared/attachments";
 import { cutText, cutTextEnd } from "@shared/textCut";
 
 /**
@@ -174,7 +179,7 @@ export function withKeptFiles(
     ...kept.map((file) => `[attached file: ${file.name}, ${fileSizeWords(file.bytes)}]`),
     ...referenced.map(
       (file) =>
-        `[attached file: ${file.name}, ${fileSizeWords(file.bytes)}, stays on ${file.computer}: ${file.path}]`,
+        `[attached file: ${file.name}, ${fileSizeWords(file.bytes)}, stays on ${file.computer}: ${stripControlChars(file.path)}]`,
     ),
   ];
   const hints: string[] = [];

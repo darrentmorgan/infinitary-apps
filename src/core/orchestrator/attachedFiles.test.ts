@@ -3,9 +3,12 @@ import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { asAView } from "../askedFromAView";
 import { initAttachmentsDir, keepFiles } from "../attachments";
 import { prepareComposerTurn } from "../composerTurn";
+import { CaptainPlaces } from "../devices/captainPlaces";
 import { ATTACHED_FILE_FIRSTMATE_HINT, withoutFirstmateHint } from "../overflow";
+import { LOCAL_MACHINE_ID } from "../session/session";
 import { AskStore } from "../storage/askStore";
 import { openDatabase } from "../storage/db";
 import type { InboxRow } from "../storage/inboxStore";
@@ -388,7 +391,7 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
       const sha256 = "e".repeat(64);
       const bigBytes = 42 * 1024 * 1024;
 
-      // From a paired work computer ("MacBook Pro") via authenticated sourceComputer.
+      // Passing a paired work computer ("MacBook Pro") as sourceComputer.
       const turn = prepareComposerTurn(
         {
           text: "Process this archive",
@@ -494,8 +497,46 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
         keptFiles: carried.record.keptFiles,
       });
       expect(tasks.capture.messageFiles(task.id)).toEqual(carried.record.keptFiles);
+
+      // AskCapture.actionFiles() preserves kind "reference" from asks and card-choice origins for steer_crewmate.
+      const captureFromAsk = new AskCapture(tasks);
+      expect(captureFromAsk.withAsk(askId, () => captureFromAsk.actionFiles())).toEqual(
+        turn.messageFiles,
+      );
+      const captureFromChoice = new AskCapture(tasks, undefined, () => [
+        {
+          origin: {
+            kind: "chose",
+            cardId: "card-fm-ref",
+            card: "Pick",
+            choice: "Go",
+            keptFiles: carried.record.keptFiles,
+          },
+          refs: ["card-fm-ref"],
+        },
+      ]);
+      expect(captureFromChoice.actionFiles()).toEqual(carried.record.keptFiles);
     } finally {
       db.close();
     }
+  });
+
+  it("CaptainPlaces.sourceComputer stamps home, chosen homeName, and authenticated paired views", () => {
+    let homeName: string | undefined;
+    const places = new CaptainPlaces({
+      devices: () => [{ id: "dev-mbp", name: "MacBook Pro", system: "macos" }],
+      homeName: () => homeName,
+      now: () => 1_000,
+    });
+    expect(places.sourceComputer()).toEqual({ computer: "home", computerId: LOCAL_MACHINE_ID });
+    homeName = "Studio Mac";
+    expect(places.sourceComputer()).toEqual({
+      computer: "Studio Mac",
+      computerId: LOCAL_MACHINE_ID,
+    });
+    expect(asAView(() => places.sourceComputer(), { view: "dev-mbp" })).toEqual({
+      computer: "MacBook Pro",
+      computerId: "dev-mbp",
+    });
   });
 });

@@ -113,6 +113,25 @@ export function attachmentWords(refs: readonly { name: string }[]): string {
   return `${refs.length === 1 ? "1 picture" : `${refs.length} pictures`}: ${names}`;
 }
 
+/** Whether a path contains ASCII control characters (0x00-0x1f or 0x7f). */
+export function hasControlChars(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return true;
+  }
+  return false;
+}
+
+/** Strips ASCII control characters from a path for safe single-line model text. */
+export function stripControlChars(value: string): string {
+  return Array.from(value)
+    .filter((ch) => {
+      const code = ch.codePointAt(0) ?? 0;
+      return code >= 0x20 && code !== 0x7f;
+    })
+    .join("");
+}
+
 /** A name safe to show and to put in a file name: its last segment, no controls, bounded. */
 export function safeDisplayName(raw: string, fallback = "file"): string {
   const last = raw.split(/[\\/]/).filter(Boolean).pop() ?? "";
@@ -179,7 +198,11 @@ export const keptFileRefSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("reference"),
     name: z.string().max(120),
-    path: z.string().min(1).max(4096),
+    path: z
+      .string()
+      .min(1)
+      .max(4096)
+      .refine((value) => !hasControlChars(value)),
     bytes: z.number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
     sha256: z.string().length(64),
     /** Display name of the computer where the file stays (e.g. "home" or a paired computer's name). */

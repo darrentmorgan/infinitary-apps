@@ -1,4 +1,4 @@
-import { fileSizeWords } from "@shared/attachments";
+import { fileSizeWords, stripControlChars } from "@shared/attachments";
 import { FILES_COMMAND } from "@shared/files";
 
 /** A picture delivered into a task's hand-over folder, by its name and its path there (`pictureHandover.ts`). */
@@ -39,13 +39,14 @@ export function referencedFilesLines(
   if (refs.length === 0) return "";
   return refs
     .map((file) => {
-      const target = formatFilesAxiTarget(file.computer, file.path);
+      const cleanPath = stripControlChars(file.path);
+      const target = formatFilesAxiTarget(file.computer, cleanPath);
       if (taskMachine && file.computerId && file.computerId === taskMachine) {
         // i18n-exempt: served to a model, never shown to a person
-        return `Attached file ${file.name} (${fileSizeWords(file.bytes)}) stays on this computer (${file.computer}) at ${file.path} (expected sha256 ${file.sha256}). Read it there directly with your own tools (from another computer you would copy it with \`${FILES_COMMAND} get ${target}\`). Verify its sha256 matches before relying on it; if the file is missing or changed, say so plainly and ask the captain for it again rather than answer without it.`;
+        return `Attached file ${file.name} (${fileSizeWords(file.bytes)}) stays on this computer (${file.computer}) at ${cleanPath} (expected sha256 ${file.sha256}). Read it there directly with your own tools (from another computer you would copy it with \`${FILES_COMMAND} get ${target}\`). Verify its sha256 matches before relying on it; if the file is missing or changed, say so plainly and ask the captain for it again rather than answer without it.`;
       }
       // i18n-exempt: served to a model, never shown to a person
-      return `Attached file ${file.name} (${fileSizeWords(file.bytes)}) stays on ${file.computer} at ${file.path} (expected sha256 ${file.sha256}). Copy it into your hand-over folder with \`${FILES_COMMAND} get ${target}\`, which checks it by sha256. If ${file.computer} is out of reach or the file is missing or its sha256 no longer matches, say so plainly and ask the captain for it again rather than answer without it.`;
+      return `Attached file ${file.name} (${fileSizeWords(file.bytes)}) stays on ${file.computer} at ${cleanPath} (expected sha256 ${file.sha256}). Copy it into your hand-over folder with \`${FILES_COMMAND} get ${target}\`, which checks it by sha256. If ${file.computer} is out of reach or the file is missing or its sha256 no longer matches, say so plainly and ask the captain for it again rather than answer without it.`;
     })
     .join("\n");
 }

@@ -291,7 +291,8 @@ The task prompt, a card's reply row (both layouts) and a task's Crewmate tab box
   A folder already on the list gets the notice `folder-project` ("That folder is already one of your projects"), and one the app refuses gets `folder-not-project` ("That folder could not be added as a project").
   A folder given to a card's reply, to a view, or chosen through **Add files** keeps its notice (`FileDestination.addFolder`).
 - **On an app controlling the first mate on another Mac** (`docs/view.md`), once the home's welcome lists `message-any-files` (`thisMac.anyFiles`), the same shared intake turns any file up to 25 MB together into a chip whose bytes ride the message as staged strings (`docs/connection.md`, "A request longer than a frame").
-  `FileDestination.takesPaths` stays false on a view, so a file over 25 MB or past what is left of the 25 MB budget is refused with `files-budget` ("A message takes up to 25 MB of files together."), never typed as a path.
+  On a computer that runs work whose home lists `message-file-references`, a non-picture file over 25 MB up to 1 GB (or one past what is left of the 25 MB budget) becomes a reference chip that stays on this computer.
+  `FileDestination.takesPaths` stays false on a view, so on a view-only computer a file over 25 MB or past what is left of the 25 MB budget is refused with `files-budget` ("A message takes up to 25 MB of files together."), never typed as a path.
   With an older home that does not list `message-any-files`, pictures and text files still become chips and any other file keeps `file-other-mac`; a send whose home lost the capability before leaving keeps the draft and shows `file-other-mac`.
 - **A mixed batch** is read in selection order: chips are applied in the order given.
 - **Destinations.**

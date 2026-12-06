@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   ATTACHMENT_MAX_BYTES,
   type AttachedFile,
@@ -425,7 +426,7 @@ describe("choosing files in the picker", () => {
       path: "/Users/me/second.pdf",
       reference: true,
     });
-    expect(kept[0]?.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(kept[0]?.sha256).toBe(createHash("sha256").update(pdfBytes()).digest("hex"));
     expect(log.paths).toEqual([]);
     expect(log.notices).toEqual([]);
   });

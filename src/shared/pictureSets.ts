@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type AttachedFile, REFERENCED_FILE_MAX_BYTES } from "./attachments.ts";
+import { type AttachedFile, hasControlChars, REFERENCED_FILE_MAX_BYTES } from "./attachments.ts";
 import { TURN_IMAGES_MAX, turnImageSchema } from "./cards.ts";
 
 /**
@@ -39,7 +39,14 @@ export type TurnKeptFile = z.infer<typeof turnKeptFileSchema>;
 export const turnReferencedFileSchema = z.object({
   kind: z.literal("reference"),
   name: z.string().min(1).max(120),
-  path: z.string().min(1).max(4096),
+  path: z
+    .string()
+    .min(1)
+    .max(4096)
+    .refine((value) => !hasControlChars(value), {
+      // i18n-exempt: schema refusal, never shown directly to a person
+      message: "A referenced file path cannot contain control characters.",
+    }),
   bytes: z.number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
   sha256: z.string().regex(/^[0-9a-f]{64}$/),
 });

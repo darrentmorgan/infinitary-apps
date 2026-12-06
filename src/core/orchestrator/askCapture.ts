@@ -415,7 +415,9 @@ export class AskCapture {
           ? (origin.keptFiles ?? [])
           : [];
     return sources.filter((file) => {
-      if (file.kind !== "file" || seen.has(file.sha256)) return false;
+      if ((file.kind !== "file" && file.kind !== "reference") || seen.has(file.sha256)) {
+        return false;
+      }
       seen.add(file.sha256);
       return true;
     });

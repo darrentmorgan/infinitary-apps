@@ -19,6 +19,7 @@ import {
   classifyHead,
   type DroppedPath,
   decodeText,
+  hasControlChars,
   REFERENCED_FILE_MAX_BYTES,
   safeDisplayName,
   sniffImageType,
@@ -38,8 +39,8 @@ import { LOCAL_MACHINE_ID } from "./session/session";
  *   before acceptance: an unsent draft is session memory only.
  * - A file the captain CHOSE through the system picker is read here
  *   (`importChosenFile`): regular files only, never through a symlink,
- *   bounded while reading, and an unsupported format is never read past its
- *   head - only its path comes back.
+ *   bounded while reading; files over 25 MB up to 1 GB are stream-hashed in
+ *   chunks and returned as references without copying.
  *
  * Originals are never edited, moved or deleted.
  */
@@ -173,6 +174,9 @@ export function keepFiles(
       if (isTurnReferencedFile(entry)) {
         if (entry.bytes <= 0 || entry.bytes > REFERENCED_FILE_MAX_BYTES) {
           throw new Error("A referenced file must be between 1 byte and 1 GB.");
+        }
+        if (hasControlChars(entry.path)) {
+          throw new Error("A referenced file path cannot contain control characters.");
         }
         kept.push({
           kind: "reference",

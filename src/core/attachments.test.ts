@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { ATTACHMENT_MAX_BYTES, REFERENCED_FILE_MAX_BYTES } from "@shared/attachments";
-import { MESSAGE_FILES_MAX_BYTES } from "@shared/pictureSets";
+import { MESSAGE_FILES_MAX_BYTES, turnReferencedFileSchema } from "@shared/pictureSets";
 import { describe, expect, it } from "vitest";
 import { jpegImage, pngImage } from "../../tests/helpers/images";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
@@ -217,6 +217,26 @@ describe("a file the captain chose", () => {
         },
       ]),
     ).toThrow(/1 GB/);
+    expect(
+      turnReferencedFileSchema.safeParse({
+        kind: "reference",
+        name: "bad.bin",
+        path: "/tmp/evil\ninjected.bin",
+        bytes: 42 * 1024 * 1024,
+        sha256,
+      }).success,
+    ).toBe(false);
+    expect(() =>
+      keepFiles(id, [
+        {
+          kind: "reference",
+          name: "bad.bin",
+          path: "/tmp/evil\ninjected.bin",
+          bytes: 42 * 1024 * 1024,
+          sha256,
+        },
+      ]),
+    ).toThrow(/control characters/);
   });
 
   it("turns text over 5 MB (up to 25 MB) into a file chip, and refuses over-cap pictures", async () => {
