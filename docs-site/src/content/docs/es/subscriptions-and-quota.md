@@ -37,7 +37,7 @@ source:
   "#on-your-other-computers":
     "4687a2d45ad0cb59"
   "#usage":
-    "445abfc2212cd1b5"
+    "b5ee4ecde9b11381"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Suscripciones y asignación
@@ -311,7 +311,8 @@ Una línea que sube significa que las tareas requieren más trabajo que antes.
 **Tareas recientes** enumera lo que usó cada tarea.
 Usa **Ordenar** para mostrar primero las tareas más recientes o el mayor coste estimado; **Ver más** añade diez tareas cada vez.
 
-**Wrapped**, junto a los hitos, dibuja una imagen de lo que hizo tu tripulación, para que la publiques.
+**Wrapped**, arriba a la derecha de Uso, dibuja una imagen de lo que hizo tu tripulación, para que la publiques.
+En diciembre también lo abre un botón **Wrapped** en la barra superior, y tu primer oficial puede ofrecértelo cuando pidas verlo.
 Elige un **Estilo**, unos **Colores** y un **Período**, y añade tu nombre si quieres.
 Presiona un número en la imagen para poner otro en su lugar; **Restablecer números** los devuelve.
 **Guardar imagen…** te pregunta dónde guardarla, empezando en Descargas, y **Copiar imagen** la copia al portapapeles.

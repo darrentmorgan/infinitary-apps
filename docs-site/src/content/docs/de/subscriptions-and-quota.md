@@ -37,7 +37,7 @@ source:
   "#on-your-other-computers":
     "4687a2d45ad0cb59"
   "#usage":
-    "445abfc2212cd1b5"
+    "b5ee4ecde9b11381"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Abos und Kontingent
@@ -311,7 +311,8 @@ Eine steigende Linie heißt, dass Aufgaben mehr Arbeit brauchen als zuvor.
 **Letzte Aufgaben** listet auf, was jede Aufgabe genutzt hat.
 Mit **Sortieren** stehen die neuesten Aufgaben oder die höchsten geschätzten Kosten zuerst; **Mehr anzeigen** ergänzt jeweils zehn Aufgaben.
 
-**Wrapped** neben den Meilensteinen zeichnet ein Bild davon, was deine Crew geschafft hat, zum Posten.
+**Wrapped** oben rechts unter Nutzung zeichnet ein Bild davon, was deine Crew geschafft hat, zum Posten.
+Im Dezember öffnet es auch eine **Wrapped**-Schaltfläche in der oberen Leiste, und dein Erster Offizier kann es dir anbieten, wenn du danach fragst.
 Wähl einen **Stil**, **Farben** und einen **Zeitraum**, und füg auf Wunsch deinen Namen hinzu.
 Drück eine Zahl auf dem Bild, um eine andere an ihre Stelle zu setzen; **Zahlen zurücksetzen** stellt sie wieder her.
 **Bild speichern…** fragt, wo es hin soll, und beginnt in Downloads, und **Bild kopieren** legt es in die Zwischenablage.

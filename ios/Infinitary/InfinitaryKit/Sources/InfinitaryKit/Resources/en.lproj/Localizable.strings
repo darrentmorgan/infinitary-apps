@@ -5551,6 +5551,7 @@
 "shellTopBarMinimize" = "Minimize";
 "shellTopBarRestore" = "Restore";
 "shellTopBarSettings" = "Settings";
+"shellTopBarWrapped" = "Wrapped %1$@";
 "shellTranscribeFailed" = "Could not transcribe that. You can still type.";
 "shellUpdateAlpha" = "Alpha updates";
 "shellUpdateAvailable" = "Update available: %1$@";

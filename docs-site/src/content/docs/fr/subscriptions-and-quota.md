@@ -37,7 +37,7 @@ source:
   "#on-your-other-computers":
     "4687a2d45ad0cb59"
   "#usage":
-    "445abfc2212cd1b5"
+    "b5ee4ecde9b11381"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Abonnements et allocation
@@ -311,7 +311,8 @@ Une ligne qui monte signifie que les tâches demandent plus de travail qu’avan
 **Tâches récentes** liste ce qu’a utilisé chaque tâche.
 Avec **Trier**, affichez d’abord les plus récentes ou le coût estimé le plus élevé ; **Voir plus** ajoute dix tâches à la fois.
 
-**Wrapped**, à côté des paliers, dessine une image de ce qu’a fait votre équipage, à publier vous-même.
+**Wrapped**, en haut à droite d’Utilisation, dessine une image de ce qu’a fait votre équipage, à publier vous-même.
+En décembre, un bouton **Wrapped** dans la barre du haut l’ouvre aussi, et votre second peut vous le proposer quand vous demandez à le voir.
 Choisissez un **Style**, des **Couleurs** et une **Période**, et ajoutez votre nom si vous le souhaitez.
 Appuyez sur un chiffre de l’image pour en mettre un autre à sa place ; **Rétablir les chiffres** les remet en ordre.
 **Enregistrer l’image…** vous demande où la garder, en partant de Téléchargements, et **Copier l’image** la place dans le presse-papiers.

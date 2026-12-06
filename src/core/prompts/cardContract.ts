@@ -430,8 +430,11 @@ const ACTIONS_OPEN_TARGETS =
   " or kind open with target settings|subscriptions|projects and sign_in naming the host whose sign-in the projects section starts, exactly as a not-signed-in refusal's way names it";
 /** A crewmate's reader for an account's allowance reader sheet (docs/quota.md, "Offering a reader"). */
 const ACTIONS_OPEN_READER = `${ACTIONS_OPEN_TARGETS}; reader_account (an account id) and reader_command with target subscriptions open that account's allowance reader sheet filled in, which only the captain's Save sets.`;
-/** The Firstmate's open effect also makes a Choose folder button (docs/fleet.md, "A folder that is not there"). */
-const ACTIONS_OPEN_FOLDER = `${ACTIONS_OPEN_TARGETS}; folder true with target projects makes a Choose folder button, adding the folder the captain picks as a project.`;
+/**
+ * The Firstmate's open effect also makes a Choose folder button (docs/fleet.md,
+ * "A folder that is not there") and opens Wrapped (docs/usage.md, "The December door").
+ */
+const ACTIONS_OPEN_FOLDER = `${ACTIONS_OPEN_TARGETS}; folder true with target projects makes a Choose folder button, adding the folder the captain picks as a project; target wrapped opens the captain's Wrapped picture, so an ask to see Wrapped gets a note with an Open Wrapped action.`;
 
 /**
  * A put-off choice ("Not until…", INF-3846 piece 3): the app keeps the card

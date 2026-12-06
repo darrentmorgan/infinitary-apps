@@ -390,3 +390,52 @@ it("sends a run-out card's Use saved resets on their own only to views that list
   expect((await current.invoke("inf:cards:list", []))[0]).toEqual(card);
   for (const view of [old, current]) await view.close();
 });
+
+// INF-9541's plan, part 1 (`card-open-wrapped.md`): a view or phone that does
+// not list the change reads an open effect's target as a closed set without
+// `wrapped`, so the home sends the first mate's note without Open Wrapped.
+it("sends a card's Open Wrapped only to views that list its change", async () => {
+  const card = cardSchema.parse({
+    id: "card-fm-wrapped",
+    author: "firstmate",
+    priority: 30,
+    title: "Your Wrapped for 2026",
+    meta: "now",
+    body: "<p>Your year in work is ready.</p>",
+    actions: [
+      {
+        id: "open-wrapped",
+        label: "Open Wrapped",
+        default: true,
+        effect: { kind: "open", target: "wrapped" },
+      },
+      { id: "not-now", label: "Not now", declines: true },
+    ],
+    status: "ready",
+    createdAt: 1000,
+  });
+  const ids = (value: unknown) =>
+    (value as { actions: { id: string }[] }).actions.map((action) => action.id);
+  const at = await home({
+    dispatch: (async (channel) => {
+      if (channel === "inf:cards:list") return [card];
+      throw new Error("Unexpected request");
+    }) as CoreDispatch,
+  });
+  const grant = await at.join();
+  const old = await connectClient(grant, { protocolVersion: PROTOCOL_VERSION, changes: [] });
+  const phone = await connectClient(grant, { system: { system: "ios" }, changes: [] });
+  const current = await connectClient(grant, {
+    protocolVersion: PROTOCOL_VERSION,
+    changes: ["card-open-wrapped"],
+  });
+  expect(ids((await old.invoke("inf:cards:list", []))[0])).toEqual(["not-now"]);
+  expect(ids((await phone.invoke("inf:cards:list", []))[0])).toEqual(["not-now"]);
+  expect((await current.invoke("inf:cards:list", []))[0]).toEqual(card);
+  at.events.emit("inf:cards", [card]);
+  expect(
+    ids(((await old.push((push) => push.channel === "inf:cards")).payload as unknown[])[0]),
+  ).toEqual(["not-now"]);
+  expect((await current.push((push) => push.channel === "inf:cards")).payload).toEqual([card]);
+  for (const view of [old, phone, current]) await view.close();
+});

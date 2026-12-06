@@ -270,7 +270,8 @@ A line that climbs means tasks are taking more work than before.
 **Recent tasks** lists what each task used.
 Use **Sort** to show newest tasks or the highest estimated cost first; **See more** adds ten tasks at a time.
 
-**Wrapped**, beside the milestones, draws a picture of what your crew did, for you to post.
+**Wrapped**, at the top right of Usage, draws a picture of what your crew did, for you to post.
+In December a **Wrapped** button in the top bar opens it too, and your first mate can offer it when you ask to see it.
 Choose a **Look**, **Colors** and a **Period**, and add your name if you like.
 Press a number on the picture to swap another one into its place; **Reset numbers** puts them back.
 **Save picture…** asks where to keep it, starting in Downloads, and **Copy picture** puts it on the clipboard.

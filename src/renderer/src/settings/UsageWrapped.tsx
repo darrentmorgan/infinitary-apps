@@ -4,6 +4,7 @@ import {
   type UsageWrappedQuery,
   type UsageWrapped as UsageWrappedRead,
 } from "@shared/usageWrapped";
+import { wrappedDay } from "@shared/wrappedDoor";
 import {
   drawnDays,
   LOOK_ROOM,
@@ -105,6 +106,11 @@ export function UsageWrapped({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     first.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
+  }, []);
+
+  // Opening by any door quiets the top bar's December door for the rest of the month.
+  useEffect(() => {
+    useShellStore.getState().markWrappedOpened(wrappedDay(Date.now()));
   }, []);
 
   useEffect(() => {

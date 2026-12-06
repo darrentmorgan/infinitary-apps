@@ -186,6 +186,16 @@ export const appearanceSchema = z.strictObject({
    */
   usageWrapped: usageWrappedSavedSchema.optional(),
   /**
+   * The local day Wrapped last opened, by any door (docs/usage.md, "The
+   * December door"): a December day turns the top bar's pill into its icon
+   * for the rest of that month. The core keeps it in a row of its own, so an
+   * older build never meets it, and a look without it keeps it.
+   */
+  usageWrappedOpened: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  /**
    * The language the app speaks; missing means it follows the computer's
    * own languages. The core keeps it in a row of its own, as it does Keep
    * cards maximized, so an older build never meets it.

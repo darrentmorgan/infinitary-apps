@@ -5551,6 +5551,7 @@
 "shellTopBarMinimize" = "Minimizar";
 "shellTopBarRestore" = "Restaurar";
 "shellTopBarSettings" = "Ajustes";
+"shellTopBarWrapped" = "Wrapped %1$@";
 "shellTranscribeFailed" = "Não foi possível transcrever isso. Você ainda pode digitar.";
 "shellUpdateAlpha" = "Atualizações alfa";
 "shellUpdateAvailable" = "Atualização disponível: %1$@";
