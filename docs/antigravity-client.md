@@ -43,6 +43,9 @@ A missing program, an older one, one that says it has no MCP over HTTP or never 
 
 The Agent Client Protocol is JSON-RPC 2.0, one message per line on the program's stdin and stdout (`acpConnection.ts`).
 A session opens with `session/new`, or reopens its recorded conversation with `session/resume` (or `session/load` on a program that offers only that), and chooses its model and thinking level with `session/set_config_option`.
+The program opens every conversation on its own model, so the levels the open answer lists belong to that model, not the chosen one's.
+Once the session asks for another model it takes the conversation's levels from the answer to that switch or a later `config_option_update`, and a model move after startup replaces them the same way, or clears them when the move comes bare, with no list.
+The session sends a level only from the list it holds for the model the conversation runs, and none when that model lists none.
 Each of those exchanges, and `initialize`, waits two minutes at most for the program's answer; a program that stays silent is stopped and the session refused, so a hung program never holds the task.
 A recorded conversation the program cannot reopen starts a new one; the session then names the new conversation, and the crew carries it as a conversation that could not be reopened: a note on the task's record, and the restart notice with the brief on its first prompt (`CrewSessions.openCrewmate`).
 A turn is one `session/prompt`; the program streams `session/update` notifications for words, thinking and tool calls, and answers the prompt with its stop reason and usage.
@@ -134,7 +137,6 @@ The program has no setting for a model request's output or the number of request
 The program names one request's calls one by one, each answered before the next, and reports its context use once in each request, so a call opens a request only in a conversation whose program has never reported its context; counting each call can only count too many, never let a turn past its cap.
 Such a stop is the turn's end whatever the program answers while its cancel is on the way, a finished turn or an error included.
 A thinking level the owner asks for a turn is set before its prompt (`thinking.perTurn`).
-The program opens every conversation on its own model, so the levels the open answer lists belong to that model; once the session asks for another model it takes the levels from the answer to that switch, sends a level only from that list, and sends none when the answer lists none.
 A turn the program ends with no usage ended on a failure it said in words, such as a quota error; on the seat that turn fails with those words.
 The program cuts a tool answer longer than about 10,000 bytes to its two ends and saves the whole in its own folder, which the seat has no tool to open, and it has no setting for that limit for an MCP server.
 So the seat's profile says it takes 9,000 bytes whole (`ANTIGRAVITY_TOOL_ANSWER_WHOLE`), and every first mate tool answer past that arrives as its first page, read on with `read_more` ([Claude client](claude-client.md#complete-task-reads-through-the-tool-result-cap), "Paged first mate answers").

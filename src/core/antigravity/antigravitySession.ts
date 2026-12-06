@@ -414,6 +414,8 @@ export class AntigravitySession implements ModelSession {
     | {
         acp: AcpConnection;
         models: Map<string, string | undefined>;
+        /** The thinking levels each conversation's model offers, by its latest option list. */
+        levels: Map<string, ThinkingChoice | undefined>;
         /**
          * The slash commands each conversation's agent named, by conversation
          * (`openSeat`); a list it named malformed is held as empty.
@@ -717,7 +719,13 @@ export class AntigravitySession implements ModelSession {
     );
     acp.onNotification((method, params) => this.onNotification(acp, method, params));
     acp.onExit(() => this.onExit(acp));
-    this.startup = { acp, models: new Map(), commands: new Map(), worked: new Set() };
+    this.startup = {
+      acp,
+      models: new Map(),
+      levels: new Map(),
+      commands: new Map(),
+      worked: new Set(),
+    };
     try {
       return await this.handshake(acp);
     } catch (caught) {
@@ -936,25 +944,31 @@ export class AntigravitySession implements ModelSession {
         models.set(live.sessionId, id);
       },
     };
-    // The program opens on its own model, so the open answer's levels are not
-    // the chosen model's: once a switch is asked, only its answer's list counts.
-    let choiceOfThinking = thinkingChoiceOf(opened);
+    // The levels belong to the model the conversation runs: the program opens
+    // on its own model, so once a switch is asked, only its answer's list (or
+    // a later option update) counts.
+    const levels =
+      this.startup?.acp === live.acp
+        ? this.startup.levels
+        : new Map<string, ThinkingChoice | undefined>();
+    levels.set(live.sessionId, thinkingChoiceOf(opened));
     if (chosen.id !== said.current) {
-      choiceOfThinking = undefined;
       // A model selector answers with its options' current values, which
       // confirm the switch; until it or a model update says, no model is
       // confirmed. `session/set_model` answers nothing, and its success is
       // the switch.
       said.current = undefined;
+      levels.set(live.sessionId, undefined);
       await this.setModel(live, chosen.id, (reply) => {
         said.current = this.modelConfigId
           ? (modelChoiceOf(reply).current ?? said.current)
           : chosen.id;
         if (isRecord(reply) && Array.isArray(reply.configOptions)) {
-          choiceOfThinking = thinkingChoiceOf(reply);
+          levels.set(live.sessionId, thinkingChoiceOf(reply));
         }
       });
     }
+    const choiceOfThinking = levels.get(live.sessionId);
     const thinking = openingThinking(
       choiceOfThinking,
       this.wantedThinking ?? this.spec.thinking.level,
@@ -1112,6 +1126,9 @@ export class AntigravitySession implements ModelSession {
       if (isRecord(params.update) && typeof params.sessionId === "string") {
         const update = params.update;
         this.heardModel(acp, params.sessionId, currentModelOf(update));
+        if (update.sessionUpdate === "config_option_update") {
+          this.startup.levels.set(params.sessionId, thinkingChoiceOf(update));
+        }
         if (update.sessionUpdate === "available_commands_update") {
           this.startup.commands.set(params.sessionId, commandNames(update.availableCommands));
           this.startup.heard?.(params.sessionId);
@@ -1259,6 +1276,7 @@ export class AntigravitySession implements ModelSession {
       name: this.model?.id === choice.current ? this.model.name : choice.current,
     };
     if (isOfferedAntigravityModel(known)) {
+      this.refreshLevels(update, known);
       this.serve(known);
       return;
     }
@@ -1276,6 +1294,21 @@ export class AntigravitySession implements ModelSession {
     }
     this.live = undefined;
     void live.acp.close(500);
+  }
+
+  /**
+   * A model move after startup changes which levels the conversation offers:
+   * an option list replaces them and the level the program says it runs at, and
+   * a bare model change, which lists none, clears them so no level the new
+   * model lacks is sent (`turnThinking`).
+   */
+  private refreshLevels(update: Record<string, unknown>, now: OfferedModel): void {
+    if (update.sessionUpdate === "config_option_update") {
+      const choice = thinkingChoiceOf(update);
+      this.thinking = choice ? { choice, value: choice.current } : undefined;
+    } else if (now.id !== this.model?.id) {
+      this.thinking = undefined;
+    }
   }
 
   // ---- a turn -----------------------------------------------------------------
