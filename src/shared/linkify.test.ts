@@ -156,3 +156,93 @@ describe("isSafeCardHref", () => {
     expect(isSafeCardHref("file:///etc/passwd")).toBe(false);
   });
 });
+
+// INA-7's plan names three rules for bare-domain linking. Each case joins pieces real cards write, from a fixed seed.
+describe("rules for linking words", () => {
+  const LINKED_ENDINGS = ["com", "net", "org", "dev", "io", "ai", "co", "uk", "de", "au"];
+  const UNLISTED_ENDINGS = [
+    "md",
+    "sh",
+    "py",
+    "rs",
+    "ts",
+    "json",
+    "txt",
+    "app",
+    "zip",
+    "mov",
+    "yml",
+    "swift",
+    "lock",
+  ];
+  const LABELS = [
+    "appstoreconnect",
+    "help",
+    "cal",
+    "github",
+    "AGENTS",
+    "measure",
+    "api-v2",
+    "x1",
+    "docs",
+    "Open-Router",
+  ];
+  const PATHS = ["", "", "/", "/makers", "/a/b?c=d#e", "/wiki/Foo_(bar)"];
+  const LEAD = ["", "see ", "(", "\n", "`", "open: ", "打开 "];
+  const TAIL = ["", ".", ",", ")", " and more", "。", "!"];
+  function sampler(seed: number) {
+    let state = seed;
+    return <T>(items: readonly T[]): T => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return items[state % items.length] as T;
+    };
+  }
+  const cases = 2000;
+
+  it("opens a link made from words only to https plus those words, or the scheme address as written (rule 1)", () => {
+    const pick = sampler(7045);
+    for (let i = 0; i < cases; i += 1) {
+      const host = `${pick(LABELS)}.${pick(LABELS)}.${pick(LINKED_ENDINGS)}`;
+      const scheme = pick(["", "", "https://", "http://localhost:3000/"]);
+      const text = `${pick(LEAD)}${scheme}${scheme.startsWith("http://") ? "" : host}${pick(PATHS)}${pick(TAIL)}`;
+      const parts = splitCardBodyUrls(text);
+      if (scheme !== "http://localhost:3000/")
+        expect(
+          parts.some((part) => part.type === "url"),
+          text,
+        ).toBe(true);
+      for (const part of parts) {
+        if (part.type !== "url") continue;
+        const href = addressHref(part.value);
+        expect(isSafeCardHref(href), text).toBe(true);
+        expect(href === part.value || href === `https://${part.value}`, text).toBe(true);
+        expect(part.value.includes("://") || /^[a-z0-9]/i.test(part.value), text).toBe(true);
+      }
+    }
+  });
+
+  it("never changes the words shown: the parts read back as the text (rule 2)", () => {
+    const pick = sampler(2);
+    for (let i = 0; i < cases; i += 1) {
+      const host = `${pick(LABELS)}.${pick([...LINKED_ENDINGS, ...UNLISTED_ENDINGS])}`;
+      const text = `${pick(LEAD)}${host}${pick(PATHS)}${pick(TAIL)} ${pick(LEAD)}${pick(["https://", ""])}${host}${pick(TAIL)}`;
+      expect(
+        splitCardBodyUrls(text)
+          .map((part) => part.value)
+          .join(""),
+        text,
+      ).toBe(text);
+    }
+  });
+
+  it("never links an ending off the list (rule 3)", () => {
+    const pick = sampler(3);
+    for (let i = 0; i < cases; i += 1) {
+      const text = `${pick(LEAD)}${pick(LABELS)}.${pick(UNLISTED_ENDINGS)}${pick(TAIL)} ${pick(LABELS)}.${pick(LABELS)}.${pick(UNLISTED_ENDINGS)}`;
+      expect(
+        splitCardBodyUrls(text).some((part) => part.type === "url"),
+        text,
+      ).toBe(false);
+    }
+  });
+});
