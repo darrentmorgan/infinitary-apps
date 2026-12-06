@@ -5,7 +5,7 @@
       "kind": "improvement",
       "title": "Batches panel shows whether a held batch needs you",
       "body": "Held batches now show grey check failures with no red dot while the crew or you have the next step, mark cleared checks as Passed on a rerun, offer Review the fix or Open its card to bring a repair's card forward, show short job names and held durations, lead with Try again only when a setting or no one has the hold, and move manual overrides to Settings under Step in yourself.",
-      "area": "Projects",
+      "area": "projects",
       "picture": {
         "dark": "batches-panel-who-acts-dark.webp",
         "light": "batches-panel-who-acts-light.webp",
