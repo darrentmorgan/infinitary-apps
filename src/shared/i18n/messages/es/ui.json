@@ -99,6 +99,7 @@
   "uiTaskFactsBetweenItems": "Entre elementos",
   "uiTaskFactsBrowser": "Navegador",
   "uiTaskFactsChecks": "Comprobaciones",
+  "uiTaskFactsCloudRunLink": "Abrir la ejecución",
   "uiTaskFactsDifficulty": "Dificultad",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

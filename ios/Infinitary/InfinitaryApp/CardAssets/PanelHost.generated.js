@@ -145948,6 +145948,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Checks`;
   }
+  function uiTaskFactsCloudRunLink() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح التشغيل`;
+      case "de":
+        return `Lauf öffnen`;
+      case "es":
+        return `Abrir la ejecución`;
+      case "fr":
+        return `Ouvrir l'exécution`;
+      case "ja":
+        return `実行を開く`;
+      case "ko":
+        return `실행 열기`;
+      case "pt-BR":
+        return `Abrir a execução`;
+      case "zh-Hans":
+        return `打开运行`;
+      case "zh-Hant":
+        return `開啟執行`;
+      case "en-XA":
+        return `[Öþéñ ţĥé ŕûñ ~~~~]`;
+      case "ar-XB":
+        return `‮Open the run‬`;
+    }
+    return `Open the run`;
+  }
   function uiTaskFactsDifficulty() {
     switch (currentLanguage()) {
       case "ar":
@@ -156319,6 +156346,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskFactsBetweenItems,
     uiTaskFactsBrowser,
     uiTaskFactsChecks,
+    uiTaskFactsCloudRunLink,
     uiTaskFactsDifficulty,
     uiTaskFactsFoldedDone,
     uiTaskFactsFoldedMore,
@@ -161248,6 +161276,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskFactsBetweenItems": [],
     "uiTaskFactsBrowser": [],
     "uiTaskFactsChecks": [],
+    "uiTaskFactsCloudRunLink": [],
     "uiTaskFactsDifficulty": [],
     "uiTaskFactsFoldedDone": ["count"],
     "uiTaskFactsFoldedMore": ["count"],
@@ -177173,6 +177202,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     id: string(),
     kind: _enum(["dependency", "checks", "run", "job", "allowance", "start", "decision", "backlog"]),
     label: string(),
+    /** The page of the run a wait reads, when the vendor has one (a cloud run, docs/cloud-runs.md). */
+    url: string().optional(),
     taskKeys: array(string()).optional(),
     since: number().optional(),
     next: object({

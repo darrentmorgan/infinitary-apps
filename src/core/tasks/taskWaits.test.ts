@@ -274,6 +274,55 @@ describe("a job wait with no check-back", () => {
   });
 });
 
+// The plan's item 4 (INA-17): the task card names a cloud run's place and links the run.
+describe("a watched cloud run's wait", () => {
+  it("names the service and carries the run's page, and an ended run stands no wait", () => {
+    const db = openInMemoryDatabase();
+    try {
+      const tasks = new TaskService({ db, strict: true, now: () => 1_000_000 });
+      seedTask(tasks, { id: "cloud", title: "Cloud coding", status: "running" });
+      const run = {
+        runner: "claude" as const,
+        sessionId: "session_01Abc",
+        url: "https://claude.ai/code/session_01Abc",
+        accountId: "acct-1",
+        branch: "claude/meterlab-fix",
+        base: "main",
+        since: 900_000,
+        nextAt: 1_060_000,
+      };
+      seedDelivery(tasks, "cloud", { cloudRuns: [run] });
+      const waits = taskWaitsOf({
+        record: mustTask(tasks, "cloud"),
+        holding: [],
+        since: {},
+        decision: false,
+        facts: { job: false, timerOwned: false },
+      });
+      const wait = waits.find((candidate) => candidate.kind === "run");
+      expect(wait).toMatchObject({
+        label: "Claude cloud",
+        url: "https://claude.ai/code/session_01Abc",
+        next: { kind: "next-read", at: 1_060_000 },
+      });
+      seedDelivery(tasks, "cloud", {
+        cloudRuns: [{ ...run, endedAt: 1_000_000, outcome: "completed" }],
+      });
+      expect(
+        taskWaitsOf({
+          record: mustTask(tasks, "cloud"),
+          holding: [],
+          since: {},
+          decision: false,
+          facts: { job: false, timerOwned: false },
+        }).some((candidate) => candidate.kind === "run"),
+      ).toBe(false);
+    } finally {
+      db.close();
+    }
+  });
+});
+
 function mustTask(tasks: TaskService, id: string) {
   const record = tasks.get(id);
   if (!record) throw new Error(`Missing task ${id}`);

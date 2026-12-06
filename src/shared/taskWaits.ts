@@ -8,6 +8,8 @@ export const taskWaitSchema = z.object({
   id: z.string(),
   kind: z.enum(["dependency", "checks", "run", "job", "allowance", "start", "decision", "backlog"]),
   label: z.string(),
+  /** The page of the run a wait reads, when the vendor has one (a cloud run, docs/cloud-runs.md). */
+  url: z.string().optional(),
   taskKeys: z.array(z.string()).optional(),
   since: z.number().optional(),
   next: z

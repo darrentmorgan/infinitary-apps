@@ -96,6 +96,7 @@
   "uiTaskFactsBetweenItems": "Zwischen zwei Schritten",
   "uiTaskFactsBrowser": "Browser",
   "uiTaskFactsChecks": "Überprüfungen",
+  "uiTaskFactsCloudRunLink": "Lauf öffnen",
   "uiTaskFactsDifficulty": "Schwierigkeit",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

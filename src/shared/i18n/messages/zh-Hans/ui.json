@@ -93,6 +93,7 @@
   "uiTaskFactsBetweenItems": "两项之间",
   "uiTaskFactsBrowser": "浏览器",
   "uiTaskFactsChecks": "检查",
+  "uiTaskFactsCloudRunLink": "打开运行",
   "uiTaskFactsDifficulty": "难度",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

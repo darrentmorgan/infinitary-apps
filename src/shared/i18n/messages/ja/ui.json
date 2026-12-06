@@ -93,6 +93,7 @@
   "uiTaskFactsBetweenItems": "項目の合間",
   "uiTaskFactsBrowser": "ブラウザ",
   "uiTaskFactsChecks": "チェック",
+  "uiTaskFactsCloudRunLink": "実行を開く",
   "uiTaskFactsDifficulty": "難易度",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

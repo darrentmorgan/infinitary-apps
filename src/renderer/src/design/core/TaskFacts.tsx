@@ -484,6 +484,21 @@ export function TaskFactStrip({
                   {facts.waits?.filter(checksWait).map((wait) => (
                     <span key={wait.id} className="wait-schedule" data-task-watch={wait.id}>
                       {taskWaitText(wait, now)}
+                      {wait.url && onOpenChange && (
+                        <>
+                          {" · "}
+                          <a
+                            href={wait.url}
+                            data-task-watch-link=""
+                            onClick={(event) => {
+                              event.preventDefault();
+                              onOpenChange(wait.url as string);
+                            }}
+                          >
+                            {m.uiTaskFactsCloudRunLink()}
+                          </a>
+                        </>
+                      )}
                     </span>
                   ))}
                 </span>

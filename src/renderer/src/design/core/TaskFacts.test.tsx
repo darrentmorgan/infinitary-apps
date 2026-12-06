@@ -247,6 +247,28 @@ describe("one task's facts on the crew summary and the task record", () => {
     expect(Object.fromEntries(factsOf(record)).checks).toContain("next read");
   });
 
+  it("names a cloud run's place on the task card and links its page, and a plain strip draws no link", () => {
+    const cloud = {
+      ...task,
+      waits: [
+        {
+          id: "cloud:session_01Abc",
+          kind: "run",
+          label: "Claude cloud",
+          url: "https://claude.ai/code/session_01Abc",
+          since: now - 600_000,
+          next: { kind: "next-read", at: now + 60_000 },
+        },
+      ],
+    } as unknown as TaskDetail;
+    const facts = taskFactsOf(cloud, modelName);
+    const record = renderToStaticMarkup(<TaskFactStrip facts={facts} onOpenChange={() => {}} />);
+    expect(Object.fromEntries(factsOf(record)).checks).toContain("Claude cloud");
+    expect(record).toContain('href="https://claude.ai/code/session_01Abc"');
+    const plain = renderToStaticMarkup(<TaskFactStrip facts={facts} />);
+    expect(plain).not.toContain("href=");
+  });
+
   it("dates Progress from the list, not the newer Now line, on both surfaces", () => {
     for (const planView of ["dots", "list"] as const) {
       const html = renderToStaticMarkup(

@@ -5161,6 +5161,7 @@
   {"said":{"m":"uiTaskFactsBetweenItems"},"words":"Between items"},
   {"said":{"m":"uiTaskFactsBrowser"},"words":"Browser"},
   {"said":{"m":"uiTaskFactsChecks"},"words":"Checks"},
+  {"said":{"m":"uiTaskFactsCloudRunLink"},"words":"Open the run"},
   {"said":{"m":"uiTaskFactsDifficulty"},"words":"Difficulty"},
   {"said":{"m":"uiTaskFactsFoldedDone","a":{"count":0}},"words":"0 done"},
   {"said":{"m":"uiTaskFactsFoldedDone","a":{"count":1}},"words":"1 done"},

@@ -72,6 +72,7 @@ export function taskWaitsOf(input: {
           id: `cloud:${run.sessionId}`,
           kind: "run",
           label: CLOUD_RUNNER_NAMES[run.runner],
+          url: run.url,
           since: run.since,
           next: { kind: "next-read", at: run.nextAt },
         });

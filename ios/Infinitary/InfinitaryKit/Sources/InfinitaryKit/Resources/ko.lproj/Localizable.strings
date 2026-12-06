@@ -5765,6 +5765,7 @@
 "uiTaskFactsBetweenItems" = "항목 사이";
 "uiTaskFactsBrowser" = "브라우저";
 "uiTaskFactsChecks" = "검사";
+"uiTaskFactsCloudRunLink" = "실행 열기";
 "uiTaskFactsDifficulty" = "난이도";
 "uiTaskFactsModel" = "모델";
 "uiTaskFactsNow" = "지금";

@@ -62550,6 +62550,9 @@
                       "label": {
                         "type": "string"
                       },
+                      "url": {
+                        "type": "string"
+                      },
                       "taskKeys": {
                         "type": "array",
                         "items": {
@@ -64523,6 +64526,9 @@
                 "label": {
                   "type": "string"
                 },
+                "url": {
+                  "type": "string"
+                },
                 "taskKeys": {
                   "type": "array",
                   "items": {
@@ -66410,6 +66416,9 @@
                         ]
                       },
                       "label": {
+                        "type": "string"
+                      },
+                      "url": {
                         "type": "string"
                       },
                       "taskKeys": {
@@ -72326,6 +72335,9 @@
                   "label": {
                     "type": "string"
                   },
+                  "url": {
+                    "type": "string"
+                  },
                   "taskKeys": {
                     "type": "array",
                     "items": {
@@ -74211,6 +74223,9 @@
                     ]
                   },
                   "label": {
+                    "type": "string"
+                  },
+                  "url": {
                     "type": "string"
                   },
                   "taskKeys": {
@@ -138395,6 +138410,9 @@
                       "label": {
                         "type": "string"
                       },
+                      "url": {
+                        "type": "string"
+                      },
                       "taskKeys": {
                         "type": "array",
                         "items": {
@@ -140329,6 +140347,9 @@
                         ]
                       },
                       "label": {
+                        "type": "string"
+                      },
+                      "url": {
                         "type": "string"
                       },
                       "taskKeys": {

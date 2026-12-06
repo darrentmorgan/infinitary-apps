@@ -108,6 +108,7 @@
   "uiTaskFactsBetweenItems": "بين البنود",
   "uiTaskFactsBrowser": "المتصفح",
   "uiTaskFactsChecks": "الفحوصات",
+  "uiTaskFactsCloudRunLink": "افتح التشغيل",
   "uiTaskFactsDifficulty": "الصعوبة",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

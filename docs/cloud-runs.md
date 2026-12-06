@@ -54,6 +54,7 @@ A run is bound at 6 hours, then ends as timed out.
 A transient answer waits for the next tick, a run the vendor no longer lists ends as gone, and a refused sign-in ends as unreadable.
 The end writes one timeline line with the run's link, steers the crewmate once under the inbox name `cloud-run:<session>:<since>:end`, and only then records the end, so a restart between the two never loses or repeats the wake.
 While a run is watched the task's posture is working in Claude cloud, so the idle ladder stays quiet, and its Tasks row and card name the place.
+The card's checks cell reads the run as a watched wait (`TaskWait.url`, set from `CloudRun.url`) and links the run's page, opened through the same handler as a pull request's link.
 
 ## The vendor's side
 

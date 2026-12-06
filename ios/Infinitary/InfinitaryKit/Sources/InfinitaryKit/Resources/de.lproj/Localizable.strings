@@ -5763,6 +5763,7 @@
 "uiTaskFactsBetweenItems" = "Zwischen zwei Schritten";
 "uiTaskFactsBrowser" = "Browser";
 "uiTaskFactsChecks" = "Überprüfungen";
+"uiTaskFactsCloudRunLink" = "Lauf öffnen";
 "uiTaskFactsDifficulty" = "Schwierigkeit";
 "uiTaskFactsModel" = "Modell";
 "uiTaskFactsNow" = "Jetzt";
