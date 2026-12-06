@@ -9,6 +9,7 @@
   "accountsAntigravityLoginCodePlaceholder": "collez le code",
   "accountsAntigravityLoginFinish": "Terminez la connexion dans votre navigateur, puis revenez ici.",
   "accountsAntigravityLoginKeyRefused": "Un forfait Google AI se connecte via Antigravity, pas avec une clé.",
+  "accountsAntigravityLoginNoToken": "Antigravity n'a enregistré aucune connexion dans le dossier de ce compte. Réessayez.",
   "accountsAntigravityLoginOpening": "Ouverture de Google dans votre navigateur pour vous connecter à Antigravity...",
   "accountsAntigravityLoginTimedOut": "La connexion à Antigravity a pris trop de temps. Réessayez.",
   "accountsAntigravityLoginUnfinished": "La connexion à Antigravity n’a pas abouti. Réessayez.",

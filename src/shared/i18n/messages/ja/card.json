@@ -20,6 +20,11 @@
     "plural": "count",
     "other": "未回答 {count}件"
   },
+  "cardAntigravityOwnFolderBody": "各 Antigravity アカウントは、ターミナルとは別の専用フォルダを持つようになりました。{account} はまだターミナルの Antigravity サインインを使っています。",
+  "cardAntigravityOwnFolderBodyThere": "各 Antigravity アカウントは、ターミナルとは別の専用フォルダを持つようになりました。{where}の {account} はまだそのコンピュータのターミナルの Antigravity サインインを使っています。",
+  "cardAntigravityOwnFolderKeeps": "一度サインインすると、{account} は専用フォルダに移ります。ターミナルの Antigravity サインインはそのまま残ります。",
+  "cardAntigravityOwnFolderKeepsThere": "コードを貼り付けて一度サインインすると、{account} はあちらの専用フォルダに移ります。そのコンピュータのターミナルのサインインはそのまま残ります。",
+  "cardAntigravityOwnFolderMoved": "専用の Antigravity フォルダに移りました",
   "cardAskNoticeAskAgain": "もう一度尋ねる",
   "cardAskNoticeCardRefused": "一等航海士はアプリが拒否したカードで答えようとしました。",
   "cardAskNoticeClosedCard": "一等航海士はこのメッセージに「{title}」を表示しましたが、あなたが選ぶ前にそのカードを閉じました。",

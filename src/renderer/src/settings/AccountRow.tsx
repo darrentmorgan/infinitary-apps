@@ -319,8 +319,10 @@ export function AccountRow({
   const readerFill = useReaderSheet((state) => state.fill);
   // On a computer that runs work, its terminal is not the person's: a row
   // there names that computer's sign-in instead (below).
-  const terminalThere = place !== undefined && account.claudeLogin === "terminal";
-  const { claudeLogin: _terminal, ...withoutLogin } = account;
+  const terminalThere =
+    place !== undefined &&
+    (account.claudeLogin === "terminal" || account.antigravityLogin === "terminal");
+  const { claudeLogin: _terminal, antigravityLogin: _agyTerminal, ...withoutLogin } = account;
   // The once-more sign-in into a folder of its own still shows its button there.
   const view = ownFolderSignIn(
     rowView(terminalThere ? withoutLogin : account, quotaRow, Date.now()),

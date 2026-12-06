@@ -26,6 +26,11 @@
     "many": "{count} por responder",
     "other": "{count} por responder"
   },
+  "cardAntigravityOwnFolderBody": "Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. {account} todavía usa el inicio de sesión de Antigravity de tu Terminal.",
+  "cardAntigravityOwnFolderBodyThere": "Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. {account} {where} todavía usa el inicio de sesión de Antigravity del Terminal de ese equipo.",
+  "cardAntigravityOwnFolderKeeps": "Inicia sesión una vez y {account} pasará a su propia carpeta. El inicio de sesión de Antigravity de tu Terminal sigue igual.",
+  "cardAntigravityOwnFolderKeepsThere": "Inicia sesión una vez con un código pegado y {account} pasará a su propia carpeta allí. El inicio de sesión del Terminal de ese equipo sigue igual.",
+  "cardAntigravityOwnFolderMoved": "Ahora tiene su propia carpeta de Antigravity",
   "cardAskNoticeAskAgain": "Volver a preguntar",
   "cardAskNoticeCardRefused": "Tu primer oficial intentó responder con una tarjeta que la app rechazó.",
   "cardAskNoticeClosedCard": "Tu primer oficial te mostró «{title}» para él y luego cerró esa tarjeta antes de que eligieras.",

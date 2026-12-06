@@ -9,6 +9,7 @@
   "accountsAntigravityLoginCodePlaceholder": "Code einfügen",
   "accountsAntigravityLoginFinish": "Schließe die Anmeldung im Browser ab und komm dann hierher zurück.",
   "accountsAntigravityLoginKeyRefused": "Ein Google-AI-Tarif meldet sich über Antigravity an, nicht mit einem Schlüssel.",
+  "accountsAntigravityLoginNoToken": "Antigravity hat keine Anmeldung im Ordner dieses Kontos gespeichert. Versuche es erneut.",
   "accountsAntigravityLoginOpening": "Google wird im Browser geöffnet, um dich bei Antigravity anzumelden...",
   "accountsAntigravityLoginTimedOut": "Die Antigravity-Anmeldung hat zu lange gedauert. Versuch es noch einmal.",
   "accountsAntigravityLoginUnfinished": "Die Antigravity-Anmeldung wurde nicht abgeschlossen. Versuch es noch einmal.",

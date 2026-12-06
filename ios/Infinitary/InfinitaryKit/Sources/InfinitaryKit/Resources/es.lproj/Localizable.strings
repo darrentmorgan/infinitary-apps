@@ -9,6 +9,7 @@
 "accountsAntigravityLoginCodePlaceholder" = "pega el código";
 "accountsAntigravityLoginFinish" = "Termina de iniciar sesión en tu navegador y vuelve aquí.";
 "accountsAntigravityLoginKeyRefused" = "Un plan de Google AI inicia sesión con Antigravity, no con una clave.";
+"accountsAntigravityLoginNoToken" = "Antigravity no guardó ningún inicio de sesión en la carpeta de esta cuenta. Inténtalo de nuevo.";
 "accountsAntigravityLoginOpening" = "Abriendo Google en tu navegador para iniciar sesión en Antigravity...";
 "accountsAntigravityLoginTimedOut" = "El inicio de sesión en Antigravity tardó demasiado. Vuelve a intentarlo.";
 "accountsAntigravityLoginUnfinished" = "El inicio de sesión en Antigravity no terminó. Vuelve a intentarlo.";
@@ -520,6 +521,11 @@
 "cardAnswerDoneRest" = "Hecho · cierra %1$@ como respondida; la respuesta queda en su registro";
 "cardAnswersChanged" = "%2$@ · con cambios: %1$@";
 "cardAnswersPicked" = "%1$@ de %2$@ elegidas";
+"cardAntigravityOwnFolderBody" = "Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. %1$@ todavía usa el inicio de sesión de Antigravity de tu Terminal.";
+"cardAntigravityOwnFolderBodyThere" = "Cada cuenta de Antigravity ahora guarda su propia carpeta, separada de tu Terminal. %1$@ %2$@ todavía usa el inicio de sesión de Antigravity del Terminal de ese equipo.";
+"cardAntigravityOwnFolderKeeps" = "Inicia sesión una vez y %1$@ pasará a su propia carpeta. El inicio de sesión de Antigravity de tu Terminal sigue igual.";
+"cardAntigravityOwnFolderKeepsThere" = "Inicia sesión una vez con un código pegado y %1$@ pasará a su propia carpeta allí. El inicio de sesión del Terminal de ese equipo sigue igual.";
+"cardAntigravityOwnFolderMoved" = "Ahora tiene su propia carpeta de Antigravity";
 "cardAskNoticeAskAgain" = "Volver a preguntar";
 "cardAskNoticeCardRefused" = "Tu primer oficial intentó responder con una tarjeta que la app rechazó.";
 "cardAskNoticeClosedCard" = "Tu primer oficial te mostró «%1$@» para él y luego cerró esa tarjeta antes de que eligieras.";
@@ -4957,6 +4963,7 @@
 "settingsSteppedDownSay" = "Este Mac era la computadora de tu primer oficial hasta que %1$@ tomó el relevo desde su copia de %2$@. Lo que este Mac guardó después nunca llegó a %1$@:";
 "settingsSteppedDownSayNone" = "Este Mac era la computadora de tu primer oficial hasta que %1$@ tomó el relevo. Lo que este Mac guardó y nunca llegó a %1$@:";
 "settingsSubscriptionsAddAccount" = "Agregar cuenta";
+"settingsSubscriptionsAntigravityTerminalLogin" = "el inicio de sesión de Antigravity que usa tu terminal";
 "settingsSubscriptionsApiKeySet" = "%1$@ configurada";
 "settingsSubscriptionsAsOfDays" = "hace %1$@ d";
 "settingsSubscriptionsAsOfHours" = "hace %1$@ h";
@@ -5016,7 +5023,7 @@
 "settingsSubscriptionsMenuRename" = "Cambiar nombre";
 "settingsSubscriptionsMenuResetSlots" = "Restablecer los niveles de modelos";
 "settingsSubscriptionsMenuSignInAnother" = "Iniciar sesión con otra cuenta de Google";
-"settingsSubscriptionsMenuSignInAnotherDetail" = "También cambia la cuenta que usa Antigravity en tu terminal";
+"settingsSubscriptionsMenuSignInAnotherDetail" = "Inicia sesión en la carpeta propia de esta fila; el Antigravity de tu terminal sigue igual";
 "settingsSubscriptionsMenuStopUsingResets" = "Dejar de usar restablecimientos guardados por sí solo";
 "settingsSubscriptionsMenuUseOn" = "Usar en";
 "settingsSubscriptionsMenuUseReset" = "Usar un restablecimiento guardado";

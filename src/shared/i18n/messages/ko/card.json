@@ -20,6 +20,11 @@
     "plural": "count",
     "other": "{count}개 답해야 함"
   },
+  "cardAntigravityOwnFolderBody": "이제 각 Antigravity 계정은 터미널과 분리된 자체 폴더를 사용합니다. {account}은(는) 아직 터미널의 Antigravity 로그인을 사용하고 있습니다.",
+  "cardAntigravityOwnFolderBodyThere": "이제 각 Antigravity 계정은 터미널과 분리된 자체 폴더를 사용합니다. {where}의 {account}은(는) 아직 그 컴퓨터 터미널의 Antigravity 로그인을 사용하고 있습니다.",
+  "cardAntigravityOwnFolderKeeps": "한 번 로그인하면 {account}이(가) 자체 폴더로 옮겨집니다. 터미널의 Antigravity 로그인은 그대로 유지됩니다.",
+  "cardAntigravityOwnFolderKeepsThere": "코드를 붙여 넣어 한 번 로그인하면 {account}이(가) 그곳의 자체 폴더로 옮겨집니다. 그 컴퓨터의 터미널 로그인은 그대로 유지됩니다.",
+  "cardAntigravityOwnFolderMoved": "이제 자체 Antigravity 폴더를 사용합니다",
   "cardAskNoticeAskAgain": "다시 요청",
   "cardAskNoticeCardRefused": "일등항해사가 앱이 거절한 카드로 답하려고 했어요.",
   "cardAskNoticeClosedCard": "일등항해사가 이 메시지에 “{title}” 카드를 보여 줬지만, 선택하기 전에 그 카드를 닫았어요.",

@@ -26,6 +26,11 @@
     "many": "{count} para responder",
     "other": "{count} para responder"
   },
+  "cardAntigravityOwnFolderBody": "Cada conta do Antigravity agora mantém sua própria pasta, separada do seu Terminal. {account} ainda usa o login do Antigravity do seu Terminal.",
+  "cardAntigravityOwnFolderBodyThere": "Cada conta do Antigravity agora mantém sua própria pasta, separada do seu Terminal. {account} {where} ainda usa o login do Antigravity do Terminal desse computador.",
+  "cardAntigravityOwnFolderKeeps": "Entre uma vez e {account} passa para a própria pasta. O login do Antigravity do seu Terminal continua como está.",
+  "cardAntigravityOwnFolderKeepsThere": "Entre uma vez com um código colado e {account} passa para a própria pasta lá. O login do Terminal desse computador continua como está.",
+  "cardAntigravityOwnFolderMoved": "Agora ela tem a própria pasta do Antigravity",
   "cardAskNoticeAskAgain": "Perguntar de novo",
   "cardAskNoticeCardRefused": "Seu imediato tentou responder com um cartão que o app recusou.",
   "cardAskNoticeClosedCard": "Seu imediato mostrou “{title}” para ela e depois fechou esse cartão antes de você escolher.",

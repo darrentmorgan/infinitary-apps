@@ -9,6 +9,7 @@
   "accountsAntigravityLoginCodePlaceholder": "pega el código",
   "accountsAntigravityLoginFinish": "Termina de iniciar sesión en tu navegador y vuelve aquí.",
   "accountsAntigravityLoginKeyRefused": "Un plan de Google AI inicia sesión con Antigravity, no con una clave.",
+  "accountsAntigravityLoginNoToken": "Antigravity no guardó ningún inicio de sesión en la carpeta de esta cuenta. Inténtalo de nuevo.",
   "accountsAntigravityLoginOpening": "Abriendo Google en tu navegador para iniciar sesión en Antigravity...",
   "accountsAntigravityLoginTimedOut": "El inicio de sesión en Antigravity tardó demasiado. Vuelve a intentarlo.",
   "accountsAntigravityLoginUnfinished": "El inicio de sesión en Antigravity no terminó. Vuelve a intentarlo.",

@@ -9,6 +9,7 @@
   "accountsAntigravityLoginCodePlaceholder": "貼上代碼",
   "accountsAntigravityLoginFinish": "請在瀏覽器中完成登入，然後回到這裡。",
   "accountsAntigravityLoginKeyRefused": "Google AI 方案透過 Antigravity 登入，而不是用金鑰。",
+  "accountsAntigravityLoginNoToken": "Antigravity 未在此帳號的資料夾中儲存登入。請重試。",
   "accountsAntigravityLoginOpening": "正在瀏覽器中開啟 Google 以登入 Antigravity...",
   "accountsAntigravityLoginTimedOut": "Antigravity 登入花了太久。請再試一次。",
   "accountsAntigravityLoginUnfinished": "Antigravity 登入未完成。請再試一次。",

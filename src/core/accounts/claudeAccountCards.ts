@@ -1,7 +1,10 @@
 import { asksOwnFolderSignInOn } from "@shared/accounts";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import {
+  antigravityOwnFolderCard,
+  antigravityOwnFolderCardId,
   claudeOwnFolderCard,
   claudeOwnFolderCardId,
   claudeSwitchCard,
@@ -39,8 +42,8 @@ import {
 export type WaitingTask = { id: string; title: string; project: string | null };
 
 export type ClaudeAccountCardsOptions = {
-  /** That computer's own Claude accounts, each by its id on the home or its key there. */
-  accounts: () => readonly { id: string; label: string; enabled: boolean }[];
+  /** That computer's own Claude (and Antigravity) accounts, each by its id on the home or its key there. */
+  accounts: () => readonly { id: string; label: string; enabled: boolean; providerId?: string }[];
   /**
    * Where the computer is in a card's words ("on Mac mini"); absent for the
    * home, whose cards name no place.
@@ -71,7 +74,8 @@ export type ClaudeAccountCardsOptions = {
 };
 
 export class ClaudeAccountCards {
-  private readonly askedToMove = new Set<string>();
+  /** Account id -> providerId (`ANTIGRAVITY_PROVIDER_ID` or Claude) for each raised own-folder card. */
+  private readonly askedToMove = new Map<string, string>();
   /** Each offered account's offer as raised (`offerKey`), so a changed one is raised again. */
   private readonly offered = new Map<string, string>();
 
@@ -83,31 +87,49 @@ export class ClaudeAccountCards {
     const where = this.options.where?.();
     const label = (id: string) => accounts.find((account) => account.id === id)?.label ?? id;
     for (const account of accounts) {
+      const isAntigravity = account.providerId === ANTIGRAVITY_PROVIDER_ID;
       const legacy = this.asksToMove(account);
       if (legacy && !this.askedToMove.has(account.id)) {
-        this.askedToMove.add(account.id);
-        const organization = this.options.organization(account.id);
-        this.options.cards.raiseHostCard(
-          claudeOwnFolderCard({
-            accountId: account.id,
-            label: account.label,
-            ...(organization ? { organization } : {}),
-            ...(where !== undefined ? { where } : {}),
-          }),
-        );
+        this.askedToMove.set(account.id, account.providerId ?? "");
+        if (isAntigravity) {
+          this.options.cards.raiseHostCard(
+            antigravityOwnFolderCard({
+              accountId: account.id,
+              label: account.label,
+              ...(where !== undefined ? { where } : {}),
+            }),
+          );
+        } else {
+          const organization = this.options.organization(account.id);
+          this.options.cards.raiseHostCard(
+            claudeOwnFolderCard({
+              accountId: account.id,
+              label: account.label,
+              ...(organization ? { organization } : {}),
+              ...(where !== undefined ? { where } : {}),
+            }),
+          );
+        }
       } else if (!legacy && this.askedToMove.delete(account.id)) {
         this.options.cards.withdrawHostCard(
-          claudeOwnFolderCardId(account.id),
-          m.cardClaudeOwnFolderMoved(),
+          isAntigravity
+            ? antigravityOwnFolderCardId(account.id)
+            : claudeOwnFolderCardId(account.id),
+          isAntigravity ? m.cardAntigravityOwnFolderMoved() : m.cardClaudeOwnFolderMoved(),
         );
       }
-      this.syncSwitch(account.id, account.enabled, label, where);
+      if (!isAntigravity) this.syncSwitch(account.id, account.enabled, label, where);
     }
     // An account removed since takes its cards with it.
-    for (const id of [...this.askedToMove]) {
+    for (const [id, providerId] of [...this.askedToMove.entries()]) {
       if (accounts.some((account) => account.id === id)) continue;
       this.askedToMove.delete(id);
-      this.options.cards.withdrawHostCard(claudeOwnFolderCardId(id), m.cardClaudeAccountRemoved());
+      this.options.cards.withdrawHostCard(
+        providerId === ANTIGRAVITY_PROVIDER_ID
+          ? antigravityOwnFolderCardId(id)
+          : claudeOwnFolderCardId(id),
+        m.cardClaudeAccountRemoved(),
+      );
     }
     for (const id of [...this.offered.keys()]) {
       if (accounts.some((account) => account.id === id)) continue;
@@ -118,8 +140,13 @@ export class ClaudeAccountCards {
 
   /** The computer left the home: every card it raised goes with it. */
   withdrawAll(): void {
-    for (const id of this.askedToMove)
-      this.options.cards.withdrawHostCard(claudeOwnFolderCardId(id), m.cardClaudeAccountRemoved());
+    for (const [id, providerId] of this.askedToMove.entries())
+      this.options.cards.withdrawHostCard(
+        providerId === ANTIGRAVITY_PROVIDER_ID
+          ? antigravityOwnFolderCardId(id)
+          : claudeOwnFolderCardId(id),
+        m.cardClaudeAccountRemoved(),
+      );
     for (const id of this.offered.keys())
       this.options.cards.withdrawHostCard(claudeSwitchCardId(id), m.cardClaudeAccountRemoved());
     this.askedToMove.clear();
