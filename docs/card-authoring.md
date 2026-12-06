@@ -578,6 +578,14 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   A `data-inf-action` button or an `inf.action(id)` call raises one of the card's declared actions - EXCEPT any action carrying an effect (`settle`, `open`, or the app's own `host` op).
   Those are run by the host from the footer button the captain clicks, are never declared to the frame, and are checked again against the current card when dispatched; a body that raises one is refused.
 
+### Tables on a narrow card
+
+A card cannot scroll sideways, so a wide table would be cut off at its edge.
+Every reader, when it builds the body's markup (`withTableLabels`, `src/shared/tableLabels.ts`, from `cardBodyMarkup`), marks each table `data-inf-stack`, marks a first row of only `th` cells `data-inf-head`, and names each other cell's column from that row in `data-inf-col`.
+On a card 480px wide or narrower (`frameStylesheet`) a marked table stacks: the header row is hidden, each row is a block with its first cell as the row's title, and every other cell shows its column's name above its words.
+A table with a spanning cell (`colspan` or `rowspan`) is left as written, since a cell's place in its row no longer names its column.
+The phone bundles the same markup step and stylesheet into its card pages, so the fix reaches an iPhone only with a build of the phone app that carries them.
+
 ### The tradeoff chart
 
 The tradeoff chart is one block any card's question may carry (INF-5510's plan, piece 2; INF-6293): plan cards, other decision cards, review finding cards and the first mate's own cards alike.
@@ -603,7 +611,7 @@ A press on an option's mark picks the question's own option, and the mark shows 
 The table as written stays where the author put it, folded as The tradeoff as a table.
 The radar tiles wrap to one column and the plane's words wrap in a narrow card, so neither scrolls sideways.
 In a plane too narrow for a pill, the As built and Recommended tags become small words beside the option's, broken only between words.
-There the ring is left out and a picked option shows by its accent border.
+There each option keeps its ring at 13px, a radio button's own size, with the unpicked ring and box in brighter edges (`--fg-2`, `--line-2`) so the boxes read as tappable; the recommended box and a picked one keep the accent.
 The app reads no heading's or option's words: at the `emit_card` boundary the card checks refuse only a table it could not draw (`tradeoffProblem`): fewer than two headings, a row naming no option of its question (a bare or empty `data-inf-option` names none), a row naming the question's write-in, two rows naming one option, a row without a level in every heading's cell, or no row for the option marked `data-inf-current`, or that mark on anything but an option's own input.
 A saved card whose table the check now refuses, such as one whose rows name no option, shows its options and its table as written.
 A question need not offer what the project does now: a table in a question with no option marked `data-inf-current` is sound, whatever kind of card holds it.

@@ -172196,6 +172196,9 @@ ${FRAME_KEYBOARD_SCRIPT}
   function isDocument(node2) {
     return node2.type === ElementType.Root;
   }
+  function hasChildren(node2) {
+    return Object.hasOwn(node2, "children");
+  }
   function cloneNode(node2, recursive2 = false) {
     let result;
     if (isText(node2)) {
@@ -172405,6 +172408,38 @@ ${FRAME_KEYBOARD_SCRIPT}
       this.lastNode = null;
     }
   }
+  function findAll(test, nodes) {
+    const result = [];
+    const nodeStack = [Array.isArray(nodes) ? nodes : [nodes]];
+    const indexStack = [0];
+    for (; ; ) {
+      if (indexStack[0] >= nodeStack[0].length) {
+        if (nodeStack.length === 1) {
+          return result;
+        }
+        nodeStack.shift();
+        indexStack.shift();
+        continue;
+      }
+      const element = nodeStack[0][indexStack[0]++];
+      if (isTag(element) && test(element))
+        result.push(element);
+      if (hasChildren(element) && element.children.length > 0) {
+        indexStack.unshift(0);
+        nodeStack.unshift(element.children);
+      }
+    }
+  }
+  function textContent(node2) {
+    if (Array.isArray(node2))
+      return node2.map(textContent).join("");
+    if (hasChildren(node2) && !isComment(node2)) {
+      return textContent(node2.children);
+    }
+    if (isText(node2))
+      return node2.data;
+    return "";
+  }
   function parseDocument(data, options) {
     const handler = new DomHandler(void 0, options);
     new Parser(handler, options).end(data);
@@ -172508,6 +172543,53 @@ ${FRAME_KEYBOARD_SCRIPT}
     };
     walk(document2.children);
     return result;
+  }
+  const CELLS = /* @__PURE__ */ new Set(["td", "th"]);
+  const SECTIONS = /* @__PURE__ */ new Set(["thead", "tbody", "tfoot"]);
+  function rowsOf$1(table) {
+    const rows = [];
+    for (const child of table.children ?? []) {
+      if (child.name === "tr") rows.push(child);
+      else if (child.name && SECTIONS.has(child.name)) {
+        for (const row of child.children ?? []) if (row.name === "tr") rows.push(row);
+      }
+    }
+    return rows;
+  }
+  const cellsOf$1 = (row) => (row.children ?? []).filter((c) => c.name && CELLS.has(c.name));
+  function withTableLabels(html) {
+    if (!/<table[\s>]/i.test(html)) return html;
+    const edits = [];
+    const tables = findAll(
+      (el) => el.name === "table",
+      parseDocument(html, { withStartIndices: true }).children
+    );
+    for (const table of tables) {
+      const rows = rowsOf$1(table);
+      const all = rows.flatMap(cellsOf$1);
+      if (all.length === 0 || all.some((c) => Number(c.attribs?.colspan ?? 1) > 1 || Number(c.attribs?.rowspan ?? 1) > 1))
+        continue;
+      edits.push({ at: (table.startIndex ?? 0) + "<table".length, put: " data-inf-stack" });
+      const head2 = rows[0];
+      const headCells = head2 ? cellsOf$1(head2) : [];
+      if (!head2 || headCells.length === 0 || !headCells.every((c) => c.name === "th")) continue;
+      edits.push({ at: (head2.startIndex ?? 0) + "<tr".length, put: " data-inf-head" });
+      const names = headCells.map(
+        (c) => textContent(c).replace(/\s+/g, " ").trim()
+      );
+      for (const row of rows.slice(1))
+        cellsOf$1(row).forEach((cell, i) => {
+          if (names[i])
+            edits.push({
+              at: (cell.startIndex ?? 0) + `<${cell.name}`.length,
+              put: ` data-inf-col="${escapeHtml$1(names[i])}"`
+            });
+        });
+    }
+    edits.sort((a, b) => b.at - a.at);
+    let out = html;
+    for (const e of edits) out = `${out.slice(0, e.at)}${e.put}${out.slice(e.at)}`;
+    return out;
   }
   const REFUSAL_LIST_CAP = 10;
   function formatRefusalList(items, readRest, cap = REFUSAL_LIST_CAP) {
@@ -172875,7 +172957,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     };
   }
   function drawnParts(html) {
-    return withTradeoffCharts(withAppParts(html));
+    return withTableLabels(withTradeoffCharts(withAppParts(html)));
   }
   const revealsCss = `/* Shared by the shell and frame documents; no geometry or close choreography. */
 [data-in-place-reveal="drift"] {
@@ -173503,6 +173585,24 @@ a:hover {
   table { width: 100%; border-collapse: collapse; }
   th, td { padding: var(--space-2); border-bottom: 1px solid var(--line-1); text-align: left; }
   th { color: var(--fg-1); font-weight: 500; }
+  /* A table marked data-inf-stack (withTableLabels) stacks on a narrow card:
+     each row a block, its first cell the row's title and every other cell its
+     column's name over its words. The card never scrolls sideways. */
+  @media (max-width: 480px) {
+    table[data-inf-stack] { display: block; width: auto; }
+    table[data-inf-stack] :is(thead, tbody, tfoot) { display: block; }
+    table[data-inf-stack] tr { display: block; padding: var(--space-2) 0; border-bottom: 1px solid var(--line-1); }
+    table[data-inf-stack] tr:last-child { border-bottom: 0; }
+    table[data-inf-stack] tr[data-inf-head] { display: none; }
+    table[data-inf-stack] :is(td, th) { display: block; padding: 0; border: 0; overflow-wrap: anywhere; }
+    table[data-inf-stack] tr > :is(td, th) + :is(td, th) { margin-top: var(--space-1); }
+    table[data-inf-stack] tr > :first-child { color: var(--fg-1); font-weight: 500; }
+    table[data-inf-stack] :is(td, th)[data-inf-col]::before {
+      content: attr(data-inf-col); display: block; color: var(--fg-3); font-family: var(--font-mono);
+      font-size: var(--text-xs); font-weight: 400; letter-spacing: var(--tracking-label); text-transform: uppercase;
+    }
+    table[data-inf-stack] tr > :first-child[data-inf-col]::before { content: none; }
+  }
   input, select, textarea {
     font-family: var(--font-ui); font-size: var(--text-base); color: var(--fg-1);
     background: var(--surface-input); border: 1px solid var(--line-1);
@@ -173655,9 +173755,8 @@ a:hover {
   [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before, [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after {
     white-space: normal; max-width: 100%;
   }
-  /* A narrow plane's cells are too slim for a pill or a ring: a tag becomes
-     small words beside the option's, broken only between words, and a pick
-     shows by its accent border alone. */
+  /* A narrow plane's cells are too slim for a pill: a tag becomes
+     small words beside the option's, broken only between words. */
   [data-inf-tradeoff-plane] { container-type: inline-size; }
   @container (max-width: 480px) {
     [data-inf-tradeoff-cell] > [data-inf-tradeoff-pick] { padding: var(--space-1); }
@@ -173665,8 +173764,13 @@ a:hover {
       padding: 0; border: 0; background: none; font-size: 10px;
     }
     [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::before { display: inline; white-space: nowrap; }
-    [data-inf-tradeoff-cell] [data-inf-tradeoff-ring] { display: none; }
     [data-inf-tradeoff-cell] [data-inf-tradeoff-words]::after { display: block; margin: 0; }
+    /* Each option keeps its radio circle at a radio button's own size, and an
+       unpicked box and circle take brighter edges so the boxes read as
+       tappable; the recommended box and a picked one keep the accent. */
+    [data-inf-tradeoff-cell] [data-inf-tradeoff-ring] { width: 13px; height: 13px; vertical-align: -2px; }
+    [data-inf-tradeoff-cell] > [data-inf-tradeoff-pick]:not([data-inf-tradeoff-picked], [data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) { border-color: var(--line-2); }
+    [data-inf-tradeoff-cell] > [data-inf-tradeoff-pick]:not([data-inf-tradeoff-picked]) [data-inf-tradeoff-ring] { border-color: var(--fg-2); }
   }
   [data-inf-tradeoff-recommended][data-inf-tradeoff-pick], [data-inf-tradeoff-default][data-inf-tradeoff-pick] { border-color: var(--accent-dim); }
   [data-inf-tradeoff-pick][data-inf-tradeoff-picked] { border-color: var(--accent); color: var(--fg-1); }

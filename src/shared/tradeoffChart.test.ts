@@ -166,7 +166,7 @@ describe("a review question's tradeoff table", () => {
       "site-only",
     ]);
     expect(html).toContain(
-      "<details data-inf-tradeoff-table><summary>The tradeoff as a table</summary><table data-inf-tradeoff",
+      "<details data-inf-tradeoff-table><summary>The tradeoff as a table</summary><table data-inf-stack data-inf-tradeoff",
     );
   });
 
