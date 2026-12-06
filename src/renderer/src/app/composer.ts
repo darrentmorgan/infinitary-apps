@@ -13,6 +13,7 @@ import {
   picturesBytes,
   takeFilesWithinBudget,
   takeWithinBudget,
+  toTurnFile,
 } from "@shared/pictureSets";
 import { isPreparing, MAIN_FILES_KEY, whenPrepared } from "../attachments/intake";
 import type { ImageAttachment } from "../design";
@@ -492,9 +493,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
                 ...(pastes.length
                   ? { files: pastes.map(({ text, name }) => ({ text, ...(name ? { name } : {}) })) }
                   : {}),
-                ...(attachedFiles.length
-                  ? { attachedFiles: attachedFiles.map(({ name, data }) => ({ name, data })) }
-                  : {}),
+                ...(attachedFiles.length ? { attachedFiles: attachedFiles.map(toTurnFile) } : {}),
                 images: imgs,
                 visibleCardId,
                 taskId,

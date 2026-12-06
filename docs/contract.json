@@ -1092,21 +1092,60 @@
                   "attachedFiles": {
                     "type": "array",
                     "items": {
-                      "type": "object",
-                      "properties": {
-                        "name": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 120
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "reference"
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "path": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096
+                            },
+                            "bytes": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1073741824
+                            },
+                            "sha256": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "name",
+                            "path",
+                            "bytes",
+                            "sha256"
+                          ]
                         },
-                        "data": {
-                          "type": "string",
-                          "maxLength": 36000000
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "data": {
+                              "type": "string",
+                              "maxLength": 36000000
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "data"
+                          ]
                         }
-                      },
-                      "required": [
-                        "name",
-                        "data"
                       ]
                     }
                   },
@@ -2718,21 +2757,60 @@
               "attachedFiles": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "name": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 120
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "reference"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "path": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "bytes": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1073741824
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "name",
+                        "path",
+                        "bytes",
+                        "sha256"
+                      ]
                     },
-                    "data": {
-                      "type": "string",
-                      "maxLength": 36000000
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "data": {
+                          "type": "string",
+                          "maxLength": 36000000
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "data"
+                      ]
                     }
-                  },
-                  "required": [
-                    "name",
-                    "data"
                   ]
                 }
               }
@@ -34686,21 +34764,60 @@
                   "attachedFiles": {
                     "type": "array",
                     "items": {
-                      "type": "object",
-                      "properties": {
-                        "name": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 120
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "reference"
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "path": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4096
+                            },
+                            "bytes": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 1073741824
+                            },
+                            "sha256": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "name",
+                            "path",
+                            "bytes",
+                            "sha256"
+                          ]
                         },
-                        "data": {
-                          "type": "string",
-                          "maxLength": 36000000
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "data": {
+                              "type": "string",
+                              "maxLength": 36000000
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "data"
+                          ]
                         }
-                      },
-                      "required": [
-                        "name",
-                        "data"
                       ]
                     }
                   },

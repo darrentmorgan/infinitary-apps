@@ -200,11 +200,18 @@ function fromRow(row: Row): AskRecord {
   const messageFiles = Array.isArray(entries)
     ? entries.filter(
         (entry): entry is MessageFile =>
-          (entry?.kind === "text" || entry?.kind === "file") &&
-          typeof entry.name === "string" &&
-          typeof entry.path === "string" &&
-          Number.isSafeInteger(entry.bytes) &&
-          typeof entry.sha256 === "string",
+          ((entry?.kind === "text" || entry?.kind === "file") &&
+            typeof entry.name === "string" &&
+            typeof entry.path === "string" &&
+            Number.isSafeInteger(entry.bytes) &&
+            typeof entry.sha256 === "string") ||
+          (entry?.kind === "reference" &&
+            typeof entry.name === "string" &&
+            typeof entry.path === "string" &&
+            Number.isSafeInteger(entry.bytes) &&
+            typeof entry.sha256 === "string" &&
+            typeof entry.computer === "string" &&
+            (entry.computerId === undefined || typeof entry.computerId === "string")),
       )
     : [];
   return {

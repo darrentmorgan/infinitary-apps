@@ -1135,6 +1135,7 @@
 "commandWhatsNewShow" = "Mostrar as novidades";
 "commandWhatsNewShowWords" = "lançamento, notas, novidades, alterações, versão";
 "composerContinueWriting" = "Continuar escrevendo";
+"composerFileOver1gb" = "Esse arquivo passa de 1 GB, o máximo que um tripulante pode copiar.";
 "composerFilesBudget" = "Uma mensagem leva até %1$@ MB de arquivos no total.";
 "composerFolderNotProject" = "Não foi possível adicionar essa pasta como projeto.";
 "composerFolderProject" = "Essa pasta já é um dos seus projetos.";
@@ -1617,6 +1618,7 @@
 "filePreparing" = "Preparando";
 "fileReady" = "Pronto";
 "fileReadyAnnounce" = "%1$@ pronto";
+"fileStaysOnComputer" = "Fica neste computador";
 "firstCrewmateCards" = "Quando ele tiver uma resposta, ou precisar que você escolha, eu trago isso aqui em um cartão como este. Só os cartões precisam de você.";
 "firstCrewmateHandoff" = "Passei seu pedido para um tripulante. Ele trabalha em segundo plano, e isso pode levar um tempo.";
 "firstCrewmateLater" = "Depois";

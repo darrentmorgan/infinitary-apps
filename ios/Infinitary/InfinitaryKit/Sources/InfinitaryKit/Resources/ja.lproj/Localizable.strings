@@ -1135,6 +1135,7 @@
 "commandWhatsNewShow" = "新機能を表示";
 "commandWhatsNewShowWords" = "リリース, ノート, 変更, バージョン";
 "composerContinueWriting" = "入力を続ける";
+"composerFileOver1gb" = "このファイルは1 GBを超えています。クルーメイトがコピーできる上限は1 GBです。";
 "composerFilesBudget" = "1 件のメッセージに付けられるファイルは合計 %1$@ MB までです。";
 "composerFolderNotProject" = "そのフォルダをプロジェクトとして追加できませんでした。";
 "composerFolderProject" = "そのフォルダはすでにプロジェクトに入っています。";
@@ -1617,6 +1618,7 @@
 "filePreparing" = "準備中";
 "fileReady" = "準備完了";
 "fileReadyAnnounce" = "%1$@ の準備ができました";
+"fileStaysOnComputer" = "このコンピュータに残ります";
 "firstCrewmateCards" = "回答が出たときや、選んでいただく必要があるときは、このようなカードでここにお届けします。対応が必要なのはカードだけです。";
 "firstCrewmateHandoff" = "ご依頼を乗組員に渡しました。乗組員はバックグラウンドで作業するので、少し時間がかかることがあります。";
 "firstCrewmateLater" = "あとで";

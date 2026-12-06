@@ -1,8 +1,20 @@
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+  closeSync,
+  existsSync,
+  ftruncateSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+  writeSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { appPathsFor, crewmateTempDir } from "../../src/core/paths";
 import { HANDOVER_IN_DIR_NAME } from "../../src/core/tasks/handoverFiles";
+import { FILE_WORDS } from "../../src/shared/composer";
 import { scratchDir } from "../helpers/scratchDirs";
 import { FM_THREAD_CARD_TITLE } from "./crewCards";
 import { type LaunchedApp, launchApp } from "./launch";
@@ -285,4 +297,63 @@ test("dropping a PDF and starting a crewmate delivers the copy into its hand-ove
   );
   expect(dirname(deliveredPath)).toBe(handoverDir);
   expect(readFileSync(deliveredPath).equals(PDF)).toBe(true);
+});
+
+test("dropping a >25 MB file creates a reference chip, copies nothing at send, and briefs the crewmate with sha256 and infinitary-files-axi", async () => {
+  const { page } = launched;
+  await closeOpenCards(page);
+  const input = promptInput(page);
+  const title = "inspect the 26 MB referenced dataset";
+  const bigName = "dataset-export.bin";
+  const bigPath = join(files, bigName);
+  const bigSize = 26 * 1024 * 1024;
+  const header = Buffer.from([0x89, 0x00, 0xff, 0xfe, 0x42, 0x49, 0x47, 0x00]);
+  const fd = openSync(bigPath, "w");
+  writeSync(fd, header, 0, header.length, 0);
+  ftruncateSync(fd, bigSize);
+  closeSync(fd);
+  const expectedSha = createHash("sha256")
+    .update(header)
+    .update(Buffer.alloc(bigSize - header.length))
+    .digest("hex");
+
+  const attachments = join(launched.userDataDir, "attachments");
+  const beforeDirs = existsSync(attachments)
+    ? new Set(readdirSync(attachments))
+    : new Set<string>();
+
+  await input.fill("");
+  await dropFiles(page, shell(page), [bigPath]);
+  const chip = shell(page).locator("[data-voice-input-file-reference]");
+  await expect(chip).toHaveCount(1, { timeout: 15_000 });
+  await expect(chip).toContainText(bigName);
+  await expect(chip).toContainText(FILE_WORDS.staysOnComputer);
+  await expect(input).toHaveValue("");
+
+  await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
+  await input.press("Enter");
+  await expect(input).toHaveValue("");
+
+  const findBrief = () =>
+    (launched.mockProvider?.requestBodies() ?? []).find(
+      (body) =>
+        body.includes("You are a crewmate") &&
+        body.includes("Goal: Complete") &&
+        body.includes(title),
+    );
+  await expect.poll(() => findBrief() ?? null, { timeout: 30_000 }).not.toBeNull();
+  const briefBody = findBrief() as string;
+  const briefText =
+    providerMessages(briefBody).find((message) => message.role === "user")?.text ?? "";
+
+  expect(briefText).toContain(`Attached file ${bigName}`);
+  expect(briefText).toContain(bigPath);
+  expect(briefText).toContain(`expected sha256 ${expectedSha}`);
+  expect(briefText).toContain("infinitary-files-axi get");
+  expect(briefText).toContain("if the file is missing or changed, say so plainly");
+
+  // Nothing was copied into userData/attachments for the referenced file.
+  const afterDirs = existsSync(attachments) ? readdirSync(attachments) : [];
+  const addedDirs = afterDirs.filter((dir) => !beforeDirs.has(dir));
+  expect(addedDirs).toEqual([]);
 });

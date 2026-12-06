@@ -1135,6 +1135,7 @@
 "commandWhatsNewShow" = "عرض ما الجديد";
 "commandWhatsNewShowWords" = "إصدار, ملاحظات, تغييرات, نسخة";
 "composerContinueWriting" = "متابعة الكتابة";
+"composerFileOver1gb" = "يتجاوز هذا الملف 1 جيجابايت، وهو الحد الأقصى لما يمكن لعضو الطاقم نسخه.";
 "composerFilesBudget" = "تحمل الرسالة حتى %1$@ ميغابايت من الملفات معًا.";
 "composerFolderNotProject" = "تعذّرت إضافة هذا المجلد كمشروع.";
 "composerFolderProject" = "هذا المجلد من مشاريعك بالفعل.";
@@ -1617,6 +1618,7 @@
 "filePreparing" = "قيد التجهيز";
 "fileReady" = "جاهز";
 "fileReadyAnnounce" = "%1$@ جاهز";
+"fileStaysOnComputer" = "يبقى على هذا الكمبيوتر";
 "firstCrewmateCards" = "عندما تكون لديه إجابة، أو يحتاج إلى أن تختار، أعيد ذلك إليك هنا في بطاقة مثل هذه. البطاقات وحدها هي ما يحتاج إليك.";
 "firstCrewmateHandoff" = "سلّمت طلبك إلى أحد أفراد الطاقم. يعمل في الخلفية، وقد يستغرق ذلك بعض الوقت.";
 "firstCrewmateLater" = "لاحقًا";

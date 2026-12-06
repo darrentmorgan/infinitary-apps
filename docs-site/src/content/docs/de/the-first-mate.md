@@ -11,7 +11,7 @@ source:
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
-    "1040202a9ffbf846"
+    "db34374a8b8bda8c"
   "#talk-instead-of-typing":
     "78d2c6a8f9f154f6"
   "#answer-it-on-a-card":
@@ -82,7 +82,7 @@ Halte die Nachricht gedrückt für **Deine letzte Nachricht zurücknehmen** oder
 Zieh Dateien auf das Nachrichtenfeld oder drück auf **Dateien hinzufügen**.
 Bilder gehen mit deiner Nachricht mit, zusammen bis zu 25 MB und je bis zu 5 MB, Textdateien bis zu vier.
 Der erste Offizier sieht die ersten vier Bilder; ein Crewmitglied, das er aus deiner Nachricht startet oder lenkt, bekommt alle.
-Bei anderen Dateiarten, etwa einem PDF oder einer Textdatei über 5 MB, fügt das Feld einen Datei-Chip hinzu (zusammen bis zu 25 MB) und behält eine Kopie bei deiner Nachricht; ein Crewmitglied, das aus der Nachricht gestartet oder gelenkt wird, bekommt diese Kopie auf dem Computer, auf dem es läuft. Passt eine Datei nicht mehr hinein, wird auf dem Computer deines ersten Offiziers stattdessen ihr Speicherort als Text eingefügt, während sie beim Steuern von einem anderen Computer mit einem 25-MB-Hinweis abgelehnt wird.
+Bei anderen Dateiarten, etwa einem PDF oder einer Textdatei über 5 MB, fügt das Feld einen Datei-Chip hinzu (zusammen bis zu 25 MB) und behält eine Kopie bei deiner Nachricht; ein Crewmitglied, das aus der Nachricht gestartet oder gelenkt wird, bekommt diese Kopie auf dem Computer, auf dem es läuft. Auf dem Computer deines Ersten Offiziers oder auf einem anderen Computer, der Arbeit ausführt, wird eine Datei über 25 MB bis zu 1 GB (oder eine, die nicht mehr ins 25-MB-Limit passt) zu einem Chip, der auf seinem Computer bleibt, ohne beim Senden kopiert zu werden; das Crewmitglied kopiert sie bei Bedarf direkt von dort. Auf einem Computer, der deinen Ersten Offizier nur steuert, wird sie mit einem 25-MB-Hinweis abgelehnt.
 
 ### Sprechen statt tippen {#talk-instead-of-typing}
 

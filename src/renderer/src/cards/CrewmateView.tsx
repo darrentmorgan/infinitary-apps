@@ -10,7 +10,7 @@ import {
 } from "@shared/crewTranscript";
 import * as m from "@shared/i18n/messages.generated";
 import { isSafeCardHref } from "@shared/linkify";
-import { messagePicturesGo, picturesBytes } from "@shared/pictureSets";
+import { messagePicturesGo, picturesBytes, toTurnFile } from "@shared/pictureSets";
 import { browserDriverOf } from "@shared/taskBrowser";
 import { taskFactsOf } from "@shared/taskFacts";
 import type { TaskDetail } from "@shared/tasks";
@@ -357,9 +357,7 @@ function Composer({
               ...(pasted.length
                 ? { files: pasted.map(({ text, name }) => ({ text, ...(name ? { name } : {}) })) }
                 : {}),
-              ...(keptFiles.length
-                ? { attachedFiles: keptFiles.map(({ name, data }) => ({ name, data })) }
-                : {}),
+              ...(keptFiles.length ? { attachedFiles: keptFiles.map(toTurnFile) } : {}),
             }
           : undefined;
       // A mark is weighed once drawn: past what the home takes now the line and all it carries

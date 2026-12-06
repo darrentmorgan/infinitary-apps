@@ -1135,6 +1135,7 @@
 "commandWhatsNewShow" = "顯示新功能";
 "commandWhatsNewShowWords" = "發布, 說明, 變更, 版本";
 "composerContinueWriting" = "繼續輸入";
+"composerFileOver1gb" = "該檔案超過 1 GB，已超出船員可複製的上限。";
 "composerFilesBudget" = "一則訊息的檔案合計最多 %1$@ MB。";
 "composerFolderNotProject" = "無法將該資料夾加入為專案。";
 "composerFolderProject" = "該資料夾已經是你的專案了。";
@@ -1617,6 +1618,7 @@
 "filePreparing" = "準備中";
 "fileReady" = "就緒";
 "fileReadyAnnounce" = "%1$@ 已就緒";
+"fileStaysOnComputer" = "留在此電腦上";
 "firstCrewmateCards" = "等它有了答案，或需要你做選擇時，我會用像這張一樣的卡片把它帶回這裡。只有卡片需要你處理。";
 "firstCrewmateHandoff" = "我把你的要求交給了一位船員。它在背景工作，可能需要一些時間。";
 "firstCrewmateLater" = "之後";

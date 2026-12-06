@@ -1135,6 +1135,7 @@
 "commandWhatsNewShow" = "Afficher les nouveautés";
 "commandWhatsNewShowWords" = "version, notes, nouveautés, modifications";
 "composerContinueWriting" = "Continuer à écrire";
+"composerFileOver1gb" = "Ce fichier dépasse 1 Go, le maximum qu’un équipier peut copier.";
 "composerFilesBudget" = "Un message porte jusqu’à %1$@ Mo de fichiers au total.";
 "composerFolderNotProject" = "Impossible d’ajouter ce dossier comme projet.";
 "composerFolderProject" = "Ce dossier fait déjà partie de vos projets.";
@@ -1617,6 +1618,7 @@
 "filePreparing" = "Préparation";
 "fileReady" = "Prêt";
 "fileReadyAnnounce" = "%1$@ prêt";
+"fileStaysOnComputer" = "Reste sur cet ordinateur";
 "firstCrewmateCards" = "Quand il aura une réponse, ou qu'il aura besoin que vous choisissiez, je vous la rapporterai ici sous forme de carte comme celle-ci. Seules les cartes ont besoin de vous.";
 "firstCrewmateHandoff" = "J'ai confié votre demande à un équipier. Il travaille en arrière-plan, ce qui peut prendre un moment.";
 "firstCrewmateLater" = "Plus tard";

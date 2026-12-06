@@ -378,7 +378,8 @@ export const shellChannels = {
   },
   // A File the captain dropped on an input: where it lives on disk, read by
   // the shell's own `webUtils.getPathForFile` in the preload (never a path
-  // the page names), and whether it is a regular file. Nothing is read.
+  // the page names), and whether it is a regular file; non-picture files over
+  // 25 MB up to 1 GB are stream-hashed in chunks without copying.
   "inf:files:inspect": {
     effect: "read",
     surface: "host",
@@ -386,9 +387,9 @@ export const shellChannels = {
     response: droppedPathSchema,
   },
   // The system's file picker (any file, several at once): each choice comes
-  // back read as far as its class allows - a supported picture or text file
-  // with its bytes, an unsupported format as its path only. null when the
-  // person cancels, which changes nothing.
+  // back read as far as its class allows - pictures, text, and other files up
+  // to 25 MB with their bytes, and non-picture files over 25 MB up to 1 GB as
+  // stream-hashed references. null when the person cancels, which changes nothing.
   "inf:files:choose": {
     effect: "change",
     surface: "host",

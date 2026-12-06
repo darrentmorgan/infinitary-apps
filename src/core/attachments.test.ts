@@ -1,6 +1,7 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   readFileSync,
   rmSync,
@@ -10,8 +11,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { ATTACHMENT_MAX_BYTES } from "@shared/attachments";
-import { MESSAGE_FILES_MAX_BYTES } from "@shared/pictureSets";
+import { ATTACHMENT_MAX_BYTES, REFERENCED_FILE_MAX_BYTES } from "@shared/attachments";
+import { MESSAGE_FILES_MAX_BYTES, turnReferencedFileSchema } from "@shared/pictureSets";
 import { describe, expect, it } from "vitest";
 import { jpegImage, pngImage } from "../../tests/helpers/images";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
@@ -146,28 +147,96 @@ describe("a file the captain chose", () => {
     expect(chosenZip).toMatchObject({ kind: "file", name: "a.zip" });
   });
 
-  it("returns the path of a non-text file over 25 MB without reading it in full", async () => {
+  it("returns a stream-hashed reference for a non-text file over 25 MB up to 1 GB and refuses files over 1 GB", async () => {
     const dir = fresh();
-    const justOver = write(
-      dir,
-      "over-cap.bin",
-      Buffer.concat([Buffer.from([0, 1, 2, 3]), Buffer.alloc(MESSAGE_FILES_MAX_BYTES)]),
-    );
+    const body = Buffer.concat([Buffer.from([0, 1, 2, 3]), Buffer.alloc(MESSAGE_FILES_MAX_BYTES)]);
+    const justOver = write(dir, "over-cap.bin", body);
+    const expectedSha = createHash("sha256").update(body).digest("hex");
     expect(await importChosenFile(justOver)).toEqual({
-      kind: "unsupported",
+      kind: "reference",
       name: "over-cap.bin",
       path: justOver,
+      bytes: body.length,
+      sha256: expectedSha,
+    });
+    expect(await inspectPath(justOver)).toEqual({
+      kind: "regular",
+      path: justOver,
+      bytes: body.length,
+      sha256: expectedSha,
     });
 
-    // A 3 GiB sparse file exceeds Node's 2 GiB Buffer allocation limit, so trying to read it
-    // in full would throw instead of returning its path after inspecting the head and stat size.
+    // A 3 GiB sparse file exceeds the 1 GB reference limit and is refused without reading it in full.
     const huge = write(dir, "huge.bin", Buffer.from([0, 1, 2, 3]));
     truncateSync(huge, 3 * 1024 * 1024 * 1024);
     expect(await importChosenFile(huge)).toEqual({
-      kind: "unsupported",
+      kind: "over-limit",
       name: "huge.bin",
-      path: huge,
     });
+  });
+
+  it("keeps reference entries in keepFiles without writing to disk and stamps the authenticated computer", () => {
+    const dir = fresh();
+    const attachDir = join(dir, "attachments");
+    initAttachmentsDir(attachDir);
+    const id = randomUUID();
+    const sha256 = "a".repeat(64);
+    const refs = keepFiles(
+      id,
+      [
+        {
+          kind: "reference",
+          name: "dataset.parquet",
+          path: "/Users/me/data/dataset.parquet",
+          bytes: 42 * 1024 * 1024,
+          sha256,
+        },
+      ],
+      { computer: "Studio Mac", computerId: "dev-studio" },
+    );
+    expect(refs).toEqual([
+      {
+        kind: "reference",
+        name: "dataset.parquet",
+        path: "/Users/me/data/dataset.parquet",
+        bytes: 42 * 1024 * 1024,
+        sha256,
+        computer: "Studio Mac",
+        computerId: "dev-studio",
+      },
+    ]);
+    expect(existsSync(join(attachDir, id))).toBe(false);
+    expect(() =>
+      keepFiles(id, [
+        {
+          kind: "reference",
+          name: "too-big.bin",
+          path: "/tmp/too-big.bin",
+          bytes: REFERENCED_FILE_MAX_BYTES + 1,
+          sha256,
+        },
+      ]),
+    ).toThrow(/1 GB/);
+    expect(
+      turnReferencedFileSchema.safeParse({
+        kind: "reference",
+        name: "bad.bin",
+        path: "/tmp/evil\ninjected.bin",
+        bytes: 42 * 1024 * 1024,
+        sha256,
+      }).success,
+    ).toBe(false);
+    expect(() =>
+      keepFiles(id, [
+        {
+          kind: "reference",
+          name: "bad.bin",
+          path: "/tmp/evil\ninjected.bin",
+          bytes: 42 * 1024 * 1024,
+          sha256,
+        },
+      ]),
+    ).toThrow(/control characters/);
   });
 
   it("turns text over 5 MB (up to 25 MB) into a file chip, and refuses over-cap pictures", async () => {
@@ -222,5 +291,14 @@ describe("a file the captain chose", () => {
     await importChosenFile(path);
     expect(readFileSync(path, "utf8")).toBe("same");
     expect(statSync(path).mtimeMs).toBe(before.mtimeMs);
+  });
+
+  it("refuses a >25 MB file in inspectPath and importChosenFile when its path contains a control character", async () => {
+    const dir = fresh();
+    const path = join(dir, "bad\nname.bin");
+    writeFileSync(path, Buffer.from([0x00, 0x01, 0x02, 0x03]));
+    truncateSync(path, 26 * 1024 * 1024);
+    expect(await inspectPath(path)).toEqual({ kind: "other" });
+    expect(await importChosenFile(path)).toMatchObject({ kind: "unreadable" });
   });
 });

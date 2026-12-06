@@ -52,6 +52,8 @@ import {
   morePicturesFirstmateHint,
   pendingFilesLine,
   pendingPicturesLine,
+  type ReferencedFile,
+  referencedFilesLines,
 } from "./handedPictures";
 import type { HoldWay } from "./holds";
 import { IDLE_WORDS, type IdleFacts } from "./idleWakes";
@@ -155,6 +157,10 @@ type CarrierFacts =
       pendingFiles?: number;
       /** Attached files the task's brief will deliver at start. */
       briefedFiles?: number;
+      /** >25 MB files staying on their computer, referenced by path and sha256. */
+      referencedFiles?: ReferencedFile[];
+      /** The machine id where the steered task runs, for same-computer vs cross-computer reference wording. */
+      taskMachine?: string;
     }
   | {
       /**
@@ -354,6 +360,10 @@ const CARRIER_WORDS: KindWords<CarrierFacts> = {
         : ""
     }${facts.pendingFiles ? `\n${pendingFilesLine(facts.pendingFiles)}` : ""}${
       facts.briefedFiles ? `\n${briefedFilesLine(facts.briefedFiles)}` : ""
+    }${
+      facts.referencedFiles?.length
+        ? `\n${referencedFilesLines(facts.referencedFiles, facts.taskMachine)}`
+        : ""
     }`,
   "kept-merge-guidance": (facts, wake) =>
     `${
@@ -481,13 +491,24 @@ export function withAttachmentsKept(
   attachments: readonly AttachmentRef[],
   pending = 0,
   briefed = 0,
-  fileCounts?: { pendingFiles?: number; briefedFiles?: number },
+  fileCounts?: {
+    pendingFiles?: number;
+    briefedFiles?: number;
+    referencedFiles?: readonly ReferencedFile[];
+    taskMachine?: string;
+  },
 ): TypedWake {
   const more = {
     ...(pending ? { pending } : {}),
     ...(briefed ? { briefed } : {}),
     ...(fileCounts?.pendingFiles ? { pendingFiles: fileCounts.pendingFiles } : {}),
     ...(fileCounts?.briefedFiles ? { briefedFiles: fileCounts.briefedFiles } : {}),
+    ...(fileCounts?.referencedFiles?.length
+      ? {
+          referencedFiles: [...fileCounts.referencedFiles],
+          ...(fileCounts.taskMachine ? { taskMachine: fileCounts.taskMachine } : {}),
+        }
+      : {}),
   };
   if (typeof body === "string") {
     return {

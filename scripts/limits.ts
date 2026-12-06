@@ -698,6 +698,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/shared/attachments.ts": {
     ATTACHMENT_MAX_BYTES: physical("a notice says it is too big; nothing attaches, not even its path"),
+    REFERENCED_FILE_MAX_BYTES: physical(
+      "matches HANDOVER_FILE_BYTES (1 GB); files over 1 GB are refused in a notice beside the field",
+    ),
     CHOSEN_FILES_MAX: physical("files past twenty are silently not read; choose them again"),
   },
   "src/shared/cardNotes.ts": {

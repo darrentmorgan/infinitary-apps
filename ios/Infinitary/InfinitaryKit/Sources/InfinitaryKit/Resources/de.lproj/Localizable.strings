@@ -1135,6 +1135,7 @@
 "commandWhatsNewShow" = "Neuigkeiten anzeigen";
 "commandWhatsNewShowWords" = "Versionshinweise, Neuigkeiten, Änderungen, Version";
 "composerContinueWriting" = "Weiterschreiben";
+"composerFileOver1gb" = "Diese Datei ist größer als 1 GB, das Maximum, das ein Crewmate kopieren kann.";
 "composerFilesBudget" = "Eine Nachricht nimmt Dateien bis zu %1$@ MB zusammen auf.";
 "composerFolderNotProject" = "Dieser Ordner konnte nicht als Projekt hinzugefügt werden.";
 "composerFolderProject" = "Dieser Ordner ist schon eines deiner Projekte.";
@@ -1617,6 +1618,7 @@
 "filePreparing" = "Wird vorbereitet";
 "fileReady" = "Bereit";
 "fileReadyAnnounce" = "%1$@ ist bereit";
+"fileStaysOnComputer" = "Bleibt auf diesem Computer";
 "firstCrewmateCards" = "Wenn es eine Antwort hat oder du etwas entscheiden musst, bringe ich das als Karte wie diese hierher. Nur die Karten brauchen dich.";
 "firstCrewmateHandoff" = "Ich habe deine Bitte an ein Crewmitglied gegeben. Es arbeitet im Hintergrund, und das kann eine Weile dauern.";
 "firstCrewmateLater" = "Später";

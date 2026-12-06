@@ -1269,6 +1269,13 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      */
     anyFiles: z.literal(true).optional(),
     /**
+     * The first mate takes >25 MB file references in one message (the
+     * `message-file-references` contract change), so a computer that runs work
+     * may attach files up to 1 GB by reference without copying them at send
+     * (docs/composer.md, "Files").
+     */
+    fileReferences: z.literal(true).optional(),
+    /**
      * The first mate's computer names each browser sign-in's attempt (the
      * `integration-sign-in-attempts` contract change), so Settings →
      * Integrations may cancel or reopen one attempt alone (docs/integrations.md).

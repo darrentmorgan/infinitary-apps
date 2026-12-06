@@ -38085,6 +38085,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Continue writing`;
   }
+  function composerFileOver1gb() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتجاوز هذا الملف 1 جيجابايت، وهو الحد الأقصى لما يمكن لعضو الطاقم نسخه.`;
+      case "de":
+        return `Diese Datei ist größer als 1 GB, das Maximum, das ein Crewmate kopieren kann.`;
+      case "es":
+        return `Ese archivo supera 1 GB, el máximo que un compañero puede copiar.`;
+      case "fr":
+        return `Ce fichier dépasse 1 Go, le maximum qu’un équipier peut copier.`;
+      case "ja":
+        return `このファイルは1 GBを超えています。クルーメイトがコピーできる上限は1 GBです。`;
+      case "ko":
+        return `이 파일은 1 GB를 초과합니다. 크루메이트가 복사할 수 있는 최대 크기입니다.`;
+      case "pt-BR":
+        return `Esse arquivo passa de 1 GB, o máximo que um tripulante pode copiar.`;
+      case "zh-Hans":
+        return `该文件超过 1 GB，已超出船员可复制的上限。`;
+      case "zh-Hant":
+        return `該檔案超過 1 GB，已超出船員可複製的上限。`;
+      case "en-XA":
+        return `[Ţĥáţ ƒîļé îš öṽéŕ 1 ĜƁ, ţĥé ɱöšţ á çŕéŵɱáţé çáñ çöþý. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That file is over 1 GB, the most a crewmate can copy.‬`;
+    }
+    return `That file is over 1 GB, the most a crewmate can copy.`;
+  }
   function composerFilesBudget(input2) {
     const max = input2.max;
     switch (currentLanguage()) {
@@ -52782,6 +52809,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${name}‮ ready‬`;
     }
     return `${name} ready`;
+  }
+  function fileStaysOnComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى على هذا الكمبيوتر`;
+      case "de":
+        return `Bleibt auf diesem Computer`;
+      case "es":
+        return `Se queda en este equipo`;
+      case "fr":
+        return `Reste sur cet ordinateur`;
+      case "ja":
+        return `このコンピュータに残ります`;
+      case "ko":
+        return `이 컴퓨터에 유지됨`;
+      case "pt-BR":
+        return `Fica neste computador`;
+      case "zh-Hans":
+        return `留在这台电脑上`;
+      case "zh-Hant":
+        return `留在此電腦上`;
+      case "en-XA":
+        return `[Šţáýš öñ ţĥîš çöɱþûţéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stays on this computer‬`;
+    }
+    return `Stays on this computer`;
   }
   function firstCrewmateCards() {
     switch (currentLanguage()) {
@@ -152395,6 +152449,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandWhatsNewShow,
     commandWhatsNewShowWords,
     composerContinueWriting,
+    composerFileOver1gb,
     composerFilesBudget,
     composerFolderNotProject,
     composerFolderProject,
@@ -152891,6 +152946,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     filePreparing,
     fileReady,
     fileReadyAnnounce,
+    fileStaysOnComputer,
     firstCrewmateCards,
     firstCrewmateHandoff,
     firstCrewmateLater,
@@ -157323,6 +157379,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandWhatsNewShow": [],
     "commandWhatsNewShowWords": [],
     "composerContinueWriting": [],
+    "composerFileOver1gb": [],
     "composerFilesBudget": ["max"],
     "composerFolderNotProject": [],
     "composerFolderProject": [],
@@ -157819,6 +157876,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "filePreparing": [],
     "fileReady": [],
     "fileReadyAnnounce": ["name"],
+    "fileStaysOnComputer": [],
     "firstCrewmateCards": [],
     "firstCrewmateHandoff": [],
     "firstCrewmateLater": [],
@@ -161250,7 +161308,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return text.slice(0, end);
   }
+  const REFERENCED_FILE_MAX_BYTES = 1024 * 1024 * 1024;
   const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
+  function hasControlChars(value) {
+    for (let i = 0; i < value.length; i++) {
+      const code = value.charCodeAt(i);
+      if (code < 32 || code === 127) return true;
+    }
+    return false;
+  }
   const attachmentRefSchema = strictObject({
     id: string().min(1).max(64),
     kind: _enum(["image"]),
@@ -161261,15 +161327,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The copy's path relative to the attachments folder: `<message id>/<file>`. */
     file: string().min(1).max(200)
   });
-  const keptFileRefSchema = strictObject({
-    kind: literal("file"),
-    name: string().max(120),
-    path: string().min(1).max(4096),
-    bytes: number().int().nonnegative(),
-    sha256: string().length(64)
-  });
+  const keptFileRefSchema = discriminatedUnion("kind", [
+    strictObject({
+      kind: literal("file"),
+      name: string().max(120),
+      path: string().min(1).max(4096),
+      bytes: number().int().nonnegative(),
+      sha256: string().length(64)
+    }),
+    strictObject({
+      kind: literal("reference"),
+      name: string().max(120),
+      path: string().min(1).max(4096).refine((value) => !hasControlChars(value)),
+      bytes: number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
+      sha256: string().length(64),
+      /** Display name of the computer where the file stays (e.g. "home" or a paired computer's name). */
+      computer: string().min(1).max(128),
+      /** Machine id (`local` or paired device id) of the computer where the file stays. */
+      computerId: string().min(1).max(128).optional()
+    })
+  ]);
   discriminatedUnion("kind", [
-    object({ kind: literal("regular"), path: string().min(1).max(4096) }),
+    object({
+      kind: literal("regular"),
+      path: string().min(1).max(4096),
+      bytes: number().int().nonnegative().optional(),
+      sha256: string().length(64).optional()
+    }),
     object({ kind: literal("no-path") }),
     /** A folder, with its path: the main message box offers it as a project (docs/composer.md, "Files"). */
     object({ kind: literal("folder"), path: string().min(1).max(4096).optional() }),
@@ -161295,7 +161379,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       data: _instanceof(Uint8Array),
       path: string().min(1).max(4096).optional()
     }),
-    /** A non-picture file over 25 MB: too big to keep as a chip, so its path is typed instead. */
+    /** A non-picture file over 25 MB up to 1 GB: stays on its computer and is copied later by reference. */
+    object({
+      kind: literal("reference"),
+      name: string().max(120),
+      path: string().min(1).max(4096),
+      bytes: number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
+      sha256: string().length(64)
+    }),
+    /** A non-picture file over 1 GB: too large for a crewmate to copy. */
+    object({ kind: literal("over-limit"), name: string().max(120) }),
+    /** Legacy unsupported path fallback. */
     object({
       kind: literal("unsupported"),
       name: string().max(120),
@@ -175203,6 +175297,13 @@ ${startersHtml()}`;
        */
       anyFiles: literal(true).optional(),
       /**
+       * The first mate takes >25 MB file references in one message (the
+       * `message-file-references` contract change), so a computer that runs work
+       * may attach files up to 1 GB by reference without copying them at send
+       * (docs/composer.md, "Files").
+       */
+      fileReferences: literal(true).optional(),
+      /**
        * The first mate's computer names each browser sign-in's attempt (the
        * `integration-sign-in-attempts` contract change), so Settings →
        * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
@@ -182499,13 +182600,27 @@ ${startersHtml()}`;
   ]);
   const MESSAGE_PICTURES_MAX_BYTES = 25 * 1024 * 1024;
   const MESSAGE_FILES_MAX_BYTES = 25 * 1024 * 1024;
-  const turnFileSchema = object({
+  const turnKeptFileSchema = object({
     name: string().min(1).max(120),
     /** Base64 without the data: prefix; at most 25 MB binary (~33.4 MB base64). */
     data: string().max(36e6)
   });
+  const turnReferencedFileSchema = object({
+    kind: literal("reference"),
+    name: string().min(1).max(120),
+    path: string().min(1).max(4096).refine((value) => !hasControlChars(value), {
+      // i18n-exempt: schema refusal, never shown directly to a person
+      message: "A referenced file path cannot contain control characters."
+    }),
+    bytes: number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
+    sha256: string().regex(/^[0-9a-f]{64}$/)
+  });
+  const turnFileSchema = union([turnReferencedFileSchema, turnKeptFileSchema]);
   function messageFilesBytes(files) {
-    return files.reduce((sum, file) => sum + base64Bytes(file.data), 0);
+    return files.reduce((sum, file) => {
+      if (file.reference || file.kind === "reference" || !file.data) return sum;
+      return sum + base64Bytes(file.data);
+    }, 0);
   }
   function messageFilesFit(files) {
     return messageFilesBytes(files) <= MESSAGE_FILES_MAX_BYTES;

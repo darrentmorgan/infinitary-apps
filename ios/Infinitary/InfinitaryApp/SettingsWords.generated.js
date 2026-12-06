@@ -17988,6 +17988,13 @@ ${events}` : prompt;
        */
       anyFiles: literal(true).optional(),
       /**
+       * The first mate takes >25 MB file references in one message (the
+       * `message-file-references` contract change), so a computer that runs work
+       * may attach files up to 1 GB by reference without copying them at send
+       * (docs/composer.md, "Files").
+       */
+      fileReferences: literal(true).optional(),
+      /**
        * The first mate's computer names each browser sign-in's attempt (the
        * `integration-sign-in-attempts` contract change), so Settings →
        * Integrations may cancel or reopen one attempt alone (docs/integrations.md).
@@ -19939,7 +19946,15 @@ ${events}` : prompt;
     const off = usable.length - on;
     return off > 0 ? `${on} on · ${off} off` : `${on} on`;
   }
+  const REFERENCED_FILE_MAX_BYTES = 1024 * 1024 * 1024;
   const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
+  function hasControlChars(value) {
+    for (let i = 0; i < value.length; i++) {
+      const code = value.charCodeAt(i);
+      if (code < 32 || code === 127) return true;
+    }
+    return false;
+  }
   strictObject({
     id: string().min(1).max(64),
     kind: _enum(["image"]),
@@ -19950,15 +19965,33 @@ ${events}` : prompt;
     /** The copy's path relative to the attachments folder: `<message id>/<file>`. */
     file: string().min(1).max(200)
   });
-  strictObject({
-    kind: literal("file"),
-    name: string().max(120),
-    path: string().min(1).max(4096),
-    bytes: number().int().nonnegative(),
-    sha256: string().length(64)
-  });
   discriminatedUnion("kind", [
-    object({ kind: literal("regular"), path: string().min(1).max(4096) }),
+    strictObject({
+      kind: literal("file"),
+      name: string().max(120),
+      path: string().min(1).max(4096),
+      bytes: number().int().nonnegative(),
+      sha256: string().length(64)
+    }),
+    strictObject({
+      kind: literal("reference"),
+      name: string().max(120),
+      path: string().min(1).max(4096).refine((value) => !hasControlChars(value)),
+      bytes: number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
+      sha256: string().length(64),
+      /** Display name of the computer where the file stays (e.g. "home" or a paired computer's name). */
+      computer: string().min(1).max(128),
+      /** Machine id (`local` or paired device id) of the computer where the file stays. */
+      computerId: string().min(1).max(128).optional()
+    })
+  ]);
+  discriminatedUnion("kind", [
+    object({
+      kind: literal("regular"),
+      path: string().min(1).max(4096),
+      bytes: number().int().nonnegative().optional(),
+      sha256: string().length(64).optional()
+    }),
     object({ kind: literal("no-path") }),
     /** A folder, with its path: the main message box offers it as a project (docs/composer.md, "Files"). */
     object({ kind: literal("folder"), path: string().min(1).max(4096).optional() }),
@@ -19984,7 +20017,17 @@ ${events}` : prompt;
       data: _instanceof(Uint8Array),
       path: string().min(1).max(4096).optional()
     }),
-    /** A non-picture file over 25 MB: too big to keep as a chip, so its path is typed instead. */
+    /** A non-picture file over 25 MB up to 1 GB: stays on its computer and is copied later by reference. */
+    object({
+      kind: literal("reference"),
+      name: string().max(120),
+      path: string().min(1).max(4096),
+      bytes: number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
+      sha256: string().length(64)
+    }),
+    /** A non-picture file over 1 GB: too large for a crewmate to copy. */
+    object({ kind: literal("over-limit"), name: string().max(120) }),
+    /** Legacy unsupported path fallback. */
     object({
       kind: literal("unsupported"),
       name: string().max(120),
