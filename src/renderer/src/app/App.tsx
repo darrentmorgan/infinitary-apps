@@ -95,11 +95,6 @@ export function App() {
           projectFocus.setOpen(false);
           return;
         }
-        // An Escape nothing in the card used restores a maximized card
-        // before anything else it would do (design skill ResponseCard,
-        // "Maximize"); its own controls, the picture viewer and command
-        // search use theirs first. With not-typing keys installed it goes
-        // to the card and stops there instead, as one from the body does.
         // An Escape nothing else used closes Find in this card before it
         // changes the card (docs/keyboard.md, "Finding in the shown card").
         if (
@@ -112,6 +107,11 @@ export function App() {
           closeCardFind();
           return;
         }
+        // An Escape nothing in the card used restores a maximized card
+        // before anything else it would do (design skill ResponseCard,
+        // "Maximize"); its own controls, the picture viewer and command
+        // search use theirs first. With not-typing keys installed it goes
+        // to the card and stops there instead, as one from the body does.
         const stage = cardStage();
         const shown = shownEntry(store);
         if (

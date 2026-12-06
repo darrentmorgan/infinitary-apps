@@ -7,6 +7,7 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { useShellStore } from "../app/store";
 import type { FrameController } from "../plugins/frames/frameController";
 import { whenFrameHoldsFocus } from "../plugins/frames/frameFocus";
+import { startCardCursorAtWordsEnd } from "./cardVisual";
 import { cardBodyHtml } from "./prototypeSrcdoc";
 import { revealInCard } from "./RevisionNavigation";
 import { useAnnotationHome } from "./useAnnotationHome";
@@ -237,7 +238,9 @@ export function useAnnotationBridge(
         }),
       partOf: (note: CardNote) =>
         notePartIn(latest.current.parts, note, latest.current.originalToRendered),
-      focusWords: () => frame.current?.focus(),
+      focusWords: () => {
+        if (!startCardCursorAtWordsEnd(frame.current)) frame.current?.focus();
+      },
       reveal: async (note: CardNote, edit: boolean, mark?: number): Promise<NoteReveal> => {
         if (!frame.current || !controller.current || latest.current.admit?.() === false)
           return "unavailable";

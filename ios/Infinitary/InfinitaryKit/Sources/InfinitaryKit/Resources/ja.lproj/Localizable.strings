@@ -911,6 +911,8 @@
 "commandCardsChoice3Words" = "カード, ボタン";
 "commandCardsChoice4" = "4番目の選択肢を押す";
 "commandCardsChoice4Words" = "カード, ボタン";
+"commandCardsCursor" = "カード内でカーソルを移動";
+"commandCardsCursorWords" = "カーソル, ノーマル, vim, 移動, コピー";
 "commandCardsDecline" = "カードのすべての選択肢を断る";
 "commandCardsDeclineWords" = "カード, 断る, いいえ, 今はしない, なし, 却下";
 "commandCardsDone" = "お知らせの「完了」または「了解」を押す";
@@ -5444,6 +5446,15 @@
 "shellConversationYesterday" = "昨日";
 "shellConversationYouChose" = "「%1$@」を選択しました";
 "shellConversationYouReplied" = "「%1$@」と返信しました";
+"shellCursorHide" = "隠す";
+"shellCursorLabel" = "カーソルモードのキー";
+"shellCursorMatches" = "一致箇所";
+"shellCursorMode" = "カーソル";
+"shellCursorOption" = "選択肢";
+"shellCursorPick" = "選ぶ";
+"shellCursorPickNext" = "選んで次へ";
+"shellCursorQuestions" = "質問";
+"shellCursorSelect" = "選択";
 "shellDiagnosticsOk" = "OK";
 "shellDiagnosticsRetry" = "選択を保存するには、もう一度「オフにする」か「OK」を押してください。";
 "shellDiagnosticsSaving" = "保存中...";
@@ -5525,6 +5536,7 @@
 "shellUpdateInstalled" = "現在のバージョンは %1$@ です";
 "shellUpdateSource" = "%1$@ からのアップデート";
 "shellUpdateStable" = "安定版のアップデート";
+"shellVisualBackToCursor" = "カーソルに戻る";
 "shellVisualEnds" = "先頭と末尾";
 "shellVisualLabel" = "ビジュアルモードのキー";
 "shellVisualLeave" = "終了";

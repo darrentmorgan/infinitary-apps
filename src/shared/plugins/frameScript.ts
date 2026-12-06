@@ -535,7 +535,18 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       if (pointFromVisual) visualToPart();
     } else if (data.type === "visual") {
       if (data.document !== documentId) return;
-      if (data.on === true) visualStart(data); else visualEnd(false, true);
+      if (data.on === true) visualStart(data);
+      else if (data.leaveToCursor === true && visual.mode === "visual") visualLeaveToCursor();
+      else visualEnd(false, true);
+    } else if (data.type === "cursor-key") {
+      if (data.document !== documentId) return;
+      cursorKey(data);
+    } else if (data.type === "cursor-scroll") {
+      if (data.document !== documentId) return;
+      cursorScroll(data);
+    } else if (data.type === "cursor-question") {
+      if (data.document !== documentId) return;
+      cursorStepQuestion(data.step === -1 ? -1 : 1, data.fromButtons === true, data.top);
     } else if (data.type === "annotate-selection") {
       // The phone's own Annotate in the selection's menu: the words selected now open the popover with its comment ready.
       if (data.document === documentId) selectedAnnotation(true);
@@ -947,4 +958,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-TqmQbnDAY3Q5aZgvVGKlXR/VPE96u6miL3ui7rrmUwI=";
+export const FRAME_BRIDGE_SHA256 = "sha256-hnpsu823Gnaom6oi7E72r5VVyngMWa7TbNS7Uug+NnM=";

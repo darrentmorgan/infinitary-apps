@@ -74,17 +74,17 @@ describe("why a window command cannot run now", () => {
     );
   });
 
-  // INF-9001's approved plan: Select words in the card is refused, with the
+  // INF-9001 and INF-9440: Select words and Move a cursor are refused, with the
   // reason, when no body is shown and while a key is being recorded.
-  it("refuses Select words in the card where no body is shown or a key is being recorded", () => {
+  it("refuses Select words and Move a cursor where no body is shown or a key is being recorded", () => {
     const shown = { ...CLEAR, cardBodyShown: true };
-    expect(commandRefusal("cards.select-words", HOME, shown)).toBeNull();
-    expect(commandRefusal("cards.select-words", HOME, CLEAR)).toBe(
-      m.refuseThisCardHasNoBodyToSelect(),
-    );
-    expect(commandRefusal("cards.select-words", { ...HOME, recordingKeys: true }, shown)).toBe(
-      m.refuseSettingsIsRecordingAKey(),
-    );
+    for (const id of ["cards.cursor", "cards.select-words"] as const) {
+      expect(commandRefusal(id, HOME, shown)).toBeNull();
+      expect(commandRefusal(id, HOME, CLEAR)).toBe(m.refuseThisCardHasNoBodyToSelect());
+      expect(commandRefusal(id, { ...HOME, recordingKeys: true }, shown)).toBe(
+        m.refuseSettingsIsRecordingAKey(),
+      );
+    }
   });
 
   // INF-7928, approved part 2: the selection does not take per-card commands before it arrives.
@@ -113,6 +113,7 @@ describe("why a window command cannot run now", () => {
       "cards.find-next",
       "cards.find-previous",
       "cards.find-or-task",
+      "cards.cursor",
       "cards.select-words",
       "focus.card-reply",
     ] as const) {

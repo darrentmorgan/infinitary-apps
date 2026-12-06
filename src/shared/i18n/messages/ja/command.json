@@ -27,6 +27,8 @@
   "commandCardsChoice3Words": "カード, ボタン",
   "commandCardsChoice4": "4番目の選択肢を押す",
   "commandCardsChoice4Words": "カード, ボタン",
+  "commandCardsCursor": "カード内でカーソルを移動",
+  "commandCardsCursorWords": "カーソル, ノーマル, vim, 移動, コピー",
   "commandCardsDecline": "カードのすべての選択肢を断る",
   "commandCardsDeclineWords": "カード, 断る, いいえ, 今はしない, なし, 却下",
   "commandCardsDone": "お知らせの「完了」または「了解」を押す",

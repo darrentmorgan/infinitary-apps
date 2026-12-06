@@ -911,6 +911,8 @@
 "commandCardsChoice3Words" = "carte, bouton";
 "commandCardsChoice4" = "Appuyer sur le quatrième choix";
 "commandCardsChoice4Words" = "carte, bouton";
+"commandCardsCursor" = "Déplacer un curseur dans la carte";
+"commandCardsCursorWords" = "curseur, normal, vim, déplacer, copier";
 "commandCardsDecline" = "Refuser tous les choix de la carte";
 "commandCardsDeclineWords" = "carte, refuser, non, pas maintenant, aucun, rejeter";
 "commandCardsDone" = "Appuyer sur Terminé ou Compris de la note";
@@ -5444,6 +5446,15 @@
 "shellConversationYesterday" = "Hier";
 "shellConversationYouChose" = "Vous avez choisi « %1$@ »";
 "shellConversationYouReplied" = "Vous avez répondu « %1$@ »";
+"shellCursorHide" = "Masquer";
+"shellCursorLabel" = "Touches du mode curseur";
+"shellCursorMatches" = "Correspondances";
+"shellCursorMode" = "Curseur";
+"shellCursorOption" = "Option";
+"shellCursorPick" = "Choisir";
+"shellCursorPickNext" = "Choisir et suivant";
+"shellCursorQuestions" = "Questions";
+"shellCursorSelect" = "Sélectionner";
 "shellDiagnosticsOk" = "OK";
 "shellDiagnosticsRetry" = "Appuyez de nouveau sur Désactiver ou OK pour enregistrer votre choix.";
 "shellDiagnosticsSaving" = "Enregistrement...";
@@ -5525,6 +5536,7 @@
 "shellUpdateInstalled" = "Version installée : %1$@";
 "shellUpdateSource" = "Mises à jour depuis %1$@";
 "shellUpdateStable" = "Mises à jour stables";
+"shellVisualBackToCursor" = "Retour au curseur";
 "shellVisualEnds" = "Début et fin";
 "shellVisualLabel" = "Touches du mode visuel";
 "shellVisualLeave" = "Quitter";

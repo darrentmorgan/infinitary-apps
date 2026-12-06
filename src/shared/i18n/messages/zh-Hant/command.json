@@ -27,6 +27,8 @@
   "commandCardsChoice3Words": "卡片, 按鈕",
   "commandCardsChoice4": "按下第四個選項",
   "commandCardsChoice4Words": "卡片, 按鈕",
+  "commandCardsCursor": "在卡片中移動游標",
+  "commandCardsCursorWords": "游標, 一般模式, vim, 移動, 複製",
   "commandCardsDecline": "婉拒卡片上的所有選項",
   "commandCardsDeclineWords": "卡片, 婉拒, 不要, 暫時不要, 都不要, 拒絕",
   "commandCardsDone": "按下筆記的「完成」或「知道了」",

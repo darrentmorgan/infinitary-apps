@@ -43,10 +43,12 @@ test("v starts on the current find match whole, w b e 0 $ o move its moving end,
   await userEvent.keyboard("$");
   await expect.poll(selected).toBe("k.");
 
-  // Esc leaves the mode and clears the words; the next Esc closes find.
+  // INF-9440 (leave-visual=cursor): first Esc leaves visual to the cursor, second hides the cursor, third closes find.
   await userEvent.keyboard("{Escape}");
   await expect.poll(selected).toBe("");
   await expect.poll(caretDrawn).toBe(false);
+  await expect.poll(() => strip()?.getAttribute("data-visual-keys")).toBe("cursor");
+  await userEvent.keyboard("{Escape}");
   await expect.poll(strip).toBeNull();
   expect(inShown("[data-card-find-count]")).not.toBeNull();
   await userEvent.keyboard("{Escape}");

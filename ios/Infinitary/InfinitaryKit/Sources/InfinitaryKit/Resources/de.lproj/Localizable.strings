@@ -911,6 +911,8 @@
 "commandCardsChoice3Words" = "Karte, Taste, Schaltfläche";
 "commandCardsChoice4" = "Die vierte Wahl drücken";
 "commandCardsChoice4Words" = "Karte, Taste, Schaltfläche";
+"commandCardsCursor" = "Cursor in der Karte bewegen";
+"commandCardsCursorWords" = "Cursor, Normal, Vim, bewegen, kopieren";
 "commandCardsDecline" = "Jede Wahl auf der Karte ablehnen";
 "commandCardsDeclineWords" = "Karte, ablehnen, nein, nicht jetzt, keine, zurückweisen";
 "commandCardsDone" = "„Fertig“ oder „Verstanden“ der Notiz drücken";
@@ -5444,6 +5446,15 @@
 "shellConversationYesterday" = "Gestern";
 "shellConversationYouChose" = "Du hast „%1$@“ gewählt";
 "shellConversationYouReplied" = "Du hast „%1$@“ geantwortet";
+"shellCursorHide" = "Ausblenden";
+"shellCursorLabel" = "Tasten im Cursormodus";
+"shellCursorMatches" = "Treffer";
+"shellCursorMode" = "Cursor";
+"shellCursorOption" = "Option";
+"shellCursorPick" = "Wählen";
+"shellCursorPickNext" = "Wählen und weiter";
+"shellCursorQuestions" = "Fragen";
+"shellCursorSelect" = "Auswählen";
 "shellDiagnosticsOk" = "OK";
 "shellDiagnosticsRetry" = "Drück noch einmal auf „Ausschalten“ oder „OK“, um deine Wahl zu speichern.";
 "shellDiagnosticsSaving" = "Wird gespeichert ...";
@@ -5525,6 +5536,7 @@
 "shellUpdateInstalled" = "Du hast %1$@";
 "shellUpdateSource" = "Updates von %1$@";
 "shellUpdateStable" = "Stabile Updates";
+"shellVisualBackToCursor" = "Zurück zum Cursor";
 "shellVisualEnds" = "Anfang und Ende";
 "shellVisualLabel" = "Tasten im visuellen Modus";
 "shellVisualLeave" = "Verlassen";

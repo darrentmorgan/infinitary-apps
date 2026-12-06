@@ -13,7 +13,7 @@ source:
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
-    "b9793be4c8133e9c"
+    "e8a0fea915178768"
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
@@ -124,12 +124,13 @@ Juste à côté, **Copier** copie les mots sélectionnés en entier, comme ⌘C 
 Un clic droit sur des mots sélectionnés dans la fenêtre principale d’Infinitary ouvre un menu avec **Copier** ; dans un champ de texte, il propose aussi **Couper**, **Coller** et **Tout sélectionner**.
 Une page web dans l’onglet Navigateur d’une tâche, une image ouverte et le graphe des connaissances gardent leur propre clic droit.
 
-Vous pouvez aussi sélectionner des mots au clavier, comme dans le mode visuel de Vim.
-Avec les touches Vim ou Tmux, appuyez sur `v` sur une carte ; avec d’autres touches, cherchez **Sélectionner des mots dans la carte** dans les commandes.
-La sélection commence là où vous avez cliqué ou sur les mots sélectionnés avec le pointeur, sinon sur la correspondance trouvée, sinon sur les premiers mots visibles.
-Les flèches l’étendent, et avec Vim ou Tmux aussi `w`, `b` et `e` par mot, `0` et `$` jusqu’aux bouts d’une ligne, `{` et `}` par partie, et `o` pour échanger ses bouts.
-Appuyez sur Entrée pour écrire une note sur les mots, sur `y` pour les copier ou sur Échap pour arrêter.
-Pendant que vous sélectionnez, une bande en bas de la fenêtre liste les touches, et `V` (Maj+V) désigne plutôt la partie entière.
+Vous pouvez aussi déplacer un curseur dans les mots d’une carte et sélectionner ou répondre au clavier, comme dans les modes normal et visuel de Vim.
+Avec les touches Vim ou Tmux, appuyer sur une touche de déplacement sur une carte (`h`, `j`, `k`, `l`, `w`, `b`, `e`, `0`, `$`, `G`, ←, →, Début ou Fin) affiche le curseur là où vous avez cliqué ou sur les premiers mots visibles, tandis que ↑, ↓ et Espace font toujours défiler et entraînent le curseur.
+Avec d’autres touches, cherchez **Déplacer un curseur dans la carte** dans les commandes (ou **Sélectionner des mots dans la carte** pour sélectionner tout de suite).
+Sur une carte de décision, utilisez `{` et `}` avec Vim ou Tmux (ou **Question suivante** et **Question précédente** avec d’autres touches) pour passer d’une question à l’autre et aux boutons du bas après la dernière ; Espace choisit une option, Entrée choisit une option unique et passe à la question suivante, `1` à `9` choisissent par numéro, et `i` ou Entrée ouvrent un champ texte où Échap ramène au curseur.
+Depuis le curseur, appuyez sur Maj avec une flèche (ou `v` avec Vim ou Tmux) pour sélectionner des mots, étendez la sélection avec les touches de déplacement (`o` échange ses bouts avec Vim ou Tmux), puis appuyez sur Entrée pour écrire une note, `y` pour copier ou `V` (Maj+V) avec Vim ou Tmux pour désigner la partie entière.
+Échap quitte la sélection pour revenir au curseur et un second Échap masque le curseur ; après avoir mis une note en attente, le curseur revient à la fin de ces mots.
+Une bande en bas de la fenêtre liste les touches actives de chaque mode.
 
 Chaque note attend dans le fil, marquée **Non envoyée**, avec **Modifier** et **Retirer**.
 **Désigner** se désactive après chaque note : appuyez de nouveau dessus pour la partie suivante.

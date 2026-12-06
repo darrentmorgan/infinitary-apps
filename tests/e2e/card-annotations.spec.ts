@@ -712,10 +712,13 @@ test("words picked by keys in visual mode reach the crewmate as an exact range",
         ),
       );
       await a.page.keyboard.press("y");
-      await expect(strip).toHaveCount(0);
+      // INF-9440 (leave-visual=cursor): y copies and lands back on the cursor; Esc hides the cursor.
+      await expect(strip).toHaveAttribute("data-visual-keys", "cursor");
       await expect
         .poll(() => readInMain(() => a.app.evaluate(({ clipboard }) => clipboard.readText())))
         .toBe(ANNOTATION_RANGE);
+      await pressWindowKey(a.app, "Escape");
+      await expect(strip).toHaveCount(0);
       // v again starts on the find match.
       await focusOn(shownEntry(a.page));
       await pressWindowKey(a.app, "v");
@@ -732,8 +735,9 @@ test("words picked by keys in visual mode reach the crewmate as an exact range",
     await typeInto(comment, ANNOTATION_COMMENT);
     await pressKey(comment, "Enter");
     await expect(a.page.getByText(queuedNotesWords(1), { exact: true })).toBeVisible();
-    // The captain's after-queue answer: focus goes back to the words in the card.
-    await untilFocused(cardBodyElement(a.page, ANNOTATION_TITLE));
+    // The captain's after-queue answer (INF-9440): cursor lands at the end of those words with focus on the card.
+    await untilFocused(shownEntry(a.page));
+    await expect(frame.locator("[data-inf-cursor]")).toBeVisible();
 
     await cardReply(a.page).field.fill(ANNOTATION_WORDS);
     const send = a.page.getByRole("button", { name: new RegExp(`^${sendNotesLabel(1)}`) });

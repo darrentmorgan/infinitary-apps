@@ -287,8 +287,8 @@ export const TMUX_PREFIX: KeyChord = { key: "b", ctrl: true };
  * part of the window: the prefix, then : searches commands, ? opens the
  * keys, s the project focus, w or f finds a task, n and p the next and the
  * previous card, o the next part and an arrow the part that way, z
- * maximizes a card, d puts it aside (tmux's detach) and [ goes to the
- * card's body (tmux's copy mode). Each entry is the layer's second key.
+ * maximizes a card, d puts it aside (tmux's detach) and [ starts the
+ * card's cursor (tmux's copy mode). Each entry is the layer's second key.
  */
 const TMUX_LAYER: Partial<Readonly<Record<AnyCommandId, readonly KeyChord[]>>> = {
   "commands.search": [{ key: ":" }],
@@ -304,7 +304,7 @@ const TMUX_LAYER: Partial<Readonly<Record<AnyCommandId, readonly KeyChord[]>>> =
   "regions.right": [{ key: "ArrowRight" }],
   "cards.maximize": [{ key: "z" }],
   "cards.minimize": [{ key: "d" }],
-  "focus.card-body": [{ key: "[" }],
+  "cards.cursor": [{ key: "[" }],
 };
 
 const TABLES: Readonly<Record<TabledPreset, PresetTable>> = {

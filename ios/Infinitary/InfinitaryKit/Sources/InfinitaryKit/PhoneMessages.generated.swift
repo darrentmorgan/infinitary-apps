@@ -970,6 +970,8 @@ public enum PhoneMessages {
     public static func `commandCardsChoice3Words`() -> String { PhoneWords.format("commandCardsChoice3Words", []) }
     public static func `commandCardsChoice4`() -> String { PhoneWords.format("commandCardsChoice4", []) }
     public static func `commandCardsChoice4Words`() -> String { PhoneWords.format("commandCardsChoice4Words", []) }
+    public static func `commandCardsCursor`() -> String { PhoneWords.format("commandCardsCursor", []) }
+    public static func `commandCardsCursorWords`() -> String { PhoneWords.format("commandCardsCursorWords", []) }
     public static func `commandCardsDecline`() -> String { PhoneWords.format("commandCardsDecline", []) }
     public static func `commandCardsDeclineWords`() -> String { PhoneWords.format("commandCardsDeclineWords", []) }
     public static func `commandCardsDone`() -> String { PhoneWords.format("commandCardsDone", []) }
@@ -5651,6 +5653,15 @@ public enum PhoneMessages {
     public static func `shellConversationYesterday`() -> String { PhoneWords.format("shellConversationYesterday", []) }
     public static func `shellConversationYouChose`(`label`: String) -> String { PhoneWords.format("shellConversationYouChose", [`label`]) }
     public static func `shellConversationYouReplied`(`words`: String) -> String { PhoneWords.format("shellConversationYouReplied", [`words`]) }
+    public static func `shellCursorHide`() -> String { PhoneWords.format("shellCursorHide", []) }
+    public static func `shellCursorLabel`() -> String { PhoneWords.format("shellCursorLabel", []) }
+    public static func `shellCursorMatches`() -> String { PhoneWords.format("shellCursorMatches", []) }
+    public static func `shellCursorMode`() -> String { PhoneWords.format("shellCursorMode", []) }
+    public static func `shellCursorOption`() -> String { PhoneWords.format("shellCursorOption", []) }
+    public static func `shellCursorPick`() -> String { PhoneWords.format("shellCursorPick", []) }
+    public static func `shellCursorPickNext`() -> String { PhoneWords.format("shellCursorPickNext", []) }
+    public static func `shellCursorQuestions`() -> String { PhoneWords.format("shellCursorQuestions", []) }
+    public static func `shellCursorSelect`() -> String { PhoneWords.format("shellCursorSelect", []) }
     public static func `shellDiagnosticsOk`() -> String { PhoneWords.format("shellDiagnosticsOk", []) }
     public static func `shellDiagnosticsRetry`() -> String { PhoneWords.format("shellDiagnosticsRetry", []) }
     public static func `shellDiagnosticsSaving`() -> String { PhoneWords.format("shellDiagnosticsSaving", []) }
@@ -5734,6 +5745,7 @@ public enum PhoneMessages {
     public static func `shellUpdateInstalled`(`version`: String) -> String { PhoneWords.format("shellUpdateInstalled", [`version`]) }
     public static func `shellUpdateSource`(`branch`: String) -> String { PhoneWords.format("shellUpdateSource", [`branch`]) }
     public static func `shellUpdateStable`() -> String { PhoneWords.format("shellUpdateStable", []) }
+    public static func `shellVisualBackToCursor`() -> String { PhoneWords.format("shellVisualBackToCursor", []) }
     public static func `shellVisualEnds`() -> String { PhoneWords.format("shellVisualEnds", []) }
     public static func `shellVisualLabel`() -> String { PhoneWords.format("shellVisualLabel", []) }
     public static func `shellVisualLeave`() -> String { PhoneWords.format("shellVisualLeave", []) }
@@ -7097,6 +7109,8 @@ extension PhoneWords {
         "commandCardsChoice3Words": [],
         "commandCardsChoice4": [],
         "commandCardsChoice4Words": [],
+        "commandCardsCursor": [],
+        "commandCardsCursorWords": [],
         "commandCardsDecline": [],
         "commandCardsDeclineWords": [],
         "commandCardsDone": [],
@@ -11778,6 +11792,15 @@ extension PhoneWords {
         "shellConversationYesterday": [],
         "shellConversationYouChose": ["label"],
         "shellConversationYouReplied": ["words"],
+        "shellCursorHide": [],
+        "shellCursorLabel": [],
+        "shellCursorMatches": [],
+        "shellCursorMode": [],
+        "shellCursorOption": [],
+        "shellCursorPick": [],
+        "shellCursorPickNext": [],
+        "shellCursorQuestions": [],
+        "shellCursorSelect": [],
         "shellDiagnosticsOk": [],
         "shellDiagnosticsRetry": [],
         "shellDiagnosticsSaving": [],
@@ -11861,6 +11884,7 @@ extension PhoneWords {
         "shellUpdateInstalled": ["version"],
         "shellUpdateSource": ["branch"],
         "shellUpdateStable": [],
+        "shellVisualBackToCursor": [],
         "shellVisualEnds": [],
         "shellVisualLabel": [],
         "shellVisualLeave": [],

@@ -183,6 +183,13 @@ describe("command search's list", () => {
         keys: undefined,
         refusal: null,
       },
+      // INF-9440's plan: moving a cursor in the card, with no key in Legacy.
+      {
+        id: "cards.cursor",
+        label: "Move a cursor in the card",
+        keys: undefined,
+        refusal: null,
+      },
       // INF-9001's plan: picking words by keys, with no key in Legacy.
       {
         id: "cards.select-words",
@@ -244,6 +251,7 @@ describe("command search's list", () => {
       ["cards.maximize", undefined],
       ["cards.find", "⌘F"],
       ["cards.find-or-task", undefined],
+      ["cards.cursor", undefined],
       ["cards.select-words", undefined],
       ["cards.point-at", keyHint("cards.point-at", bindings)],
       ["cards.thread", "⌘\\"],

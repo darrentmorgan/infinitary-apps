@@ -27,6 +27,8 @@
   "commandCardsChoice3Words": "카드, 버튼",
   "commandCardsChoice4": "네 번째 선택지 누르기",
   "commandCardsChoice4Words": "카드, 버튼",
+  "commandCardsCursor": "카드에서 커서 이동",
+  "commandCardsCursorWords": "커서, 노멀, vim, 이동, 복사",
   "commandCardsDecline": "카드의 모든 선택지 거절",
   "commandCardsDeclineWords": "카드, 거절, 아니요, 나중에, 없음, 거부",
   "commandCardsDone": "알림의 완료 또는 확인 누르기",

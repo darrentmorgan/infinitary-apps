@@ -27,6 +27,8 @@
   "commandCardsChoice3Words": "card, button",
   "commandCardsChoice4": "Press the fourth choice",
   "commandCardsChoice4Words": "card, button",
+  "commandCardsCursor": "Move a cursor in the card",
+  "commandCardsCursorWords": "cursor, normal, vim, caret, move, copy",
   "commandCardsDecline": "Decline every choice on the card",
   "commandCardsDeclineWords": "card, decline, no, not now, none, reject",
   "commandCardsDone": "Press the note's Done or Got it",

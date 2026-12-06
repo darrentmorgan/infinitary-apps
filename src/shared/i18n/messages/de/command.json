@@ -27,6 +27,8 @@
   "commandCardsChoice3Words": "Karte, Taste, Schaltfläche",
   "commandCardsChoice4": "Die vierte Wahl drücken",
   "commandCardsChoice4Words": "Karte, Taste, Schaltfläche",
+  "commandCardsCursor": "Cursor in der Karte bewegen",
+  "commandCardsCursorWords": "Cursor, Normal, Vim, bewegen, kopieren",
   "commandCardsDecline": "Jede Wahl auf der Karte ablehnen",
   "commandCardsDeclineWords": "Karte, ablehnen, nein, nicht jetzt, keine, zurückweisen",
   "commandCardsDone": "„Fertig“ oder „Verstanden“ der Notiz drücken",

@@ -911,6 +911,8 @@
 "commandCardsChoice3Words" = "卡片, 按钮";
 "commandCardsChoice4" = "点击第四个选项";
 "commandCardsChoice4Words" = "卡片, 按钮";
+"commandCardsCursor" = "在卡片中移动光标";
+"commandCardsCursorWords" = "光标, 普通模式, vim, 移动, 复制";
 "commandCardsDecline" = "拒绝卡片上的所有选项";
 "commandCardsDeclineWords" = "卡片, 拒绝, 不, 暂不, 都不要, 驳回";
 "commandCardsDone" = "点击便笺的“完成”或“知道了”";
@@ -5444,6 +5446,15 @@
 "shellConversationYesterday" = "昨天";
 "shellConversationYouChose" = "你选择了“%1$@”";
 "shellConversationYouReplied" = "你回复了“%1$@”";
+"shellCursorHide" = "隐藏";
+"shellCursorLabel" = "光标模式按键";
+"shellCursorMatches" = "匹配项";
+"shellCursorMode" = "光标";
+"shellCursorOption" = "选项";
+"shellCursorPick" = "选择";
+"shellCursorPickNext" = "选择并继续";
+"shellCursorQuestions" = "问题";
+"shellCursorSelect" = "选词";
 "shellDiagnosticsOk" = "好";
 "shellDiagnosticsRetry" = "请再次点击“关闭”或“好”来保存你的选择。";
 "shellDiagnosticsSaving" = "正在保存...";
@@ -5525,6 +5536,7 @@
 "shellUpdateInstalled" = "你的版本是 %1$@";
 "shellUpdateSource" = "来自 %1$@ 的更新";
 "shellUpdateStable" = "稳定版更新";
+"shellVisualBackToCursor" = "返回光标";
 "shellVisualEnds" = "开头和结尾";
 "shellVisualLabel" = "可视模式按键";
 "shellVisualLeave" = "退出";

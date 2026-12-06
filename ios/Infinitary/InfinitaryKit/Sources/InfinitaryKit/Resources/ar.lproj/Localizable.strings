@@ -911,6 +911,8 @@
 "commandCardsChoice3Words" = "بطاقة, زر";
 "commandCardsChoice4" = "ضغط الخيار الرابع";
 "commandCardsChoice4Words" = "بطاقة, زر";
+"commandCardsCursor" = "تحريك مؤشر في البطاقة";
+"commandCardsCursorWords" = "مؤشر, عادي, vim, تحريك, نسخ";
 "commandCardsDecline" = "رفض كل خيارات البطاقة";
 "commandCardsDeclineWords" = "بطاقة, رفض, لا, ليس الآن, لا شيء";
 "commandCardsDone" = "ضغط «تم» أو «فهمت» في الملاحظة";
@@ -5444,6 +5446,15 @@
 "shellConversationYesterday" = "أمس";
 "shellConversationYouChose" = "اخترت «%1$@»";
 "shellConversationYouReplied" = "رددت «%1$@»";
+"shellCursorHide" = "إخفاء";
+"shellCursorLabel" = "مفاتيح وضع المؤشر";
+"shellCursorMatches" = "المطابقات";
+"shellCursorMode" = "المؤشر";
+"shellCursorOption" = "خيار";
+"shellCursorPick" = "اختيار";
+"shellCursorPickNext" = "اختيار والتالي";
+"shellCursorQuestions" = "الأسئلة";
+"shellCursorSelect" = "تحديد";
 "shellDiagnosticsOk" = "حسنًا";
 "shellDiagnosticsRetry" = "اضغط «إيقاف» أو «حسنًا» مجددًا لحفظ اختيارك.";
 "shellDiagnosticsSaving" = "جارٍ الحفظ...";
@@ -5525,6 +5536,7 @@
 "shellUpdateInstalled" = "لديك %1$@";
 "shellUpdateSource" = "التحديثات من %1$@";
 "shellUpdateStable" = "التحديثات المستقرة";
+"shellVisualBackToCursor" = "العودة إلى المؤشر";
 "shellVisualEnds" = "البداية والنهاية";
 "shellVisualLabel" = "مفاتيح الوضع المرئي";
 "shellVisualLeave" = "خروج";

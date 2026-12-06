@@ -911,6 +911,8 @@
 "commandCardsChoice3Words" = "카드, 버튼";
 "commandCardsChoice4" = "네 번째 선택지 누르기";
 "commandCardsChoice4Words" = "카드, 버튼";
+"commandCardsCursor" = "카드에서 커서 이동";
+"commandCardsCursorWords" = "커서, 노멀, vim, 이동, 복사";
 "commandCardsDecline" = "카드의 모든 선택지 거절";
 "commandCardsDeclineWords" = "카드, 거절, 아니요, 나중에, 없음, 거부";
 "commandCardsDone" = "알림의 완료 또는 확인 누르기";
@@ -5446,6 +5448,15 @@
 "shellConversationYesterday" = "어제";
 "shellConversationYouChose" = "“%1$@”을(를) 고름";
 "shellConversationYouReplied" = "“%1$@”(이)라고 답함";
+"shellCursorHide" = "숨기기";
+"shellCursorLabel" = "커서 모드 키";
+"shellCursorMatches" = "일치 항목";
+"shellCursorMode" = "커서";
+"shellCursorOption" = "옵션";
+"shellCursorPick" = "선택";
+"shellCursorPickNext" = "선택 후 다음";
+"shellCursorQuestions" = "질문";
+"shellCursorSelect" = "단어 선택";
 "shellDiagnosticsOk" = "확인";
 "shellDiagnosticsRetry" = "선택을 저장하려면 끄기나 확인을 다시 누르세요.";
 "shellDiagnosticsSaving" = "저장 중...";
@@ -5527,6 +5538,7 @@
 "shellUpdateInstalled" = "현재 %1$@";
 "shellUpdateSource" = "%1$@의 업데이트";
 "shellUpdateStable" = "안정 버전 업데이트";
+"shellVisualBackToCursor" = "커서로 돌아가기";
 "shellVisualEnds" = "처음과 끝";
 "shellVisualLabel" = "비주얼 모드 키";
 "shellVisualLeave" = "나가기";

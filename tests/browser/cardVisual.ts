@@ -22,6 +22,10 @@ export const selected = () =>
   inCardBody(ANNOTATION_TITLE, () => window.getSelection()?.toString() ?? "");
 export const caretDrawn = () =>
   inCardBody(ANNOTATION_TITLE, () => document.querySelector("[data-inf-visual-caret]") !== null);
+export const cursorDrawn = (title = ANNOTATION_TITLE) =>
+  inCardBody(title, () => document.querySelector("[data-inf-cursor]") !== null);
+export const cursorChar = (title = ANNOTATION_TITLE) =>
+  inCardBody(title, () => document.querySelector("[data-inf-cursor]")?.textContent ?? "");
 export const strip = () => document.querySelector("[data-visual-keys]");
 
 export async function vimWindow(): Promise<{ bridge: FakeBridge; frame: HTMLIFrameElement }> {

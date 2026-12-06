@@ -27,6 +27,8 @@
   "commandCardsChoice3Words": "卡片, 按钮",
   "commandCardsChoice4": "点击第四个选项",
   "commandCardsChoice4Words": "卡片, 按钮",
+  "commandCardsCursor": "在卡片中移动光标",
+  "commandCardsCursorWords": "光标, 普通模式, vim, 移动, 复制",
   "commandCardsDecline": "拒绝卡片上的所有选项",
   "commandCardsDeclineWords": "卡片, 拒绝, 不, 暂不, 都不要, 驳回",
   "commandCardsDone": "点击便笺的“完成”或“知道了”",

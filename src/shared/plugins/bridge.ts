@@ -361,13 +361,18 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
   z.object({ fm: fmMarker, type: z.literal("point-exit"), document: z.string() }),
   /** Visual mode ended in the frame (docs/keyboard.md, "Selecting words by keys"). */
   z.object({ fm: fmMarker, type: z.literal("visual-exit"), document: z.string() }),
-  /** Visual mode's moving end is now here, in the document, for the host to keep in sight. */
+  /** Visual or cursor mode moved in the document, for the host to keep in sight and sync state. */
   z.object({
     fm: fmMarker,
     type: z.literal("visual-moved"),
     document: z.string(),
     top: z.number().finite().nonnegative().max(1_000_000),
     height: z.number().finite().nonnegative().max(1_000_000),
+    mode: z.enum(["cursor", "visual"]).optional(),
+    options: z.number().int().nonnegative().max(9).optional(),
+    field: z.boolean().optional(),
+    focus: z.enum(["frame", "buttons", "card"]).optional(),
+    carry: z.boolean().optional(),
   }),
   z.object({ fm: fmMarker, type: z.literal("selection-cleared"), document: z.string() }),
   z.object({ fm: fmMarker, type: z.literal("pointer-down"), document: z.string() }),
@@ -615,18 +620,48 @@ export type HostMessage =
       clear?: boolean;
     }
   /**
-   * Starts visual mode in the body (`on`), where `top` is the top of the
-   * part a person sees, in the document, and `page` how far a page moves;
-   * `vim` adds Vim's word, line and part keys. `on: false` ends it.
+   * Starts cursor or visual mode in the body (`on`), leaves visual back to
+   * the cursor (`leaveToCursor`), or ends it (`on: false`). `top` is the top
+   * of the visible part in the document, and `page` how far a page moves.
    */
   | {
       fm: typeof FRAME_BRIDGE_VERSION;
       type: "visual";
       document: string;
       on: boolean;
+      mode?: "cursor" | "visual";
       vim?: boolean;
+      leaveToCursor?: boolean;
+      atWordsEnd?: boolean;
       top?: number;
       page?: number;
+      initialMove?: string;
+    }
+  | {
+      fm: typeof FRAME_BRIDGE_VERSION;
+      type: "cursor-key";
+      document: string;
+      key: string;
+      shift?: boolean;
+      repeat?: boolean;
+      top: number;
+      page: number;
+    }
+  | {
+      fm: typeof FRAME_BRIDGE_VERSION;
+      type: "cursor-scroll";
+      document: string;
+      top: number;
+      page: number;
+    }
+  | {
+      fm: typeof FRAME_BRIDGE_VERSION;
+      type: "cursor-question";
+      document: string;
+      step: 1 | -1;
+      fromButtons?: boolean;
+      top: number;
+      page: number;
     }
   | {
       fm: typeof FRAME_BRIDGE_VERSION;

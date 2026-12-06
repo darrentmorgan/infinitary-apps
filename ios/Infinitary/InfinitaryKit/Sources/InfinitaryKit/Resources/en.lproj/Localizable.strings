@@ -911,6 +911,8 @@
 "commandCardsChoice3Words" = "card, button";
 "commandCardsChoice4" = "Press the fourth choice";
 "commandCardsChoice4Words" = "card, button";
+"commandCardsCursor" = "Move a cursor in the card";
+"commandCardsCursorWords" = "cursor, normal, vim, caret, move, copy";
 "commandCardsDecline" = "Decline every choice on the card";
 "commandCardsDeclineWords" = "card, decline, no, not now, none, reject";
 "commandCardsDone" = "Press the note's Done or Got it";
@@ -5444,6 +5446,15 @@
 "shellConversationYesterday" = "Yesterday";
 "shellConversationYouChose" = "You chose “%1$@”";
 "shellConversationYouReplied" = "You replied “%1$@”";
+"shellCursorHide" = "Hide";
+"shellCursorLabel" = "Cursor mode keys";
+"shellCursorMatches" = "Matches";
+"shellCursorMode" = "Cursor";
+"shellCursorOption" = "Option";
+"shellCursorPick" = "Pick";
+"shellCursorPickNext" = "Pick and next";
+"shellCursorQuestions" = "Questions";
+"shellCursorSelect" = "Select";
 "shellDiagnosticsOk" = "OK";
 "shellDiagnosticsRetry" = "Try Turn off or OK again to save your choice.";
 "shellDiagnosticsSaving" = "Saving...";
@@ -5525,6 +5536,7 @@
 "shellUpdateInstalled" = "You have %1$@";
 "shellUpdateSource" = "Updates from %1$@";
 "shellUpdateStable" = "Stable updates";
+"shellVisualBackToCursor" = "Back to the cursor";
 "shellVisualEnds" = "Start and end";
 "shellVisualLabel" = "Visual mode keys";
 "shellVisualLeave" = "Leave";
