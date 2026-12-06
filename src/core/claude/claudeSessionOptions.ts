@@ -11,10 +11,12 @@ import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import type { ClaudeAccessSettings } from "./claudeAccess";
 import { claudeEnvFor } from "./claudeCli";
 import { type ClaudeClientExit, claudeClientSpawn } from "./claudeClientProcess";
+import { CLAUDE_REMOVED_CLIENT_TOOLS, claudeSkillHooksGate } from "./claudeClientTools";
 import { CLAUDE_FENCED_TOOLS, claudeFenceHook } from "./claudeFence";
 import {
   type ClaudeProjectResources,
   claudeProjectInstructionsText,
+  stagedSkillPlugins,
 } from "./claudeProjectResources";
 import { claudeToolNameHint, claudeToolServer } from "./claudeTaskTools";
 import {
@@ -214,18 +216,22 @@ function toolServer(
  * The hooks a session's query carries: the safe stop's gate when it has one,
  * a resume's shell folder restore when it has one, and, for a session
  * serving the app's tools, the full name back for a call
- * of one by its own name (`claudeToolNameHint`). The client asks the app's
- * own hooks even with `disableAllHooks`, which a staged skill sets: that
- * switch turns off the hooks settings and skills declare.
+ * of one by its own name (`claudeToolNameHint`), and, while hooks are on
+ * beside a staged skill, the gate that refuses a skill declaring hooks
+ * (`claudeSkillHooksGate`). The client asks the app's own hooks even with
+ * `disableAllHooks`: that switch turns off the hooks settings, plugins and
+ * skills declare.
  */
 function sessionHooks(
   tools: readonly BoundTool[],
   toolGate?: HookCallback,
   fence?: HookCallback,
   shellFolder?: HookCallback,
+  skillHooks?: HookCallback,
 ): Pick<Options, "hooks"> {
   const gates = [
     ...(fence ? [fence] : []),
+    ...(skillHooks ? [skillHooks] : []),
     ...(toolGate ? [toolGate] : []),
     ...(shellFolder ? [shellFolder] : []),
   ];
@@ -264,15 +270,13 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
     const project = attachment.project;
     // A fenced session stages no skill: a plugin can bring hooks and servers
     // of its own.
-    const staged =
-      coding &&
-      !fenced &&
-      Boolean(
-        project?.skillsPlugin ||
-          project?.personalSkillsPlugin ||
-          project?.pluginSkillsPlugins?.length ||
-          project?.runbookSkillsPlugin,
-      );
+    const skillPlugins = coding && !fenced ? stagedSkillPlugins(project) : [];
+    const staged = skillPlugins.length > 0;
+    const toolsPlugin = coding && !fenced ? project?.toolsPlugin : undefined;
+    // No hook a skill declares runs: the session turns every hook off when a
+    // staged skill declares one, or when the tools plugin is missing, since
+    // that switch also stops the plugin's own module (`claudeClientTools.ts`).
+    const hooksOff = staged && (!toolsPlugin || project?.skillHooks !== false);
     return {
       cwd: spec.cwd,
       // The app spawns the client, so the session knows when it has exited;
@@ -327,13 +331,17 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
             SYSTEM_PROMPT_DYNAMIC_BOUNDARY,
             ...(attachment.served ? [attachment.served] : []),
           ],
-      // With the coding set, the client serves every one of its own tools
-      // (none named is all of them). Without it, no built-in tool at all:
+      // With the coding set, the client serves its own tools (none named is
+      // all of them). Without it, no built-in tool at all:
       // the session's whole surface is the spec's own typed tools
       // (docs/orchestrator-contract.md).
       // A fenced session gets only the client's reads, each confined to its
       // working copy by the fence hook (`claudeFenceHook`).
+      // The rest of the coding set's client tools: the ones a crewmate never
+      // gets are removed, and the tools plugin sends each one off the kept
+      // list by name only (`claudeClientTools.ts`).
       ...(fenced ? { tools: [...CLAUDE_FENCED_TOOLS] } : coding ? {} : { tools: [] }),
+      ...(coding && !fenced ? { disallowedTools: [...CLAUDE_REMOVED_CLIENT_TOOLS] } : {}),
       // The spec's tools, served always-load, when it has any; the seat's
       // whole band reaches it, since it has no tool to open a saved result.
       ...(spec.tools.length > 0
@@ -347,26 +355,25 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         : {}),
       // Only the app's tool server: nothing of the person's mounts.
       strictMcpConfig: true,
-      // The working copy's skills, listed as `project:<skill>`, and no hook
-      // a skill declares: the app's session runs no project code of its own.
-      ...(staged
+      // The working copy's skills, listed as `project:<skill>`, and the
+      // app's tools plugin; no hook a skill declares runs: the app's session
+      // runs no project code of its own.
+      ...(staged || toolsPlugin
         ? {
-            plugins: [
-              project?.skillsPlugin,
-              project?.personalSkillsPlugin,
-              ...(project?.pluginSkillsPlugins ?? []),
-              project?.runbookSkillsPlugin,
-            ].flatMap((path) => (path ? [{ type: "local" as const, path }] : [])),
+            plugins: [...skillPlugins, ...(toolsPlugin ? [toolsPlugin] : [])].map((path) => ({
+              type: "local" as const,
+              path,
+            })),
           }
         : {}),
       // A coding session's commits and pull requests carry no attribution,
-      // and with a skill staged no hook runs. The person's own token command
+      // and no hook a skill declares runs. The person's own token command
       // and address, when they set them up for Claude Code, ride along.
       settings: {
         ...input.access,
         ...claudeCompactionSettings(compactionNow(spec.compaction) ?? SESSION_COMPACTION),
         ...(coding ? CLAUDE_CODING_SETTINGS : {}),
-        ...(staged ? { disableAllHooks: true } : {}),
+        ...(hooksOff ? { disableAllHooks: true } : {}),
       },
       // The app's tools are its own and typed, and a coding session works
       // alone in its own worktree - the isolation Pi's has (docs/architecture.md
@@ -392,6 +399,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         attachment.toolGate,
         fenced ? claudeFenceHook(spec.cwd) : undefined,
         attachment.shellFolder,
+        staged && !hooksOff ? claudeSkillHooksGate(skillPlugins) : undefined,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }
