@@ -23,6 +23,7 @@ import {
   writeAnthropicToolUse,
 } from "../../../tests/helpers/anthropicDialect";
 import { CLAUDE_MCP_UNCONDITIONAL_TEXT_CHARACTERS } from "../../../tests/helpers/claudeMcpLimit";
+import { installClaudePlugin } from "../../../tests/helpers/claudePluginHome";
 import {
   answersTool,
   answerTool,
@@ -51,7 +52,11 @@ import {
 } from "../storage/sessionReader";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
 import { resolveClaudeExecutable } from "./claudeCli";
-import { CLAUDE_KEPT_CLIENT_TOOLS, stageClaudeToolsPlugin } from "./claudeClientTools";
+import {
+  CLAUDE_KEPT_BUNDLED_SKILLS,
+  CLAUDE_KEPT_CLIENT_TOOLS,
+  stageClaudeToolsPlugin,
+} from "./claudeClientTools";
 import { CLAUDE_MODEL_PROVIDER, MessageQueue, userMessage } from "./claudeQueryCore";
 import {
   CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS,
@@ -982,6 +987,125 @@ function namedOnly(request: StubRequest): string[] {
     .map((line) => line.trim())
     .filter((line) => /^[A-Za-z][\w-]*$/.test(line));
 }
+
+/**
+ * The skills the client lists for its Skill tool in the opening request's
+ * system reminder, in the order listed.
+ */
+function listedSkills(request: StubRequest): string[] {
+  const marker = "The following skills are available for use with the Skill tool:";
+  const texts = (request.body.messages ?? []).flatMap((message) =>
+    Array.isArray(message.content)
+      ? message.content.flatMap((block: { text?: unknown }) =>
+          typeof block.text === "string" ? [block.text] : [],
+        )
+      : [],
+  );
+  const block = texts.find((text) => text.includes(marker));
+  if (!block) return [];
+  const tail = block.slice(block.indexOf(marker) + marker.length);
+  const section = tail.includes("</system-reminder>")
+    ? tail.slice(0, tail.indexOf("</system-reminder>"))
+    : tail;
+  const names: string[] = [];
+  for (const line of section.split("\n")) {
+    const match = /^- ([^\s:]+(?::[^\s:(]+)?)/.exec(line.trim());
+    if (match?.[1]) names.push(match[1]);
+  }
+  return names;
+}
+
+// INF-9559 piece A, the captain's answers: a Claude crewmate passes the client
+// SDK's `skills` option as a kept list — every staged project, personal,
+// plugin and runbook skill plus `dataviz` and `claude-api` — so every other
+// bundled client skill, and any new one, stays off.
+describe("which client skills a Claude crewmate is sent", () => {
+  it("lists only staged project, personal, plugin and runbook skills plus the kept bundled skills", {
+    timeout: 180_000,
+  }, async () => {
+    const installed = resolveClaudeExecutable();
+    const client = installed ?? sdkBundledClaudeClient();
+    const instruction = "You are a crewmate counting the client's skills.";
+    const api = await startStubApi((body) =>
+      JSON.stringify(body.system ?? "").includes(instruction),
+    );
+    try {
+      const home = scratchDir("infinitary-client-skills-");
+      const stub = writeMockClaudeClient(home, {
+        turns: { baseUrl: api.url, credential: "subscription", maxRetries: 0, client },
+      });
+      const cwd = join(home, "worktrees", "repo");
+      mkdirSync(join(cwd, ".claude", "skills", "rivets"), { recursive: true });
+      writeFileSync(
+        join(cwd, ".claude", "skills", "rivets", "SKILL.md"),
+        "---\nname: rivets\ndescription: Counts rivets.\n---\nCount them.\n",
+      );
+      mkdirSync(join(cwd, ".claude", "skills", "rivet_guide"), { recursive: true });
+      writeFileSync(
+        join(cwd, ".claude", "skills", "rivet_guide", "SKILL.md"),
+        "---\nname: rivet-guide\ndescription: Guides rivet counts.\n---\nFollow the guide.\n",
+      );
+      mkdirSync(join(home, ".claude", "skills", "bench-notes"), { recursive: true });
+      writeFileSync(
+        join(home, ".claude", "skills", "bench-notes", "SKILL.md"),
+        "---\nname: bench-notes\ndescription: Personal bench notes.\n---\nRead notes.\n",
+      );
+      const plugin = installClaudePlugin(home, { name: "acme-tools" });
+      writeFileSync(
+        join(home, ".claude", "settings.json"),
+        JSON.stringify({ enabledPlugins: { [plugin.id]: true } }),
+      );
+      vi.stubEnv("HOME", home);
+      vi.stubEnv("CLAUDE_CONFIG_DIR", join(home, ".claude"));
+      const env = { PATH: process.env.PATH ?? "", HOME: home, INFINITARY_CLAUDE_CLI: stub };
+      const factory = createClaudeSessionFactory({
+        configDir: join(home, ".claude"),
+        env: () => env,
+        clock: { now: () => Date.now(), register: () => () => {} },
+        log: () => {},
+        records: (dir) => new SessionRecordStore(dir),
+      });
+      api.answer((request, res) => answerText(request, res, "Counted."));
+      const session = await factory.open({
+        ...codingSpec({
+          binding: { backend: "claude", accountId: "acct_claude" },
+          cwd,
+          instructions: instruction,
+          model: { provider: CLAUDE_MODEL_PROVIDER, id: "claude-opus-5-5" },
+          tools: [...censusTools(cwd)],
+        }),
+        personalResources: true,
+        runbookSkills: [
+          {
+            name: "careful-check",
+            files: {
+              "SKILL.md": Buffer.from(
+                "---\nname: careful-check\ndescription: Checks carefully.\n---\nCheck it.\n",
+              ).toString("base64"),
+            },
+          },
+        ],
+      });
+      await session.prompt("Count the skills.");
+      session.dispose();
+      await session.closed();
+      const [opening] = api.requests;
+      const listed = opening ? listedSkills(opening) : [];
+      const expectedStaged = [
+        "project:rivets",
+        "project:rivet_guide",
+        "personal:bench-notes",
+        "acme-tools:acme-tools",
+        "runbooks:careful-check",
+      ];
+      console.info("INF-9559 client skills", JSON.stringify({ client, listed }));
+      expect(new Set(listed)).toEqual(new Set([...expectedStaged, ...CLAUDE_KEPT_BUNDLED_SKILLS]));
+    } finally {
+      vi.unstubAllEnvs();
+      await api.close();
+    }
+  });
+});
 
 // INF-4201, the captain's answers: a Claude crewmate is sent only the kept
 // client tools whole and every other client tool by name only, loaded when it

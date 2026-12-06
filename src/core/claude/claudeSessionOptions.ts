@@ -11,7 +11,11 @@ import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import type { ClaudeAccessSettings } from "./claudeAccess";
 import { claudeEnvFor } from "./claudeCli";
 import { type ClaudeClientExit, claudeClientSpawn } from "./claudeClientProcess";
-import { CLAUDE_REMOVED_CLIENT_TOOLS, claudeSkillHooksGate } from "./claudeClientTools";
+import {
+  CLAUDE_REMOVED_CLIENT_TOOLS,
+  claudeKeptClientSkills,
+  claudeSkillHooksGate,
+} from "./claudeClientTools";
 import { CLAUDE_FENCED_TOOLS, claudeFenceHook } from "./claudeFence";
 import {
   type ClaudeProjectResources,
@@ -341,7 +345,19 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       // gets are removed, and the tools plugin sends each one off the kept
       // list by name only (`claudeClientTools.ts`).
       ...(fenced ? { tools: [...CLAUDE_FENCED_TOOLS] } : coding ? {} : { tools: [] }),
-      ...(coding && !fenced ? { disallowedTools: [...CLAUDE_REMOVED_CLIENT_TOOLS] } : {}),
+      ...(coding && !fenced
+        ? {
+            disallowedTools: [...CLAUDE_REMOVED_CLIENT_TOOLS],
+            // Every staged project, personal, plugin and runbook skill plus the
+            // two bundled client skills crewmates use, so every other bundled
+            // skill and any new one stays off (`claudeClientTools.ts`); omitted
+            // when a staged skill has no SDK-acceptable alias so the session
+            // still starts and keeps its staged skills.
+            ...(project?.keepAllSkills
+              ? {}
+              : { skills: claudeKeptClientSkills(project?.stagedSkills) }),
+          }
+        : {}),
       // The spec's tools, served always-load, when it has any; the seat's
       // whole band reaches it, since it has no tool to open a saved result.
       ...(spec.tools.length > 0

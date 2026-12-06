@@ -3,9 +3,16 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { HookInput } from "@anthropic-ai/claude-agent-sdk";
 import { describe, expect, it } from "vitest";
+import { installClaudePlugin } from "../../../tests/helpers/claudePluginHome";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { claudeSkillHooksGate, skillDeclaresHooks } from "./claudeClientTools";
+import {
+  CLAUDE_KEPT_BUNDLED_SKILLS,
+  claudeSkillHooksGate,
+  skillDeclaresHooks,
+  stagedSkillNames,
+} from "./claudeClientTools";
+import { claudeProjectResources } from "./claudeProjectResources";
 import { claudeSessionOptions } from "./claudeSessionOptions";
 
 // INF-4201: with the app's tools plugin a crewmate's session keeps hooks on,
@@ -108,6 +115,163 @@ describe("the client tools a session's options name", () => {
     expect(opened.disallowedTools).toBeUndefined();
     expect(opened.plugins).toBeUndefined();
     expect(opened.tools).toEqual(["Read", "Grep", "Glob"]);
+    expect(opened.skills).toBeUndefined();
+  });
+});
+
+// INF-9559 piece A: a Claude crewmate's coding session passes the SDK's
+// `skills` option as a kept list holding every staged project, personal,
+// plugin and runbook skill plus `dataviz` and `claude-api`, so every other
+// bundled client skill, and any new one, stays off. Fenced, first mate and
+// one-shot sessions omit `skills`.
+describe("the client skills a session's options keep", () => {
+  function writeSkill(dir: string, folder: string, markdown: string): void {
+    const path = join(dir, folder);
+    mkdirSync(path, { recursive: true });
+    writeFileSync(join(path, "SKILL.md"), markdown);
+  }
+
+  it("collects every staged project, personal, plugin and runbook skill qualified by plugin name", async () => {
+    const home = scratchDir("infinitary-kept-skills-");
+    const cwd = join(home, "repo");
+    const staged = join(home, "staged");
+    writeSkill(
+      join(cwd, ".claude", "skills"),
+      "rivet_guide",
+      "---\nname: rivet-guide\ndescription: Counts rivets.\n---\nBody.\n",
+    );
+    writeSkill(
+      join(home, ".claude", "skills"),
+      "bench-notes",
+      "---\nname: bench-notes\ndescription: Personal notes.\n---\nBody.\n",
+    );
+    installClaudePlugin(home, { name: "acme-tools" });
+    const { project } = await claudeProjectResources(
+      {
+        cwd,
+        personalResources: true,
+        runbookSkills: [
+          {
+            name: "careful-check",
+            files: {
+              "SKILL.md": Buffer.from(
+                "---\nname: careful-check\ndescription: Checks carefully.\n---\nCheck it.\n",
+              ).toString("base64"),
+            },
+          },
+        ],
+      },
+      home,
+      staged,
+      () => {},
+    );
+    expect(project.stagedSkills).toEqual([
+      "project:rivet_guide",
+      "project:rivet-guide",
+      "personal:bench-notes",
+      "acme-tools:acme-tools",
+      "runbooks:careful-check",
+    ]);
+    const opened = claudeSessionOptions({
+      spec: codingSpec({ binding: { backend: "claude", accountId: "acct_claude" }, cwd }),
+      env: {},
+      executable: undefined,
+      stderr: () => {},
+      attachment: { session: { sessionId: randomUUID() }, project },
+    });
+    expect(opened.skills).toEqual([
+      "project:rivet_guide",
+      "project:rivet-guide",
+      "personal:bench-notes",
+      "acme-tools:acme-tools",
+      "runbooks:careful-check",
+      ...CLAUDE_KEPT_BUNDLED_SKILLS,
+    ]);
+  });
+
+  it("still passes the kept bundled skills when no skills are staged", () => {
+    const opened = claudeSessionOptions({
+      spec: codingSpec({ binding: { backend: "claude", accountId: "acct_claude" }, cwd: "." }),
+      env: {},
+      executable: undefined,
+      stderr: () => {},
+      attachment: { session: { sessionId: randomUUID() }, project: {} },
+    });
+    expect(opened.skills).toEqual(["dataviz", "claude-api"]);
+  });
+
+  it("drops a refused frontmatter alias when the folder name is valid", async () => {
+    const home = scratchDir("infinitary-refused-alias-");
+    const cwd = join(home, "repo");
+    writeSkill(
+      join(cwd, ".claude", "skills"),
+      "ship",
+      "---\nname: Review, test and ship\ndescription: Ships.\n---\nBody.\n",
+    );
+    const logs: string[] = [];
+    const { project } = await claudeProjectResources({ cwd }, home, join(home, "staged"), (line) =>
+      logs.push(line),
+    );
+    expect(project.keepAllSkills).toBeUndefined();
+    expect(project.stagedSkills).toEqual(["project:ship"]);
+    expect(logs).toEqual([]);
+    const opened = claudeSessionOptions({
+      spec: codingSpec({ binding: { backend: "claude", accountId: "acct_claude" }, cwd }),
+      env: {},
+      executable: undefined,
+      stderr: () => {},
+      attachment: { session: { sessionId: randomUUID() }, project },
+    });
+    expect(opened.skills).toEqual(["project:ship", ...CLAUDE_KEPT_BUNDLED_SKILLS]);
+  });
+
+  it("omits skills and logs when a staged skill's folder alias is refused by the SDK", async () => {
+    const home = scratchDir("infinitary-unkept-skill-");
+    const cwd = join(home, "repo");
+    writeSkill(
+      join(cwd, ".claude", "skills"),
+      "notes (old)",
+      "---\nname: notes-old\ndescription: Old notes.\n---\nBody.\n",
+    );
+    const logs: string[] = [];
+    const { project } = await claudeProjectResources({ cwd }, home, join(home, "staged"), (line) =>
+      logs.push(line),
+    );
+    expect(project.keepAllSkills).toBe(true);
+    expect(logs.some((line) => line.includes("project:notes (old)"))).toBe(true);
+    const opened = claudeSessionOptions({
+      spec: codingSpec({ binding: { backend: "claude", accountId: "acct_claude" }, cwd }),
+      env: {},
+      executable: undefined,
+      stderr: () => {},
+      attachment: { session: { sessionId: randomUUID() }, project },
+    });
+    expect(opened.skills).toBeUndefined();
+  });
+
+  it("omits skills on the first mate seat and one-shot sessions", () => {
+    const base = codingSpec({ binding: { backend: "claude", accountId: "acct_claude" }, cwd: "." });
+    const seat = claudeSessionOptions({
+      spec: { ...base, builtins: "none" },
+      env: {},
+      executable: undefined,
+      stderr: () => {},
+      attachment: { session: { sessionId: randomUUID() } },
+    });
+    const oneShot = claudeSessionOptions({
+      spec: { ...base, builtins: "none", shape: { turns: "one" } },
+      env: {},
+      executable: undefined,
+      stderr: () => {},
+    });
+    expect(seat.skills).toBeUndefined();
+    expect(oneShot.skills).toBeUndefined();
+  });
+
+  it("skips a plugin folder without a manifest", () => {
+    const root = scratchDir("infinitary-no-manifest-");
+    writeSkill(join(root, "skills"), "orphan", "---\nname: orphan\n---\nBody.\n");
+    expect(stagedSkillNames([root])).toEqual({ kept: [], unkept: [] });
   });
 });
 
