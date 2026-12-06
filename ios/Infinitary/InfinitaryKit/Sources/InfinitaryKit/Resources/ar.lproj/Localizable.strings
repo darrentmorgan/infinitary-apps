@@ -1134,6 +1134,7 @@
 "composerTooLongShorten" = "النص أطول من أن يُرسل. اختصره أولًا.";
 "composerWordsOnly" = "يمكن إرسال الكلمات فقط حتى يتم تحديث Infinitary. أزل الصور والملفات لإرسال هذه الرسالة.";
 "crewAPart" = "جزء";
+"crewCloudName" = "%2$@ - يعمل في %1$@";
 "crewFirstmateLabel" = "نائب القبطان - %1$@";
 "crewModelNames" = "أسماء نماذج الطاقم";
 "crewNextComputers" = "الحواسيب التالية";

@@ -95,7 +95,7 @@ export function phoneSceneFixture(core: Core, userData: string, ready: () => Pro
         computers: await core.dispatch("inf:computers:presence", []),
       };
     },
-    async create(batch?: "waiting" | "in-batch" | "paused") {
+    async create(batch?: "waiting" | "in-batch" | "paused", inCloud = false) {
       cleanup();
       const prefix = `phone-scene-${++generation}`;
       const invitation = await core.dispatch("inf:devices:invite", [{ kind: "mac" }]);
@@ -252,6 +252,24 @@ export function phoneSceneFixture(core: Core, userData: string, ready: () => Pro
                     : BATCH_WAITING_WORDS,
             },
           });
+        // The cloud mark: an orbiting crewmate whose run is watched in Claude cloud, read by a tick far in the future.
+        const cloud = inCloud ? (orbiting[0] as string) : undefined;
+        if (cloud)
+          seedDelivery(tasks, cloud, {
+            cloudRuns: [
+              {
+                runner: "claude",
+                sessionId: "session_scene",
+                url: "https://claude.ai/code/session_scene",
+                accountId: "scene",
+                branch: "inf/scene-cloud",
+                base: "main",
+                since: Date.now(),
+                nextAt: Date.now() + 24 * 60 * 60_000,
+                state: "running",
+              },
+            ],
+          });
         const remote = add("remote", "Read the offshore chart", {
           deviceId: computer,
           repoId: offshore,
@@ -361,6 +379,7 @@ export function phoneSceneFixture(core: Core, userData: string, ready: () => Pro
           waiting,
           job,
           checks,
+          cloud,
           crew,
           ordinary,
           computer,

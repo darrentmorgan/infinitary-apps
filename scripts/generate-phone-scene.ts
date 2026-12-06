@@ -5,6 +5,7 @@ import type { TaskFactsInput } from "../src/shared/taskFacts.ts";
 import type { TaskPlanItem } from "../src/shared/taskPlan.ts";
 import type { TaskDetail, TaskView } from "../src/shared/tasks.ts";
 import { BATCH_GATE } from "../src/shared/batchGate.ts";
+import { CLOUD_MARK } from "../src/shared/cloudMark.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
 import type { PanelTaskBoard, PanelTaskRow } from "../src/shared/personal/contracts.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
@@ -119,6 +120,7 @@ try {
       captain: { ...CAPTAIN_LIGHT, breathMs: CAPTAIN_BREATH_MS },
       wait: { ...WAIT_LIGHT, arcRate: WAIT_ARC_RATE },
       batch: BATCH_GATE,
+      cloud: { ...CLOUD_MARK, path: CLOUD_MARK.path.map(([op, ...p]) => ({ op, p })) },
       focus: { outOfFocusLight: OUT_OF_FOCUS_LIGHT },
       fixedStars: { ...FIXED_STARS, corners: CORNERS, rho: RHO, jitter: JITTER, stepDeg: STEP_DEG, narrowStepDeg: NARROW_STEP_DEG, roomPx: ROOM_PX, reachDeg: REACH_DEG },
     },

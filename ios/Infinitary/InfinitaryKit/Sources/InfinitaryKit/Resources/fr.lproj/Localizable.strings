@@ -1134,6 +1134,7 @@
 "composerTooLongShorten" = "Trop long pour être envoyé. Raccourcissez-le d’abord.";
 "composerWordsOnly" = "Seuls des mots peuvent partir tant qu’Infinitary n’est pas mis à jour. Retirez les images et les fichiers pour envoyer ceci.";
 "crewAPart" = "Une partie";
+"crewCloudName" = "%2$@ – travaille dans %1$@";
 "crewFirstmateLabel" = "Second – %1$@";
 "crewModelNames" = "Noms des modèles de l’équipage";
 "crewNextComputers" = "Ordinateurs suivants";

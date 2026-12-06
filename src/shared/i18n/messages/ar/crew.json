@@ -1,5 +1,6 @@
 {
   "crewAPart": "جزء",
+  "crewCloudName": "{name} - يعمل في {cloud}",
   "crewFirstmateLabel": "نائب القبطان - {state}",
   "crewModelNames": "أسماء نماذج الطاقم",
   "crewNextComputers": "الحواسيب التالية",

@@ -1,5 +1,6 @@
 {
   "crewAPart": "Uma parte",
+  "crewCloudName": "{name} - trabalhando em {cloud}",
   "crewFirstmateLabel": "Imediato - {state}",
   "crewModelNames": "Nomes dos modelos da tripulação",
   "crewNextComputers": "Próximos computadores",

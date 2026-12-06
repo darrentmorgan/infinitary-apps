@@ -1134,6 +1134,7 @@
 "composerTooLongShorten" = "太长了，无法发送。请先缩短。";
 "composerWordsOnly" = "在 Infinitary 更新之前只能发送文字。请移除图片和文件后再发送。";
 "crewAPart" = "一个部分";
+"crewCloudName" = "%2$@ - 正在 %1$@ 中工作";
 "crewFirstmateLabel" = "大副 - %1$@";
 "crewModelNames" = "船员的模型名称";
 "crewNextComputers" = "下一组电脑";

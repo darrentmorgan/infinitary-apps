@@ -310,6 +310,8 @@ final class PhoneSceneMotion: @unchecked Sendable {
         /// A background wait's eased blend (banked, inside the dashed wait ring) and the share of it that is local work (ember wires).
         var wait = 0.0, job = 0.0
         var batch = false, batchRunning = false
+        /// Its task works in a vendor's cloud: the eased blend of the cloud drawn beside it (`CLOUD_MARK`).
+        var cloud = 0.0
         /// Waiting on the captain (INF-1543): its eased blend and when the wait began, the breath's phase.
         var captain = 0.0, captainSince = 0.0
         /// A warp's change of size and its light trail (CharacterWarp.ride), on the drawn frame only.
@@ -550,6 +552,7 @@ final class PhoneSceneMotion: @unchecked Sendable {
                     unknown: unknown, programPart: computer.programParts.contains(task.id),
                     wait: wait == nil ? 0 : 1, job: wait == "job" ? 1 : 0,
                     batch: wait == "batch" || wait == "batch-running", batchRunning: wait == "batch-running",
+                    cloud: !unknown && task.workPosture?.cloud != nil ? 1 : 0,
                     captain: task.group == .waiting ? 1 : 0, captainSince: now,
                     px: Glyph.px(computer: computer, programPart: computer.programParts.contains(task.id)))
             }
@@ -576,6 +579,7 @@ final class PhoneSceneMotion: @unchecked Sendable {
             // The wires' color only moves while it waits, so a wait ending keeps its hue as the ring fades.
             next.job = glyph.wait > 0 ? member.glyph.job + (glyph.job - member.glyph.job) * eased : member.glyph.job
             // The beacon eases in with the heat; its breath starts from the faintest light when the wait begins.
+            next.cloud = member.glyph.cloud + (glyph.cloud - member.glyph.cloud) * eased
             next.captain = member.glyph.captain + (glyph.captain - member.glyph.captain) * eased
             next.captainSince = glyph.captain > 0 && member.glyph.captain < 0.001 ? now : member.glyph.captainSince
             let arrive = settled || glyph.unknown ? 1 : clamp01((now - member.arrived) / member.spawnDuration)

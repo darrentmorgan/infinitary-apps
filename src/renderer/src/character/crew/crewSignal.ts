@@ -1,3 +1,4 @@
+import { inCloud } from "@shared/cloudMark";
 import { type CenterNode, centerCues, crewedWaits } from "@shared/dependencyVisual";
 import type { FmEvent } from "@shared/events";
 import type { Slot } from "@shared/modelSlots";
@@ -64,6 +65,16 @@ function centerNode(task: TaskView): CenterNode {
     idleDependency: task.workPosture?.state === "idle" && task.workPosture.reason === "dependency",
     crewed: task.kind === "work" && task.status === "active",
   };
+}
+
+/** The crew whose task works in a vendor's cloud: each wears the cloud mark (`CLOUD_MARK`). */
+function applyCloudRuns(model: CrewOrbit, tasks: readonly TaskView[]): void {
+  model.setCloudRuns(
+    tasks
+      .filter((task) => task.kind === "work" && task.status === "active")
+      .filter((task) => inCloud(task.workPosture))
+      .map((task) => task.id),
+  );
 }
 
 /**
@@ -141,6 +152,7 @@ export function applyCrewDependencies(
   const nodes = tasks.map(centerNode);
   model.setDependencies(centerCues(nodes));
   applyCaptainWaits(model, tasks);
+  applyCloudRuns(model, tasks);
   if (model instanceof ComputerOrbits) model.setWaits(crewedWaits(nodes));
   const programs = programsOf(tasks);
   model.setPrograms(programs, now);
@@ -290,6 +302,7 @@ export function applyCrewEvent(model: CrewOrbit, event: FmEvent, now: number): v
 export function seedCrew(model: CrewOrbit, tasks: readonly TaskView[], now: number): void {
   // Known before the spawns, so a crewmate already waiting boots lit.
   applyCaptainWaits(model, tasks);
+  applyCloudRuns(model, tasks);
   for (const task of tasks) {
     if (task.kind !== "work" || task.status !== "active") continue;
     if (model instanceof ComputerOrbits && task.executionDeviceId !== undefined)

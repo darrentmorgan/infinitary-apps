@@ -661,6 +661,7 @@ A re-spaced or resized orbit glides its crew around it, and neither orbits nor a
 A crewmate the Tasks list shows under Pinned, a program's parts on their rings left out, hangs as a fixed star (INF-3634, `docs/crew-orbits.md`, "Fixed stars"): `PhoneFixedStars` places the desktop's constellation from the desktop's own numbers, each computer's group over its own orbits at its share, and the group's area grows to hold it.
 A star gives up its drawing seat but keeps its orbit, eases there and back at the desktop's rates, neither circles nor is circled, rides no warp, and wears the desktop's glint, joined to its corner's neighbours by a hairline under the crew; a settled frame holds it still.
 The crew summary shows a filled pin beside a pinned task's key.
+A crewmate whose task works in a vendor's cloud (`workPosture.cloud`) wears the desktop's cloud beside its solid (`docs/crew-orbits.md`, "Cloud mark"): `PhoneCrewPainter.drawCloud` draws the outline and numbers `CLOUD_MARK` generates into the scene data, eases it with the crewmate, and holds it level on a still frame; `PhoneSceneRosterTests` reads a real home's cloud task and its pixels.
 `PhoneOrbitSeatsTests` replays the desktop's own seat choices, recorded by `scripts/generate-phone-scene.ts`.
 `PhoneFixedStarsTests` replays the desktop's own star places and settled stages, recorded the same way.
 `PhoneCardDepartureTests` replays the desktop stack's own choice of the card that comes up after a close, recorded the same way.

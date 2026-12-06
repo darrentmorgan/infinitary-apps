@@ -1,4 +1,5 @@
 import { BATCH_GATE } from "@shared/batchGate";
+import { CLOUD_MARK } from "@shared/cloudMark";
 // The crewmate glyph in orbit: the design skill's Crewmate - a 3D wireframe
 // tetrahedron, the simplest solid, deliberately one dimension below the 4D
 // Firstmate - plus what orbit life adds: it unfolds from a point when it
@@ -369,6 +370,46 @@ function drawWaitRing(
   ctx.stroke();
 }
 
+/**
+ * The cloud mark: a task working in a vendor's cloud wears a small outlined
+ * cloud beside its solid, to the right, in the accent, with a faint wash
+ * inside. It lifts and settles slowly; a settled frame holds it level.
+ */
+function drawCloudMark(
+  ctx: CanvasRenderingContext2D,
+  f: CrewmateFrame,
+  px: number,
+  py: number,
+  colors: CrewColors,
+): void {
+  const k = (f.cloud ?? 0) * f.alpha * f.unfold;
+  if (k <= 0.01) return;
+  const u = f.size * CLOUD_MARK.size;
+  const x = px + f.size * CLOUD_MARK.dx;
+  const y = py + f.size * (CLOUD_MARK.dy + (f.cloudBob ?? 0) * CLOUD_MARK.bob);
+  ctx.beginPath();
+  for (const seg of CLOUD_MARK.path) {
+    if (seg[0] === "M") ctx.moveTo(x + seg[1] * u, y + seg[2] * u);
+    else if (seg[0] === "C")
+      ctx.bezierCurveTo(
+        x + seg[1] * u,
+        y + seg[2] * u,
+        x + seg[3] * u,
+        y + seg[4] * u,
+        x + seg[5] * u,
+        y + seg[6] * u,
+      );
+    else ctx.closePath();
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = rgba(colors.accent, CLOUD_MARK.alpha * CLOUD_MARK.fill * k * colors.boost);
+  ctx.fill();
+  ctx.lineJoin = "round";
+  ctx.lineWidth = CLOUD_MARK.line;
+  ctx.strokeStyle = rgba(colors.accent, CLOUD_MARK.alpha * k * colors.boost);
+  ctx.stroke();
+}
+
 /** A fixed star's light: the crewmate's own, lifted toward white. */
 function starColor(f: CrewmateFrame, colors: CrewColors): Rgb {
   return mix(
@@ -540,6 +581,7 @@ export function drawCrewmate(
   drawGlint(ctx, f, px, py, colors);
   drawCaptainRing(ctx, f, px, py, colors);
   drawWaitRing(ctx, f, px, py, colors);
+  drawCloudMark(ctx, f, px, py, colors);
   const work = f.work;
   const flick = f.flicker;
   const light = crewmateLight(colors, work, f.wait, f.captain, f.job);

@@ -38364,6 +38364,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A part`;
   }
+  function crewCloudName(input2) {
+    const cloud = input2.cloud;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} - يعمل في ${cloud}`;
+      case "de":
+        return `${name} – arbeitet in ${cloud}`;
+      case "es":
+        return `${name}: trabajando en ${cloud}`;
+      case "fr":
+        return `${name} – travaille dans ${cloud}`;
+      case "ja":
+        return `${name} - ${cloud} で作業中`;
+      case "ko":
+        return `${name} - ${cloud}에서 작업 중`;
+      case "pt-BR":
+        return `${name} - trabalhando em ${cloud}`;
+      case "zh-Hans":
+        return `${name} - 正在 ${cloud} 中工作`;
+      case "zh-Hant":
+        return `${name} - 正在 ${cloud} 中工作`;
+      case "en-XA":
+        return `[${name} - ŵöŕķîñĝ îñ ${cloud} ~~~~~]`;
+      case "ar-XB":
+        return `${name}‮ - working in ‬${cloud}`;
+    }
+    return `${name} - working in ${cloud}`;
+  }
   function crewFirstmateLabel(input2) {
     const state2 = input2.state;
     switch (currentLanguage()) {
@@ -152664,6 +152693,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     composerTooLongShorten,
     composerWordsOnly,
     crewAPart,
+    crewCloudName,
     crewFirstmateLabel,
     crewModelNames,
     crewNextComputers,
@@ -157594,6 +157624,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "composerTooLongShorten": [],
     "composerWordsOnly": [],
     "crewAPart": [],
+    "crewCloudName": ["cloud", "name"],
     "crewFirstmateLabel": ["state"],
     "crewModelNames": [],
     "crewNextComputers": [],

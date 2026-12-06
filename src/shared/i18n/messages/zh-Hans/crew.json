@@ -1,5 +1,6 @@
 {
   "crewAPart": "一个部分",
+  "crewCloudName": "{name} - 正在 {cloud} 中工作",
   "crewFirstmateLabel": "大副 - {state}",
   "crewModelNames": "船员的模型名称",
   "crewNextComputers": "下一组电脑",
