@@ -529,7 +529,7 @@ A control that cannot be pressed for a reason is marked off rather than disabled
 A fact that sits inside another control rides that control: the control's focus shows it, and its description carries it.
 The task record's body is a page of its own, which the window's label cannot reach, so it draws the same label in its own page, on the same rest, with the same keys (`restLabel` in `record.frame.js`).
 
-- Settings -> Intelligence, an account's row: its status dot (`StatusDot`'s `focusable`), the ✱ crew work prefers and the first mate tag, each named by its meaning, and each quota meter that has a reset time, named by its window, what is left and the reset (`quotaMeterName`).
+- Settings -> Intelligence, an account's row: its status dot (`StatusDot`'s `focusable`), the ✱ crew work prefers (or the Active tag, `data-active-account`, on a one-active provider's active row) and the first mate tag, each named by its meaning, and each quota meter that has a reset time, named by its window, what is left and the reset (`quotaMeterName`).
 - Settings -> Intelligence and the first-launch gate: a provider chip that cannot be pressed stays a stop, marked `aria-disabled` rather than disabled, with its reason on rest and in its description; an account the gate shows in a chip's place says why it cannot answer yet the same way.
 - Settings -> Projects: the projects folder's path while it is cut; a custom API's model rows' dots in its form.
 - Settings -> Integrations: another computer's own GitHub row's status dot.

@@ -512,6 +512,13 @@
 "bootOffRunAgain" = "停止するには、もう一度実行してください。";
 "bootOffStopRefusedLinux" = "Infinitary は %2$@ として起動時に開始しなくなりましたが、systemd は実行中の処理を停止しませんでした：%1$@";
 "bootOffStopRefusedMac" = "launchd が Infinitary の実行を停止しなかったため、引き続き %2$@ として起動時に開始します：%1$@";
+"cardAccountSwitchActiveMake" = "%1$@ をアクティブにする";
+"cardAccountSwitchActiveResumeRoom" = "%1$@ に利用枠があります。待機中の作業はそこで続行します。";
+"cardAccountSwitchActiveRoom" = "%1$@ には利用枠があります。移動したタスクはそこで新しい会話を始めます。";
+"cardAccountSwitchActiveTitle" = "%2$@ をアクティブな %1$@ アカウントにしますか？";
+"cardAccountSwitchNoneActiveBody" = "アクティブな %1$@ アカウントがないため、この作業は待機しています：";
+"cardAccountSwitchPausedBody" = "%1$@ は一時停止中のため、この作業は待機しています:";
+"cardAccountSwitchRemovedBody" = "アクティブな %1$@ アカウントが削除されたため、この作業は待機しています:";
 "cardAfterMergeDoerCrewmate" = "担当の乗組員が作業コピーで行います";
 "cardAfterMergeDoerFirstmate" = "一等航海士がアプリ内で行います。乗組員は開始しません";
 "cardAfterMergeLead" = "マージ後、乗組員が開始します";
@@ -1160,6 +1167,8 @@
 "crewSummaryRunning" = "実行中";
 "crewUnavailableComputer" = "利用できないコンピューター";
 "crewWorkComputers" = "作業コンピューター";
+"crewmateAccountSwitchFailed" = "%2$@ のアカウントを切り替えられませんでした: %1$@";
+"crewmateAccountSwitchedNewConversation" = "このタスクを %1$@ に移動しました。そこで新しい会話を始めます。";
 "crewmateApp" = "アプリから";
 "crewmateBrief" = "依頼内容";
 "crewmateCard" = "カード";
@@ -1203,6 +1212,7 @@
 "crewmateStoppedCaptain" = "あなたがターンを停止しました。";
 "crewmateStoppedFirstmate" = "一等航海士がターンを停止しました。";
 "crewmateStopping" = "停止中…";
+"crewmateSwitchAfterTurn" = "%1$@ はターンが終わったら移動します。";
 "crewmateSwitchAlreadyThere" = "%1$@ はすでにそのアカウントで実行されています。";
 "crewmateSwitchBusy" = "%1$@ は作業中のため、ターンが終わるまで今のアカウントのままです。";
 "crewmateSwitchDone" = "%2$@ を %1$@ に移しました。会話はそのまま続きます。";
@@ -1211,6 +1221,7 @@
 "crewmateSwitchNoModel" = "%1$@ には再開できるモデルがありません。";
 "crewmateSwitchNotForProject" = "%1$@ は今のアカウントのままです。そのアカウントの使用先にこのタスクのプロジェクトが入っていません。";
 "crewmateSwitchNotRunning" = "そのタスクは実行中ではありません。";
+"crewmateSwitchOtherProvider" = "%1$@ は別のプロバイダーで実行中のため、現在のアカウントのままにします。";
 "crewmateUndelivered" = "届かなかった";
 "crewmateUnreadable" = "この乗組員の会話を読み込めませんでした。";
 "crewmateWaiting" = "あなた待ち";
@@ -4964,6 +4975,9 @@
 "settingsSteppedDownNothing" = "ありません。%1$@ はこの Mac が保存した内容をすべて持っていました。";
 "settingsSteppedDownSay" = "この Mac は、%1$@ が %2$@ 時点のコピーから引き継ぐまで一等航海士のコンピューターでした。その後この Mac が保存した内容は %1$@ に届いていません:";
 "settingsSteppedDownSayNone" = "この Mac は、%1$@ が引き継ぐまで一等航海士のコンピューターでした。この Mac が保存して %1$@ に届いていない内容:";
+"settingsSubscriptionsAccountNotActive" = "%1$@ はアクティブな %2$@ アカウントではありません。";
+"settingsSubscriptionsActiveTag" = "アクティブ";
+"settingsSubscriptionsActiveTagTitle" = "このプロバイダのアクティブなアカウント";
 "settingsSubscriptionsAddAccount" = "アカウントを追加";
 "settingsSubscriptionsAntigravityTerminalLogin" = "ターミナルで使っている Antigravity サインイン";
 "settingsSubscriptionsApiKeySet" = "%1$@ 設定済み";
@@ -5018,6 +5032,7 @@
 "settingsSubscriptionsMenuKeepGoingDetail" = "含まれる利用枠をすべて使った後のみ";
 "settingsSubscriptionsMenuKeepGoingOffClaude" = "%1$@ で追加使用量がオフです";
 "settingsSubscriptionsMenuKeepGoingOffCodex" = "%1$@ にクレジットがありません";
+"settingsSubscriptionsMenuMakeActive" = "アクティブにする";
 "settingsSubscriptionsMenuModelSlots" = "モデルのレベル";
 "settingsSubscriptionsMenuPrefer" = "乗組員の作業で優先";
 "settingsSubscriptionsMenuReader" = "利用枠リーダー";

@@ -512,6 +512,13 @@
 "bootOffRunAgain" = "Vuelve a ejecutar esto para detenerla.";
 "bootOffStopRefusedLinux" = "Infinitary ya no se inicia al arrancar como %2$@, pero systemd no detuvo la ejecución en curso: %1$@";
 "bootOffStopRefusedMac" = "launchd no detuvo la ejecución de Infinitary, así que sigue iniciándose al arrancar como %2$@: %1$@";
+"cardAccountSwitchActiveMake" = "Activar %1$@";
+"cardAccountSwitchActiveResumeRoom" = "%1$@ tiene saldo ahora. El trabajo en espera continúa allí.";
+"cardAccountSwitchActiveRoom" = "%1$@ tiene asignación ahora. Las tareas movidas comienzan una nueva conversación allí.";
+"cardAccountSwitchActiveTitle" = "¿Hacer que %2$@ sea la cuenta activa de %1$@?";
+"cardAccountSwitchNoneActiveBody" = "No hay ninguna cuenta de %1$@ activa, por lo que este trabajo está esperando:";
+"cardAccountSwitchPausedBody" = "%1$@ está en pausa, así que este trabajo está esperando:";
+"cardAccountSwitchRemovedBody" = "Se eliminó la cuenta activa de %1$@, así que este trabajo está esperando:";
 "cardAfterMergeDoerCrewmate" = "Un tripulante hace esto en una copia de trabajo";
 "cardAfterMergeDoerFirstmate" = "Tu primer oficial hace esto en la app; no empieza ningún tripulante";
 "cardAfterMergeLead" = "Después de fusionar, la tripulación empieza";
@@ -1160,6 +1167,8 @@
 "crewSummaryRunning" = "En ejecución";
 "crewUnavailableComputer" = "Computadora no disponible";
 "crewWorkComputers" = "Computadoras de trabajo";
+"crewmateAccountSwitchFailed" = "No se pudo cambiar la cuenta de %2$@: %1$@";
+"crewmateAccountSwitchedNewConversation" = "Moviste esta tarea a %1$@; comienza una nueva conversación allí.";
 "crewmateApp" = "De la app";
 "crewmateBrief" = "El encargo";
 "crewmateCard" = "Tarjeta";
@@ -1203,6 +1212,7 @@
 "crewmateStoppedCaptain" = "Detuviste su turno.";
 "crewmateStoppedFirstmate" = "Tu primer oficial detuvo su turno.";
 "crewmateStopping" = "Deteniendo…";
+"crewmateSwitchAfterTurn" = "%1$@ se moverá cuando termine su turno.";
 "crewmateSwitchAlreadyThere" = "%1$@ ya usa esa cuenta.";
 "crewmateSwitchBusy" = "%1$@ está trabajando, así que se queda en su cuenta hasta que termine su turno.";
 "crewmateSwitchDone" = "%2$@ pasó a %1$@; conserva su conversación.";
@@ -1211,6 +1221,7 @@
 "crewmateSwitchNoModel" = "%1$@ no tiene un modelo en el que volver a abrirse.";
 "crewmateSwitchNotForProject" = "%1$@ se queda en su cuenta: el «Usar en» de esa cuenta deja fuera su proyecto.";
 "crewmateSwitchNotRunning" = "Esa tarea no está en marcha.";
+"crewmateSwitchOtherProvider" = "%1$@ se ejecuta en otro proveedor, por lo que permanece en su cuenta.";
 "crewmateUndelivered" = "no entregado";
 "crewmateUnreadable" = "No se pudieron leer las notas de este tripulante.";
 "crewmateWaiting" = "Esperándote";
@@ -4964,6 +4975,9 @@
 "settingsSteppedDownNothing" = "Nada: %1$@ tenía todo lo que guardó este Mac.";
 "settingsSteppedDownSay" = "Este Mac era la computadora de tu primer oficial hasta que %1$@ tomó el relevo desde su copia de %2$@. Lo que este Mac guardó después nunca llegó a %1$@:";
 "settingsSteppedDownSayNone" = "Este Mac era la computadora de tu primer oficial hasta que %1$@ tomó el relevo. Lo que este Mac guardó y nunca llegó a %1$@:";
+"settingsSubscriptionsAccountNotActive" = "%1$@ no es la cuenta activa de %2$@.";
+"settingsSubscriptionsActiveTag" = "Activa";
+"settingsSubscriptionsActiveTagTitle" = "Cuenta activa para este proveedor";
 "settingsSubscriptionsAddAccount" = "Agregar cuenta";
 "settingsSubscriptionsAntigravityTerminalLogin" = "el inicio de sesión de Antigravity que usa tu terminal";
 "settingsSubscriptionsApiKeySet" = "%1$@ configurada";
@@ -5018,6 +5032,7 @@
 "settingsSubscriptionsMenuKeepGoingDetail" = "Solo después de toda la asignación incluida";
 "settingsSubscriptionsMenuKeepGoingOffClaude" = "El uso adicional está desactivado en %1$@";
 "settingsSubscriptionsMenuKeepGoingOffCodex" = "Sin créditos en %1$@";
+"settingsSubscriptionsMenuMakeActive" = "Hacer activa";
 "settingsSubscriptionsMenuModelSlots" = "Niveles de modelos";
 "settingsSubscriptionsMenuPrefer" = "Preferir para el trabajo de la tripulación";
 "settingsSubscriptionsMenuReader" = "Lector de asignación";

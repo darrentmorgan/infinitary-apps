@@ -990,25 +990,53 @@ export function claudeSwitchCard(input: {
   tasks: readonly { id: string; title: string }[];
   /** Where a computer that runs work holds both accounts ("on Mac mini"); absent for this Mac's own. */
   where?: string;
+  /** Optional explicit card id (used for one per-provider card when no account is active). */
+  cardId?: string;
+  /**
+   * Set for a one-active provider (e.g. Antigravity): the card asks to make
+   * `to` the provider's active account rather than moving Claude work alone.
+   */
+  oneActive?: {
+    providerName: string;
+    reason?: "spent" | "paused" | "removed" | "none_active";
+    /** True when every listed task is already bound to `to` (none moves to another account). */
+    selfOffer?: boolean;
+  };
 }): HostCard {
   const from = input.from.label;
   const to = input.to.label;
+  const oneActive = input.oneActive;
+  const intro =
+    oneActive?.reason === "paused"
+      ? m.cardAccountSwitchPausedBody({ from })
+      : oneActive?.reason === "removed"
+        ? m.cardAccountSwitchRemovedBody({ provider: oneActive.providerName })
+        : oneActive?.reason === "none_active"
+          ? m.cardAccountSwitchNoneActiveBody({ provider: oneActive.providerName })
+          : m.cardClaudeSwitchBody({ from });
+  const roomLine = oneActive
+    ? oneActive.selfOffer
+      ? m.cardAccountSwitchActiveResumeRoom({ to })
+      : m.cardAccountSwitchActiveRoom({ to })
+    : m.cardClaudeSwitchRoom({ to });
   return hostCard({
-    id: claudeSwitchCardId(input.from.id),
-    title: m.cardClaudeSwitchTitle({ to }),
+    id: input.cardId ?? claudeSwitchCardId(input.from.id),
+    title: oneActive
+      ? m.cardAccountSwitchActiveTitle({ to, provider: oneActive.providerName })
+      : m.cardClaudeSwitchTitle({ to }),
     meta: FIRSTMATE_CARD_META,
     body: [
-      `<p>${escapeHtml(m.cardClaudeSwitchBody({ from }))}</p>`,
+      `<p>${escapeHtml(intro)}</p>`,
       `<ul>${input.tasks.map((task) => `<li>${escapeHtml(task.title)}</li>`).join("")}</ul>`,
       ...(input.where !== undefined
         ? [`<p>${escapeHtml(m.cardClaudeSwitchThere({ where: input.where, to }))}</p>`]
         : []),
-      `<p>${escapeHtml(m.cardClaudeSwitchRoom({ to }))}</p>`,
+      `<p>${escapeHtml(roomLine)}</p>`,
     ].join(""),
     actions: [
       {
         id: "move",
-        label: m.cardClaudeSwitchMove({ to }),
+        label: oneActive ? m.cardAccountSwitchActiveMake({ to }) : m.cardClaudeSwitchMove({ to }),
         variant: "primary",
         default: true,
         effect: {

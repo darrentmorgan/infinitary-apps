@@ -70,6 +70,11 @@ import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
 import { ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
+import {
+  activateAddedOneActive,
+  clearOneActivePinOnPause,
+  migrateOneActivePins,
+} from "./oneActiveRegistry";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
 import type { AuthInteractionBridge, ResolvedProviderAuth } from "./piAuth";
 import { piReasoningCapabilities } from "./reasoning";
@@ -115,6 +120,8 @@ type Registry = {
   accounts: AccountRecord[];
   /** Per-provider account pin: always wins selection while healthy. */
   pins: Record<string, string>;
+  /** One-active providers whose pre-update accounts ran the one-time active-pin migration. */
+  oneActiveMigrated?: string[];
 };
 
 export type { AccountVaultOptions } from "./accountVaultOptions";
@@ -172,6 +179,7 @@ export class AccountVault {
     private readonly options: AccountVaultOptions,
   ) {
     this.registry = this.loadRegistry();
+    if (!this.registryUnread && migrateOneActivePins(this.registry)) this.saveRegistry();
     this.now = options.now ?? Date.now;
     this.pi = options.pi ?? new PiAccountBackend();
     for (const account of this.registry.accounts) {
@@ -325,7 +333,11 @@ export class AccountVault {
         createdAt: Date.now(),
         lastConnectedAt: Date.now(),
       };
+      const isFirstOfProvider = !this.registry.accounts.some(
+        (entry) => entry.providerId === providerId,
+      );
       this.registry.accounts.push(record);
+      activateAddedOneActive(this.registry, providerId, record.id, isFirstOfProvider);
       this.saveRegistry();
       return { ...record };
     } catch (caught) {
@@ -1320,6 +1332,7 @@ export class AccountVault {
     const account = this.requireRegistryAccount(accountId);
     if (isCustomApiProvider(account.providerId)) this.pi.custom.setEnabled(accountId, enabled);
     account.enabled = enabled;
+    clearOneActivePinOnPause(this.registry, account.providerId, accountId, enabled);
     if (enabled && isCustomApiProvider(account.providerId))
       void this.runtimeFor(accountId).catch(() => undefined);
     this.saveRegistry();
@@ -1722,6 +1735,13 @@ export class AccountVault {
           version: REGISTRY_VERSION,
           accounts: raw.accounts.map(withReadableCutOff),
           pins: raw.pins && typeof raw.pins === "object" ? raw.pins : {},
+          ...(Array.isArray(raw.oneActiveMigrated)
+            ? {
+                oneActiveMigrated: raw.oneActiveMigrated.filter(
+                  (id): id is string => typeof id === "string",
+                ),
+              }
+            : {}),
         };
       }
     } catch (error) {

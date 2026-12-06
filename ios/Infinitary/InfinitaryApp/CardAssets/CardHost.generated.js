@@ -18260,6 +18260,203 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `launchd did not stop Infinitary's run, so it still starts at boot as ${user}: ${reason}`;
   }
+  function cardAccountSwitchActiveMake(input2) {
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جعل ${to} نشطًا`;
+      case "de":
+        return `${to} aktivieren`;
+      case "es":
+        return `Activar ${to}`;
+      case "fr":
+        return `Activer ${to}`;
+      case "ja":
+        return `${to} をアクティブにする`;
+      case "ko":
+        return `${to} 활성화`;
+      case "pt-BR":
+        return `Tornar ${to} ativa`;
+      case "zh-Hans":
+        return `将 ${to} 设为当前账户`;
+      case "zh-Hant":
+        return `將 ${to} 設為目前帳號`;
+      case "en-XA":
+        return `[Ṁáķé ${to} áçţîṽé ~~~~]`;
+      case "ar-XB":
+        return `‮Make ‬${to}‮ active‬`;
+    }
+    return `Make ${to} active`;
+  }
+  function cardAccountSwitchActiveResumeRoom(input2) {
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى ${to} رصيد متاح الآن. سيستمر العمل المنتظر عليه.`;
+      case "de":
+        return `${to} hat jetzt Kontingent. Wartende Arbeit läuft dort weiter.`;
+      case "es":
+        return `${to} tiene saldo ahora. El trabajo en espera continúa allí.`;
+      case "fr":
+        return `${to} dispose de quota maintenant. Le travail en attente y reprend.`;
+      case "ja":
+        return `${to} に利用枠があります。待機中の作業はそこで続行します。`;
+      case "ko":
+        return `${to}에 사용 가능한 한도가 있습니다. 대기 중인 작업이 거기서 계속됩니다.`;
+      case "pt-BR":
+        return `${to} tem cota disponível agora. O trabalho em espera continua lá.`;
+      case "zh-Hans":
+        return `${to} 当前有可用额度，等待中的工作将在那里继续。`;
+      case "zh-Hant":
+        return `${to} 目前有可用額度，等待中的工作將在那裡繼續。`;
+      case "en-XA":
+        return `[${to} ĥáš áļļöŵáñçé ñöŵ. Ŵáîţîñĝ ŵöŕķ çáŕŕîéš öñ ţĥéŕé. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${to}‮ has allowance now. Waiting work carries on there.‬`;
+    }
+    return `${to} has allowance now. Waiting work carries on there.`;
+  }
+  function cardAccountSwitchActiveRoom(input2) {
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لدى ${to} حصة الآن. تبدأ المهام المنقولة محادثة جديدة هناك.`;
+      case "de":
+        return `${to} hat jetzt Kontingent. Verschobene Aufgaben beginnen dort eine neue Unterhaltung.`;
+      case "es":
+        return `${to} tiene asignación ahora. Las tareas movidas comienzan una nueva conversación allí.`;
+      case "fr":
+        return `${to} a de l'allocation maintenant. Les tâches déplacées commencent une nouvelle conversation là-bas.`;
+      case "ja":
+        return `${to} には利用枠があります。移動したタスクはそこで新しい会話を始めます。`;
+      case "ko":
+        return `${to}에는 지금 사용 한도가 남아 있어요. 옮긴 작업은 그곳에서 새 대화를 시작해요.`;
+      case "pt-BR":
+        return `${to} tem franquia agora. As tarefas movidas começam uma nova conversa lá.`;
+      case "zh-Hans":
+        return `${to} 现在有额度。移过去的任务会在那里开始新对话。`;
+      case "zh-Hant":
+        return `${to} 現在有額度。移過去的任務會在那裡開始新對話。`;
+      case "en-XA":
+        return `[${to} ĥáš áļļöŵáñçé ñöŵ. Ṁöṽéð ţášķš šţáŕţ á ñéŵ çöñṽéŕšáţîöñ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${to}‮ has allowance now. Moved tasks start a new conversation there.‬`;
+    }
+    return `${to} has allowance now. Moved tasks start a new conversation there.`;
+  }
+  function cardAccountSwitchActiveTitle(input2) {
+    const provider = input2.provider;
+    const to = input2.to;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تجعل ${to} حساب ${provider} النشط؟`;
+      case "de":
+        return `${to} zum aktiven ${provider}-Konto machen?`;
+      case "es":
+        return `¿Hacer que ${to} sea la cuenta activa de ${provider}?`;
+      case "fr":
+        return `Faire de ${to} le compte ${provider} actif ?`;
+      case "ja":
+        return `${to} をアクティブな ${provider} アカウントにしますか？`;
+      case "ko":
+        return `${to}을(를) 활성 ${provider} 계정으로 설정할까요?`;
+      case "pt-BR":
+        return `Tornar ${to} a conta ativa do ${provider}?`;
+      case "zh-Hans":
+        return `要将 ${to} 设为当前 ${provider} 账户吗？`;
+      case "zh-Hant":
+        return `要將 ${to} 設為目前 ${provider} 帳號嗎？`;
+      case "en-XA":
+        return `[Ṁáķé ${to} ţĥé áçţîṽé ${provider} áççöûñţ? ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Make ‬${to}‮ the active ‬${provider}‮ account?‬`;
+    }
+    return `Make ${to} the active ${provider} account?`;
+  }
+  function cardAccountSwitchNoneActiveBody(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد حساب ${provider} نشط، لذا فإن هذا العمل بانتظار التفعيل:`;
+      case "de":
+        return `Kein ${provider}-Konto ist aktiv, daher wartet diese Arbeit:`;
+      case "es":
+        return `No hay ninguna cuenta de ${provider} activa, por lo que este trabajo está esperando:`;
+      case "fr":
+        return `Aucun compte ${provider} n'est actif, ce travail est donc en attente :`;
+      case "ja":
+        return `アクティブな ${provider} アカウントがないため、この作業は待機しています：`;
+      case "ko":
+        return `활성 ${provider} 계정이 없어 이 작업이 대기 중입니다:`;
+      case "pt-BR":
+        return `Nenhuma conta ${provider} está ativa, então este trabalho está aguardando:`;
+      case "zh-Hans":
+        return `当前没有活跃的 ${provider} 账户，因此以下工作正在等待：`;
+      case "zh-Hant":
+        return `目前沒有使用中的 ${provider} 帳戶，因此以下工作正在等待：`;
+      case "en-XA":
+        return `[Ñö ${provider} áççöûñţ îš áçţîṽé, šö ţĥîš ŵöŕķ îš ŵáîţîñĝ: ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No ‬${provider}‮ account is active, so this work is waiting:‬`;
+    }
+    return `No ${provider} account is active, so this work is waiting:`;
+  }
+  function cardAccountSwitchPausedBody(input2) {
+    const from = input2.from;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${from} متوقف مؤقتًا، لذا هذا العمل في الانتظار:`;
+      case "de":
+        return `${from} ist pausiert, daher wartet diese Arbeit:`;
+      case "es":
+        return `${from} está en pausa, así que este trabajo está esperando:`;
+      case "fr":
+        return `${from} est en pause, donc ce travail attend :`;
+      case "ja":
+        return `${from} は一時停止中のため、この作業は待機しています:`;
+      case "ko":
+        return `${from}이(가) 일시 중지되어 이 작업이 기다리고 있어요:`;
+      case "pt-BR":
+        return `${from} está em pausa, então este trabalho está aguardando:`;
+      case "zh-Hans":
+        return `${from} 已暂停，因此这些工作正在等待：`;
+      case "zh-Hant":
+        return `${from} 已暫停，因此這些工作正在等待：`;
+      case "en-XA":
+        return `[${from} îš þáûšéð, šö ţĥîš ŵöŕķ îš ŵáîţîñĝ: ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${from}‮ is paused, so this work is waiting:‬`;
+    }
+    return `${from} is paused, so this work is waiting:`;
+  }
+  function cardAccountSwitchRemovedBody(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمت إزالة حساب ${provider} النشط، لذا هذا العمل في الانتظار:`;
+      case "de":
+        return `Das aktive ${provider}-Konto wurde entfernt, daher wartet diese Arbeit:`;
+      case "es":
+        return `Se eliminó la cuenta activa de ${provider}, así que este trabajo está esperando:`;
+      case "fr":
+        return `Le compte ${provider} actif a été supprimé, donc ce travail attend :`;
+      case "ja":
+        return `アクティブな ${provider} アカウントが削除されたため、この作業は待機しています:`;
+      case "ko":
+        return `활성 ${provider} 계정이 삭제되어 이 작업이 기다리고 있어요:`;
+      case "pt-BR":
+        return `A conta ativa do ${provider} foi removida, então este trabalho está aguardando:`;
+      case "zh-Hans":
+        return `当前的 ${provider} 账户已被移除，因此这些工作正在等待：`;
+      case "zh-Hant":
+        return `目前的 ${provider} 帳號已被移除，因此這些工作正在等待：`;
+      case "en-XA":
+        return `[Ţĥé áçţîṽé ${provider} áççöûñţ ŵáš ŕéɱöṽéð, šö ţĥîš ŵöŕķ îš ŵáîţîñĝ: ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The active ‬${provider}‮ account was removed, so this work is waiting:‬`;
+    }
+    return `The active ${provider} account was removed, so this work is waiting:`;
+  }
   function cardAfterMergeDoerCrewmate() {
     switch (currentLanguage()) {
       case "ar":
@@ -38854,6 +39051,63 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Work computers`;
   }
+  function crewmateAccountSwitchFailed(input2) {
+    const detail = input2.detail;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تبديل الحساب للمهمة ${task}: ${detail}`;
+      case "de":
+        return `Das Konto für ${task} konnte nicht gewechselt werden: ${detail}`;
+      case "es":
+        return `No se pudo cambiar la cuenta de ${task}: ${detail}`;
+      case "fr":
+        return `Impossible de changer le compte de ${task} : ${detail}`;
+      case "ja":
+        return `${task} のアカウントを切り替えられませんでした: ${detail}`;
+      case "ko":
+        return `${task}의 계정을 전환하지 못했습니다: ${detail}`;
+      case "pt-BR":
+        return `Não foi possível trocar a conta de ${task}: ${detail}`;
+      case "zh-Hans":
+        return `无法切换 ${task} 的账户：${detail}`;
+      case "zh-Hant":
+        return `無法切換 ${task} 的帳戶：${detail}`;
+      case "en-XA":
+        return `[${task} çöûļð ñöţ šŵîţçĥ áççöûñţš: ${detail} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${task}‮ could not switch accounts: ‬${detail}`;
+    }
+    return `${task} could not switch accounts: ${detail}`;
+  }
+  function crewmateAccountSwitchedNewConversation(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقلت هذه المهمة إلى ${account}؛ وتبدأ محادثة جديدة هناك.`;
+      case "de":
+        return `Du hast diese Aufgabe zu ${account} verschoben; sie beginnt dort eine neue Unterhaltung.`;
+      case "es":
+        return `Moviste esta tarea a ${account}; comienza una nueva conversación allí.`;
+      case "fr":
+        return `Vous avez déplacé cette tâche vers ${account} ; elle y commence une nouvelle conversation.`;
+      case "ja":
+        return `このタスクを ${account} に移動しました。そこで新しい会話を始めます。`;
+      case "ko":
+        return `이 작업을 ${account}(으)로 옮겼어요. 그곳에서 새 대화를 시작해요.`;
+      case "pt-BR":
+        return `Você moveu esta tarefa para ${account}; ela começa uma nova conversa lá.`;
+      case "zh-Hans":
+        return `你已将此任务移到 ${account}；它会在那里开始新对话。`;
+      case "zh-Hant":
+        return `你已將此任務移到 ${account}；它會在那裡開始新對話。`;
+      case "en-XA":
+        return `[Ýöû ɱöṽéð ţĥîš ţášķ ţö ${account}; îţ šţáŕţš á ñéŵ çöñṽéŕšáţîöñ ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You moved this task to ‬${account}‮; it starts a new conversation there.‬`;
+    }
+    return `You moved this task to ${account}; it starts a new conversation there.`;
+  }
   function crewmateApp() {
     switch (currentLanguage()) {
       case "ar":
@@ -40406,6 +40660,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Stopping…`;
   }
+  function crewmateSwitchAfterTurn(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ستنتقل ${task} فور انتهاء دورها.`;
+      case "de":
+        return `${task} wird verschoben, sobald sein Zug endet.`;
+      case "es":
+        return `${task} se moverá cuando termine su turno.`;
+      case "fr":
+        return `${task} sera déplacé dès la fin de son tour.`;
+      case "ja":
+        return `${task} はターンが終わったら移動します。`;
+      case "ko":
+        return `${task}은(는) 차례가 끝나면 이동해요.`;
+      case "pt-BR":
+        return `${task} vai ser movida assim que o turno terminar.`;
+      case "zh-Hans":
+        return `${task} 会在这一轮结束后移过去。`;
+      case "zh-Hant":
+        return `${task} 會在這輪結束後移過去。`;
+      case "en-XA":
+        return `[${task} ŵîļļ ɱöṽé öñçé îţš ţûŕñ éñðš. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${task}‮ will move once its turn ends.‬`;
+    }
+    return `${task} will move once its turn ends.`;
+  }
   function crewmateSwitchAlreadyThere(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -40629,6 +40911,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮That task is not running.‬`;
     }
     return `That task is not running.`;
+  }
+  function crewmateSwitchOtherProvider(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل ${task} على مزوّد آخر، لذا تبقى على حسابها.`;
+      case "de":
+        return `${task} läuft über einen anderen Anbieter und bleibt daher auf seinem Konto.`;
+      case "es":
+        return `${task} se ejecuta en otro proveedor, por lo que permanece en su cuenta.`;
+      case "fr":
+        return `${task} fonctionne sur un autre fournisseur et reste donc sur son compte.`;
+      case "ja":
+        return `${task} は別のプロバイダーで実行中のため、現在のアカウントのままにします。`;
+      case "ko":
+        return `${task}은(는) 다른 제공자에서 실행 중이므로 현재 계정을 유지합니다.`;
+      case "pt-BR":
+        return `${task} roda em outro provedor e por isso permanece na sua conta.`;
+      case "zh-Hans":
+        return `${task} 正在另一个提供商上运行，因此保留在原账户上。`;
+      case "zh-Hant":
+        return `${task} 正在另一個供應商上執行，因此保留在原帳戶上。`;
+      case "en-XA":
+        return `[${task} ŕûñš öñ áñöţĥéŕ þŕöṽîðéŕ, šö îţ šţáýš öñ îţš áççöûñţ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${task}‮ runs on another provider, so it stays on its account.‬`;
+    }
+    return `${task} runs on another provider, so it stays on its account.`;
   }
   function crewmateUndelivered() {
     switch (currentLanguage()) {
@@ -122305,6 +122615,89 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This Mac was your first mate's computer until ${name} took over. What this Mac saved that never reached ${name}:`;
   }
+  function settingsSubscriptionsAccountNotActive(input2) {
+    const label = input2.label;
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${label} ليس حساب ${provider} النشط.`;
+      case "de":
+        return `${label} ist nicht das aktive ${provider}-Konto.`;
+      case "es":
+        return `${label} no es la cuenta activa de ${provider}.`;
+      case "fr":
+        return `${label} n'est pas le compte ${provider} actif.`;
+      case "ja":
+        return `${label} はアクティブな ${provider} アカウントではありません。`;
+      case "ko":
+        return `${label}은(는) 활성 ${provider} 계정이 아니에요.`;
+      case "pt-BR":
+        return `${label} não é a conta ativa do ${provider}.`;
+      case "zh-Hans":
+        return `${label} 不是当前的 ${provider} 账户。`;
+      case "zh-Hant":
+        return `${label} 不是目前的 ${provider} 帳號。`;
+      case "en-XA":
+        return `[${label} îš ñöţ ţĥé áçţîṽé ${provider} áççöûñţ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${label}‮ is not the active ‬${provider}‮ account.‬`;
+    }
+    return `${label} is not the active ${provider} account.`;
+  }
+  function settingsSubscriptionsActiveTag() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نشط`;
+      case "de":
+        return `Aktiv`;
+      case "es":
+        return `Activa`;
+      case "fr":
+        return `Actif`;
+      case "ja":
+        return `アクティブ`;
+      case "ko":
+        return `활성`;
+      case "pt-BR":
+        return `Ativa`;
+      case "zh-Hans":
+        return `当前`;
+      case "zh-Hant":
+        return `目前`;
+      case "en-XA":
+        return `[Åçţîṽé ~~]`;
+      case "ar-XB":
+        return `‮Active‬`;
+    }
+    return `Active`;
+  }
+  function settingsSubscriptionsActiveTagTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحساب النشط لهذا المزود`;
+      case "de":
+        return `Aktives Konto für diesen Anbieter`;
+      case "es":
+        return `Cuenta activa para este proveedor`;
+      case "fr":
+        return `Compte actif pour ce fournisseur`;
+      case "ja":
+        return `このプロバイダのアクティブなアカウント`;
+      case "ko":
+        return `이 제공자의 활성 계정`;
+      case "pt-BR":
+        return `Conta ativa para este provedor`;
+      case "zh-Hans":
+        return `此提供商的当前账户`;
+      case "zh-Hant":
+        return `此提供者的目前帳號`;
+      case "en-XA":
+        return `[Åçţîṽé áççöûñţ ƒöŕ ţĥîš þŕöṽîðéŕ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Active account for this provider‬`;
+    }
+    return `Active account for this provider`;
+  }
   function settingsSubscriptionsAddAccount() {
     switch (currentLanguage()) {
       case "ar":
@@ -123779,6 +124172,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮No credits on ‬${site}`;
     }
     return `No credits on ${site}`;
+  }
+  function settingsSubscriptionsMenuMakeActive() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جعله نشطًا`;
+      case "de":
+        return `Als aktiv festlegen`;
+      case "es":
+        return `Hacer activa`;
+      case "fr":
+        return `Définir comme actif`;
+      case "ja":
+        return `アクティブにする`;
+      case "ko":
+        return `활성화`;
+      case "pt-BR":
+        return `Tornar ativa`;
+      case "zh-Hans":
+        return `设为当前`;
+      case "zh-Hant":
+        return `設為目前`;
+      case "en-XA":
+        return `[Ṁáķé áçţîṽé ~~~~]`;
+      case "ar-XB":
+        return `‮Make active‬`;
+    }
+    return `Make active`;
   }
   function settingsSubscriptionsMenuModelSlots() {
     switch (currentLanguage()) {
@@ -151294,6 +151714,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     bootOffRunAgain,
     bootOffStopRefusedLinux,
     bootOffStopRefusedMac,
+    cardAccountSwitchActiveMake,
+    cardAccountSwitchActiveResumeRoom,
+    cardAccountSwitchActiveRoom,
+    cardAccountSwitchActiveTitle,
+    cardAccountSwitchNoneActiveBody,
+    cardAccountSwitchPausedBody,
+    cardAccountSwitchRemovedBody,
     cardAfterMergeDoerCrewmate,
     cardAfterMergeDoerFirstmate,
     cardAfterMergeLead,
@@ -151973,6 +152400,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewSummaryRunning,
     crewUnavailableComputer,
     crewWorkComputers,
+    crewmateAccountSwitchFailed,
+    crewmateAccountSwitchedNewConversation,
     crewmateApp,
     crewmateBrief,
     crewmateCard,
@@ -152020,6 +152449,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateStoppedCaptain,
     crewmateStoppedFirstmate,
     crewmateStopping,
+    crewmateSwitchAfterTurn,
     crewmateSwitchAlreadyThere,
     crewmateSwitchBusy,
     crewmateSwitchDone,
@@ -152028,6 +152458,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateSwitchNoModel,
     crewmateSwitchNotForProject,
     crewmateSwitchNotRunning,
+    crewmateSwitchOtherProvider,
     crewmateUndelivered,
     crewmateUnreadable,
     crewmateWaiting,
@@ -154813,6 +155244,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSteppedDownNothing,
     settingsSteppedDownSay,
     settingsSteppedDownSayNone,
+    settingsSubscriptionsAccountNotActive,
+    settingsSubscriptionsActiveTag,
+    settingsSubscriptionsActiveTagTitle,
     settingsSubscriptionsAddAccount,
     settingsSubscriptionsAntigravityTerminalLogin,
     settingsSubscriptionsApiKeySet,
@@ -154867,6 +155301,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsMenuKeepGoingDetail,
     settingsSubscriptionsMenuKeepGoingOffClaude,
     settingsSubscriptionsMenuKeepGoingOffCodex,
+    settingsSubscriptionsMenuMakeActive,
     settingsSubscriptionsMenuModelSlots,
     settingsSubscriptionsMenuPrefer,
     settingsSubscriptionsMenuReader,
@@ -156206,6 +156641,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "bootOffRunAgain": [],
     "bootOffStopRefusedLinux": ["reason", "user"],
     "bootOffStopRefusedMac": ["reason", "user"],
+    "cardAccountSwitchActiveMake": ["to"],
+    "cardAccountSwitchActiveResumeRoom": ["to"],
+    "cardAccountSwitchActiveRoom": ["to"],
+    "cardAccountSwitchActiveTitle": ["provider", "to"],
+    "cardAccountSwitchNoneActiveBody": ["provider"],
+    "cardAccountSwitchPausedBody": ["from"],
+    "cardAccountSwitchRemovedBody": ["provider"],
     "cardAfterMergeDoerCrewmate": [],
     "cardAfterMergeDoerFirstmate": [],
     "cardAfterMergeLead": [],
@@ -156885,6 +157327,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewSummaryRunning": [],
     "crewUnavailableComputer": [],
     "crewWorkComputers": [],
+    "crewmateAccountSwitchFailed": ["detail", "task"],
+    "crewmateAccountSwitchedNewConversation": ["account"],
     "crewmateApp": [],
     "crewmateBrief": [],
     "crewmateCard": [],
@@ -156932,6 +157376,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateStoppedCaptain": [],
     "crewmateStoppedFirstmate": [],
     "crewmateStopping": [],
+    "crewmateSwitchAfterTurn": ["task"],
     "crewmateSwitchAlreadyThere": ["task"],
     "crewmateSwitchBusy": ["task"],
     "crewmateSwitchDone": ["account", "task"],
@@ -156940,6 +157385,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateSwitchNoModel": ["task"],
     "crewmateSwitchNotForProject": ["task"],
     "crewmateSwitchNotRunning": [],
+    "crewmateSwitchOtherProvider": ["task"],
     "crewmateUndelivered": [],
     "crewmateUnreadable": [],
     "crewmateWaiting": [],
@@ -159725,6 +160171,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSteppedDownNothing": ["name"],
     "settingsSteppedDownSay": ["name", "when"],
     "settingsSteppedDownSayNone": ["name"],
+    "settingsSubscriptionsAccountNotActive": ["label", "provider"],
+    "settingsSubscriptionsActiveTag": [],
+    "settingsSubscriptionsActiveTagTitle": [],
     "settingsSubscriptionsAddAccount": [],
     "settingsSubscriptionsAntigravityTerminalLogin": [],
     "settingsSubscriptionsApiKeySet": ["apiKey"],
@@ -159779,6 +160228,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsMenuKeepGoingDetail": [],
     "settingsSubscriptionsMenuKeepGoingOffClaude": ["site"],
     "settingsSubscriptionsMenuKeepGoingOffCodex": ["site"],
+    "settingsSubscriptionsMenuMakeActive": [],
     "settingsSubscriptionsMenuModelSlots": [],
     "settingsSubscriptionsMenuPrefer": [],
     "settingsSubscriptionsMenuReader": [],

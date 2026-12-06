@@ -940,6 +940,7 @@ export async function createServices(
       secretBrings: () => secretBrings,
       fileRules: (repoId) => scheduler.fileRules(repoId),
       port: () => computerPort,
+      firstmate: () => firstmate,
     },
   });
   taskFacts.runsOn = (record) => supervisor.placement.runsOnFact(record);

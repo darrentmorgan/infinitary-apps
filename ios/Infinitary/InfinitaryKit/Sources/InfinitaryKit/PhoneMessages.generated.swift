@@ -541,6 +541,13 @@ public enum PhoneMessages {
     public static func `bootOffRunAgain`() -> String { PhoneWords.format("bootOffRunAgain", []) }
     public static func `bootOffStopRefusedLinux`(`reason`: String, `user`: String) -> String { PhoneWords.format("bootOffStopRefusedLinux", [`reason`, `user`]) }
     public static func `bootOffStopRefusedMac`(`reason`: String, `user`: String) -> String { PhoneWords.format("bootOffStopRefusedMac", [`reason`, `user`]) }
+    public static func `cardAccountSwitchActiveMake`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveMake", [`to`]) }
+    public static func `cardAccountSwitchActiveResumeRoom`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveResumeRoom", [`to`]) }
+    public static func `cardAccountSwitchActiveRoom`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveRoom", [`to`]) }
+    public static func `cardAccountSwitchActiveTitle`(`provider`: String, `to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveTitle", [`provider`, `to`]) }
+    public static func `cardAccountSwitchNoneActiveBody`(`provider`: String) -> String { PhoneWords.format("cardAccountSwitchNoneActiveBody", [`provider`]) }
+    public static func `cardAccountSwitchPausedBody`(`from`: String) -> String { PhoneWords.format("cardAccountSwitchPausedBody", [`from`]) }
+    public static func `cardAccountSwitchRemovedBody`(`provider`: String) -> String { PhoneWords.format("cardAccountSwitchRemovedBody", [`provider`]) }
     public static func `cardAfterMergeDoerCrewmate`() -> String { PhoneWords.format("cardAfterMergeDoerCrewmate", []) }
     public static func `cardAfterMergeDoerFirstmate`() -> String { PhoneWords.format("cardAfterMergeDoerFirstmate", []) }
     public static func `cardAfterMergeLead`() -> String { PhoneWords.format("cardAfterMergeLead", []) }
@@ -1220,6 +1227,8 @@ public enum PhoneMessages {
     public static func `crewSummaryRunning`() -> String { PhoneWords.format("crewSummaryRunning", []) }
     public static func `crewUnavailableComputer`() -> String { PhoneWords.format("crewUnavailableComputer", []) }
     public static func `crewWorkComputers`() -> String { PhoneWords.format("crewWorkComputers", []) }
+    public static func `crewmateAccountSwitchFailed`(`detail`: String, `task`: String) -> String { PhoneWords.format("crewmateAccountSwitchFailed", [`detail`, `task`]) }
+    public static func `crewmateAccountSwitchedNewConversation`(`account`: String) -> String { PhoneWords.format("crewmateAccountSwitchedNewConversation", [`account`]) }
     public static func `crewmateApp`() -> String { PhoneWords.format("crewmateApp", []) }
     public static func `crewmateBrief`() -> String { PhoneWords.format("crewmateBrief", []) }
     public static func `crewmateCard`() -> String { PhoneWords.format("crewmateCard", []) }
@@ -1267,6 +1276,7 @@ public enum PhoneMessages {
     public static func `crewmateStoppedCaptain`() -> String { PhoneWords.format("crewmateStoppedCaptain", []) }
     public static func `crewmateStoppedFirstmate`() -> String { PhoneWords.format("crewmateStoppedFirstmate", []) }
     public static func `crewmateStopping`() -> String { PhoneWords.format("crewmateStopping", []) }
+    public static func `crewmateSwitchAfterTurn`(`task`: String) -> String { PhoneWords.format("crewmateSwitchAfterTurn", [`task`]) }
     public static func `crewmateSwitchAlreadyThere`(`task`: String) -> String { PhoneWords.format("crewmateSwitchAlreadyThere", [`task`]) }
     public static func `crewmateSwitchBusy`(`task`: String) -> String { PhoneWords.format("crewmateSwitchBusy", [`task`]) }
     public static func `crewmateSwitchDone`(`account`: String, `task`: String) -> String { PhoneWords.format("crewmateSwitchDone", [`account`, `task`]) }
@@ -1275,6 +1285,7 @@ public enum PhoneMessages {
     public static func `crewmateSwitchNoModel`(`task`: String) -> String { PhoneWords.format("crewmateSwitchNoModel", [`task`]) }
     public static func `crewmateSwitchNotForProject`(`task`: String) -> String { PhoneWords.format("crewmateSwitchNotForProject", [`task`]) }
     public static func `crewmateSwitchNotRunning`() -> String { PhoneWords.format("crewmateSwitchNotRunning", []) }
+    public static func `crewmateSwitchOtherProvider`(`task`: String) -> String { PhoneWords.format("crewmateSwitchOtherProvider", [`task`]) }
     public static func `crewmateUndelivered`() -> String { PhoneWords.format("crewmateUndelivered", []) }
     public static func `crewmateUnreadable`() -> String { PhoneWords.format("crewmateUnreadable", []) }
     public static func `crewmateWaiting`() -> String { PhoneWords.format("crewmateWaiting", []) }
@@ -5161,6 +5172,9 @@ public enum PhoneMessages {
     public static func `settingsSteppedDownNothing`(`name`: String) -> String { PhoneWords.format("settingsSteppedDownNothing", [`name`]) }
     public static func `settingsSteppedDownSay`(`name`: String, `when`: String) -> String { PhoneWords.format("settingsSteppedDownSay", [`name`, `when`]) }
     public static func `settingsSteppedDownSayNone`(`name`: String) -> String { PhoneWords.format("settingsSteppedDownSayNone", [`name`]) }
+    public static func `settingsSubscriptionsAccountNotActive`(`label`: String, `provider`: String) -> String { PhoneWords.format("settingsSubscriptionsAccountNotActive", [`label`, `provider`]) }
+    public static func `settingsSubscriptionsActiveTag`() -> String { PhoneWords.format("settingsSubscriptionsActiveTag", []) }
+    public static func `settingsSubscriptionsActiveTagTitle`() -> String { PhoneWords.format("settingsSubscriptionsActiveTagTitle", []) }
     public static func `settingsSubscriptionsAddAccount`() -> String { PhoneWords.format("settingsSubscriptionsAddAccount", []) }
     public static func `settingsSubscriptionsAntigravityTerminalLogin`() -> String { PhoneWords.format("settingsSubscriptionsAntigravityTerminalLogin", []) }
     public static func `settingsSubscriptionsApiKeySet`(`apiKey`: String) -> String { PhoneWords.format("settingsSubscriptionsApiKeySet", [`apiKey`]) }
@@ -5215,6 +5229,7 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsMenuKeepGoingDetail`() -> String { PhoneWords.format("settingsSubscriptionsMenuKeepGoingDetail", []) }
     public static func `settingsSubscriptionsMenuKeepGoingOffClaude`(`site`: String) -> String { PhoneWords.format("settingsSubscriptionsMenuKeepGoingOffClaude", [`site`]) }
     public static func `settingsSubscriptionsMenuKeepGoingOffCodex`(`site`: String) -> String { PhoneWords.format("settingsSubscriptionsMenuKeepGoingOffCodex", [`site`]) }
+    public static func `settingsSubscriptionsMenuMakeActive`() -> String { PhoneWords.format("settingsSubscriptionsMenuMakeActive", []) }
     public static func `settingsSubscriptionsMenuModelSlots`() -> String { PhoneWords.format("settingsSubscriptionsMenuModelSlots", []) }
     public static func `settingsSubscriptionsMenuPrefer`() -> String { PhoneWords.format("settingsSubscriptionsMenuPrefer", []) }
     public static func `settingsSubscriptionsMenuReader`() -> String { PhoneWords.format("settingsSubscriptionsMenuReader", []) }
@@ -6687,6 +6702,13 @@ extension PhoneWords {
         "bootOffRunAgain": [],
         "bootOffStopRefusedLinux": ["reason", "user"],
         "bootOffStopRefusedMac": ["reason", "user"],
+        "cardAccountSwitchActiveMake": ["to"],
+        "cardAccountSwitchActiveResumeRoom": ["to"],
+        "cardAccountSwitchActiveRoom": ["to"],
+        "cardAccountSwitchActiveTitle": ["provider", "to"],
+        "cardAccountSwitchNoneActiveBody": ["provider"],
+        "cardAccountSwitchPausedBody": ["from"],
+        "cardAccountSwitchRemovedBody": ["provider"],
         "cardAfterMergeDoerCrewmate": [],
         "cardAfterMergeDoerFirstmate": [],
         "cardAfterMergeLead": [],
@@ -7366,6 +7388,8 @@ extension PhoneWords {
         "crewSummaryRunning": [],
         "crewUnavailableComputer": [],
         "crewWorkComputers": [],
+        "crewmateAccountSwitchFailed": ["detail", "task"],
+        "crewmateAccountSwitchedNewConversation": ["account"],
         "crewmateApp": [],
         "crewmateBrief": [],
         "crewmateCard": [],
@@ -7413,6 +7437,7 @@ extension PhoneWords {
         "crewmateStoppedCaptain": [],
         "crewmateStoppedFirstmate": [],
         "crewmateStopping": [],
+        "crewmateSwitchAfterTurn": ["task"],
         "crewmateSwitchAlreadyThere": ["task"],
         "crewmateSwitchBusy": ["task"],
         "crewmateSwitchDone": ["account", "task"],
@@ -7421,6 +7446,7 @@ extension PhoneWords {
         "crewmateSwitchNoModel": ["task"],
         "crewmateSwitchNotForProject": ["task"],
         "crewmateSwitchNotRunning": [],
+        "crewmateSwitchOtherProvider": ["task"],
         "crewmateUndelivered": [],
         "crewmateUnreadable": [],
         "crewmateWaiting": [],
@@ -11307,6 +11333,9 @@ extension PhoneWords {
         "settingsSteppedDownNothing": ["name"],
         "settingsSteppedDownSay": ["name", "when"],
         "settingsSteppedDownSayNone": ["name"],
+        "settingsSubscriptionsAccountNotActive": ["label", "provider"],
+        "settingsSubscriptionsActiveTag": [],
+        "settingsSubscriptionsActiveTagTitle": [],
         "settingsSubscriptionsAddAccount": [],
         "settingsSubscriptionsAntigravityTerminalLogin": [],
         "settingsSubscriptionsApiKeySet": ["apiKey"],
@@ -11361,6 +11390,7 @@ extension PhoneWords {
         "settingsSubscriptionsMenuKeepGoingDetail": [],
         "settingsSubscriptionsMenuKeepGoingOffClaude": ["site"],
         "settingsSubscriptionsMenuKeepGoingOffCodex": ["site"],
+        "settingsSubscriptionsMenuMakeActive": [],
         "settingsSubscriptionsMenuModelSlots": [],
         "settingsSubscriptionsMenuPrefer": [],
         "settingsSubscriptionsMenuReader": [],

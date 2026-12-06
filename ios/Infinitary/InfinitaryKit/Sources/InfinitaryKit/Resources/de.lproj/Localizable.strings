@@ -512,6 +512,13 @@
 "bootOffRunAgain" = "Führe dies erneut aus, um es zu beenden.";
 "bootOffStopRefusedLinux" = "Infinitary startet nicht mehr beim Hochfahren als %2$@, aber systemd hat den laufenden Durchlauf nicht beendet: %1$@";
 "bootOffStopRefusedMac" = "launchd hat den Durchlauf von Infinitary nicht beendet, daher startet es weiterhin beim Hochfahren als %2$@: %1$@";
+"cardAccountSwitchActiveMake" = "%1$@ aktivieren";
+"cardAccountSwitchActiveResumeRoom" = "%1$@ hat jetzt Kontingent. Wartende Arbeit läuft dort weiter.";
+"cardAccountSwitchActiveRoom" = "%1$@ hat jetzt Kontingent. Verschobene Aufgaben beginnen dort eine neue Unterhaltung.";
+"cardAccountSwitchActiveTitle" = "%2$@ zum aktiven %1$@-Konto machen?";
+"cardAccountSwitchNoneActiveBody" = "Kein %1$@-Konto ist aktiv, daher wartet diese Arbeit:";
+"cardAccountSwitchPausedBody" = "%1$@ ist pausiert, daher wartet diese Arbeit:";
+"cardAccountSwitchRemovedBody" = "Das aktive %1$@-Konto wurde entfernt, daher wartet diese Arbeit:";
 "cardAfterMergeDoerCrewmate" = "Ein Crewmitglied erledigt das in einer Arbeitskopie";
 "cardAfterMergeDoerFirstmate" = "Dein erster Offizier erledigt das in der App; kein Crewmitglied startet";
 "cardAfterMergeLead" = "Nach dem Zusammenführen startet die Crew";
@@ -1160,6 +1167,8 @@
 "crewSummaryRunning" = "Läuft";
 "crewUnavailableComputer" = "Nicht verfügbarer Computer";
 "crewWorkComputers" = "Arbeitscomputer";
+"crewmateAccountSwitchFailed" = "Das Konto für %2$@ konnte nicht gewechselt werden: %1$@";
+"crewmateAccountSwitchedNewConversation" = "Du hast diese Aufgabe zu %1$@ verschoben; sie beginnt dort eine neue Unterhaltung.";
 "crewmateApp" = "Von der App";
 "crewmateBrief" = "Der Auftrag";
 "crewmateCard" = "Karte";
@@ -1203,6 +1212,7 @@
 "crewmateStoppedCaptain" = "Du hast seinen Durchgang gestoppt.";
 "crewmateStoppedFirstmate" = "Dein erster Offizier hat seinen Durchgang gestoppt.";
 "crewmateStopping" = "Wird gestoppt …";
+"crewmateSwitchAfterTurn" = "%1$@ wird verschoben, sobald sein Zug endet.";
 "crewmateSwitchAlreadyThere" = "%1$@ läuft bereits mit diesem Konto.";
 "crewmateSwitchBusy" = "%1$@ arbeitet gerade und bleibt deshalb bei seinem Konto, bis sein Zug endet.";
 "crewmateSwitchDone" = "%2$@ wurde auf %1$@ verschoben; die Unterhaltung bleibt erhalten.";
@@ -1211,6 +1221,7 @@
 "crewmateSwitchNoModel" = "%1$@ hat kein Modell, mit dem es wieder geöffnet werden kann.";
 "crewmateSwitchNotForProject" = "%1$@ bleibt bei seinem Konto: „Verwenden für“ jenes Kontos lässt sein Projekt aus.";
 "crewmateSwitchNotRunning" = "Diese Aufgabe läuft nicht.";
+"crewmateSwitchOtherProvider" = "%1$@ läuft über einen anderen Anbieter und bleibt daher auf seinem Konto.";
 "crewmateUndelivered" = "nie zugestellt";
 "crewmateUnreadable" = "Die Unterhaltung dieses Crewmitglieds konnte nicht gelesen werden.";
 "crewmateWaiting" = "Wartet auf dich";
@@ -4964,6 +4975,9 @@
 "settingsSteppedDownNothing" = "Nichts: %1$@ hatte alles, was dieser Mac speicherte.";
 "settingsSteppedDownSay" = "Dieser Mac war der Computer deines ersten Offiziers, bis %1$@ von seiner Kopie, Stand %2$@, übernahm. Was dieser Mac danach speicherte, hat %1$@ nie erreicht:";
 "settingsSteppedDownSayNone" = "Dieser Mac war der Computer deines ersten Offiziers, bis %1$@ übernahm. Was dieser Mac speicherte und %1$@ nie erreichte:";
+"settingsSubscriptionsAccountNotActive" = "%1$@ ist nicht das aktive %2$@-Konto.";
+"settingsSubscriptionsActiveTag" = "Aktiv";
+"settingsSubscriptionsActiveTagTitle" = "Aktives Konto für diesen Anbieter";
 "settingsSubscriptionsAddAccount" = "Konto hinzufügen";
 "settingsSubscriptionsAntigravityTerminalLogin" = "die Antigravity-Anmeldung deines Terminals";
 "settingsSubscriptionsApiKeySet" = "%1$@ gesetzt";
@@ -5018,6 +5032,7 @@
 "settingsSubscriptionsMenuKeepGoingDetail" = "Erst nach jedem enthaltenen Kontingent";
 "settingsSubscriptionsMenuKeepGoingOffClaude" = "Zusätzliche Nutzung ist auf %1$@ aus";
 "settingsSubscriptionsMenuKeepGoingOffCodex" = "Kein Guthaben auf %1$@";
+"settingsSubscriptionsMenuMakeActive" = "Als aktiv festlegen";
 "settingsSubscriptionsMenuModelSlots" = "Modellstufen";
 "settingsSubscriptionsMenuPrefer" = "Für Crew-Arbeit bevorzugen";
 "settingsSubscriptionsMenuReader" = "Kontingent-Leser";

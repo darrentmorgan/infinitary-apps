@@ -1,4 +1,11 @@
 {
+  "cardAccountSwitchActiveMake": "{to} aktivieren",
+  "cardAccountSwitchActiveResumeRoom": "{to} hat jetzt Kontingent. Wartende Arbeit läuft dort weiter.",
+  "cardAccountSwitchActiveRoom": "{to} hat jetzt Kontingent. Verschobene Aufgaben beginnen dort eine neue Unterhaltung.",
+  "cardAccountSwitchActiveTitle": "{to} zum aktiven {provider}-Konto machen?",
+  "cardAccountSwitchNoneActiveBody": "Kein {provider}-Konto ist aktiv, daher wartet diese Arbeit:",
+  "cardAccountSwitchPausedBody": "{from} ist pausiert, daher wartet diese Arbeit:",
+  "cardAccountSwitchRemovedBody": "Das aktive {provider}-Konto wurde entfernt, daher wartet diese Arbeit:",
   "cardAfterMergeDoerCrewmate": "Ein Crewmitglied erledigt das in einer Arbeitskopie",
   "cardAfterMergeDoerFirstmate": "Dein erster Offizier erledigt das in der App; kein Crewmitglied startet",
   "cardAfterMergeLead": "Nach dem Zusammenführen startet die Crew",

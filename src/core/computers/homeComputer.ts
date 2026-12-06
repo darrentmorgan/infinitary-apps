@@ -10,7 +10,7 @@ import type {
   ForgesView,
 } from "@shared/forges";
 import type { ProviderView } from "@shared/providers";
-import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
 import type { QuotaSnapshotView, RoutingSettings } from "@shared/quota";
 import type { AccountVault } from "../pi/accountVault";
 import type { AccountChange, Computer, SignInBridge, SignInsNow } from "./computers";
@@ -262,6 +262,7 @@ async function setHere(options: HomeComputerOptions, change: AccountChange): Pro
     }
     case "pin":
       vault.setPin(change.providerId, change.accountId);
+      if (isOneActiveProvider(change.providerId)) modelsChanged(upkeep);
       return;
     case "keep-going":
       options.homeQuota.setKeepGoingOnCredits(change.accountId, change.on);

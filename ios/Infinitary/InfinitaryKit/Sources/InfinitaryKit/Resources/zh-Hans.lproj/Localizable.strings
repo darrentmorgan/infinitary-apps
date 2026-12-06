@@ -512,6 +512,13 @@
 "bootOffRunAgain" = "再运行一次即可停止它。";
 "bootOffStopRefusedLinux" = "Infinitary 不再以 %2$@ 身份在开机时启动，但 systemd 没有停止正在进行的运行：%1$@";
 "bootOffStopRefusedMac" = "launchd 没有停止 Infinitary 的运行，因此它仍会以 %2$@ 身份在开机时启动：%1$@";
+"cardAccountSwitchActiveMake" = "将 %1$@ 设为当前账户";
+"cardAccountSwitchActiveResumeRoom" = "%1$@ 当前有可用额度，等待中的工作将在那里继续。";
+"cardAccountSwitchActiveRoom" = "%1$@ 现在有额度。移过去的任务会在那里开始新对话。";
+"cardAccountSwitchActiveTitle" = "要将 %2$@ 设为当前 %1$@ 账户吗？";
+"cardAccountSwitchNoneActiveBody" = "当前没有活跃的 %1$@ 账户，因此以下工作正在等待：";
+"cardAccountSwitchPausedBody" = "%1$@ 已暂停，因此这些工作正在等待：";
+"cardAccountSwitchRemovedBody" = "当前的 %1$@ 账户已被移除，因此这些工作正在等待：";
 "cardAfterMergeDoerCrewmate" = "由一名船员在工作副本中完成";
 "cardAfterMergeDoerFirstmate" = "由你的大副在应用中完成；不会有船员开始";
 "cardAfterMergeLead" = "合并后，船员们将开始";
@@ -1160,6 +1167,8 @@
 "crewSummaryRunning" = "运行中";
 "crewUnavailableComputer" = "不可用的电脑";
 "crewWorkComputers" = "工作电脑";
+"crewmateAccountSwitchFailed" = "无法切换 %2$@ 的账户：%1$@";
+"crewmateAccountSwitchedNewConversation" = "你已将此任务移到 %1$@；它会在那里开始新对话。";
 "crewmateApp" = "来自应用";
 "crewmateBrief" = "任务说明";
 "crewmateCard" = "卡片";
@@ -1203,6 +1212,7 @@
 "crewmateStoppedCaptain" = "你停止了它的这一轮。";
 "crewmateStoppedFirstmate" = "你的大副停止了它的这一轮。";
 "crewmateStopping" = "正在停止…";
+"crewmateSwitchAfterTurn" = "%1$@ 会在这一轮结束后移过去。";
 "crewmateSwitchAlreadyThere" = "%1$@ 已经在使用那个账户。";
 "crewmateSwitchBusy" = "%1$@ 正在工作，所以在这一轮结束前继续使用当前账户。";
 "crewmateSwitchDone" = "%2$@ 已移到 %1$@；它保留原来的对话。";
@@ -1211,6 +1221,7 @@
 "crewmateSwitchNoModel" = "%1$@ 没有可以重新打开的模型。";
 "crewmateSwitchNotForProject" = "%1$@ 留在原账户：那个账户的“用于”不包含它的项目。";
 "crewmateSwitchNotRunning" = "那项任务没有在运行。";
+"crewmateSwitchOtherProvider" = "%1$@ 正在另一个提供商上运行，因此保留在原账户上。";
 "crewmateUndelivered" = "未送达";
 "crewmateUnreadable" = "无法读取这名船员的对话。";
 "crewmateWaiting" = "等你处理";
@@ -4964,6 +4975,9 @@
 "settingsSteppedDownNothing" = "没有：%1$@ 拥有这台 Mac 保存的全部内容。";
 "settingsSteppedDownSay" = "在 %1$@ 从 %2$@ 的副本接手之前，这台 Mac 是大副的电脑。此后这台 Mac 保存的内容从未到达 %1$@：";
 "settingsSteppedDownSayNone" = "在 %1$@ 接手之前，这台 Mac 是大副的电脑。这台 Mac 保存但从未到达 %1$@ 的内容：";
+"settingsSubscriptionsAccountNotActive" = "%1$@ 不是当前的 %2$@ 账户。";
+"settingsSubscriptionsActiveTag" = "当前";
+"settingsSubscriptionsActiveTagTitle" = "此提供商的当前账户";
 "settingsSubscriptionsAddAccount" = "添加账户";
 "settingsSubscriptionsAntigravityTerminalLogin" = "终端使用的 Antigravity 登录";
 "settingsSubscriptionsApiKeySet" = "%1$@ 已设置";
@@ -5018,6 +5032,7 @@
 "settingsSubscriptionsMenuKeepGoingDetail" = "仅在所有包含的额度用完之后";
 "settingsSubscriptionsMenuKeepGoingOffClaude" = "%1$@ 上的额外用量已关闭";
 "settingsSubscriptionsMenuKeepGoingOffCodex" = "%1$@ 上没有点数";
+"settingsSubscriptionsMenuMakeActive" = "设为当前";
 "settingsSubscriptionsMenuModelSlots" = "模型级别";
 "settingsSubscriptionsMenuPrefer" = "优先用于船员工作";
 "settingsSubscriptionsMenuReader" = "额度读取器";

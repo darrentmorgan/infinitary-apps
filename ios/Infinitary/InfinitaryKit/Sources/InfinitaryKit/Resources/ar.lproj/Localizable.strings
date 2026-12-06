@@ -512,6 +512,13 @@
 "bootOffRunAgain" = "شغّل هذا مرة أخرى لإيقافه.";
 "bootOffStopRefusedLinux" = "لم يعد Infinitary يبدأ عند تشغيل الكمبيوتر باسم %2$@، لكن systemd لم يوقف التشغيل الجاري الآن: %1$@";
 "bootOffStopRefusedMac" = "لم يوقف launchd تشغيل Infinitary، لذا ما زال يبدأ عند تشغيل الكمبيوتر باسم %2$@: %1$@";
+"cardAccountSwitchActiveMake" = "جعل %1$@ نشطًا";
+"cardAccountSwitchActiveResumeRoom" = "لدى %1$@ رصيد متاح الآن. سيستمر العمل المنتظر عليه.";
+"cardAccountSwitchActiveRoom" = "لدى %1$@ حصة الآن. تبدأ المهام المنقولة محادثة جديدة هناك.";
+"cardAccountSwitchActiveTitle" = "هل تجعل %2$@ حساب %1$@ النشط؟";
+"cardAccountSwitchNoneActiveBody" = "لا يوجد حساب %1$@ نشط، لذا فإن هذا العمل بانتظار التفعيل:";
+"cardAccountSwitchPausedBody" = "%1$@ متوقف مؤقتًا، لذا هذا العمل في الانتظار:";
+"cardAccountSwitchRemovedBody" = "تمت إزالة حساب %1$@ النشط، لذا هذا العمل في الانتظار:";
 "cardAfterMergeDoerCrewmate" = "يتولى فرد الطاقم هذا في نسخة عمل";
 "cardAfterMergeDoerFirstmate" = "يتولى نائب القبطان هذا في التطبيق؛ ولا يبدأ أي فرد من الطاقم";
 "cardAfterMergeLead" = "بعد الدمج، يبدأ الطاقم";
@@ -1160,6 +1167,8 @@
 "crewSummaryRunning" = "قيد التشغيل";
 "crewUnavailableComputer" = "حاسوب غير متاح";
 "crewWorkComputers" = "حواسيب العمل";
+"crewmateAccountSwitchFailed" = "تعذّر تبديل الحساب للمهمة %2$@: %1$@";
+"crewmateAccountSwitchedNewConversation" = "نقلت هذه المهمة إلى %1$@؛ وتبدأ محادثة جديدة هناك.";
 "crewmateApp" = "من التطبيق";
 "crewmateBrief" = "التكليف";
 "crewmateCard" = "البطاقة";
@@ -1203,6 +1212,7 @@
 "crewmateStoppedCaptain" = "أوقفت دوره.";
 "crewmateStoppedFirstmate" = "أوقف نائب القبطان دوره.";
 "crewmateStopping" = "جارٍ الإيقاف…";
+"crewmateSwitchAfterTurn" = "ستنتقل %1$@ فور انتهاء دورها.";
 "crewmateSwitchAlreadyThere" = "تعمل %1$@ على ذلك الحساب بالفعل.";
 "crewmateSwitchBusy" = "تعمل %1$@ الآن، لذا تبقى على حسابها حتى ينتهي دورها.";
 "crewmateSwitchDone" = "نُقلت %2$@ إلى %1$@؛ وتحتفظ بمحادثتها.";
@@ -1211,6 +1221,7 @@
 "crewmateSwitchNoModel" = "ليس لدى %1$@ نموذج تُعاد فتحها عليه.";
 "crewmateSwitchNotForProject" = "تبقى %1$@ على حسابها: «الاستخدام في» لذلك الحساب لا يشمل مشروعها.";
 "crewmateSwitchNotRunning" = "تلك المهمة لا تعمل.";
+"crewmateSwitchOtherProvider" = "تعمل %1$@ على مزوّد آخر، لذا تبقى على حسابها.";
 "crewmateUndelivered" = "لم يُسلَّم";
 "crewmateUnreadable" = "تعذّرت قراءة محادثة فرد الطاقم هذا.";
 "crewmateWaiting" = "بانتظارك";
@@ -4964,6 +4975,9 @@
 "settingsSteppedDownNothing" = "لا شيء: كان لدى %1$@ كل ما حفظه هذا الـ Mac.";
 "settingsSteppedDownSay" = "كان هذا الـ Mac حاسوب نائب القبطان حتى تولى %1$@ من نسخته العائدة إلى %2$@. ما حفظه هذا الـ Mac بعد ذلك لم يصل إلى %1$@ قط:";
 "settingsSteppedDownSayNone" = "كان هذا الـ Mac حاسوب نائب القبطان حتى تولى %1$@. ما حفظه هذا الـ Mac ولم يصل إلى %1$@ قط:";
+"settingsSubscriptionsAccountNotActive" = "%1$@ ليس حساب %2$@ النشط.";
+"settingsSubscriptionsActiveTag" = "نشط";
+"settingsSubscriptionsActiveTagTitle" = "الحساب النشط لهذا المزود";
 "settingsSubscriptionsAddAccount" = "إضافة حساب";
 "settingsSubscriptionsAntigravityTerminalLogin" = "تسجيل دخول Antigravity الذي تستخدمه الطرفية";
 "settingsSubscriptionsApiKeySet" = "%1$@ مضبوط";
@@ -5018,6 +5032,7 @@
 "settingsSubscriptionsMenuKeepGoingDetail" = "فقط بعد نفاد كل رصيد مضمّن في باقاتك";
 "settingsSubscriptionsMenuKeepGoingOffClaude" = "الاستخدام الإضافي متوقف على %1$@";
 "settingsSubscriptionsMenuKeepGoingOffCodex" = "لا توجد اعتمادات على %1$@";
+"settingsSubscriptionsMenuMakeActive" = "جعله نشطًا";
 "settingsSubscriptionsMenuModelSlots" = "مستويات النماذج";
 "settingsSubscriptionsMenuPrefer" = "التفضيل لعمل الطاقم";
 "settingsSubscriptionsMenuReader" = "قارئ الرصيد";
