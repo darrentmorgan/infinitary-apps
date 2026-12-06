@@ -184,7 +184,12 @@ export function chooseGeminiModel(
 }
 
 /** The thinking levels a session offers, by the config option that sets them. */
-export type ThinkingChoice = { configId: string; levels: Map<ThinkingLevel, string> };
+export type ThinkingChoice = {
+  configId: string;
+  levels: Map<ThinkingLevel, string>;
+  /** The value the program says the conversation runs at now. */
+  current?: string;
+};
 
 const LEVEL_WORDS: readonly [ThinkingLevel, RegExp][] = [
   ["low", /\blow\b/i],
@@ -208,7 +213,9 @@ export function thinkingChoiceOf(response: unknown): ThinkingChoice | undefined 
     )?.[0];
     if (level && !levels.has(level)) levels.set(level, value.id);
   }
-  return levels.size > 0 ? { configId: option.id, levels } : undefined;
+  return levels.size > 0
+    ? { configId: option.id, levels, ...(option.current ? { current: option.current } : {}) }
+    : undefined;
 }
 
 /**
