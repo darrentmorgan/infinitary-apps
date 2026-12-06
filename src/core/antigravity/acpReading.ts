@@ -218,16 +218,35 @@ export function thinkingChoiceOf(response: unknown): ThinkingChoice | undefined 
     : undefined;
 }
 
-/** What the program said about a conversation's thinking levels: an option list, or a model move that lists none. */
-export type LevelsHeard = { options: unknown } | "moved";
+/**
+ * What the program said about a conversation's thinking levels: an answer
+ * (which carries an option list or not), an update with the model it named
+ * and the one heard before, or a move to another model that lists none.
+ */
+export type LevelsHeard =
+  | { reply: unknown }
+  | { update: Record<string, unknown>; was: string | undefined; now: string | undefined }
+  | "moved";
 
 /**
- * The levels a conversation offers after the program speaks: its latest
- * option list replaces them, and a move to another model with no list leaves
- * none, so no level the new model may lack is ever sent.
+ * The levels a conversation offers after the program speaks. An option list
+ * (in an answer or an option update) replaces them; an answer or update with
+ * no list and no change of model leaves them; a move to another model with no
+ * list leaves none, so no level the new model may lack is ever sent.
  */
-export function levelsAfter(heard: LevelsHeard): ThinkingChoice | undefined {
-  return heard === "moved" ? undefined : thinkingChoiceOf(heard.options);
+export function levelsAfter(
+  previous: ThinkingChoice | undefined,
+  heard: LevelsHeard,
+): ThinkingChoice | undefined {
+  if (heard === "moved") return undefined;
+  if ("reply" in heard) {
+    return isRecord(heard.reply) && Array.isArray(heard.reply.configOptions)
+      ? thinkingChoiceOf(heard.reply)
+      : previous;
+  }
+  if (heard.update.sessionUpdate === "config_option_update") return thinkingChoiceOf(heard.update);
+  const moved = heard.was !== undefined && heard.now !== undefined && heard.now !== heard.was;
+  return moved ? undefined : previous;
 }
 
 /**

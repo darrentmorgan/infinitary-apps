@@ -299,45 +299,59 @@ describe("the thinking level a session opens at", () => {
 /**
  * Intent: issue #634 - any level a session sends is one the model it runs
  * offers, and none when that model offers none. Bounded: every sequence of up
- * to three things the program says (an option list for each subset of the four
- * levels, or a bare model move), every asked level and Quick care on and off.
+ * to two things the program says after an opening list of all four levels (an
+ * option update for each subset of the four, an answer with no list, a bare
+ * update naming the same model, a bare update naming another, a move), every
+ * asked level, Quick care on and off.
  */
 describe("the level sent after anything the program says about levels", () => {
   const RUNGS = ["low", "medium", "high", "xhigh"] as const;
-  const listOf = (mask: number) => {
-    const offered = RUNGS.filter((_, bit) => mask & (1 << bit));
-    return {
-      offered,
-      heard: {
-        options: {
-          configOptions: [
-            {
-              id: "thinking",
-              category: "thought_level",
-              type: "select",
-              currentValue: offered[0] ?? "",
-              options: offered.map((rung) => ({ value: rung, name: rung })),
-            },
-          ],
-        },
-      } as LevelsHeard,
-    };
-  };
-  const things = [...Array.from({ length: 16 }, (_, mask) => listOf(mask)), "moved" as const];
+  const listUpdate = (offered: readonly string[]) => ({
+    sessionUpdate: "config_option_update",
+    configOptions: [
+      {
+        id: "thinking",
+        category: "thought_level",
+        type: "select",
+        currentValue: offered[0] ?? "",
+        options: offered.map((rung) => ({ value: rung, name: rung })),
+      },
+    ],
+  });
+  type Thing = { heard: LevelsHeard; offers: (before: readonly string[]) => readonly string[] };
+  const things: Thing[] = [
+    ...Array.from({ length: 16 }, (_, mask): Thing => {
+      const offered = RUNGS.filter((_, bit) => mask & (1 << bit));
+      return {
+        heard: { update: listUpdate(offered), was: "a", now: "b" },
+        offers: () => offered,
+      };
+    }),
+    { heard: { reply: { sessionId: "s" } }, offers: (before) => before },
+    {
+      heard: { update: { sessionUpdate: "current_model_update" }, was: "a", now: "a" },
+      offers: (before) => before,
+    },
+    {
+      heard: { update: { sessionUpdate: "current_model_update" }, was: "a", now: "b" },
+      offers: () => [],
+    },
+    { heard: "moved", offers: () => [] },
+  ];
 
-  it("is one the latest list offers, and none after a bare move (307 sequences x 10 asks)", () => {
-    let cases = 0;
-    const sequences: (typeof things)[] = [[]];
+  it("is one the model offers, kept by a bare answer and cleared by a bare move (421 sequences x 10 asks)", () => {
+    const sequences: Thing[][] = [[]];
     for (const a of things) {
       sequences.push([a]);
       for (const b of things) sequences.push([a, b]);
     }
+    let cases = 0;
     for (const sequence of sequences) {
-      let choice: ReturnType<typeof levelsAfter>;
-      let offered: readonly string[] = [];
+      let choice = thinkingChoiceOf({ configOptions: listUpdate(RUNGS).configOptions });
+      let offered: readonly string[] = RUNGS;
       for (const thing of sequence) {
-        choice = levelsAfter(thing === "moved" ? "moved" : thing.heard);
-        offered = thing === "moved" ? [] : thing.offered;
+        choice = levelsAfter(choice, thing.heard);
+        offered = thing.offers(offered);
       }
       for (const asked of [...RUNGS, "off"] as const) {
         for (const quick of [false, true]) {
@@ -348,7 +362,7 @@ describe("the level sent after anything the program says about levels", () => {
         }
       }
     }
-    expect(sequences).toHaveLength(307);
-    expect(cases).toBe(3070);
+    expect(sequences).toHaveLength(421);
+    expect(cases).toBe(4210);
   });
 });

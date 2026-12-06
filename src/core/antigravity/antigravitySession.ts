@@ -957,20 +957,21 @@ export class AntigravitySession implements ModelSession {
         ? this.startup.levels
         : new Map<string, ThinkingChoice | undefined>();
     // An open reply or an update heard in wire order already set them.
-    if (!levels.has(live.sessionId)) levels.set(live.sessionId, levelsAfter({ options: opened }));
+    if (!levels.has(live.sessionId))
+      levels.set(live.sessionId, levelsAfter(undefined, { reply: opened }));
     if (chosen.id !== said.current) {
       // A model selector answers with its options' current values, which
       // confirm the switch; until it or a model update says, no model is
       // confirmed. `session/set_model` answers nothing, and its success is
       // the switch.
       said.current = undefined;
-      levels.set(live.sessionId, levelsAfter("moved"));
+      levels.set(live.sessionId, levelsAfter(levels.get(live.sessionId), "moved"));
       await this.setModel(live, chosen.id, (reply) => {
         said.current = this.modelConfigId
           ? (modelChoiceOf(reply).current ?? said.current)
           : chosen.id;
         if (isRecord(reply) && Array.isArray(reply.configOptions)) {
-          levels.set(live.sessionId, levelsAfter({ options: reply }));
+          levels.set(live.sessionId, levelsAfter(levels.get(live.sessionId), { reply }));
         }
       });
     }
@@ -1056,9 +1057,13 @@ export class AntigravitySession implements ModelSession {
 
   /** The levels an answer's option list gives a conversation while this attachment starts, in wire order. */
   private heardLevels(acp: AcpConnection, sessionId: string, answer: unknown): void {
-    if (this.startup?.acp === acp && isRecord(answer) && Array.isArray(answer.configOptions)) {
-      this.startup.levels.set(sessionId, levelsAfter({ options: answer }));
+    if (this.startup?.acp !== acp || !isRecord(answer) || !Array.isArray(answer.configOptions)) {
+      return;
     }
+    this.startup.levels.set(
+      sessionId,
+      levelsAfter(this.startup.levels.get(sessionId), { reply: answer }),
+    );
   }
 
   /** The model the conversation runs on now, said to the owner inside a turn. */
@@ -1141,10 +1146,10 @@ export class AntigravitySession implements ModelSession {
         const was = this.startup.models.get(params.sessionId);
         const now = currentModelOf(update);
         this.heardModel(acp, params.sessionId, now);
-        if (update.sessionUpdate === "config_option_update") {
-          this.startup.levels.set(params.sessionId, levelsAfter({ options: update }));
-        } else if (was !== undefined && now !== undefined && now !== was) {
-          this.startup.levels.set(params.sessionId, levelsAfter("moved"));
+        const held = this.startup.levels.get(params.sessionId);
+        const next = levelsAfter(held, { update, was, now });
+        if (update.sessionUpdate === "config_option_update" || next !== held) {
+          this.startup.levels.set(params.sessionId, next);
         }
         if (update.sessionUpdate === "available_commands_update") {
           this.startup.commands.set(params.sessionId, commandNames(update.availableCommands));
@@ -1320,12 +1325,10 @@ export class AntigravitySession implements ModelSession {
    * model lacks is sent (`turnThinking`).
    */
   private refreshLevels(update: Record<string, unknown>, now: OfferedModel): void {
-    if (update.sessionUpdate === "config_option_update") {
-      const choice = levelsAfter({ options: update });
-      this.thinking = choice ? { choice, value: choice.current } : undefined;
-    } else if (now.id !== this.model?.id) {
-      this.thinking = undefined;
-    }
+    const held = this.thinking?.choice;
+    const choice = levelsAfter(held, { update, was: this.model?.id, now: now.id });
+    if (choice === held) return;
+    this.thinking = choice ? { choice, value: choice.current } : undefined;
   }
 
   // ---- a turn -----------------------------------------------------------------
