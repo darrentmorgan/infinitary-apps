@@ -237,13 +237,13 @@
   margin-top: 2px;
 }
 .fm-crew-block .text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
   margin-top: var(--space-1);
 }
-.fm-crew-block .text > * + * {
-  margin-top: var(--space-2);
-}
 .fm-crew-block .text .p {
-  margin-block: 0;
+  margin: 0;
   white-space: pre-wrap;
 }
 .fm-crew-block .text .h {
@@ -252,7 +252,7 @@
 }
 .fm-crew-block .text ul,
 .fm-crew-block .text ol {
-  margin-block: 0;
+  margin: 0;
   padding-inline-start: var(--space-4);
 }
 .fm-crew-block .text strong {
