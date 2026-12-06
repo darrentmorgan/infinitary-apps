@@ -23,6 +23,7 @@ struct PhoneTaskRecord: View {
     @State private var live: PhoneCrewLive?
     @State private var tab = "info"
     @State private var draft = ""
+    @State private var dictation = PhoneDictation()
     /// The photos waiting in the steer box, sent with its line to a home that takes a Crewmate tab line's pictures.
     @State private var steerPhotos: [PhonePhoto] = []
     @State private var steerSelection: [PhotosPickerItem] = []
@@ -704,6 +705,11 @@ struct PhoneTaskRecord: View {
                     .lineLimit(1...4).accessibilityLabel(PhoneRecordWords.crewField).accessibilityIdentifier("steer-box")
                     // The captain: steering from a record in the panel's place brings the panel above the fold.
                     .focused($steerFocused).phonePanelField(steerFocused)
+                if session.canDictate {
+                    PhoneMicButton(session: session, dictation: dictation) { words in
+                        draft = draft.isEmpty ? words : "\(draft) \(words)"
+                    }
+                }
                 Button { steer(photosOffered: photosOffered) } label: {
                     Label(PhoneMessages.phoneRecordSteer(), systemImage: "arrow.up.circle.fill").labelStyle(.iconOnly)
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())

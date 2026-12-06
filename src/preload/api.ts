@@ -551,6 +551,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:settings:dictation:set", () =>
           invoke("inf:settings:dictation:set", setting),
         ),
+      getCloudVoice: () => invoke("inf:voice:cloud:get"),
+      editCloudVoice: (edit) => invoke("inf:voice:cloud:edit", edit),
+      setCloudVoiceKey: (key) => invoke("inf:voice:cloud:key", key),
       getRunbooks: () => invoke("inf:settings:runbooks:get"),
       openRunbooksFolder: () => invoke("inf:app:open-runbook-folder", { kind: "personal" }),
       viewRunbook: (id) => invoke("inf:app:open-runbook-folder", { kind: "builtin", id }),

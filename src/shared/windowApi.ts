@@ -32,6 +32,7 @@ import type {
   TurnImage,
 } from "./cards";
 import type { Idle, Presence, WindowControl, WindowState } from "./channels/shell";
+import type { CloudVoiceEdit, CloudVoiceView } from "./cloudVoice";
 import type { ConversationPage, ConversationPageRequest } from "./conversation";
 import type { AppCostLimitView, CostLimit } from "./costLimit";
 import type { CrewSpeed } from "./crewSpeed";
@@ -946,6 +947,10 @@ export type FirstmateApi = {
     onDictation: (listener: (setting: DictationSettings) => void) => () => void;
     getDictation: () => Promise<DictationSettings>;
     setDictation: (setting: DictationSettings) => Promise<DictationSettings>;
+    /** Dictation through OpenAI: the key (write-only), the word index and the cleanup instructions. */
+    getCloudVoice: () => Promise<CloudVoiceView>;
+    editCloudVoice: (edit: CloudVoiceEdit) => Promise<CloudVoiceView>;
+    setCloudVoiceKey: (key: string) => Promise<CloudVoiceView>;
     getRunbooks: () => Promise<RunbookView[]>;
     openRunbooksFolder: () => Promise<{ ok: true }>;
     viewRunbook: (id: string) => Promise<{ ok: true }>;

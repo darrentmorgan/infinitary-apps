@@ -240,6 +240,11 @@ extension PhoneCardPane {
                     .padding(.vertical, PhoneTheme.space2).frame(minHeight: 44)
                     .focused($replyFocus, equals: side).accessibilityIdentifier("card-reply")
                     .onAppear { if pendingFocus == side { replyFocus = side; pendingFocus = nil } }
+                if session.canDictate {
+                    PhoneMicButton(session: session, dictation: dictation) { words in
+                        reply = reply.isEmpty ? words : "\(reply) \(words)"
+                    }
+                }
                 // INF-3746: the message box's own 32-point send circle, in a 44-point touch area.
                 Button(action: sendReply) {
                     Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))

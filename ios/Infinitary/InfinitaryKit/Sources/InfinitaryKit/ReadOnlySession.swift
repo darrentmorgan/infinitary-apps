@@ -160,6 +160,7 @@ public struct PhoneNotice: Equatable, Sendable {
     public private(set) var crewGrouping = "computer"
     /// Whether the computer reads and sets the grouping, so the phone's Appearance offers its switch.
     public private(set) var homeGroupsCrew = false
+    public let dictation = PhoneCloudDictation()
     /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
     /// the rule beside its schedule (`automation-preview-rule`); a computer without it refuses the rule's id.
     public private(set) var homePreviewsRule = false
@@ -1300,7 +1301,7 @@ public struct PhoneNotice: Equatable, Sendable {
                         PhoneContract.removalNotice,
                         PhoneContract.crewGrouping, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
                         PhoneContract.sentFiles, PhoneContract.planStepsInBody, PhoneContract.projectFileRules,
-                        PhoneContract.pastCardFiles]]
+                        PhoneContract.pastCardFiles, PhoneContract.cloudVoice]]
         if let epoch { hello["cursor"] = ["epoch": epoch, "seq": sequence] }
         // Its own version, as Settings shows it, which the computer's Devices lists.
         if let version = PhoneAppVersion.forHello(Bundle.main.infoDictionary) { hello["appVersion"] = version }
@@ -1456,7 +1457,7 @@ public struct PhoneNotice: Equatable, Sendable {
             homeTakesCrewmateFiles = homeChanges.contains(PhoneContract.crewmateTabFiles)
             homeHearsShown = homeChanges.contains(PhoneContract.catchUpShown)
             homeTakesBack = homeChanges.contains(PhoneContract.takeBackMessage)
-            homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
+            homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping); dictation.homeLists = homeChanges.contains(PhoneContract.cloudVoice)
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
             if !homeGroupsCrew { crewGrouping = "computer" }
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
@@ -1700,7 +1701,7 @@ public struct PhoneNotice: Equatable, Sendable {
         if reached { reachRoute() }
         contact = "in-reach"
         if missed { missed = false; returns += 1 }
-        if reached { reaches += 1; onSecretsChanged?(); wakeReachWaiters(); handUsage(); onReached?(); readDrafts(); readCrewGrouping()
+        if reached { reaches += 1; onSecretsChanged?(); wakeReachWaiters(); handUsage(); onReached?(); readDrafts(); readCrewGrouping(); readCloudVoice()
             conversationReadable = true; readStrip()
             if let id = openOnReach { openOnReach = nil; openCard(id) }
         }

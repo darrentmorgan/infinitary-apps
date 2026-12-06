@@ -356,6 +356,20 @@ Off discards capture and pending transcription, hides voice notices, and denies 
 The downloaded model stays; an already-running download finishes quietly. macOS retains any permission previously given.
 A computer with no graphics card its speech library can run on has no dictation: the hint reads "message your first mate" and the key does nothing, as on a Mac without WebGPU (`docs/architecture.md` section 8, "Where speech runs").
 
+### OpenAI dictation and the word index
+
+The iPhone's mic is a second way to talk, for a computer that lists the `cloud-voice` change and holds an OpenAI key (`inf:voice:cloud:get`'s `keySaved`).
+The Mac's own dictation stays on local Whisper and takes no key.
+
+- The key is entered in Settings → General on the computer only (`inf:voice:cloud:key` is a `home` request) and kept as a 0600 file in a 0700 folder, `userData/voice-cloud/openai-key` (`CloudVoice`, `src/core/voice/cloudVoice.ts`); no view reads it back.
+- The phone records up to 120 seconds, 16 kHz mono, in memory only, and sends it as `inf:voice:cloud:transcribe`.
+  The computer posts it to OpenAI's `gpt-transcribe` with each correct word of the index as `keywords[]`.
+- The raw words then go to the low-slot question session (`ProgramQuestions.answerJson`) with the cleanup instructions and the index, answering `{"text"}`; the call is bounded at 15 seconds and any failure keeps the raw words.
+- An exact replace (`replaceWords`, `src/shared/wordIndex.ts`) runs last: whole words only, any case, longest phrase first, never inside a longer word, listed casing restored.
+- The index is one line per word, `Word: misheard, misheard`, 100 words with 8 forms each (`parseWordIndex`).
+  It and the cleanup instructions live in `userData/voice-cloud/words.json` and are edited from Settings on the computer and on the phone (`inf:voice:cloud:edit`).
+- A missing key, a refused key, a rate limit and an offline computer come back as `no-key`, `rejected-key`, `rate-limit` and `offline`; the phone shows a line and keeps the draft.
+
 Microphone access is a line under the input, never a card (design skill `components/voice/VoiceInput.prompt.md`, "Under the pill").
 Each hold reads macOS's answer without asking (`inf:voice:mic-access`, `systemPreferences.getMediaAccessStatus`) before the microphone opens.
 While macOS has yet to ask, the line says it is asking and that what you say becomes text on this Mac and is never stored; it goes away by itself once macOS has its answer.

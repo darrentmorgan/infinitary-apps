@@ -587,7 +587,7 @@ The Contribution switch (redacted `decided` records, the corpus export's shapes)
 | D-16 | Dark + light themes both ship in v1 |
 | D-17 | Presence: dock on, tray off, start-at-login off |
 | D-18 | Dormant: Claude billed-per-token flag was for subscription extra-usage; Anthropic is not offered (rev-6) |
-| rev-2 | Runtime = embedded Pi (not vendor CLIs) · Voice = local Whisper on WebGPU · Release machinery = Homebrew cask distribution |
+| rev-2 | Runtime = embedded Pi (not vendor CLIs) · Voice = local Whisper on WebGPU on the computer; the iPhone may instead send a recording to its computer, which transcribes it with the person's own OpenAI key, held on the computer, with the recording kept in memory only (D-13; `docs/composer.md`, "OpenAI dictation and the word index") · Release machinery = Homebrew cask distribution |
 | rev-3 | Signing = **properly signed + notarized** (supersedes ad-hoc signing) |
 | rev-4 | The orchestrator loop (2026-08-14, from the captain-reviewed `firstmate-3000-orchestrator-loop-s1` report): a persistent first mate agent decides answer/ask/steer/spawn; cards are captain-action-only with FYI in the feed; `emit_card` is the only card channel; Q1 jailed read-only tools, Q2 fixed firstmate model with subscription-derived default, Q3 crewmate cards stay direct, Q4 one rolling compacted session, Q5 forge-agnostic local land action; no workspace picker - repo inferred from intent |
 | rev-5 | Architecture-review KEEP calls (2026-08-14): crewmate isolation stays social (prompt + git worktree, stock Pi tools including bash) - not a filesystem jail; the first mate's turns stay steer-only (no `inf:firstmate:abort`) |

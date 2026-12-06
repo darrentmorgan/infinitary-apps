@@ -1,0 +1,92 @@
+import Foundation
+
+/// The computer's OpenAI dictation as the phone reads it (`inf:voice:cloud:get`): whether a key is saved there, and the
+/// word index and cleanup instructions the phone edits. The key itself never leaves the computer.
+public struct PhoneCloudVoice: Decodable, Sendable, Equatable {
+    public let keySaved: Bool
+    public let words: String
+    public let cleanup: String
+    public let defaultCleanup: String
+}
+
+/// Why a recording came back with no words (`inf:voice:cloud:transcribe`); the draft is kept either way.
+public enum PhoneDictationFailure: String, Sendable, Equatable {
+    case noKey = "no-key", rejectedKey = "rejected-key", rateLimit = "rate-limit", offline, failed
+
+    public var words: String {
+        switch self {
+        case .noKey: PhoneMessages.phoneDictationNoKey()
+        case .rejectedKey: PhoneMessages.phoneDictationRejectedKey()
+        case .rateLimit: PhoneMessages.phoneDictationRateLimit()
+        case .offline: PhoneMessages.phoneDictationOffline()
+        case .failed: PhoneMessages.phoneDictationFailed()
+        }
+    }
+}
+
+public enum PhoneTranscript: Decodable, Sendable, Equatable {
+    case text(String)
+    case failure(PhoneDictationFailure)
+
+    private enum Keys: String, CodingKey { case ok, text, reason }
+
+    public init(from decoder: Decoder) throws {
+        let keys = try decoder.container(keyedBy: Keys.self)
+        if try keys.decode(Bool.self, forKey: .ok) {
+            self = .text(try keys.decode(String.self, forKey: .text))
+        } else {
+            self = .failure(PhoneDictationFailure(rawValue: try keys.decode(String.self, forKey: .reason)) ?? .failed)
+        }
+    }
+}
+
+/// What the recorder hands the computer: 16 kHz mono 16-bit little-endian samples, at most 120 seconds.
+public enum PhonePCM {
+    public static let sampleRate = 16_000
+    public static let longestSeconds = 120
+
+    /// Samples in -1...1 as 16-bit little-endian bytes; anything past `longestSeconds` is dropped.
+    public static func int16(from samples: [Float]) -> Data {
+        var data = Data(capacity: min(samples.count, sampleRate * longestSeconds) * 2)
+        for sample in samples.prefix(sampleRate * longestSeconds) {
+            let value = Int16((max(-1, min(1, sample)) * Float(Int16.max)).rounded())
+            withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) }
+        }
+        return data
+    }
+}
+
+/// What the phone knows of the computer's OpenAI dictation, kept apart so the session file does not grow.
+@MainActor @Observable public final class PhoneCloudDictation {
+    /// Whether the computer lists `cloud-voice` (docs/composer.md, "OpenAI dictation and the word index").
+    public internal(set) var homeLists = false
+    /// Whether a key is saved there, and the word index and cleanup instructions it holds.
+    public internal(set) var reading: PhoneCloudVoice?
+}
+
+extension ReadOnlySession {
+    public var homeTakesCloudVoice: Bool { dictation.homeLists }
+    public var cloudVoice: PhoneCloudVoice? { dictation.reading }
+
+    /// Reads the computer's dictation at each welcome: whether it has a key, and the word index.
+    func readCloudVoice() {
+        guard homeTakesCloudVoice, contact == "in-reach" else { return }
+        Task { [weak self] in
+            guard let value = try? await self?.request(.cloudVoice, as: PhoneCloudVoice.self), let self,
+                  self.homeTakesCloudVoice else { return }
+            self.dictation.reading = value
+        }
+    }
+
+    /// Saves the word index and cleanup instructions on the computer, which answers with its own reading of both.
+    public func editCloudVoice(words: String, cleanup: String) async throws {
+        dictation.reading = try await request(.cloudVoiceEdit, args: [["words": words, "cleanup": cleanup]], as: PhoneCloudVoice.self)
+    }
+
+    /// One recording, 16 kHz mono 16-bit PCM, to the computer; its words come back, or why there are none.
+    public func transcribe(_ pcm: Data, language: String?) async throws -> PhoneTranscript {
+        var clip: [String: Any] = ["pcm": pcm.base64EncodedString()]
+        if let language { clip["language"] = language }
+        return try await request(.cloudVoiceTranscribe, args: [clip], as: PhoneTranscript.self, waits: false)
+    }
+}

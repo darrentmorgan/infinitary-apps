@@ -126,6 +126,7 @@ import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { createInstalledUpdateChecker } from "./update/updateChecker";
 import { crewWorkFor } from "./update/updateWork";
 import { usageReportRoutes } from "./usageReport/usageConnection";
+import { CloudVoice } from "./voice/cloudVoice";
 import { adoptBundledGit } from "./workspace/bundledGit";
 import { RepoRegistry } from "./workspace/repoRegistry";
 import { readProjectSshHosts, readSshHostNames, sshHostName } from "./workspace/sshHostName";
@@ -781,6 +782,7 @@ export async function createServices(
     selectAccount: selectQuestionAccount,
     recordUsage,
   });
+  const cloudVoice = new CloudVoice({ userData: paths.userData, questions: programQuestions });
   // The class's first consumer (S7a): what a spawn IS, so the captain's table can route it.
   const classifier = new DecisionKindClassifier(decisions);
   const browsers = startTaskBrowsers({
@@ -1592,6 +1594,7 @@ export async function createServices(
     forges: forgeSignIns,
     integrations,
     integrationInbox,
+    cloudVoice,
     secrets,
     secretBrings,
     savedOutsideData,

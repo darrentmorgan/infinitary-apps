@@ -98624,6 +98624,276 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `works once · ${left} left`;
   }
+  function settingsDictationCleanup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعليمات التنظيف`;
+      case "de":
+        return `Anweisungen zum Aufräumen`;
+      case "es":
+        return `Instrucciones de limpieza`;
+      case "fr":
+        return `Consignes de nettoyage`;
+      case "ja":
+        return `整形の指示`;
+      case "ko":
+        return `정리 지침`;
+      case "pt-BR":
+        return `Instruções de limpeza`;
+      case "zh-Hans":
+        return `整理指令`;
+      case "zh-Hant":
+        return `整理指令`;
+      case "en-XA":
+        return `[Çļéáñûþ îñšţŕûçţîöñš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cleanup instructions‬`;
+    }
+    return `Cleanup instructions`;
+  }
+  function settingsDictationCleanupReset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدام الافتراضي`;
+      case "de":
+        return `Standard verwenden`;
+      case "es":
+        return `Usar la predeterminada`;
+      case "fr":
+        return `Utiliser celles par défaut`;
+      case "ja":
+        return `初期設定に戻す`;
+      case "ko":
+        return `기본값 사용`;
+      case "pt-BR":
+        return `Usar o padrão`;
+      case "zh-Hans":
+        return `使用默认值`;
+      case "zh-Hant":
+        return `使用預設值`;
+      case "en-XA":
+        return `[Ûšé ţĥé ðéƒáûļţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Use the default‬`;
+    }
+    return `Use the default`;
+  }
+  function settingsDictationKey() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفتاح OpenAI`;
+      case "de":
+        return `OpenAI-Schlüssel`;
+      case "es":
+        return `Clave de OpenAI`;
+      case "fr":
+        return `Clé OpenAI`;
+      case "ja":
+        return `OpenAIキー`;
+      case "ko":
+        return `OpenAI 키`;
+      case "pt-BR":
+        return `Chave da OpenAI`;
+      case "zh-Hans":
+        return `OpenAI 密钥`;
+      case "zh-Hant":
+        return `OpenAI 金鑰`;
+      case "en-XA":
+        return `[ÖþéñÅÎ ķéý ~~~~]`;
+      case "ar-XB":
+        return `‮OpenAI key‬`;
+    }
+    return `OpenAI key`;
+  }
+  function settingsDictationKeyHelp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتيح لجهاز iPhone الإملاء عبر OpenAI. يبقى المفتاح على هذا الحاسوب.`;
+      case "de":
+        return `Lässt dein iPhone mit OpenAI diktieren. Der Schlüssel bleibt auf diesem Computer.`;
+      case "es":
+        return `Permite que tu iPhone dicte con OpenAI. La clave se queda en esta computadora.`;
+      case "fr":
+        return `Permet à votre iPhone de dicter avec OpenAI. La clé reste sur cet ordinateur.`;
+      case "ja":
+        return `iPhoneでOpenAIによる音声入力ができるようになります。キーはこのコンピュータにだけ保存されます。`;
+      case "ko":
+        return `iPhone에서 OpenAI로 받아쓸 수 있게 해요. 키는 이 컴퓨터에만 남아요.`;
+      case "pt-BR":
+        return `Permite que seu iPhone dite com a OpenAI. A chave fica neste computador.`;
+      case "zh-Hans":
+        return `让你的 iPhone 用 OpenAI 听写。密钥只保存在这台电脑上。`;
+      case "zh-Hant":
+        return `讓你的 iPhone 用 OpenAI 聽寫。金鑰只儲存在這台電腦上。`;
+      case "en-XA":
+        return `[Ļéţš ýöûŕ îÞĥöñé ðîçţáţé ŵîţĥ ÖþéñÅÎ. Ţĥé ķéý šţáýš öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Lets your iPhone dictate with OpenAI. The key stays on this computer.‬`;
+    }
+    return `Lets your iPhone dictate with OpenAI. The key stays on this computer.`;
+  }
+  function settingsDictationKeyRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة المفتاح`;
+      case "de":
+        return `Schlüssel entfernen`;
+      case "es":
+        return `Quitar clave`;
+      case "fr":
+        return `Retirer la clé`;
+      case "ja":
+        return `キーを削除`;
+      case "ko":
+        return `키 제거`;
+      case "pt-BR":
+        return `Remover chave`;
+      case "zh-Hans":
+        return `移除密钥`;
+      case "zh-Hant":
+        return `移除金鑰`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ķéý ~~~~]`;
+      case "ar-XB":
+        return `‮Remove key‬`;
+    }
+    return `Remove key`;
+  }
+  function settingsDictationKeySave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ المفتاح`;
+      case "de":
+        return `Schlüssel sichern`;
+      case "es":
+        return `Guardar clave`;
+      case "fr":
+        return `Enregistrer la clé`;
+      case "ja":
+        return `キーを保存`;
+      case "ko":
+        return `키 저장`;
+      case "pt-BR":
+        return `Salvar chave`;
+      case "zh-Hans":
+        return `保存密钥`;
+      case "zh-Hant":
+        return `儲存金鑰`;
+      case "en-XA":
+        return `[Šáṽé ķéý ~~~]`;
+      case "ar-XB":
+        return `‮Save key‬`;
+    }
+    return `Save key`;
+  }
+  function settingsDictationKeySaved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يوجد مفتاح محفوظ.`;
+      case "de":
+        return `Ein Schlüssel ist gesichert.`;
+      case "es":
+        return `Hay una clave guardada.`;
+      case "fr":
+        return `Une clé est enregistrée.`;
+      case "ja":
+        return `キーを保存済みです。`;
+      case "ko":
+        return `키가 저장되어 있어요.`;
+      case "pt-BR":
+        return `Há uma chave salva.`;
+      case "zh-Hans":
+        return `已保存密钥。`;
+      case "zh-Hant":
+        return `已儲存金鑰。`;
+      case "en-XA":
+        return `[Å ķéý îš šáṽéð. ~~~~~]`;
+      case "ar-XB":
+        return `‮A key is saved.‬`;
+    }
+    return `A key is saved.`;
+  }
+  function settingsDictationWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمات الإملاء`;
+      case "de":
+        return `Diktierwörter`;
+      case "es":
+        return `Palabras de dictado`;
+      case "fr":
+        return `Mots de dictée`;
+      case "ja":
+        return `音声入力の単語`;
+      case "ko":
+        return `받아쓰기 단어`;
+      case "pt-BR":
+        return `Palavras do ditado`;
+      case "zh-Hans":
+        return `听写词汇`;
+      case "zh-Hant":
+        return `聽寫詞彙`;
+      case "en-XA":
+        return `[Ðîçţáţîöñ ŵöŕðš ~~~~~]`;
+      case "ar-XB":
+        return `‮Dictation words‬`;
+    }
+    return `Dictation words`;
+  }
+  function settingsDictationWordsHelp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمة في كل سطر، ثم ما تُفهم عليه خطأً: الكلمة: خطأ، خطأ.`;
+      case "de":
+        return `Ein Wort pro Zeile, danach, als was es oft verstanden wird: Wort: Fehlhörung, Fehlhörung.`;
+      case "es":
+        return `Una palabra por línea y, después, cómo se entiende mal: Palabra: error, error.`;
+      case "fr":
+        return `Un mot par ligne, puis ce qu’il devient quand il est mal compris : Mot : erreur, erreur.`;
+      case "ja":
+        return `1行に1語。続けて聞き間違えられやすい形を書きます。単語: 聞き間違い, 聞き間違い`;
+      case "ko":
+        return `한 줄에 단어 하나, 그다음 잘못 들리는 형태: 단어: 오인식, 오인식`;
+      case "pt-BR":
+        return `Uma palavra por linha e, depois, como ela é entendida errado: Palavra: erro, erro.`;
+      case "zh-Hans":
+        return `每行一个词，后面写它常被听错成的样子：词：听错一，听错二。`;
+      case "zh-Hant":
+        return `每行一個詞，後面寫它常被聽錯成的樣子：詞：聽錯一，聽錯二。`;
+      case "en-XA":
+        return `[Öñé ŵöŕð þéŕ ļîñé, ţĥéñ ŵĥáţ îţ ĝéţš ɱîšĥéáŕð áš: Ŵöŕð: ɱîšĥéáŕð, ɱîšĥéáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮One word per line, then what it gets misheard as: Word: misheard, misheard.‬`;
+    }
+    return `One word per line, then what it gets misheard as: Word: misheard, misheard.`;
+  }
+  function settingsDictationWordsSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ الكلمات`;
+      case "de":
+        return `Wörter sichern`;
+      case "es":
+        return `Guardar palabras`;
+      case "fr":
+        return `Enregistrer les mots`;
+      case "ja":
+        return `単語を保存`;
+      case "ko":
+        return `단어 저장`;
+      case "pt-BR":
+        return `Salvar palavras`;
+      case "zh-Hans":
+        return `保存词汇`;
+      case "zh-Hant":
+        return `儲存詞彙`;
+      case "en-XA":
+        return `[Šáṽé ŵöŕðš ~~~~]`;
+      case "ar-XB":
+        return `‮Save words‬`;
+    }
+    return `Save words`;
+  }
   function settingsFontApp() {
     switch (currentLanguage()) {
       case "ar":
@@ -154189,6 +154459,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesWorkRemovalUnfinished,
     settingsDevicesWorkStarting,
     settingsDevicesWorksOnce,
+    settingsDictationCleanup,
+    settingsDictationCleanupReset,
+    settingsDictationKey,
+    settingsDictationKeyHelp,
+    settingsDictationKeyRemove,
+    settingsDictationKeySave,
+    settingsDictationKeySaved,
+    settingsDictationWords,
+    settingsDictationWordsHelp,
+    settingsDictationWordsSave,
     settingsFontApp,
     settingsFontAppDescription,
     settingsFontCode,
@@ -159108,6 +159388,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesWorkRemovalUnfinished": ["device"],
     "settingsDevicesWorkStarting": ["device"],
     "settingsDevicesWorksOnce": ["left"],
+    "settingsDictationCleanup": [],
+    "settingsDictationCleanupReset": [],
+    "settingsDictationKey": [],
+    "settingsDictationKeyHelp": [],
+    "settingsDictationKeyRemove": [],
+    "settingsDictationKeySave": [],
+    "settingsDictationKeySaved": [],
+    "settingsDictationWords": [],
+    "settingsDictationWordsHelp": [],
+    "settingsDictationWordsSave": [],
     "settingsFontApp": [],
     "settingsFontAppDescription": [],
     "settingsFontCode": [],

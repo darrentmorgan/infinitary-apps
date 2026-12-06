@@ -175,3 +175,8 @@ Agents do not file, start or reopen this work until the captain asks for accessi
 ## The center crew animation stays the same across platforms (captain)
 
 Any change to the center crew animation updates the desktop app and the iOS app the same way, in the same change.
+
+## The iPhone dictates through the computer's OpenAI key (captain)
+
+The captain asked for OpenAI transcription, a custom cleanup prompt and a known-words list on the phone, modelled on T3 Code, approved as INA-13's plan.
+The phone records and the computer holds the key, so no key reaches the phone; the Mac's own dictation stays on local Whisper.

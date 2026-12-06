@@ -32,6 +32,7 @@ struct PhoneSettingsSheet: View {
     @FocusState private var groupingFocused: Bool
     /// Which General link the keyboard rings; none until Tab is pressed.
     @State private var generalRing: String?
+    @State private var editingWords = false
     @Environment(\.openURL) private var openURL
     @State private var section: Section?
     /// The pages opened inside a section, outermost first: an automation, its review, a project.
@@ -167,6 +168,11 @@ struct PhoneSettingsSheet: View {
                 Text("Infinitary").font(PhoneFont.headline)
                 Text(PhoneMessages.phoneSettingsVersion(version: Self.version)).font(PhoneFont.data).foregroundStyle(PhoneTheme.muted)
                     .accessibilityIdentifier("app-version")
+                if session.homeTakesCloudVoice {
+                    Button(PhoneMessages.phoneDictationWords()) { editingWords = true }
+                        .font(PhoneFont.callout).foregroundStyle(PhoneTheme.accent).frame(minHeight: 44)
+                        .padding(.top, PhoneTheme.space3).accessibilityIdentifier("dictation-words-open")
+                }
                 // INF-4012's direction 1: Infinitary on the computer, its version and update, where it answers them.
                 if session.homeUpdates { PhoneHomeUpdateControls(session: session, row: true).padding(.top, PhoneTheme.space3) }
                 if let privacy = URL(string: PhoneContract.privacyPolicyPage),
@@ -204,6 +210,8 @@ struct PhoneSettingsSheet: View {
                 }
             }
             .onDisappear { generalRing = nil }
+            // The index of words and cleanup instructions OpenAI dictation uses, kept on the computer.
+            .sheet(isPresented: $editingWords) { PhoneDictationWordsView(session: session) }
         case .appearance:
             if let appearance { theme(appearance) }
         case .integrations:

@@ -860,6 +860,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       await host.voice.ensureModel((progress) => emit("inf:voice:progress", progress));
       return { ok: true as const };
     },
+    "inf:voice:cloud:get": () => services.cloudVoice.view(),
+    "inf:voice:cloud:edit": (change) => services.cloudVoice.edit(change),
+    "inf:voice:cloud:key": (key) => services.cloudVoice.setKey(key),
+    "inf:voice:cloud:transcribe": (clip) =>
+      services.cloudVoice.transcribe(clip, AbortSignal.timeout(60_000)),
     "inf:presence:get": async () => ({
       startAtLogin: await startAtLogin(),
       showInDock: services.settings.getShowInDock(),

@@ -103102,6 +103102,196 @@
         ]
       }
     },
+    "inf:voice:cloud:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "keySaved": {
+            "type": "boolean"
+          },
+          "words": {
+            "type": "string"
+          },
+          "cleanup": {
+            "type": "string"
+          },
+          "defaultCleanup": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "keySaved",
+          "words",
+          "cleanup",
+          "defaultCleanup"
+        ]
+      }
+    },
+    "inf:voice:cloud:edit": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "words": {
+                "type": "string",
+                "maxLength": 20000
+              },
+              "cleanup": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            }
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "keySaved": {
+            "type": "boolean"
+          },
+          "words": {
+            "type": "string"
+          },
+          "cleanup": {
+            "type": "string"
+          },
+          "defaultCleanup": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "keySaved",
+          "words",
+          "cleanup",
+          "defaultCleanup"
+        ]
+      }
+    },
+    "inf:voice:cloud:key": {
+      "effect": "change",
+      "reach": "home",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "maxLength": 400
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "keySaved": {
+            "type": "boolean"
+          },
+          "words": {
+            "type": "string"
+          },
+          "cleanup": {
+            "type": "string"
+          },
+          "defaultCleanup": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "keySaved",
+          "words",
+          "cleanup",
+          "defaultCleanup"
+        ]
+      }
+    },
+    "inf:voice:cloud:transcribe": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "pcm": {
+                "type": "string",
+                "maxLength": 5546671
+              },
+              "language": {
+                "type": "string",
+                "pattern": "^[a-z]{2}$"
+              }
+            },
+            "required": [
+              "pcm"
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": true
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok",
+              "text"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": false
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "no-key",
+                  "rejected-key",
+                  "rate-limit",
+                  "offline",
+                  "failed"
+                ]
+              }
+            },
+            "required": [
+              "ok",
+              "reason"
+            ]
+          }
+        ]
+      }
+    },
     "inf:app:first-run": {
       "effect": "read",
       "reach": "views",
