@@ -302,6 +302,7 @@ function FileChip({
   name,
   meta,
   removeLabel,
+  reference,
   onRemove,
 }: {
   kind: "paste" | "file";
@@ -309,11 +310,13 @@ function FileChip({
   name: string;
   meta: string;
   removeLabel: string;
+  reference?: boolean;
   onRemove: () => void;
 }) {
   return (
     <div
       {...(kind === "paste" ? { "data-voice-input-paste": "" } : { "data-voice-input-file": "" })}
+      {...(reference ? { "data-voice-input-file-reference": "" } : {})}
       style={chipStyle}
     >
       <div
@@ -388,11 +391,12 @@ export function PastedTextChip({ paste, onRemove }: { paste: PastedText; onRemov
   );
 }
 
-/** A non-text or >5 MB file chip: document glyph, name, size · Ready, and Remove. */
+/** A non-text or >5 MB file chip: document glyph, name, size · Ready (or Stays on this computer), and Remove. */
 export function AttachedFileChip({ file, onRemove }: { file: AttachedFile; onRemove: () => void }) {
   return (
     <FileChip
       kind="file"
+      reference={file.reference}
       glyph={
         <span
           aria-hidden="true"
@@ -425,7 +429,7 @@ export function AttachedFileChip({ file, onRemove }: { file: AttachedFile; onRem
         </span>
       }
       name={file.name}
-      meta={`${fileSizeWords(file.bytes)} · ${FILE_WORDS.ready}`}
+      meta={`${fileSizeWords(file.bytes)} · ${file.reference ? FILE_WORDS.staysOnComputer : FILE_WORDS.ready}`}
       removeLabel={PASTED_TEXT_WORDS.remove(0, file.name)}
       onRemove={onRemove}
     />

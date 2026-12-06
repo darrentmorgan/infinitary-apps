@@ -143,11 +143,17 @@ describe("a dropped file, by what it is", () => {
     });
   });
 
-  it("turns text over 5 MB (up to 25 MB) into a file chip, refuses pictures over 5 MB, and returns the path of files over 25 MB", async () => {
+  it("turns text over 5 MB (up to 25 MB) into a file chip, refuses pictures over 5 MB, and turns files over 25 MB up to 1 GB into reference chips", async () => {
+    const sha256 = "b".repeat(64);
     const host = hostOf({
       "big.txt": { kind: "regular", path: "/tmp/big.txt" },
       "big.png": { kind: "regular", path: "/tmp/big.png" },
-      "huge.bin": { kind: "regular", path: "/tmp/huge.bin" },
+      "huge.bin": {
+        kind: "regular",
+        path: "/tmp/huge.bin",
+        bytes: MESSAGE_FILES_MAX_BYTES + 1,
+        sha256,
+      },
     });
     const text = new Uint8Array(ATTACHMENT_MAX_BYTES + 1).fill(0x61);
     expect(await readDroppedFile(file("big.txt", text), host)).toMatchObject({
@@ -161,9 +167,36 @@ describe("a dropped file, by what it is", () => {
       notice: "picture-too-big",
     });
     const huge = new Uint8Array(MESSAGE_FILES_MAX_BYTES + 1);
-    expect(await readDroppedFile(file("huge.bin", huge), host)).toEqual({
-      kind: "unsupported",
-      path: "/tmp/huge.bin",
+    expect(await readDroppedFile(file("huge.bin", huge), host)).toMatchObject({
+      kind: "reference",
+      item: {
+        name: "huge.bin",
+        bytes: MESSAGE_FILES_MAX_BYTES + 1,
+        data: "",
+        path: "/tmp/huge.bin",
+        reference: true,
+        sha256,
+      },
+    });
+    // A generated >25 MB file with no place on disk gets file-not-local.
+    expect(await readDroppedFile(file("virtual.bin", huge), hostOf({}))).toEqual({
+      kind: "notice",
+      notice: "file-not-local",
+    });
+    // A file over 1 GB is refused with file-over-1gb.
+    const over1gb = {
+      name: "giant.bin",
+      size: 1024 * 1024 * 1024 + 1,
+      slice: () => new Blob([new Uint8Array([0, 1, 2, 3])]),
+    } as unknown as File;
+    expect(
+      await readDroppedFile(
+        over1gb,
+        hostOf({ "giant.bin": { kind: "regular", path: "/tmp/giant.bin" } }),
+      ),
+    ).toEqual({
+      kind: "notice",
+      notice: "file-over-1gb",
     });
   });
 
@@ -372,17 +405,80 @@ describe("choosing files in the picker", () => {
     expect(log.notices).toEqual(["file-folder"]);
   });
 
-  it("types the path of a file that does not fit what is left of the 25 MB budget", async () => {
+  it("turns a file that does not fit what is left of the 25 MB budget into a reference chip when it has a local path", async () => {
+    const kept: AttachedFile[] = [];
     const { dest, log } = destination({
-      applyFiles: (items) => items,
+      applyFiles: (items) => {
+        const refs = items.filter((item) => item.reference);
+        kept.push(...refs);
+        return items.filter((item) => !item.reference);
+      },
     });
     const host = hostOf({
       "second.pdf": { kind: "regular", path: "/Users/me/second.pdf" },
     });
     await giveFiles(dest, [file("second.pdf", pdfBytes())], host);
-    expect(log.files).toEqual([]);
-    expect(log.paths).toEqual([["/Users/me/second.pdf"]]);
+    expect(kept).toHaveLength(1);
+    expect(kept[0]).toMatchObject({
+      name: "second.pdf",
+      data: "",
+      path: "/Users/me/second.pdf",
+      reference: true,
+    });
+    expect(kept[0]?.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(log.paths).toEqual([]);
     expect(log.notices).toEqual([]);
+  });
+
+  it("allows >25 MB reference chips on a view that runs work when its home supports them, and refuses on view-only", async () => {
+    const sha256 = "c".repeat(64);
+    const workView = destination({
+      takesPaths: () => false,
+      takesFiles: () => false,
+      takesReferences: () => true,
+    });
+    await pickFiles(workView.dest, {
+      choose: async () => [
+        {
+          kind: "reference",
+          name: "export.tar",
+          path: "/Users/work/export.tar",
+          bytes: 40 * 1024 * 1024,
+          sha256,
+        },
+        { kind: "over-limit", name: "too-big.iso" },
+      ],
+    });
+    expect(workView.log.files).toMatchObject([
+      {
+        name: "export.tar",
+        bytes: 40 * 1024 * 1024,
+        data: "",
+        path: "/Users/work/export.tar",
+        reference: true,
+        sha256,
+      },
+    ]);
+    expect(workView.log.notices).toEqual(["file-over-1gb"]);
+
+    const viewOnly = destination({
+      takesPaths: () => false,
+      takesFiles: () => false,
+      takesReferences: () => false,
+    });
+    await pickFiles(viewOnly.dest, {
+      choose: async () => [
+        {
+          kind: "reference",
+          name: "export.tar",
+          path: "/Users/view/export.tar",
+          bytes: 40 * 1024 * 1024,
+          sha256,
+        },
+      ],
+    });
+    expect(viewOnly.log.files).toEqual([]);
+    expect(viewOnly.log.notices).toEqual(["file-other-mac"]);
   });
 
   it("on an app controlling another Mac, refuses a chosen file that is neither a picture nor text", async () => {

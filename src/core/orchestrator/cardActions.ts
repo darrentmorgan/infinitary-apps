@@ -34,7 +34,7 @@ import { notAllowedAsks, unreadableRowAnswers } from "@shared/integrations";
 import type { InvokeRequest } from "@shared/ipc";
 import { VALIDATION_GAPS_FIELD } from "@shared/liveValidation";
 import { heldMerges } from "@shared/mergeHeld";
-import type { TurnFile } from "@shared/pictureSets";
+import { isTurnReferencedFile, type TurnFile } from "@shared/pictureSets";
 import { unknownOpenCardRefusal } from "@shared/refusalList";
 import { SECRET_BRING_CARD_WORDS } from "@shared/secretBring";
 import { SECRET_ASK_CARD_WORDS } from "@shared/secrets";
@@ -247,10 +247,11 @@ export class CardActions {
     const feedback = isFeedbackRequest(typed);
     const toFirstmate = this.replyToFirstmate(card, typed, pressed?.closesTask === true);
     // Files a task's computer cannot take refuse the reply before its thread records it.
+    const keptTurnFiles = (attachedFiles ?? []).filter((file) => !isTurnReferencedFile(file));
     const cannotCross = this.filesRefusal(
       card,
       typed,
-      [...(files ?? []), ...(attachedFiles ?? [])],
+      [...(files ?? []), ...keptTurnFiles],
       pressed?.closesTask === true,
     );
     if (cannotCross) throw cannotCross;
@@ -261,7 +262,9 @@ export class CardActions {
       messageFiles,
       toFirstmate ? "firstmate" : "crewmate",
     );
-    const keptBinary = attachedFiles?.length ? keepFiles(randomUUID(), attachedFiles) : [];
+    const keptBinary = attachedFiles?.length
+      ? keepFiles(randomUUID(), attachedFiles, this.core.options.captainPlaces?.sourceComputer?.())
+      : [];
     if (keptBinary.length) messageFiles.push(...keptBinary);
     const attached = toFirstmate
       ? withKeptFiles(textAttached, keptBinary, "firstmate")
@@ -850,12 +853,16 @@ export class CardActions {
     // copied once for every reader (`choice-attachments.md`).
     const recipient = this.choiceRecipient(card, chosen, stepCard && !declinesStep);
     this.refusePictureSet(recipient, chrome?.carried?.images?.length ?? 0);
+    const carriedKeptCount = (chrome?.carried?.attachedFiles ?? []).filter(
+      (file) => !isTurnReferencedFile(file),
+    ).length;
     this.refuseChoiceFiles(
       recipient,
-      (chrome?.carried?.attachedFiles?.length ?? 0) +
-        (stepCard && !declinesStep ? (chrome?.carried?.files?.length ?? 0) : 0),
+      carriedKeptCount + (stepCard && !declinesStep ? (chrome?.carried?.files?.length ?? 0) : 0),
     );
-    const kept = chrome?.carried ? keepCarried(chrome.carried) : undefined;
+    const kept = chrome?.carried
+      ? keepCarried(chrome.carried, this.core.options.captainPlaces?.sourceComputer?.())
+      : undefined;
     if (kept) evidence.carried = kept.record;
     let closedAnswer: ReturnType<CardService["resolve"]>;
     try {
@@ -1658,10 +1665,13 @@ export class CardActions {
     const done = Boolean(
       card.taskId && this.core.cards.answerNoteForTask(card.taskId)?.id === card.id,
     );
+    const keptTurnFiles = (press.carried?.attachedFiles ?? []).filter(
+      (file) => !isTurnReferencedFile(file),
+    );
     return this.filesRefusal(
       card,
       press.words,
-      [...(press.carried?.files ?? []), ...(press.carried?.attachedFiles ?? [])],
+      [...(press.carried?.files ?? []), ...keptTurnFiles],
       done,
     );
   }

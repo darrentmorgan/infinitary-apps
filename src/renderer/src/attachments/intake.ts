@@ -7,6 +7,7 @@ import {
   classifyHead,
   type DroppedPath,
   decodeText,
+  REFERENCED_FILE_MAX_BYTES,
   safeDisplayName,
   sniffImageType,
 } from "@shared/attachments";
@@ -40,6 +41,8 @@ export type IntakeResult =
   | { kind: "text"; text: string; name: string }
   /** Non-text file, or text over 5 MB / not strict UTF-8, up to 25 MB: kept as a file chip. */
   | { kind: "file"; item: AttachedFile }
+  /** Non-picture file over 25 MB up to 1 GB: stays on its computer and is copied later by reference. */
+  | { kind: "reference"; item: AttachedFile }
   /** Neither a picture nor text: its path on this Mac, or null when it has no place on disk. */
   | { kind: "unsupported"; path: string | null }
   | { kind: "folder"; path: string }
@@ -55,6 +58,8 @@ export type FileDestination = {
   takesPaths: () => boolean;
   /** Whether this destination accepts non-text / >5 MB file chips (home, or a view whose home lists `message-any-files`). */
   takesFiles?: () => boolean;
+  /** Whether this destination accepts >25 MB file references up to 1 GB (home, or work+view with message-file-references). */
+  takesReferences?: () => boolean;
   applyImages: (items: ImageAttachment[]) => void;
   applyText: (text: string, name: string) => void;
   applyFiles?: (items: AttachedFile[]) => AttachedFile[];
@@ -122,6 +127,35 @@ function attachedFileOf(bytes: Uint8Array, name: string, path?: string): IntakeR
   };
 }
 
+/** A >25 MB (up to 1 GB) file chip that stays on its computer with nothing copied at send. */
+function referencedFileOf(name: string, path: string, bytes: number, sha256: string): IntakeResult {
+  return {
+    kind: "reference",
+    item: {
+      id: `attached-file-${++fileCounter}-${Math.random().toString(36).slice(2)}`,
+      name,
+      bytes,
+      data: "",
+      path,
+      reference: true,
+      sha256,
+    },
+  };
+}
+
+/** Computes lowercase hex SHA-256 of base64-encoded bytes in the renderer (for <=25 MB budget overflow -> reference). */
+async function sha256OfBase64(data: string): Promise<string | undefined> {
+  try {
+    const binary = atob(data);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * What a dropped File is. Classified from its leading bytes through the
  * browser's own File reads; pictures up to 5 MB become picture chips, strict
@@ -153,9 +187,14 @@ export async function readDroppedFile(
   if (kind.kind === "image" && file.size > ATTACHMENT_MAX_BYTES) {
     return { kind: "notice", notice: "picture-too-big" };
   }
+  if (kind.kind !== "image" && file.size > REFERENCED_FILE_MAX_BYTES) {
+    return { kind: "notice", notice: "file-over-1gb" };
+  }
   const maxBytes = kind.kind === "image" ? ATTACHMENT_MAX_BYTES : MESSAGE_FILES_MAX_BYTES;
   if (file.size > maxBytes) {
-    return { kind: "unsupported", path: place.kind === "regular" ? place.path : null };
+    if (place.kind !== "regular") return { kind: "notice", notice: "file-not-local" };
+    if (!place.sha256) return { kind: "notice", notice: "file-unreadable" };
+    return referencedFileOf(name, place.path, place.bytes ?? file.size, place.sha256);
   }
   let bytes: Uint8Array;
   try {
@@ -189,6 +228,10 @@ export async function readChosenFile(chosen: ChosenFile): Promise<IntakeResult> 
     }
     case "file":
       return attachedFileOf(chosen.data, chosen.name, chosen.path);
+    case "reference":
+      return referencedFileOf(chosen.name, chosen.path, chosen.bytes, chosen.sha256);
+    case "over-limit":
+      return { kind: "notice", notice: "file-over-1gb" };
     case "unsupported":
       return { kind: "unsupported", path: chosen.path };
     case "too-big":
@@ -288,6 +331,7 @@ async function run(
         break;
       case "file": {
         const takesFiles = dest.takesFiles ? dest.takesFiles() : dest.takesPaths();
+        const takesRefs = dest.takesReferences ? dest.takesReferences() : dest.takesPaths();
         if (!takesFiles || !dest.applyFiles) {
           dest.notice("file-other-mac");
         } else {
@@ -297,11 +341,30 @@ async function run(
             added.push(FILE_WORDS.readyAnnounce(entry.name));
           } else {
             for (const item of overflow) {
+              if (takesRefs && item.path) {
+                const sha256 = await sha256OfBase64(item.data);
+                if (sha256) {
+                  dest.applyFiles([{ ...item, data: "", reference: true, sha256 }]);
+                  added.push(FILE_WORDS.readyAnnounce(entry.name));
+                  continue;
+                }
+              }
               if (!dest.takesPaths()) dest.notice("files-budget");
               else if (!item.path) dest.notice("file-not-local");
               else paths.push(item.path);
             }
           }
+        }
+        break;
+      }
+      case "reference": {
+        const takesRefs = dest.takesReferences ? dest.takesReferences() : dest.takesPaths();
+        if (!takesRefs || !dest.applyFiles) {
+          const takesFiles = dest.takesFiles ? dest.takesFiles() : dest.takesPaths();
+          dest.notice(takesFiles ? "files-budget" : "file-other-mac");
+        } else {
+          dest.applyFiles([result.item]);
+          added.push(FILE_WORDS.readyAnnounce(entry.name));
         }
         break;
       }

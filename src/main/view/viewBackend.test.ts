@@ -1320,8 +1320,8 @@ it("tells the window a whole set of pictures may go only while the home's welcom
   expect(view.thisMac()).not.toHaveProperty("pictureSets");
   changes = ["home-reset"];
   expect(view.thisMac()).not.toHaveProperty("pictureSets");
-  changes = ["home-reset", "message-picture-sets"];
-  expect(view.thisMac()).toMatchObject({ pictureSets: true });
+  changes = ["home-reset", "message-picture-sets", "message-file-references"];
+  expect(view.thisMac()).toMatchObject({ pictureSets: true, fileReferences: true });
   // A welcome from an older home, after an update there was undone, takes it back.
   changes = [];
   expect(view.thisMac()).not.toHaveProperty("pictureSets");

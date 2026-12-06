@@ -4,6 +4,8 @@ import { HOME } from "@shared/deviceNames";
 import { type DeviceView, isPhone } from "@shared/devices";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import { askingView } from "../askedFromAView";
+import type { FileReferenceComputer } from "../attachments";
+import { LOCAL_MACHINE_ID } from "../session/session";
 
 /**
  * The captain's own input: a message, a Suggest tags press, a card's choice,
@@ -68,6 +70,8 @@ export type CaptainPlaceReads = {
   latest(): CaptainPlace | undefined;
   /** The structured place of the captain input running now; undefined outside one, or with one computer. */
   place(): CaptainInputPlace | undefined;
+  /** The authenticated computer that sent the active request, for stamping referenced files (home or paired device). */
+  sourceComputer?(): FileReferenceComputer;
 };
 
 type ActivePlace = {
@@ -155,6 +159,20 @@ export class CaptainPlaces implements CaptainPlaceReads {
    */
   place(): CaptainInputPlace | undefined {
     return this.input.getStore()?.place;
+  }
+
+  /**
+   * The authenticated computer that sent the active request, even when only one
+   * computer is paired: `home` (or its chosen name) with `LOCAL_MACHINE_ID` for
+   * the home window, or the paired device's name and id for a view.
+   */
+  sourceComputer(): FileReferenceComputer {
+    const view = askingView();
+    if (view !== undefined) {
+      const device = this.options.devices().find((each) => each.id === view);
+      if (device) return { computer: device.name, computerId: device.id };
+    }
+    return { computer: this.options.homeName?.() ?? "home", computerId: LOCAL_MACHINE_ID };
   }
 
   /** Resolves the active request's place once and updates the last-computer memory. */

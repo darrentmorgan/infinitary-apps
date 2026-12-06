@@ -376,4 +376,126 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
       db.close();
     }
   });
+
+  it("persists kind 'reference' on AskStore and ChoiceCarriedRecord without copying and formats unified home/work brief lines", async () => {
+    const dir = scratchDir("infinitary-attached-refs-");
+    const attachDir = join(dir, "attachments");
+    initAttachmentsDir(attachDir);
+    const db = openDatabase(join(dir, "db"));
+    try {
+      const asks = new AskStore(db);
+      const tasks = new TaskService({ db, strict: true });
+      const sha256 = "e".repeat(64);
+      const bigBytes = 42 * 1024 * 1024;
+
+      // From a paired work computer ("MacBook Pro") via authenticated sourceComputer.
+      const turn = prepareComposerTurn(
+        {
+          text: "Process this archive",
+          attachedFiles: [
+            {
+              kind: "reference",
+              name: "logs.tar.gz",
+              path: "/Users/me/Downloads/logs.tar.gz",
+              bytes: bigBytes,
+              sha256,
+            },
+          ],
+        },
+        { computer: "MacBook Pro", computerId: "dev-mbp" },
+      );
+      expect(turn.text).toContain(
+        "[attached file: logs.tar.gz, 42.0 MB, stays on MacBook Pro: /Users/me/Downloads/logs.tar.gz]",
+      );
+      expect(turn.text).toContain("its brief tells it how to copy the file");
+      expect(withoutFirstmateHint(turn.text)).not.toContain("you cannot open attached files");
+
+      const askId = randomUUID();
+      asks.insert({
+        id: askId,
+        at: 2_000,
+        text: turn.text,
+        images: [],
+        attachments: [],
+        messageFiles: turn.messageFiles,
+        hintTaskId: null,
+        taskId: null,
+        attachedVia: null,
+        attachedAt: null,
+        turnState: "open",
+        delivery: "pending",
+        deliveryFacts: { entries: [], receipt: turn.receipt },
+        noticeCardId: null,
+        followed: true,
+        continues: null,
+        answerCardId: null,
+        acceptedAt: null,
+        answeredAt: null,
+        crewmateAskedAt: null,
+      });
+      const readBack = asks.get(askId);
+      expect(readBack?.messageFiles).toEqual([
+        {
+          kind: "reference",
+          name: "logs.tar.gz",
+          path: "/Users/me/Downloads/logs.tar.gz",
+          bytes: bigBytes,
+          sha256,
+          computer: "MacBook Pro",
+          computerId: "dev-mbp",
+        },
+      ]);
+      // Skipped by picturesOf, shown in Files you sent.
+      expect(readBack?.attachments).toEqual([]);
+      const raw = db.prepare("SELECT images_json FROM captain_asks WHERE id = ?").get(askId) as {
+        images_json: string | null;
+      };
+      expect(askFiles(raw.images_json)).toEqual([{ name: "logs.tar.gz", bytes: bigBytes }]);
+
+      // Choice carried reference round-trips through keepCarried -> TaskCapture.messageFiles.
+      const carried = keepCarried(
+        {
+          attachedFiles: [
+            {
+              kind: "reference",
+              name: "model.bin",
+              path: "/Users/home/model.bin",
+              bytes: 100 * 1024 * 1024,
+              sha256: "f".repeat(64),
+            },
+          ],
+        },
+        { computer: "home", computerId: "local" },
+      );
+      expect(carried.record.keptFiles).toEqual([
+        {
+          kind: "reference",
+          name: "model.bin",
+          path: "/Users/home/model.bin",
+          bytes: 100 * 1024 * 1024,
+          sha256: "f".repeat(64),
+          computer: "home",
+          computerId: "local",
+        },
+      ]);
+      const task = tasks.create({
+        id: randomUUID(),
+        title: "Use referenced archive",
+        goal: "Read referenced archive",
+        prompt: "Read referenced archive",
+        repoId: null,
+        startPolicy: "on-request",
+      });
+      tasks.capture.saveOrigin(task.id, {
+        kind: "chose",
+        cardId: "card-fm-ref",
+        card: "Pick",
+        choice: "Go",
+        keptFiles: carried.record.keptFiles,
+      });
+      expect(tasks.capture.messageFiles(task.id)).toEqual(carried.record.keptFiles);
+    } finally {
+      db.close();
+    }
+  });
 });
