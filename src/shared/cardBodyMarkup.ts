@@ -2,6 +2,7 @@ import { withAppParts } from "./appParts";
 import { cardNavigationParts } from "./cardParts";
 import { REVISION_TARGETS_MAX } from "./cards";
 import { splitCardBodyUrls } from "./linkify";
+import { withTableLabels } from "./tableLabels";
 import { withTradeoffCharts } from "./tradeoffChart";
 
 /**
@@ -95,5 +96,5 @@ export function cardBodyMarkup(
 
 /** The app's own parts and drawings, put in the markup after every offset was read. */
 function drawnParts(html: string): string {
-  return withTradeoffCharts(withAppParts(html));
+  return withTableLabels(withTradeoffCharts(withAppParts(html)));
 }
