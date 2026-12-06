@@ -2,7 +2,6 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { WELCOME_TITLE } from "@shared/welcome";
 import { FIRSTMATE_PERSONA } from "../../src/core/pi/piResources";
 import {
   CUSTOM_EXCEPTION_WORDS,
@@ -21,7 +20,7 @@ import {
   saveCustomApi,
 } from "./customApi";
 import { startCustomApiFixture } from "./customApiFixture";
-import { chooseWhereFirstMateLives, committedWelcome } from "./firstLaunch";
+import { chooseWhereFirstMateLives, committedStageGreeting } from "./firstLaunch";
 import { cardBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import {
@@ -353,10 +352,9 @@ for (const protocol of ["openai-completions", "openai-responses"] as const) {
     await page.keyboard.press("Escape");
     const input = promptInput(page);
     await expect(input).toBeEnabled();
-    // A profile set up here is still new: its once-only welcome is on the
-    // stage once the Firstmate can answer (docs/first-launch.md).
-    await showCard(page, WELCOME_TITLE);
-    await committedWelcome(page);
+    // A profile set up here is still new: its once-only stage greeting is on
+    // the stage once the Firstmate can answer (docs/first-launch.md).
+    await committedStageGreeting(page);
     await page.screenshot({
       path: test.info().outputPath(`custom-${protocol}-welcome.png`),
       animations: "disabled",
@@ -1108,10 +1106,9 @@ for (const mode of [
       .toBe(false);
     await page.keyboard.press("Escape");
     const prompt = promptInput(page);
-    // A profile set up here is still new: its once-only welcome is on the
-    // stage once the Firstmate can answer (docs/first-launch.md).
-    await showCard(page, WELCOME_TITLE);
-    await committedWelcome(page);
+    // A profile set up here is still new: its once-only stage greeting is on
+    // the stage once the Firstmate can answer (docs/first-launch.md).
+    await committedStageGreeting(page);
     await page.screenshot({
       path: test.info().outputPath(`custom-${mode}-welcome.png`),
       animations: "disabled",

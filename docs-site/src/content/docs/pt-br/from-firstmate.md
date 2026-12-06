@@ -3,7 +3,7 @@ source:
   start:
     "0f902e32a5ab69d0"
   "#how-a-move-works":
-    "5475238e63f55479"
+    "62a27c54262907d7"
   "#what-comes-over":
     "0829cfda17c5cae8"
   "#what-stays-behind":
@@ -19,7 +19,7 @@ Sua pasta do `kunchenguid/firstmate` nunca é alterada, então continua funciona
 
 ## Como funciona uma migração {#how-a-move-works}
 
-1. Pressione **Trazer meus projetos** no cartão de boas-vindas, pressione **Migrar uma configuração do kunchenguid/firstmate** em Configurações → **Projetos** (ou execute o comando de mesmo nome), ou peça diretamente ao seu imediato informando o caminho da sua pasta do `kunchenguid/firstmate`.
+1. Pressione **Trazer meus projetos** abaixo dos pontos de partida da primeira abertura, pressione **Migrar uma configuração do kunchenguid/firstmate** em Configurações → **Projetos** (ou execute o comando de mesmo nome), ou peça diretamente ao seu imediato informando o caminho da sua pasta do `kunchenguid/firstmate`.
    No computador do seu imediato, os botões e o comando abrem o seletor de pastas e preparam o pedido com o caminho dessa pasta na caixa de mensagem sem enviar.
 2. Um tripulante lê essa pasta e quaisquer ambientes locais de segundos imediatos sem alterar nenhum arquivo, e relata os projetos encontrados.
 3. Seu imediato propõe esses projetos no cartão de configuração de projetos do Infinitary.

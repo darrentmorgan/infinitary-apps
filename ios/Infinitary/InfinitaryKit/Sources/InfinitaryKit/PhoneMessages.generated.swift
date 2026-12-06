@@ -6059,17 +6059,25 @@ public enum PhoneMessages {
     public static func `welcomeFolderAdded`(`name`: String) -> String { PhoneWords.format("welcomeFolderAdded", [`name`]) }
     public static func `welcomeFolderAddedGit`(`name`: String) -> String { PhoneWords.format("welcomeFolderAddedGit", [`name`]) }
     public static func `welcomeFolderAlreadyAdded`(`name`: String) -> String { PhoneWords.format("welcomeFolderAlreadyAdded", [`name`]) }
+    public static func `welcomeGreetingStartersLead`() -> String { PhoneWords.format("welcomeGreetingStartersLead", []) }
+    public static func `welcomeGreetingSub`() -> String { PhoneWords.format("welcomeGreetingSub", []) }
+    public static func `welcomeGreetingTitle`() -> String { PhoneWords.format("welcomeGreetingTitle", []) }
     public static func `welcomeLabelActivity`() -> String { PhoneWords.format("welcomeLabelActivity", []) }
     public static func `welcomeLabelBox`() -> String { PhoneWords.format("welcomeLabelBox", []) }
     public static func `welcomeLabelTasks`() -> String { PhoneWords.format("welcomeLabelTasks", []) }
     public static func `welcomeNext`() -> String { PhoneWords.format("welcomeNext", []) }
+    public static func `welcomeStarterBuild`() -> String { PhoneWords.format("welcomeStarterBuild", []) }
+    public static func `welcomeStarterBuildWords`() -> String { PhoneWords.format("welcomeStarterBuildWords", []) }
     public static func `welcomeStarterClone`() -> String { PhoneWords.format("welcomeStarterClone", []) }
     public static func `welcomeStarterCloneWords`() -> String { PhoneWords.format("welcomeStarterCloneWords", []) }
+    public static func `welcomeStarterFind`() -> String { PhoneWords.format("welcomeStarterFind", []) }
+    public static func `welcomeStarterFindWords`() -> String { PhoneWords.format("welcomeStarterFindWords", []) }
     public static func `welcomeStarterFirstmate`() -> String { PhoneWords.format("welcomeStarterFirstmate", []) }
     public static func `welcomeStarterFirstmateDraftPath`(`path`: String) -> String { PhoneWords.format("welcomeStarterFirstmateDraftPath", [`path`]) }
     public static func `welcomeStarterFirstmateLead`() -> String { PhoneWords.format("welcomeStarterFirstmateLead", []) }
     public static func `welcomeStarterFirstmateWords`() -> String { PhoneWords.format("welcomeStarterFirstmateWords", []) }
     public static func `welcomeStarterFolder`() -> String { PhoneWords.format("welcomeStarterFolder", []) }
+    public static func `welcomeStarterFolderDraftProject`(`name`: String) -> String { PhoneWords.format("welcomeStarterFolderDraftProject", [`name`]) }
     public static func `welcomeStarterFolderWords`() -> String { PhoneWords.format("welcomeStarterFolderWords", []) }
     public static func `welcomeStarterNew`() -> String { PhoneWords.format("welcomeStarterNew", []) }
     public static func `welcomeStarterNewWords`() -> String { PhoneWords.format("welcomeStarterNewWords", []) }
@@ -12175,17 +12183,25 @@ extension PhoneWords {
         "welcomeFolderAdded": ["name"],
         "welcomeFolderAddedGit": ["name"],
         "welcomeFolderAlreadyAdded": ["name"],
+        "welcomeGreetingStartersLead": [],
+        "welcomeGreetingSub": [],
+        "welcomeGreetingTitle": [],
         "welcomeLabelActivity": [],
         "welcomeLabelBox": [],
         "welcomeLabelTasks": [],
         "welcomeNext": [],
+        "welcomeStarterBuild": [],
+        "welcomeStarterBuildWords": [],
         "welcomeStarterClone": [],
         "welcomeStarterCloneWords": [],
+        "welcomeStarterFind": [],
+        "welcomeStarterFindWords": [],
         "welcomeStarterFirstmate": [],
         "welcomeStarterFirstmateDraftPath": ["path"],
         "welcomeStarterFirstmateLead": [],
         "welcomeStarterFirstmateWords": [],
         "welcomeStarterFolder": [],
+        "welcomeStarterFolderDraftProject": ["name"],
         "welcomeStarterFolderWords": [],
         "welcomeStarterNew": [],
         "welcomeStarterNewWords": [],

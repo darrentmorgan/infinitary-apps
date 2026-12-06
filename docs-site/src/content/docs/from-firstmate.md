@@ -8,7 +8,7 @@ Your `kunchenguid/firstmate` folder is never changed, so it keeps working while 
 
 ## How a move works
 
-1. Press **Move my projects over** on the welcome card, press **Migrate a kunchenguid/firstmate setup** in Settings → **Projects** (or run its command of the same name), or ask your first mate directly and name the path to your `kunchenguid/firstmate` folder.
+1. Press **Move my projects over** under the first-launch starters, press **Migrate a kunchenguid/firstmate setup** in Settings → **Projects** (or run its command of the same name), or ask your first mate directly and name the path to your `kunchenguid/firstmate` folder.
    On your first mate's computer, the buttons and command open the folder picker and draft the ask with that folder's path in the message box without sending it.
 2. A crewmate reads that folder and any local second-mate homes without changing a file, then reports the projects it found.
 3. Your first mate proposes those projects on Infinitary's own project setup card.

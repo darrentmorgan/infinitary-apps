@@ -3,7 +3,7 @@ source:
   start:
     "0f902e32a5ab69d0"
   "#how-a-move-works":
-    "5475238e63f55479"
+    "62a27c54262907d7"
   "#what-comes-over":
     "0829cfda17c5cae8"
   "#what-stays-behind":
@@ -19,7 +19,7 @@ Votre dossier `kunchenguid/firstmate` n’est jamais modifié, de sorte qu’il 
 
 ## Déroulement d’une migration {#how-a-move-works}
 
-1. Appuyez sur **Migrer mes projets** sur la carte de bienvenue, appuyez sur **Migrer une configuration kunchenguid/firstmate** dans Réglages → **Projets** (ou lancez la commande du même nom), ou demandez directement à votre second en indiquant le chemin de votre dossier `kunchenguid/firstmate`.
+1. Appuyez sur **Migrer mes projets** sous les amorces du premier lancement, appuyez sur **Migrer une configuration kunchenguid/firstmate** dans Réglages → **Projets** (ou lancez la commande du même nom), ou demandez directement à votre second en indiquant le chemin de votre dossier `kunchenguid/firstmate`.
    Sur l’ordinateur de votre second, les boutons et la commande ouvrent le sélecteur de dossier et préparent la demande avec le chemin de ce dossier dans la zone de message sans l’envoyer.
 2. Un équipier lit ce dossier ainsi que tout dossier local de seconds assistants sans modifier aucun fichier, puis rapporte les projets trouvés.
 3. Votre second propose ces projets sur la carte de configuration de projet d’Infinitary.

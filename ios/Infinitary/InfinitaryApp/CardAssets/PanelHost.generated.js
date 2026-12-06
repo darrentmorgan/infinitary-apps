@@ -148632,6 +148632,87 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${name} is already one of your projects. Type what you want done with it in the message box.`;
   }
+  function welcomeGreetingStartersLead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أو ابدأ بواحدة من هذه:`;
+      case "de":
+        return `Oder starte mit einem hiervon:`;
+      case "es":
+        return `O empieza con una de estas:`;
+      case "fr":
+        return `Ou commencez par l’une de celles-ci :`;
+      case "ja":
+        return `または、こちらから始めてみてください：`;
+      case "ko":
+        return `또는 여기서 시작해 보세요:`;
+      case "pt-BR":
+        return `Ou comece por um destes:`;
+      case "zh-Hans":
+        return `或者从这里开始：`;
+      case "zh-Hant":
+        return `或是從這裡開始：`;
+      case "en-XA":
+        return `[Öŕ šţáŕţ ŵîţĥ öñé: ~~~~~~]`;
+      case "ar-XB":
+        return `‮Or start with one:‬`;
+    }
+    return `Or start with one:`;
+  }
+  function welcomeGreetingSub() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أخبرني في مربع الرسالة.`;
+      case "de":
+        return `Sag es mir im Nachrichtenfeld.`;
+      case "es":
+        return `Dímelo en el cuadro de mensaje.`;
+      case "fr":
+        return `Dites-le-moi dans la zone de message.`;
+      case "ja":
+        return `メッセージ欄で教えてください。`;
+      case "ko":
+        return `메시지 상자에 알려 주세요.`;
+      case "pt-BR":
+        return `Me diga na caixa de mensagem.`;
+      case "zh-Hans":
+        return `在消息框里告诉我。`;
+      case "zh-Hant":
+        return `在訊息框告訴我。`;
+      case "en-XA":
+        return `[Ţéļļ ɱé îñ ţĥé ɱéššáĝé ƀöẋ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tell me in the message box.‬`;
+    }
+    return `Tell me in the message box.`;
+  }
+  function welcomeGreetingTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما الذي نعمل عليه أولًا؟`;
+      case "de":
+        return `Woran sollen wir zuerst arbeiten?`;
+      case "es":
+        return `¿En qué trabajamos primero?`;
+      case "fr":
+        return `Sur quoi travaillons-nous en premier ?`;
+      case "ja":
+        return `最初に何に取り組みましょうか？`;
+      case "ko":
+        return `무엇부터 함께 시작할까요?`;
+      case "pt-BR":
+        return `No que vamos trabalhar primeiro?`;
+      case "zh-Hans":
+        return `我们先做什么？`;
+      case "zh-Hant":
+        return `我們先做什麼？`;
+      case "en-XA":
+        return `[Ŵĥáţ šĥöûļð ŵé ŵöŕķ öñ ƒîŕšţ? ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮What should we work on first?‬`;
+    }
+    return `What should we work on first?`;
+  }
   function welcomeLabelActivity() {
     switch (currentLanguage()) {
       case "ar":
@@ -148740,6 +148821,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Next`;
   }
+  function welcomeStarterBuild() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بناء شيء جديد`;
+      case "de":
+        return `Etwas Neues bauen`;
+      case "es":
+        return `Crear algo nuevo`;
+      case "fr":
+        return `Créer quelque chose de nouveau`;
+      case "ja":
+        return `新しいものを作る`;
+      case "ko":
+        return `새로운 것 만들기`;
+      case "pt-BR":
+        return `Criar algo novo`;
+      case "zh-Hans":
+        return `做一个新东西`;
+      case "zh-Hant":
+        return `做一個新東西`;
+      case "en-XA":
+        return `[Ɓûîļð šöɱéţĥîñĝ ñéŵ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Build something new‬`;
+    }
+    return `Build something new`;
+  }
+  function welcomeStarterBuildWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ابنِ لي `;
+      case "de":
+        return `Bau mir `;
+      case "es":
+        return `Créame `;
+      case "fr":
+        return `Crée-moi `;
+      case "ja":
+        return `次を作ってください：`;
+      case "ko":
+        return `다음을 만들어 주세요: `;
+      case "pt-BR":
+        return `Crie para mim `;
+      case "zh-Hans":
+        return `帮我做一个`;
+      case "zh-Hant":
+        return `幫我做一個`;
+      case "en-XA":
+        return `[Ɓûîļð ɱé  ~~~]`;
+      case "ar-XB":
+        return `‮Build me ‬`;
+    }
+    return `Build me `;
+  }
   function welcomeStarterClone() {
     switch (currentLanguage()) {
       case "ar":
@@ -148793,6 +148928,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Clone the project at ‬`;
     }
     return `Clone the project at `;
+  }
+  function welcomeStarterFind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث عن معلومة`;
+      case "de":
+        return `Etwas herausfinden`;
+      case "es":
+        return `Averiguar algo`;
+      case "fr":
+        return `Se renseigner sur quelque chose`;
+      case "ja":
+        return `何か調べる`;
+      case "ko":
+        return `무언가 알아보기`;
+      case "pt-BR":
+        return `Descobrir algo`;
+      case "zh-Hans":
+        return `查点东西`;
+      case "zh-Hant":
+        return `查些資料`;
+      case "en-XA":
+        return `[Ƒîñð šöɱéţĥîñĝ öûţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Find something out‬`;
+    }
+    return `Find something out`;
+  }
+  function welcomeStarterFindWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ابحث عن `;
+      case "de":
+        return `Finde heraus, `;
+      case "es":
+        return `Averigua `;
+      case "fr":
+        return `Renseigne-toi sur `;
+      case "ja":
+        return `次を調べてください：`;
+      case "ko":
+        return `다음을 알아봐 주세요: `;
+      case "pt-BR":
+        return `Descubra `;
+      case "zh-Hans":
+        return `帮我查一下`;
+      case "zh-Hant":
+        return `幫我查一下`;
+      case "en-XA":
+        return `[Ƒîñð öûţ  ~~~]`;
+      case "ar-XB":
+        return `‮Find out ‬`;
+    }
+    return `Find out `;
   }
   function welcomeStarterFirstmate() {
     switch (currentLanguage()) {
@@ -148929,6 +149118,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Work in a folder on my computer‬`;
     }
     return `Work in a folder on my computer`;
+  }
+  function welcomeStarterFolderDraftProject(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في ${name}، `;
+      case "de":
+        return `In ${name}: `;
+      case "es":
+        return `En ${name}, `;
+      case "fr":
+        return `Dans ${name}, `;
+      case "ja":
+        return `${name} で、`;
+      case "ko":
+        return `${name}에서 `;
+      case "pt-BR":
+        return `Em ${name}, `;
+      case "zh-Hans":
+        return `在 ${name} 里，`;
+      case "zh-Hant":
+        return `在 ${name} 裡，`;
+      case "en-XA":
+        return `[Îñ ${name},  ~~]`;
+      case "ar-XB":
+        return `‮In ‬${name}‮, ‬`;
+    }
+    return `In ${name}, `;
   }
   function welcomeStarterFolderWords() {
     switch (currentLanguage()) {
@@ -155050,17 +155267,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     welcomeFolderAdded,
     welcomeFolderAddedGit,
     welcomeFolderAlreadyAdded,
+    welcomeGreetingStartersLead,
+    welcomeGreetingSub,
+    welcomeGreetingTitle,
     welcomeLabelActivity,
     welcomeLabelBox,
     welcomeLabelTasks,
     welcomeNext,
+    welcomeStarterBuild,
+    welcomeStarterBuildWords,
     welcomeStarterClone,
     welcomeStarterCloneWords,
+    welcomeStarterFind,
+    welcomeStarterFindWords,
     welcomeStarterFirstmate,
     welcomeStarterFirstmateDraftPath,
     welcomeStarterFirstmateLead,
     welcomeStarterFirstmateWords,
     welcomeStarterFolder,
+    welcomeStarterFolderDraftProject,
     welcomeStarterFolderWords,
     welcomeStarterNew,
     welcomeStarterNewWords,
@@ -159932,17 +160157,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "welcomeFolderAdded": ["name"],
     "welcomeFolderAddedGit": ["name"],
     "welcomeFolderAlreadyAdded": ["name"],
+    "welcomeGreetingStartersLead": [],
+    "welcomeGreetingSub": [],
+    "welcomeGreetingTitle": [],
     "welcomeLabelActivity": [],
     "welcomeLabelBox": [],
     "welcomeLabelTasks": [],
     "welcomeNext": [],
+    "welcomeStarterBuild": [],
+    "welcomeStarterBuildWords": [],
     "welcomeStarterClone": [],
     "welcomeStarterCloneWords": [],
+    "welcomeStarterFind": [],
+    "welcomeStarterFindWords": [],
     "welcomeStarterFirstmate": [],
     "welcomeStarterFirstmateDraftPath": ["path"],
     "welcomeStarterFirstmateLead": [],
     "welcomeStarterFirstmateWords": [],
     "welcomeStarterFolder": [],
+    "welcomeStarterFolderDraftProject": ["name"],
     "welcomeStarterFolderWords": [],
     "welcomeStarterNew": [],
     "welcomeStarterNewWords": [],

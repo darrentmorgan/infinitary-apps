@@ -3,7 +3,7 @@ source:
   start:
     "0f902e32a5ab69d0"
   "#how-a-move-works":
-    "5475238e63f55479"
+    "62a27c54262907d7"
   "#what-comes-over":
     "0829cfda17c5cae8"
   "#what-stays-behind":
@@ -19,7 +19,7 @@ description: 在不動到原資料夾的前提下，將 kunchenguid/firstmate �
 
 ## 移轉如何進行 {#how-a-move-works}
 
-1. 按歡迎卡片上的 **移入我的專案**，或在設定 → **專案** 中按 **移轉 kunchenguid/firstmate 設定**（或執行同名指令），也可以直接請大副移轉並提供你的 `kunchenguid/firstmate` 資料夾路徑。
+1. 按首次啟動開場句下方的 **移入我的專案**，或在設定 → **專案** 中按 **移轉 kunchenguid/firstmate 設定**（或執行同名指令），也可以直接請大副移轉並提供你的 `kunchenguid/firstmate` 資料夾路徑。
    在大副所在電腦上，這些按鈕和指令會開啟資料夾選擇器，將附帶該資料夾路徑的請求草稿放入訊息框而不送出。
 2. 一名船員會唯讀檢查該資料夾以及所有本機副手目錄，不修改任何檔案，然後回報找到的專案。
 3. 大副會透過 Infinitary 自己的專案設定卡片提議這些專案。

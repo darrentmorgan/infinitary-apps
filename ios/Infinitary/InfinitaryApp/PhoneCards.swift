@@ -70,6 +70,8 @@ struct PhoneCards<Content: View>: View {
         VStack(spacing: PhoneTheme.space3) {
             if card != nil {
                 cardRow
+            } else if session.showsStageGreeting {
+                PhoneStageGreeting(session: session, pan: scenePan)
             } else {
                 // INF-1060 keeps the empty stage free of placeholder words; INF-1066 adds its native crew.
                 PhoneCrewScene(session: session, pan: scenePan)

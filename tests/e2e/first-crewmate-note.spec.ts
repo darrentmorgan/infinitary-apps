@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { FIRST_CREWMATE_TITLE } from "@shared/firstCrewmateNote";
-import { WELCOME_TITLE } from "@shared/welcome";
+import { STAGE_GREETING_TITLE, WELCOME_TITLE } from "@shared/welcome";
 import { scratchDir } from "../helpers/scratchDirs";
-import { chooseWhereFirstMateLives } from "./firstLaunch";
+import { chooseWhereFirstMateLives, committedStageGreeting } from "./firstLaunch";
 import { cardBody } from "./frames";
 import { gitIdentityHome } from "./homeFixtures";
 import { type LaunchedApp, launchApp } from "./launch";
@@ -98,7 +98,7 @@ test("a new person's first crewmate shows its note once, in place of the welcome
     await resizeWindow(app, page, { width: 1280, height: 900 });
     const input = promptInput(page);
 
-    await test.step("a key signed in through the gate brings the welcome", async () => {
+    await test.step("a key signed in through the gate brings the stage greeting with no welcome card", async () => {
       const gate = page.locator("[data-first-run-gate]");
       await expect(gate).toHaveAttribute("data-first-run-gate", "open", { timeout: 20_000 });
       await chooseWhereFirstMateLives(page, "here");
@@ -108,18 +108,18 @@ test("a new person's first crewmate shows its note once, in place of the welcome
       await aside.locator("input[type='password']").fill("xai-first-crewmate");
       await aside.getByRole("button", { name: "Submit" }).click();
       await expect(input).toBeEnabled();
-      await expect(shownCard(page, WELCOME_TITLE)).toBeVisible();
-      // The welcome's picture draws the live first mate in place of its still.
-      const welcome = cardBody(page, WELCOME_TITLE);
-      await expectLiveStage(welcome.locator('[data-inf-stage="firstmate"]'), 1);
-      await expect(welcome.locator('[data-part="firstmate"][data-inf-stage-still]')).toBeHidden();
+      await committedStageGreeting(page);
+      await expect(page.locator("[data-stage-greeting-title]")).toHaveText(STAGE_GREETING_TITLE);
+      await expectNoCard(page, WELCOME_TITLE);
     });
 
     let noteId = "";
-    await test.step("the first crewmate's start puts the welcome away and shows the note", async () => {
-      // Typed under the welcome, which its own words tell a new person to do.
+    await test.step("the first ask clears the greeting and the first crewmate's start shows the note", async () => {
+      await page.locator('[data-stage-starter="build"]').click();
+      await expect(input).toHaveValue("Build me ");
       await input.fill(`${SPAWN_PROMPT_MARKER} ${FIRST_CREWMATE_ASK}`);
       await input.press("Enter");
+      await expect(page.locator("[data-stage-greeting]")).toHaveCount(0);
       await expect(startedLine(page, await taskKey(page, FIRST_CREWMATE_ASK))).toBeVisible({
         timeout: 30_000,
       });

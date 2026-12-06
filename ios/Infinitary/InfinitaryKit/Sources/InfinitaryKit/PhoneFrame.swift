@@ -14,6 +14,7 @@ struct PhoneFrame: Sendable {
         case feed([ActivityLine])
         case conversation(PhoneConversationState)
         case lastTurn(PhoneLastTurn?)
+        case firstRun(PhoneFirstRun)
         case failed
     }
 
@@ -76,6 +77,7 @@ struct PhoneFrame: Sendable {
         case (PhoneContract.feed, false): return decoded([ActivityLine].self, Payload.feed)
         case (PhoneRequest.conversationState.rawValue, false): return decoded(PhoneConversationState.self, Payload.conversation)
         case (PhoneRequest.lastTurn.rawValue, false): return decoded(PhoneLastTurn?.self, Payload.lastTurn)
+        case (PhoneRequest.firstRun.rawValue, false): return decoded(PhoneFirstRun.self, Payload.firstRun)
         default: return nil
         }
     }
@@ -87,6 +89,7 @@ struct PhoneFrame: Sendable {
     func feed() throws -> [ActivityLine] { if case .feed(let value) = payload { return value }; throw PhoneError.invalidReply }
     func conversation() throws -> PhoneConversationState { if case .conversation(let value) = payload { return value }; throw PhoneError.invalidReply }
     func lastTurn() throws -> PhoneLastTurn? { if case .lastTurn(let value) = payload { return value }; throw PhoneError.invalidReply }
+    func firstRun() throws -> PhoneFirstRun { if case .firstRun(let value) = payload { return value }; throw PhoneError.invalidReply }
 }
 
 /// INF-2832 (`frame-parts`): a frame longer than one piece comes as a `parts` message naming its length in UTF-8

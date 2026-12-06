@@ -63,6 +63,7 @@ public struct PhoneNotice: Equatable, Sendable {
     /// Whether the bar offers Filter, apart from the pills' counts, which change far more often.
     public var projectFilterShown: Bool { homeReadings.projectFilterShown }
     public private(set) var lastTurn: PhoneLastTurn?
+    public private(set) var firstRun: PhoneFirstRun?
     /// INF-6366: the conversation's newest rounds for the strip, nil before the first read and while the computer
     /// cannot answer it; the strip then shows the last turn alone (`stripRounds`).
     public private(set) var stripPage: [PhoneConversationRound]?
@@ -368,7 +369,7 @@ public struct PhoneNotice: Equatable, Sendable {
     /// INF-3750's option A: the first reads In reach waits for, each small. The computer answers in the order asked,
     /// so these go before the task board, which on a large record outweighs them all and fills in once it arrives.
     private var reachReads: [String] {
-        [PhoneContract.cards, PhoneContract.feed, PhoneRequest.lastTurn.rawValue]
+        [PhoneContract.cards, PhoneContract.feed, PhoneRequest.lastTurn.rawValue, PhoneRequest.firstRun.rawValue]
             + (sceneObservations ? [PhoneRequest.conversationState.rawValue, PhoneRequest.computers.rawValue] : [])
     }
     /// Every first read, the board last; a replaying welcome needs none of them only once all have answered.
@@ -1643,17 +1644,13 @@ public struct PhoneNotice: Equatable, Sendable {
                 throw PhoneError.invalidReply
             }
             switch channel {
-            case PhoneContract.cards:
-                syncedCards = try decoded.cards(); observeCards(syncedCards); saw(.cards(syncedCards))
+            case PhoneContract.cards: syncedCards = try decoded.cards(); observeCards(syncedCards); saw(.cards(syncedCards))
             case PhoneContract.feed: activity = try decoded.feed()
-            case PhoneRequest.board.rawValue:
-                syncedBoard = try decoded.board(); saw(.board(syncedBoard!)); workRevision += 1
-            case PhoneRequest.conversationState.rawValue:
-                firstmateBusy = try decoded.conversation().busy
-                firstmateObserved = true
+            case PhoneRequest.board.rawValue: syncedBoard = try decoded.board(); saw(.board(syncedBoard!)); workRevision += 1
+            case PhoneRequest.conversationState.rawValue: firstmateBusy = try decoded.conversation().busy; firstmateObserved = true
             case PhoneRequest.computers.rawValue: computers = try decoded.computers()
-            case PhoneRequest.lastTurn.rawValue:
-                syncedTurn = try decoded.lastTurn(); saw(.turn(syncedTurn))
+            case PhoneRequest.lastTurn.rawValue: syncedTurn = try decoded.lastTurn(); saw(.turn(syncedTurn))
+            case PhoneRequest.firstRun.rawValue: firstRun = try decoded.firstRun()
             default: break
             }
             markReady(channel)

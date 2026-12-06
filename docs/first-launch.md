@@ -112,56 +112,31 @@ The input reserves the notice's full height, and the gate stays above it in a sc
 The first-run steps themselves (the gate shown, the first sign-in, the first turn, the first crewmate's start, report and close) are Diagnostics' `ftue_*` events, each sent once per install.
 `docs/sharing.md` is its home.
 
-## The welcome
+## The stage greeting
 
-The approved immediate-welcome specification (FI3-314, 2026-09-30) replaces the earlier live-authorship decision: the host presents fixed copy as a first-mate-owned informational note, without a model request.
-The captain selected **compact orientation** and **skip a late, uncreated welcome if the first accepted ask wins**.
-The captain's redesign of 2026-10-06 (FI3-1164, direction C, the interactive presentation) replaced its copy and drawing, after a new person found the old tiles looked pressable and the next step unclear.
-This one introductory note is explicitly allowed to suggest a starter without footer actions; other cards retain the normal action rule.
+The captain's approved plan on INF-9573 (2026-12-05) replaces the five-page “How we work” welcome card for new profiles with an empty-stage greeting, so a new person's first card is the answer to their own ask rather than arriving behind a welcome card.
+On an eligible new profile, the host commits no How we work card: when a usable model closes the gate, `FirstRunService` records `welcomeState: "consumed"`, `welcomedAt`, and `greetingState: "stage"` (`src/shared/firstRun.ts`).
 
-The note is titled “How we work”, and everything in it is app copy in `src/shared/welcome.ts`, never a model's.
-Its body is a picture of the window, 520 by 212 units drawn at its pixel width, that shows one part per press, each with its words inside the picture beside the thing it names; no sentence sits above or below the picture.
+While the gate is closed, `greetingState` is `"stage"`, no captain message has been accepted (`firstTurnAt === null`), and no card is up (`showsStageGreeting`), the empty stage shows the greeting in the gate caption's place under the first mate (`StageGreeting`, `src/renderer/src/app/StageGreeting.tsx`), and on iPhone and iPad on the empty Home stage (`PhoneStageGreeting`, `ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift`):
 
-1. At rest: the first mate, large in the middle over the lit message box, and under the box “Type what you want done in the message box under this card.”
-2. A card rises over the first mate carrying “I bring back answers and choices as cards like this one.”, while the first mate fades behind it in the same pass, as the window hides the character while a card is up.
-3. Activity appears on the left with its label and report rows, a crewmate (a small tetrahedron) beside the card's top corner with a dashed leader into Activity, and the column reads “Crewmates do the work in the background and report here.”
-   The crewmate beside the card is a teaching liberty: the real window hides the crew while a card is up.
-4. Tasks appears on the right with its label and rows and reads “Every ask gets a record here.”
-5. The words under the box change to “That is all of it.
-   To begin, press a starter below.”
+- Heading: “What should we work on first?”
+- Line: “Tell me in the message box.”
+  (Under the captain's `lesson: note` answer, how a crewmate works is taught in the first crewmate's note alone.)
+- Starters lead: “Or start with one:” and four outcome starters:
+  - **Build something new** drafts “Build me ” in the message box.
+  - **Work in a folder on my computer** on the first mate's own computer opens the system's folder picker (`inf:app:choose-folder`), adds the chosen folder as a project (`pickProjectFolder`, `src/renderer/src/app/projectFolder.ts`), and drafts “In `<project>`, ” in the message box; Cancel changes nothing, and a refusal shows on the greeting's error line.
+    In a view (`docs/view.md`) or on iPhone/iPad it drafts “Work in the folder ” instead.
+  - **Clone a project** drafts “Clone the project at ” in the message box.
+  - **Find something out** drafts “Find out ” in the message box.
+- Under the four starters, behind a thin `--line-1` divider, sits the quieter `kunchenguid/firstmate` line from INF-9450: “Used kunchenguid/firstmate in a terminal before?” with **Move my projects over** (`startFirstmateMove`, `src/renderer/src/settings/firstmateMove.ts`), which opens the folder picker on the first mate's computer and drafts “Move my projects over from the kunchenguid/firstmate folder at `<path>`” (or the words alone in a view or on iPhone/iPad).
 
-One element is lit at a time, in `--accent`: the box, the card, the crewmate, the first task row, then the box again.
-Under the picture are only its controls: five dots and a mono count (“1 / 5”), then Back and Next.
-Next moves one pass of `--dur-med`, which reduced motion zeroes to a cut; Back is always a cut; Back at the first chapter and Next at the last are dimmed and do nothing.
-Back and Next are buttons Tab reaches and Enter or Space presses; nothing about them is a command, because nobody repeats them.
-The presentation is the figure's own script, inside the `<figure>`, with styles as attributes and no style sheet, so the body stays prose (`docs/card-authoring.md` "Scripting") and takes the mount path any scripted card does.
-Without the script the card reads whole: the full picture with every part and its words, the card over the first mate, and no controls, so nothing on it looks pressable that is not.
+Every starter press drafts through `beginDraft`, sends nothing, and is refused while the message box is held (`mainMessageRefusal`).
+Focus stays in the message box; Tab reaches each starter and Enter or Space activates it.
+The greeting fits the smallest window without clipping or overlapping the message box, and leaves immediately at the first accepted message (`markFirstTurn` / `noteCaptainTurn`).
+The first mate's context carries the stage greeting's English words (`STAGE_GREETING_TITLE`, `STAGE_GREETING_ANSWER` in `src/shared/welcome.ts`) in `introduction` (`surface: "stage"`), without a composition wake.
 
-The first mate and the crewmate in the picture are the real ones, smaller (INF-5609, the captain's “render the same real animations we use in the center animation area”): the app's own stage part (`docs/card-authoring.md`, "The app's own stage") draws them with the center's painters, the first mate 176 units wide, fading behind the picture's card as the still did, and the crewmate live from chapter 3.
-Their motion is calm: the first mate drifts and blinks, with no greeting, fidget or turn toward the pointer.
-A reader without the part, such as an older phone, shows the still drawings in their place: the tesseract projected the way the character draws itself, with its two soft-light eyes, and the crewmate's tetrahedron.
-
-Below the picture, always: “To begin, press one and finish the sentence:” and three starters - Clone a project, Start a new project, Work in a folder on my computer.
-A press of Clone a project or Start a new project puts “Clone the project at ” or “Start a new project called ” in the message box under the card, with the caret after the words and focus in the box, through the store's `beginDraft` as the create-your-own-panel slot does: words already typed stay after them, and another starter's words replace the first one's while the box still starts with them.
-A press of Work in a folder on my computer, in a window on the first mate's own computer, opens the system's folder picker (`inf:app:choose-folder`) and adds the chosen folder as a project as Settings -> Projects does (`inf:repos:setup` with `adopt`; `pickProjectFolder`, `src/renderer/src/app/projectFolder.ts`).
-Cancel changes nothing.
-Once the folder is added, a quiet line under the card's title names the project and says to type what the captain wants done with it in the message box, and focus goes to the box; a folder already on the list is named the same way, and a plain folder's line says git was started in it.
-A refusal, such as a folder inside the app's own projects folder, shows on the card's error line.
-A view (`docs/view.md`) keeps the starter's words instead, since the picker would show the wrong computer's folders: its press puts “Work in the folder ” in the message box like the other two.
-Under the three starters sits a fourth, quieter line: “Used kunchenguid/firstmate in a terminal before?” with a button, Move my projects over (`WELCOME_FIRSTMATE_STARTER`, `isWelcomeFirstmateStarter`).
-On the first mate's own computer its press opens the folder picker (`startFirstmateMove`, `src/renderer/src/settings/firstmateMove.ts`) and drafts “Move my projects over from the kunchenguid/firstmate folder at <path>” in the message box with focus there; Cancel changes nothing, and a picker failure shows on the card's error line.
-In a view or on the phone, its press drafts “Move my projects over from the kunchenguid/firstmate folder at ” in the message box.
-The frame sends the window only a starter's words, so the window knows the folder and `kunchenguid/firstmate` starters by the app's own words in the welcome's body (`isWelcomeFolderStarter`, `isWelcomeFirstmateStarter`, `src/shared/welcome.ts`).
-A press sends nothing and leaves the welcome up, and while the box is held - a recording, the dictation key's pick, the first-launch gate - it does nothing (`mainMessageRefusal`).
-A starter is a `data-inf-draft` button, the frame bridge's own message for a body that starts the captain's message, which the window takes only from the card on screen whose frame holds its focus, as a link opens only then (`docs/card-authoring.md` "Style").
-A press of a starter, Next or Back is not the first turn.
-
-The note has an ordinary close, normal priority, no footer buttons, no provider personalization, and no reply row: the captain asked for none on this card, since the message box under it is where to type (`docs/card-threads.md` "Who answers a card").
-It is a regular card, the width its picture was drawn for, which the host sets when it presents the note.
-It teaches default positions, never opens panels or overrides the captain's choices.
-Sending a message does not close it; if that message starts the first crewmate, the welcome steps aside for the first crewmate's note (“The first crewmate's note” below).
-From its creation on a new profile, the Tasks panel shows collapsed on the right, since the welcome's own record is an ask's record (`onRail`, `src/panels/now/rows.ts`), so “Every ask gets a record here.” points at something real.
-On a first installation no What's new card follows it: the welcome is the only card, and the version is recorded quietly as the baseline once the welcome is settled (`docs/release-notes.md` "A first installation").
+An existing profile whose How we work welcome card (`welcomeCardId`) already exists keeps that card, rendered via `appBodyOf` and `wordedTitle` (`src/shared/welcome.ts`), and never shows the stage greeting.
+On a first installation no What's new card follows it: the version is recorded quietly as the baseline once the greeting ends at the first accepted turn, or once an existing welcome card is closed (`docs/release-notes.md` "A first installation").
 
 ### Eligibility, commit and publication
 
@@ -256,8 +231,8 @@ It promises no system notification, and follows the standing notification rule l
 - **When.**
   On the first `task_started` the app broadcasts, of any kind of work, after the event reached every window (`createEventSeam`'s `attachFirstLaunch`, `FirstRunService.noteCrewmateStarted`).
 - **Who.**
-  Only a profile whose welcome was committed (`welcomeState` `consumed`) and that never started a crewmate.
-  The first read of the record decides `firstCrewmateAt` with the crewmate state words: a profile that already has crew history is stamped as past it, so people already using Infinitary never see the note; a profile without the welcome gets its first start stamped and no note.
+  Only a profile greeted by the stage or an earlier welcome (`welcomeState` `consumed`) that never started a crewmate.
+  The first read of the record decides `firstCrewmateAt` with the crewmate state words: a profile that already has crew history is stamped as past it, so people already using Infinitary never see the note; a skipped profile gets its first start stamped and no note.
 - **Once.**
   `firstCrewmateAt` and `firstCrewmateNoteId` join the first-run record (`src/shared/firstRun.ts`), written in the same commit as the note.
   Putting it away, a restart, an update and reconnection never show it again; a failed commit leaves the stamp unwritten, so the next start tries again.

@@ -90,6 +90,22 @@ export async function observeWelcomeReadiness(page: Page): Promise<void> {
   }, TASK_PROMPT_SELECTOR);
 }
 
+export async function committedStageGreeting(page: Page) {
+  await expect(page.locator("[data-stage-greeting]")).toBeVisible({ timeout: 20_000 });
+  const state = await page.evaluate(async () => ({
+    record: await window.infinitary.app.firstRun(),
+    cards: await window.infinitary.cards.list(),
+  }));
+  expect(state.record).toMatchObject({
+    gateOpen: false,
+    welcomeState: "consumed",
+    greetingState: "stage",
+  });
+  expect(state.record.welcomeCardId).toBeUndefined();
+  expect(state.cards.filter((card) => card.title === WELCOME_TITLE)).toHaveLength(0);
+  return state;
+}
+
 export async function committedWelcome(page: Page) {
   const state = await page.evaluate(async () => ({
     record: await window.infinitary.app.firstRun(),

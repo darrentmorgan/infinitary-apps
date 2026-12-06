@@ -223,12 +223,15 @@ export class ReleaseNotesService {
    * restart still finds a fresh profile.
    */
   private firstInstallation(): ReleaseNotesOutcome {
-    const { welcomeState, welcomeCardId } = this.deps.settings.getFirstRun();
+    const { welcomeState, welcomeCardId, greetingState, firstTurnAt } =
+      this.deps.settings.getFirstRun();
     const settled =
       welcomeState === undefined ||
       welcomeState === "skipped" ||
       (welcomeState === "consumed" &&
-        (welcomeCardId === undefined || !this.deps.isOpen(welcomeCardId)));
+        (greetingState === "stage"
+          ? firstTurnAt !== null
+          : welcomeCardId === undefined || !this.deps.isOpen(welcomeCardId)));
     if (!settled) {
       this.waiting = true;
       return "waiting";
