@@ -1185,7 +1185,7 @@
   "settingsProjectsCloudRunsCodex": "Codex Cloud",
   "settingsProjectsCloudRunsCodexDescription": "Un tripulante puede pasar la programación de una tarea a una tarea de Codex Cloud y traer el resultado de vuelta.",
   "settingsProjectsCloudRunsOff": "Desactivado",
-  "settingsProjectsCloudRunsOffDescription": "La programación de cada tarea se queda en tus propios ordenadores.",
+  "settingsProjectsCloudRunsOffDescription": "La programación de cada tarea se queda en tus propias computadoras.",
   "settingsProjectsCostAmount": "Límite de costo del proyecto en dólares estimados",
   "settingsProjectsCostDescription": "Dólares estimados para cada tarea y todas sus partes. Sigue el límite de la app en Inteligencia, establece un importe o elige sin límite.",
   "settingsProjectsCostFollow": "Seguir la app",

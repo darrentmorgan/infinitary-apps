@@ -216,8 +216,8 @@ Wo der Host des Projekts Entwürfe ablehnt, öffnet sich der Pull Request erst, 
 Zusammenführen, Geheimnisse, Ausgaben, Anmeldungen und andere Zustimmungen fragen immer dich.
 Um es nur für eine Aufgabe festzulegen, bitte deinen ersten Offizier.
 
-**Cloud-Läufe** legt fest, ob ein Crewmitglied das Programmieren einer Aufgabe an einen Cloud-Dienst übergeben darf, statt auf Ihren Computern zu programmieren.
-**Aus**, die Voreinstellung, lässt das Programmieren jeder Aufgabe auf Ihren eigenen Computern.
+**Cloud-Läufe** legt fest, ob ein Crewmitglied das Programmieren einer Aufgabe an einen Cloud-Dienst übergeben darf, statt auf deinen Computern zu programmieren.
+**Aus**, die Voreinstellung, lässt das Programmieren jeder Aufgabe auf deinen eigenen Computern.
 **Claude cloud**, **Codex Cloud** oder **Beide** erlauben einem Crewmitglied, diese Dienste für die Aufgaben dieses Projekts zu nutzen.
 
 **Sorgfalt** legt fest, wie gründlich Arbeit geprüft wird: **Schnell**, **Standard** oder **Sorgfältig**.

@@ -88416,7 +88416,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDecisionUseCardReaderReads() {
     switch (currentLanguage()) {
       case "ar":
-        return `حين يعرض عليك فرد من الطاقم بطاقة، يعرف هل جملها قصيرة وهل تقول بدايتها ما تعنيه لك، فيعيد كتابتها قبل أن تضطر إلى الطلب. ويقرأ لذلك عنوان البطاقة ونصها الظاهر.`;
+        return `حين يعرض عليك فرد الطاقم بطاقة، يعرف هل جملها قصيرة وهل تقول بدايتها ما تعنيه لك، فيعيد كتابتها قبل أن تضطر إلى الطلب. ويقرأ لذلك عنوان البطاقة ونصها الظاهر.`;
       case "de":
         return `Wenn ein Crewmitglied dir eine Karte zeigt, erfährt es, ob die Sätze der Karte kurz sind und ihr Anfang sagt, was sie für dich bedeutet, damit es sie umschreiben kann, bevor du fragen musst. Gelesen werden Titel und offener Text der Karte.`;
       case "es":
@@ -88443,7 +88443,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDecisionUseCardReaderShared() {
     switch (currentLanguage()) {
       case "ar":
-        return `يذهب عنوان كل بطاقة يعرضها عليك فرد من الطاقم ونصها الظاهر إلى النموذج الذي يجيب عن القرارات.`;
+        return `يذهب عنوان كل بطاقة يعرضها عليك فرد الطاقم ونصها الظاهر إلى النموذج الذي يجيب عن القرارات.`;
       case "de":
         return `Titel und offener Text jeder Karte, die dir ein Crewmitglied zeigt, gehen an das Modell, das Entscheidungen beantwortet.`;
       case "es":
@@ -108956,7 +108956,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPrivateSitesEmpty() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا شيء مدرج. حين يحتاج فرد من الطاقم إلى موقع، يسألك نائب القبطان أولًا.`;
+        return `لا شيء مدرج. حين يحتاج فرد الطاقم إلى موقع، يسألك نائب القبطان أولًا.`;
       case "de":
         return `Keine eingetragen. Wenn ein Crewmitglied eine braucht, fragt dein erster Offizier dich zuerst.`;
       case "es":
@@ -111241,9 +111241,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "fr":
         return `Un équipier peut confier le code d'une tâche à Claude cloud ou à Codex Cloud et rapatrier le résultat.`;
       case "ja":
-        return `クルーは、タスクのコーディングを Claude cloud または Codex Cloud に任せ、結果を持ち帰れます。`;
+        return `乗組員は、タスクのコーディングを Claude cloud または Codex Cloud に任せ、結果を持ち帰れます。`;
       case "ko":
-        return `크루는 작업의 코딩을 Claude cloud 또는 Codex Cloud에 맡기고 결과를 가져올 수 있습니다.`;
+        return `선원이 작업의 코딩을 Claude cloud 또는 Codex Cloud에 맡기고 결과를 가져올 수 있어요.`;
       case "pt-BR":
         return `Um tripulante pode passar a programação de uma tarefa para o Claude cloud ou o Codex Cloud e trazer o resultado de volta.`;
       case "zh-Hans":
@@ -111295,9 +111295,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "fr":
         return `Un équipier peut confier le code d'une tâche à une session Claude cloud et rapatrier le résultat.`;
       case "ja":
-        return `クルーは、タスクのコーディングを Claude cloud のセッションに任せ、結果を持ち帰れます。`;
+        return `乗組員は、タスクのコーディングを Claude cloud のセッションに任せ、結果を持ち帰れます。`;
       case "ko":
-        return `크루는 작업의 코딩을 Claude cloud 세션에 맡기고 결과를 가져올 수 있습니다.`;
+        return `선원이 작업의 코딩을 Claude cloud 세션에 맡기고 결과를 가져올 수 있어요.`;
       case "pt-BR":
         return `Um tripulante pode passar a programação de uma tarefa para uma sessão do Claude cloud e trazer o resultado de volta.`;
       case "zh-Hans":
@@ -111349,9 +111349,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "fr":
         return `Un équipier peut confier le code d'une tâche à une tâche Codex Cloud et rapatrier le résultat.`;
       case "ja":
-        return `クルーは、タスクのコーディングを Codex Cloud のタスクに任せ、結果を持ち帰れます。`;
+        return `乗組員は、タスクのコーディングを Codex Cloud のタスクに任せ、結果を持ち帰れます。`;
       case "ko":
-        return `크루는 작업의 코딩을 Codex Cloud 작업에 맡기고 결과를 가져올 수 있습니다.`;
+        return `선원이 작업의 코딩을 Codex Cloud 작업에 맡기고 결과를 가져올 수 있어요.`;
       case "pt-BR":
         return `Um tripulante pode passar a programação de uma tarefa para uma tarefa do Codex Cloud e trazer o resultado de volta.`;
       case "zh-Hans":
@@ -111397,15 +111397,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `تبقى برمجة كل مهمة على حواسيبك أنت.`;
       case "de":
-        return `Das Programmieren jeder Aufgabe bleibt auf Ihren eigenen Computern.`;
+        return `Das Programmieren jeder Aufgabe bleibt auf deinen eigenen Computern.`;
       case "es":
-        return `La programación de cada tarea se queda en tus propios ordenadores.`;
+        return `La programación de cada tarea se queda en tus propias computadoras.`;
       case "fr":
         return `Le code de chaque tâche reste sur vos propres ordinateurs.`;
       case "ja":
         return `すべてのタスクのコーディングは、お使いのコンピューターだけで行われます。`;
       case "ko":
-        return `모든 작업의 코딩은 내 컴퓨터에서만 이루어집니다.`;
+        return `모든 작업의 코딩은 내 컴퓨터에서만 이뤄져요.`;
       case "pt-BR":
         return `A programação de cada tarefa fica nos seus próprios computadores.`;
       case "zh-Hans":
@@ -112056,7 +112056,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsProjectsDisclosureOff() {
     switch (currentLanguage()) {
       case "ar":
-        return `عندما يراجع فرد من الطاقم طلب سحب فتحه شخص آخر في هذا المشروع، لا يذكر تعليقه أن الذكاء الاصطناعي ساعد في كتابته.`;
+        return `عندما يراجع فرد الطاقم طلب سحب فتحه شخص آخر في هذا المشروع، لا يذكر تعليقه أن الذكاء الاصطناعي ساعد في كتابته.`;
       case "de":
         return `Wenn ein Crewmitglied einen Pull Request prüft, den eine andere Person in diesem Projekt geöffnet hat, sagt sein Kommentar nicht, dass KI beim Schreiben geholfen hat.`;
       case "es":
@@ -112083,7 +112083,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsProjectsDisclosureOn() {
     switch (currentLanguage()) {
       case "ar":
-        return `عندما يراجع فرد من الطاقم طلب سحب فتحه شخص آخر في هذا المشروع، يبدأ تعليقه بهذا السطر.`;
+        return `عندما يراجع فرد الطاقم طلب سحب فتحه شخص آخر في هذا المشروع، يبدأ تعليقه بهذا السطر.`;
       case "de":
         return `Wenn ein Crewmitglied einen Pull Request prüft, den eine andere Person in diesem Projekt geöffnet hat, beginnt sein Kommentar mit dieser Zeile.`;
       case "es":
@@ -116409,7 +116409,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsRunbookBringSecretsDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `كيف ينقل فرد من الطاقم الأسرار من أداة أخرى، مثل Automic Vault أو ملف .env أو سلسلة مفاتيح macOS، إلى الأسرار دون أن يرى أي وكيل قيمة. يُقرأ أثناء النقل فقط.`;
+        return `كيف ينقل فرد الطاقم الأسرار من أداة أخرى، مثل Automic Vault أو ملف .env أو سلسلة مفاتيح macOS، إلى الأسرار دون أن يرى أي وكيل قيمة. يُقرأ أثناء النقل فقط.`;
       case "de":
         return `Wie ein Crewmitglied Geheimnisse aus einem anderen Werkzeug, etwa Automic Vault, einer .env-Datei oder dem macOS-Schlüsselbund, in Geheimnisse übernimmt, ohne dass ein Agent einen Wert sieht. Wird nur während einer Übernahme gelesen.`;
       case "es":
@@ -117057,7 +117057,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsRunbookProgramsDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `كيف يصبح العمل الذي يستطيع نص برمجي أن يقرره برنامجًا: يسلّمه نائب القبطان إلى فرد من الطاقم، فيكتبه ويبدأه.`;
+        return `كيف يصبح العمل الذي يستطيع نص برمجي أن يقرره برنامجًا: يسلّمه نائب القبطان إلى فرد الطاقم، فيكتبه ويبدأه.`;
       case "de":
         return `Wie Arbeit, die ein Skript entscheiden kann, zu einem Programm wird: Der erste Offizier gibt sie einem Crewmitglied, das es schreibt und startet.`;
       case "es":
@@ -119671,7 +119671,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSecretsNewRefused() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لن يستطيع أي فرد من الطاقم استخدام سر جديد. لم يُحفظ شيء.`;
+        return `لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لن يستطيع أي فرد الطاقم استخدام سر جديد. لم يُحفظ شيء.`;
       case "de":
         return `Dieser Computer kann nicht bestätigen, dass du es bist, darum könnte kein Crewmitglied ein neues Geheimnis nutzen. Nichts wurde aufbewahrt.`;
       case "es":
@@ -130026,7 +130026,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsUsageEmptyLead() {
     switch (currentLanguage()) {
       case "ar":
-        return `يظهر الاستخدام بعد أن يُنهي نائب القبطان أو فرد من الطاقم ردًّا من نموذج.`;
+        return `يظهر الاستخدام بعد أن يُنهي نائب القبطان أو فرد الطاقم ردًّا من نموذج.`;
       case "de":
         return `Die Nutzung erscheint, sobald dein erster Offizier oder ein Crewmitglied eine Modellantwort abschließt.`;
       case "es":

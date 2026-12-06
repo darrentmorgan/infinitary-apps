@@ -5,7 +5,6 @@ import { CLOUD_RUNS_WORDS } from "../../src/shared/cloudRuns";
 import { PROJECT_DELIVERY_WORDS } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
-import { heroShot } from "./pictures";
 import { seedProject } from "./projectSeed";
 import { projectLine, projectSettings } from "./projects";
 import { readSavedData } from "./savedData";
@@ -71,14 +70,6 @@ test("a project's Cloud runs setting reads Off, and keys alone change it", async
     await expect(claude).toBeChecked();
     await expect.poll(saved).toBe("claude");
     await expect(row).toContainText(CLOUD_RUNS_WORDS.description("claude"));
-    if (process.env.INF_CLOUD_RUNS_HERO)
-      await heroShot(launched.app, page, {
-        region: row.getByText(CLOUD_RUNS_WORDS.title, { exact: true }),
-        anchors: [row.getByRole("radio", { name: CLOUD_RUNS_WORDS.label("both"), exact: true })],
-        name: "cloud-runs",
-      });
-    if (process.env.INF_CLOUD_RUNS_SHOT)
-      await row.screenshot({ path: process.env.INF_CLOUD_RUNS_SHOT });
     // A relaunch on the same saved data keeps the value.
     await launched.close();
     const again = await launchApp({ withMockProvider: true, userDataDir });

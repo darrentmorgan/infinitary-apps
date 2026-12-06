@@ -216,8 +216,8 @@ Si el servicio del proyecto rechaza los borradores, la solicitud no se abre hast
 Fusionar, secretos, gastos, inicios de sesión y otros consentimientos siempre te los pregunta.
 Para fijarlo en una sola tarea, pídeselo a tu primer oficial.
 
-**Ejecuciones en la nube** decide si un tripulante puede pasar la programación de una tarea a un servicio en la nube en lugar de programar en tus ordenadores.
-**Desactivado**, el valor por defecto, mantiene la programación de cada tarea en tus propios ordenadores.
+**Ejecuciones en la nube** decide si un tripulante puede pasar la programación de una tarea a un servicio en la nube en lugar de programar en tus computadoras.
+**Desactivado**, el valor por defecto, mantiene la programación de cada tarea en tus propias computadoras.
 **Claude cloud**, **Codex Cloud** o **Ambas** permiten que un tripulante use esos servicios en las tareas de este proyecto.
 
 **Cuidado** define con qué minuciosidad se comprueba el trabajo: **Rápido**, **Predeterminado** o **Cuidadoso**.

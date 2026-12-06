@@ -3821,8 +3821,8 @@
 "settingsDecisionUseCardReaderChoice" = "يرى فرد الطاقم أي القراءات لم تنجح ويقرر هل يعيد كتابة البطاقة؛ ولا تُحجب بطاقة أبدًا. أوقف هذا متى شئت.";
 "settingsDecisionUseCardReaderCost" = "سؤالان قصيران لكل بطاقة. وحين تجيب نماذجك أنت، يستغرق ذلك بضع ثوانٍ وقدرًا قليلًا من رصيد باقتك في كل مرة.";
 "settingsDecisionUseCardReaderName" = "فحص قراءة البطاقات";
-"settingsDecisionUseCardReaderReads" = "حين يعرض عليك فرد من الطاقم بطاقة، يعرف هل جملها قصيرة وهل تقول بدايتها ما تعنيه لك، فيعيد كتابتها قبل أن تضطر إلى الطلب. ويقرأ لذلك عنوان البطاقة ونصها الظاهر.";
-"settingsDecisionUseCardReaderShared" = "يذهب عنوان كل بطاقة يعرضها عليك فرد من الطاقم ونصها الظاهر إلى النموذج الذي يجيب عن القرارات.";
+"settingsDecisionUseCardReaderReads" = "حين يعرض عليك فرد الطاقم بطاقة، يعرف هل جملها قصيرة وهل تقول بدايتها ما تعنيه لك، فيعيد كتابتها قبل أن تضطر إلى الطلب. ويقرأ لذلك عنوان البطاقة ونصها الظاهر.";
+"settingsDecisionUseCardReaderShared" = "يذهب عنوان كل بطاقة يعرضها عليك فرد الطاقم ونصها الظاهر إلى النموذج الذي يجيب عن القرارات.";
 "settingsDecisionUseComputerName" = "اختيار حاسوب للعمل الجديد";
 "settingsDecisionUseComputerReads" = "حين يستطيع أكثر من حاسوب تشغيل مهمة جديدة، تبدأ حيث تشير توجيهاتك الدائمة. ويقرأ لذلك عنوان المهمة وهدفها وتوجيهاتك الدائمة والسعة المتاحة والنماذج على كل حاسوب.";
 "settingsDecisionUseEventScreenChoice" = "لا تُفحص إلا الأتمتة التي لها شرط «فقط إذا». أوقف هذا متى شئت فيصل كل حدث إلى نائب القبطان من جديد.";
@@ -4515,7 +4515,7 @@
 "settingsPhoneStoppedThere" = "%2$@ اختر تكاملها مجددًا في الإعدادات ← الأتمتة على %1$@.";
 "settingsPhoneTodayPartial" = "اليوم غير مكتمل";
 "settingsPhoneUsageThere" = "المهام الأخيرة وتفاصيل كل نموذج موجودة في الإعدادات ← الاستخدام على %1$@.";
-"settingsPrivateSitesEmpty" = "لا شيء مدرج. حين يحتاج فرد من الطاقم إلى موقع، يسألك نائب القبطان أولًا.";
+"settingsPrivateSitesEmpty" = "لا شيء مدرج. حين يحتاج فرد الطاقم إلى موقع، يسألك نائب القبطان أولًا.";
 "settingsPrivateSitesLead" = "مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام فتحها. تنطبق القائمة على كل حواسيبك.";
 "settingsPrivateSitesOpen" = "موقع";
 "settingsPrivateSitesTitle" = "المواقع الخاصة";
@@ -4608,8 +4608,8 @@
 "settingsProjectsDetailsLabel" = "التفاصيل";
 "settingsProjectsDisclosure" = "الإفصاح عن مساعدة الذكاء الاصطناعي";
 "settingsProjectsDisclosureLine" = "سطر الإفصاح";
-"settingsProjectsDisclosureOff" = "عندما يراجع فرد من الطاقم طلب سحب فتحه شخص آخر في هذا المشروع، لا يذكر تعليقه أن الذكاء الاصطناعي ساعد في كتابته.";
-"settingsProjectsDisclosureOn" = "عندما يراجع فرد من الطاقم طلب سحب فتحه شخص آخر في هذا المشروع، يبدأ تعليقه بهذا السطر.";
+"settingsProjectsDisclosureOff" = "عندما يراجع فرد الطاقم طلب سحب فتحه شخص آخر في هذا المشروع، لا يذكر تعليقه أن الذكاء الاصطناعي ساعد في كتابته.";
+"settingsProjectsDisclosureOn" = "عندما يراجع فرد الطاقم طلب سحب فتحه شخص آخر في هذا المشروع، يبدأ تعليقه بهذا السطر.";
 "settingsProjectsEmpty" = "لا مشاريع بعد. أضف واحدًا أدناه، أو أخبر نائب القبطان بالمشروع الذي يعمل عليه.";
 "settingsProjectsFolder" = "المجلد";
 "settingsProjectsFolderCancel" = "إلغاء";
@@ -4747,7 +4747,7 @@
 "settingsRunbookBatchesDescription" = "ادمج تغييراتك الموافق عليها معًا في طلب سحب مجمّع واحد، فتعمل فحوصها مرة واحدة. فعّله لتختاره لمشروع.";
 "settingsRunbookBatchesName" = "طلبات السحب المجمّعة";
 "settingsRunbookBatchesPanel" = "الدفعات";
-"settingsRunbookBringSecretsDescription" = "كيف ينقل فرد من الطاقم الأسرار من أداة أخرى، مثل Automic Vault أو ملف .env أو سلسلة مفاتيح macOS، إلى الأسرار دون أن يرى أي وكيل قيمة. يُقرأ أثناء النقل فقط.";
+"settingsRunbookBringSecretsDescription" = "كيف ينقل فرد الطاقم الأسرار من أداة أخرى، مثل Automic Vault أو ملف .env أو سلسلة مفاتيح macOS، إلى الأسرار دون أن يرى أي وكيل قيمة. يُقرأ أثناء النقل فقط.";
 "settingsRunbookBringSecretsName" = "نقل الأسرار";
 "settingsRunbookCareDescription" = "ما يطلبه كل مستوى عناية من التغيير: سريع وافتراضي ومتأنٍّ.";
 "settingsRunbookCareName" = "مستويات العناية";
@@ -4771,7 +4771,7 @@
 "settingsRunbookNamingName" = "تسمية الإيداعات وطلبات السحب";
 "settingsRunbookOutsideWorkItemsDescription" = "حين يجيب العمل عن بلاغ أو تذكرة أو طلب محفوظ خارج التطبيق، تخبر مهمة خاصة به ذلك العنصر كيف انتهى العمل، بعد نقرتك.";
 "settingsRunbookOutsideWorkItemsName" = "عناصر العمل الخارجية";
-"settingsRunbookProgramsDescription" = "كيف يصبح العمل الذي يستطيع نص برمجي أن يقرره برنامجًا: يسلّمه نائب القبطان إلى فرد من الطاقم، فيكتبه ويبدأه.";
+"settingsRunbookProgramsDescription" = "كيف يصبح العمل الذي يستطيع نص برمجي أن يقرره برنامجًا: يسلّمه نائب القبطان إلى فرد الطاقم، فيكتبه ويبدأه.";
 "settingsRunbookProgramsName" = "البرامج";
 "settingsRunbookPullCommentsDescription" = "يجيب فرد الطاقم عن التعليقات على طلب السحب الخاص به حتى يُدمج: الإصلاحات الواضحة بنفسه، وغير الواضحة خيارًا لك.";
 "settingsRunbookPullCommentsName" = "تعليقات طلبات السحب";
@@ -4867,7 +4867,7 @@
 "settingsSecretsMove" = "النقل من أداة أخرى";
 "settingsSecretsMoveDraft" = "بفرد طاقم واحد على حاسوبك أنت، انقل أسراري إلى Infinitary من ";
 "settingsSecretsNamePlaceholder" = "مثلًا، نشر الموقع الإلكتروني";
-"settingsSecretsNewRefused" = "لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لن يستطيع أي فرد من الطاقم استخدام سر جديد. لم يُحفظ شيء.";
+"settingsSecretsNewRefused" = "لا يستطيع هذا الحاسوب التأكد من أنك أنت، لذا لن يستطيع أي فرد الطاقم استخدام سر جديد. لم يُحفظ شيء.";
 "settingsSecretsNoExport" = "لم يُحفظ أي تصدير.";
 "settingsSecretsNoHistory" = "لا يوجد سجل مدوَّن.";
 "settingsSecretsNoReveal" = "تبقى القيمة مخفية بعد الحفظ. لا يتلقاها إلا استخدام موافَق عليه، إلا إذا نسختها بنفسك.";
@@ -5219,7 +5219,7 @@
 "settingsUsageDailyPartial" = "%1$@ · اليوم غير مكتمل";
 "settingsUsageDailyValues" = "القيم اليومية";
 "settingsUsageDayValue" = "%1$@: %2$@";
-"settingsUsageEmptyLead" = "يظهر الاستخدام بعد أن يُنهي نائب القبطان أو فرد من الطاقم ردًّا من نموذج.";
+"settingsUsageEmptyLead" = "يظهر الاستخدام بعد أن يُنهي نائب القبطان أو فرد الطاقم ردًّا من نموذج.";
 "settingsUsageEmptyNote" = "خلوّ هذا المكان يعني عدم وجود سجلات، لا صفرًا مُقاسًا.";
 "settingsUsageEmptyTitle" = "لا نشاط مسجّل";
 "settingsUsageFigureCacheRead" = "قراءة الذاكرة المؤقتة";
