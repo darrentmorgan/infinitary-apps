@@ -389,6 +389,7 @@
         "!src/core/core.feedback.test.ts",
         "!src/core/forge/providers/plainGit.test.ts",
         "!src/core/forge/signIns.test.ts",
+        "!src/core/forge/signInResume.test.ts",
         "!src/core/hostEnv.gitSignIn.test.ts",
         "!src/core/hostEnv.test.ts",
         "!src/core/jobs/jobManager.test.ts",
@@ -547,6 +548,7 @@
         "!src/core/recordReads/recordReader.integration.test.ts",
         "!src/core/files/fileReachLocks.integration.test.ts",
         "!src/core/program/programRunner.test.ts",
+        "!src/core/axi/appToolCommands.integration.test.ts",
         "!src/core/axi/channel.test.ts",
         "!src/core/axi/windowsLauncher.integration.test.ts",
         "!src/core/axi/secretTaskFolder.test.ts",
@@ -700,7 +702,9 @@
         "!src/core/update/sourceUpdates.test.ts",
         "!src/core/tasks/firstTag.integration.test.ts",
         "!tests/app-store-checkout.test.ts",
-        "!tests/phone-since-pass-git.test.ts"
+        "!tests/phone-since-pass-git.test.ts",
+        "!tests/intake-scripts.test.ts",
+        "!tests/intake-replay-set.test.ts"
       ],
       "plugins": ["./tests/lint/unit-cohort.grit"]
     }

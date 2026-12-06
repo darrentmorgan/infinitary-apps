@@ -13,12 +13,18 @@ const CREW_SHELL = join(AXI_BIN, "infinitary-crew-shell");
 
 const CREW_COMMANDS = [
   "infinitary-browser-axi",
+  "infinitary-card-axi",
+  "infinitary-change-axi",
   "infinitary-feedback-axi",
   "infinitary-files-axi",
+  "infinitary-forge-axi",
   "infinitary-integrations-axi",
+  "infinitary-knowledge-axi",
   "infinitary-load-axi",
+  "infinitary-panel-axi",
   "infinitary-secrets-axi",
   "infinitary-stops-axi",
+  "infinitary-task-axi",
 ] as const;
 
 /** Deterministic PRNG (Mulberry32) for seeded property checks. */

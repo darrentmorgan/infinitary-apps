@@ -21,9 +21,9 @@ Only the project's own batch branches reach it, never an outside fork's.
 An outside contributor's pull request takes hosted Ubuntu before any variable, so no variable can send it to the project's own machines ("Outside contributors").
 The existing private project keeps its variables until it is archived, since GitHub bills its hosted minutes.
 The Windows installer's unsigned build runs on hosted `windows-2025` whenever `WINDOWS_RUNNER` is unset (`docs/windows.md`, "The checks"); leave it unset.
-The batch runs three parallel journey groups on GitHub's Macs and the fourth on a split Mac, alongside the native and desktop jobs (`docs/testing.md`, "Each Mac job's kind and size").
-A release keeps the native job on GitHub's Macs.
-GitHub runs at most five of the project's Mac jobs at once, so a batch and an alpha whose Mac checks overlap wait for each other's, and an outside contributor's Mac lanes share the same five.
+The batch runs all four of its Mac lanes (native tests, replay and package, parallel journeys and both desktop groups) on the project's `release_split` Macs (`docs/testing.md`, "Each Mac job's kind and size").
+A release and crew requests keep the `native` kind on GitHub's Macs.
+GitHub runs at most five of the project's Mac jobs at once, so releases, crew requests and outside contributor Mac lanes share those five while batches stay isolated on the project's Macs.
 The other Mac jobs, the fresh Windows 11 check, signing and TestFlight keep their runner variables and stay on the project's own machines.
 Use neutral runner registration names that identify platform and queue, not people or machines.
 Keep routing labels intact, and verify an ordinary internal batch and release rehearsal select their existing lanes.

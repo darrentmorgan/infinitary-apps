@@ -1,4 +1,6 @@
 {
+  "crewmateAccountSwitchFailed": "تعذّر تبديل الحساب للمهمة {task}: {detail}",
+  "crewmateAccountSwitchedNewConversation": "نقلت هذه المهمة إلى {account}؛ وتبدأ محادثة جديدة هناك.",
   "crewmateApp": "من التطبيق",
   "crewmateBrief": "التكليف",
   "crewmateCard": "البطاقة",
@@ -78,6 +80,7 @@
   "crewmateStoppedCaptain": "أوقفت دوره.",
   "crewmateStoppedFirstmate": "أوقف نائب القبطان دوره.",
   "crewmateStopping": "جارٍ الإيقاف…",
+  "crewmateSwitchAfterTurn": "ستنتقل {task} فور انتهاء دورها.",
   "crewmateSwitchAlreadyThere": "تعمل {task} على ذلك الحساب بالفعل.",
   "crewmateSwitchBusy": "تعمل {task} الآن، لذا تبقى على حسابها حتى ينتهي دورها.",
   "crewmateSwitchDone": "نُقلت {task} إلى {account}؛ وتحتفظ بمحادثتها.",
@@ -86,6 +89,7 @@
   "crewmateSwitchNoModel": "ليس لدى {task} نموذج تُعاد فتحها عليه.",
   "crewmateSwitchNotForProject": "تبقى {task} على حسابها: «الاستخدام في» لذلك الحساب لا يشمل مشروعها.",
   "crewmateSwitchNotRunning": "تلك المهمة لا تعمل.",
+  "crewmateSwitchOtherProvider": "تعمل {task} على مزوّد آخر، لذا تبقى على حسابها.",
   "crewmateUndelivered": "لم يُسلَّم",
   "crewmateUnreadable": "تعذّرت قراءة محادثة فرد الطاقم هذا.",
   "crewmateWaiting": "بانتظارك",

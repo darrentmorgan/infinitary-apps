@@ -17,6 +17,11 @@
  * (INF-8458's fix, the captain's pick "Both: rerun less often, and confirm
  * what still reruns"): main's full check reads verify.yml and every action
  * at the same version, so rerunning it would only roll the same tests again.
+ * Otherwise such a batch partly covers its push: main's check reruns only the
+ * lanes main's full check runs that the run did not pass on its first try,
+ * and the alpha reruns only the journey lanes it did not pass on its first
+ * try (scripts/check-lanes.mjs); every lane the run passed on its first try
+ * passed on exactly these files with no confirm or retry standing in.
  * Each sort says why in one sentence, which main's run writes to its summary.
  *
  * A push that merged an outside contributor's pull request is left to the
@@ -39,7 +44,8 @@ import {
   windowsOnlyCheckFiles,
 } from "./batch-pull.mjs";
 import { splitLevel } from "./ci-job-names.mjs";
-import { ranMainCheck } from "./main-alpha-proof.mjs";
+import { JOURNEY_LANES, MAIN_LANES } from "./check-lanes.mjs";
+import { batchFirstTry, ranMainCheck } from "./main-alpha-proof.mjs";
 
 /**
  * Every file under .github/ in the checkout at `root`, path to text, as
@@ -131,9 +137,13 @@ async function parentAccounted(github, repo, sha) {
  * - covered: a run passed on exactly these files, and either the batch
  *   changed no check file that run reads, or that run ran every job main's
  *   full check runs and passed each outright (ranMainCheck);
- * - full otherwise: main moved under the batch, no run passed, or the batch
- *   changed a file its own check is made of and its run leaned on its own
- *   confirm or retry, or ran fewer jobs than main's full check.
+ * - partial: a run passed on exactly these files, the batch changed a check
+ *   file that run reads, and it did not pass every job main's full check
+ *   runs outright: `lanes` names the lanes of main's full check that are no
+ *   journey lanes and that run did not pass on its first try, which main
+ *   reruns, and `journeys` the journey lanes it did not pass on its first
+ *   try, which the alpha reruns;
+ * - full otherwise: main moved under the batch, or no run passed.
  * The pushed version is the batch's whenever a run passed on its tree, so
  * its check files are the ones that run read.
  */
@@ -155,9 +165,16 @@ export function sortBatchPull({ tree, pull, runs, files, total, checkFiles }) {
       run: run.id,
       reason: `Batch run ${run.id} passed on exactly these files and passed every job main's full check runs outright; ${which}.`,
     };
+  const firstTry = batchFirstTry(run.jobs);
+  const lanes = MAIN_LANES.filter((lane) => !firstTry.has(lane));
+  const journeys = JOURNEY_LANES.filter((lane) => !firstTry.has(lane));
+  const listed = (each) => (each.length === 0 ? "none" : each.join(", "));
   return {
-    kind: "full",
-    reason: `Batch run ${run.id} passed on exactly these files, but ${which}, and that run did not pass every job main's full check runs outright, so main's full check runs.`,
+    kind: "partial",
+    run: run.id,
+    lanes,
+    journeys,
+    reason: `Batch run ${run.id} passed on exactly these files, but ${which}, and that run did not pass every job main's full check runs outright, so main reruns only the lanes it did not pass on its first try: ${listed(lanes)}; the alpha reruns the journey lanes it did not pass on its first try: ${listed(journeys)}.`,
   };
 }
 

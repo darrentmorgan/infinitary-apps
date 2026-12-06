@@ -135,6 +135,7 @@
   "shellTopBarMinimize": "Réduire",
   "shellTopBarRestore": "Restaurer",
   "shellTopBarSettings": "Réglages",
+  "shellTopBarWrapped": "Wrapped {year}",
   "shellTranscribeFailed": "Transcription impossible. Vous pouvez toujours taper.",
   "shellUpdateAlpha": "Mises à jour alpha",
   "shellUpdateAvailable": "Mise à jour disponible : {version}",

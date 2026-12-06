@@ -34,11 +34,9 @@ export type FirstRunOptions = {
   hasFinishedTask: () => boolean;
   /** Three of the captain's crewmates have finished their tasks (`TaskService.finishedCrewmates`). */
   thirdCrewmateDone: () => boolean;
-  /** Commit the note, completed answer and consume callback in one transaction, then publish. */
-  createWelcome: (consume: (cardId: string) => void) => void;
   /**
    * Commit the first crewmate's note with the record callback in one
-   * transaction, then publish; put away the welcome first when it is open.
+   * transaction, then publish; put away an existing welcome card first when it is open.
    */
   createFirstCrewmateNote: (record: (cardId: string) => void, welcomeCardId?: string) => void;
   /** Read an open card by id, to check whether the first crewmate's note is open and idle. */
@@ -50,9 +48,8 @@ export type FirstRunOptions = {
   onStep?: (step: FirstRunStep) => void;
   /**
    * A read found the gate closed where the last one found it open, or at a
-   * launch's first read: said after this read's welcome is committed, so a
-   * card waiting for the gate goes up behind the welcome and never stands in
-   * for the use that skips it.
+   * launch's first read: said after this read's stage greeting is committed,
+   * so a card waiting for the gate never stands in for prior use that skips it.
    */
   onGateClosed?: () => void;
   now?: () => number;
@@ -136,7 +133,7 @@ export class FirstRunService {
   /**
    * The gate as the last read found it, up until a first read: what a card
    * waiting for the first mate to answer reads, so it never goes up before
-   * the read that commits the welcome.
+   * the read that commits the stage greeting.
    */
   gateUpAsRead(): boolean {
     return this.lastOpen !== false;
@@ -201,13 +198,11 @@ export class FirstRunService {
         if (record.firstTurnAt !== null || this.options.hasActivity()) {
           this.options.settings.setFirstRun({ ...record, welcomeState: "skipped" });
         } else if (this.options.usable()) {
-          this.options.createWelcome((cardId) => {
-            this.options.settings.setFirstRun({
-              ...record,
-              welcomedAt: this.now(),
-              welcomeCardId: cardId,
-              welcomeState: "consumed",
-            });
+          this.options.settings.setFirstRun({
+            ...record,
+            welcomedAt: this.now(),
+            welcomeState: "consumed",
+            greetingState: "stage",
           });
         }
       }

@@ -11,7 +11,7 @@ source:
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
-    "1040202a9ffbf846"
+    "db34374a8b8bda8c"
   "#talk-instead-of-typing":
     "78d2c6a8f9f154f6"
   "#answer-it-on-a-card":
@@ -82,7 +82,7 @@ Maintenez le doigt sur le message pour **Annuler votre dernier message** ou **Mo
 Faites glisser des fichiers sur la zone de message, ou appuyez sur **Ajouter des fichiers**.
 Les images partent avec votre message jusqu’à 25 Mo au total, 5 Mo chacune, et les fichiers texte jusqu’à quatre.
 Le second voit les quatre premières images ; un équipier qu’il lance ou oriente depuis votre message les reçoit toutes.
-Pour les autres types de fichiers, comme un PDF ou un fichier texte de plus de 5 Mo, la zone ajoute une pastille de fichier (jusqu’à 25 Mo au total) et garde une copie avec votre message ; un équipier lancé ou orienté depuis le message reçoit cette copie sur l’ordinateur où il tourne. Un fichier qui ne tient pas dans cette limite voit son emplacement ajouté en texte sur l’ordinateur de votre second, ou est refusé avec un avis de 25 Mo lorsque vous le pilotez depuis un autre ordinateur.
+Pour les autres types de fichiers, comme un PDF ou un fichier texte de plus de 5 Mo, la zone ajoute une pastille de fichier (jusqu’à 25 Mo au total) et garde une copie avec votre message ; un équipier lancé ou orienté depuis le message reçoit cette copie sur l’ordinateur où il tourne. Sur l’ordinateur de votre second ou sur un autre ordinateur qui exécute le travail, un fichier de plus de 25 Mo jusqu’à 1 Go (ou qui dépasse le budget de 25 Mo) devient une pastille qui reste sur son ordinateur sans rien copier à l’envoi, et l’équipier le copie à la demande depuis son emplacement ; sur un ordinateur qui contrôle seulement votre second, il est refusé avec un avis indiquant la limite de 25 Mo.
 
 ### Parler au lieu de taper {#talk-instead-of-typing}
 

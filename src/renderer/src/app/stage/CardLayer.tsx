@@ -940,7 +940,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
         maximized,
         corner: isHeldEntry(card)
           ? cardCornerOf(card.recordTaskId ? "record" : "window-panel")
-          : (card.corner ?? cardCornerOf("decision")),
+          : (card.corner ?? cardCornerOf("note")),
         toggle: toggleSize,
         ...maximizeKeys,
         minimize: { run: putAside, ...minimizeKeys },

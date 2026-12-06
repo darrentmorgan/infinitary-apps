@@ -48,6 +48,7 @@
   "integrationsConnectOfferNotNow": "暂不",
   "integrationsConnectOfferOpen": "打开“集成”登录 {name}。",
   "integrationsConnectOfferTitle": "连接 {name}",
+  "integrationsForgeSignedIn": "已登录 {name}。",
   "integrationsGoogleAgentOn": "Google 现在接受你的客户端了。",
   "integrationsGoogleAgentRefused": "请把你的客户端标记为供智能体使用",
   "integrationsGoogleAgentRefusedDetail": "Google 的 Gmail、日历和云端硬盘服务器只接受标记为 AI 代理使用的客户端。在 Google Cloud 中打开你的客户端，勾选“Use this client for an AI-powered agent”并保存。你回来时，Infinitary 会再次检查。",

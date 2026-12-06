@@ -51,9 +51,12 @@ describe("an alpha cut's retry of a hosted Mac lane GitHub never placed", () => 
   });
 
   it("asks for the lanes the reading planned as the desktop checks did, on the same queue", () => {
-    const { batch_retry_lanes: lanes, ...given } = job("mac-retry").with ?? {};
+    // Each call names its own lanes: the retry the reading planned, the
+    // desktop checks the journey lanes a partly covered main run left.
+    const { lanes, ...given } = job("mac-retry").with ?? {};
+    const { lanes: _journeyLanes, ...checks } = release.verify?.with ?? {};
     expect(job("mac-retry").uses).toBe(release.verify?.uses);
-    expect(given).toEqual(release.verify?.with);
+    expect(given).toEqual(checks);
     const planned = { needs: { "read-mac-retry": { outputs: { lanes: '["parallel-2"]' } } } };
     expect(workflowString(String(lanes), planned)).toBe('["parallel-2"]');
   });

@@ -24,6 +24,7 @@ import type { TaskFiles } from "../files/taskFiles";
 import { hostEnv } from "../hostEnv";
 import type { IntegrationAnswer, TaskIntegrations } from "../integrations";
 import { JobManager } from "../jobs/jobManager";
+import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import type { SecretAskInput } from "../secrets/asks";
 import { SecretBrings } from "../secrets/bring";
 import {
@@ -34,7 +35,9 @@ import {
 } from "../secrets/commandWords";
 import { ProtectedSecrets } from "../secrets/protected";
 import { type Injection, SECRETS_COMMAND, SecretRequests } from "../secrets/requests";
+import type { BoundTool } from "../session/tools";
 import { forkChildProcess } from "../sql/forkChildProcess";
+import { isBridgedAppTool } from "./appToolRegistry";
 import { BROWSER_COMMANDS } from "./browserCommands";
 import {
   AXI_BASH_ENV,
@@ -1305,5 +1308,407 @@ describe("the Secrets command's disposable operation proof", () => {
     });
     channels.push(macChannel);
     expect(macChannel.grant("mac-task", {}).env[AXI_BASH_ENV]).toBeUndefined();
+  });
+
+  it("runs all 22 bridged app-tool verbs through the real launchers, blocks forged keys, enforces exit codes, and parks slow verbs", async () => {
+    // Intent: INF-9584 part 1 (command-bridge) — every verb through the real launcher,
+    // forged key reaches nothing, refusals exit 1, malformed calls exit 2, slow verbs park.
+    const channel = await openChannel();
+    const calls: Array<{ tool: string; params: Record<string, unknown> }> = [];
+    const slowGate = deferred<{ text: string }>();
+
+    const boundTools: BoundTool[] = CREWMATE_TOOLS.filter((spec) =>
+      isBridgedAppTool(spec.name),
+    ).map((spec) => ({
+      name: spec.name,
+      label: spec.name,
+      description: spec.description,
+      parameters: spec.parameters,
+      run: async (params) => {
+        const record = params as Record<string, unknown>;
+        calls.push({ tool: spec.name, params: record });
+        if (spec.name === "report" && record.text === "REFUSE_ME") {
+          throw new Error("Report refused by owner.");
+        }
+        if (spec.name === "github_read" && record.path === "/slow") {
+          return slowGate.promise;
+        }
+        return { text: JSON.stringify({ tool: spec.name, ok: true }) };
+      },
+    }));
+
+    const granted = channel.grantAppTools("bridge-task", boundTools, (command) => ({
+      task: "INF-9584",
+      from: command,
+    }));
+
+    const cases: Array<{
+      command: string;
+      verb: string;
+      tool: string;
+      argv: string[];
+      expected: Record<string, unknown>;
+    }> = [
+      {
+        command: "infinitary-task-axi",
+        verb: "report",
+        tool: "report",
+        argv: ["--text", "All done", "--summary", "Shipped", "--finished"],
+        expected: { text: "All done", summary: "Shipped", finished: true },
+      },
+      {
+        command: "infinitary-task-axi",
+        verb: "progress",
+        tool: "note_progress",
+        argv: ["--text", "Step 1 done"],
+        expected: { text: "Step 1 done" },
+      },
+      {
+        command: "infinitary-task-axi",
+        verb: "followup",
+        tool: "file_followup",
+        argv: ["--title", "Fix bug", "--goal", "No crash", "--why", "Seen on main"],
+        expected: { title: "Fix bug", goal: "No crash", why: "Seen on main" },
+      },
+      {
+        command: "infinitary-task-axi",
+        verb: "program",
+        tool: "start_program",
+        argv: ["--title", "Fan out", "--bound", "4"],
+        expected: { title: "Fan out", bound: 4 },
+      },
+      {
+        command: "infinitary-task-axi",
+        verb: "tasks",
+        tool: "tasks",
+        argv: ["--status", "open", "--limit", "5", "--no-side-effect"],
+        expected: { status: "open", limit: 5, side_effect: false },
+      },
+      {
+        command: "infinitary-card-axi",
+        verb: "emit",
+        tool: "emit_card",
+        argv: [
+          "--title",
+          "Choose one",
+          "--body",
+          "<p>Hi</p>",
+          "--files",
+          "a.png",
+          "--files",
+          "b.png",
+        ],
+        expected: { title: "Choose one", body: "<p>Hi</p>", files: ["a.png", "b.png"] },
+      },
+      {
+        command: "infinitary-card-axi",
+        verb: "close",
+        tool: "close_card",
+        argv: ["--card-id", "card-1", "--reason", "Obsolete"],
+        expected: { card_id: "card-1", reason: "Obsolete" },
+      },
+      {
+        command: "infinitary-card-axi",
+        verb: "reply",
+        tool: "reply",
+        argv: ["--card-id", "card-1", "--text", "Updated.", "--answers-message", "7"],
+        expected: { card_id: "card-1", text: "Updated.", answers_message: 7 },
+      },
+      {
+        command: "infinitary-card-axi",
+        verb: "revise-action",
+        tool: "revise_required_action",
+        argv: [
+          "--action",
+          "card-1",
+          "--source",
+          "verified",
+          "--action-id",
+          "act-1",
+          "--expected-generation",
+          "2",
+          "--patch",
+          '{"title":"Run check"}',
+          "--reason",
+          "Clarified",
+          "--operation-id",
+          "op-1",
+          "--same-action",
+        ],
+        expected: {
+          action: "card-1",
+          source: "verified",
+          action_id: "act-1",
+          expected_generation: 2,
+          patch: { title: "Run check" },
+          reason: "Clarified",
+          operation_id: "op-1",
+          same_action: true,
+        },
+      },
+      {
+        command: "infinitary-change-axi",
+        verb: "prepare",
+        tool: "prepare_change",
+        argv: [
+          "--story",
+          JSON.stringify({
+            title: "feat: bridge",
+            base: "a".repeat(40),
+            head: "b".repeat(40),
+            publishable: true,
+            why: ["Token efficiency"],
+            whatChanged: ["Added bridge"],
+            before: ["Tools only"],
+            after: ["Six commands"],
+            views: [],
+            checked: [{ check: "unit", result: "pass" }],
+            verification: ["ran tests"],
+            risk: {
+              blast: { level: "low", why: "off by default" },
+              behavior: { level: "low", why: "off by default" },
+              undo: { level: "low", why: "revert" },
+              evidence: { level: "low", why: "tested" },
+              sensitivity: { level: "low", why: "none" },
+              novelty: { level: "medium", why: "new bridge" },
+              deps: { level: "low", why: "none" },
+            },
+            requiredActions: [],
+            unfinished: [],
+          }),
+        ],
+        expected: {
+          story: {
+            title: "feat: bridge",
+            base: "a".repeat(40),
+            head: "b".repeat(40),
+            publishable: true,
+            why: ["Token efficiency"],
+            whatChanged: ["Added bridge"],
+            before: ["Tools only"],
+            after: ["Six commands"],
+            views: [],
+            checked: [{ check: "unit", result: "pass" }],
+            verification: ["ran tests"],
+            risk: {
+              blast: { level: "low", why: "off by default" },
+              behavior: { level: "low", why: "off by default" },
+              undo: { level: "low", why: "revert" },
+              evidence: { level: "low", why: "tested" },
+              sensitivity: { level: "low", why: "none" },
+              novelty: { level: "medium", why: "new bridge" },
+              deps: { level: "low", why: "none" },
+            },
+            requiredActions: [],
+            unfinished: [],
+          },
+        },
+      },
+      {
+        command: "infinitary-change-axi",
+        verb: "open",
+        tool: "open_change",
+        argv: ["--title", "feat: bridge", "--presentation", "1"],
+        expected: { title: "feat: bridge", presentation: 1 },
+      },
+      {
+        command: "infinitary-change-axi",
+        verb: "check",
+        tool: "check_change",
+        argv: ["--pull", "42"],
+        expected: { pull: 42 },
+      },
+      {
+        command: "infinitary-change-axi",
+        verb: "merge-card",
+        tool: "show_merge_card",
+        argv: ["--id", "merge-bridge", "--after", "close"],
+        expected: { id: "merge-bridge", after: "close" },
+      },
+      {
+        command: "infinitary-forge-axi",
+        verb: "read",
+        tool: "github_read",
+        argv: ["--path", "/repos/o/r", "--method", "GET", "--fields", "id", "--fields", "name"],
+        expected: { path: "/repos/o/r", method: "GET", fields: ["id", "name"] },
+      },
+      {
+        command: "infinitary-forge-axi",
+        verb: "write",
+        tool: "github_write",
+        argv: ["--method", "POST", "--path", "/repos/o/r/issues", "--body", '{"title":"hi"}'],
+        expected: { method: "POST", path: "/repos/o/r/issues", body: '{"title":"hi"}' },
+      },
+      {
+        command: "infinitary-forge-axi",
+        verb: "workflow",
+        tool: "read_workflow",
+        argv: ["--run-id", "123", "--job-id", "456", "--offset", "1", "--limit", "50"],
+        expected: { runId: 123, jobId: 456, offset: 1, limit: 50 },
+      },
+      {
+        command: "infinitary-forge-axi",
+        verb: "artifact",
+        tool: "download_artifact",
+        argv: ["--run-id", "123", "--artifact-id", "789", "--list"],
+        expected: { runId: 123, artifactId: 789, list: true },
+      },
+      {
+        command: "infinitary-knowledge-axi",
+        verb: "search",
+        tool: "knowledge",
+        argv: ["--action", "search", "--query", "axi"],
+        expected: { action: "search", query: "axi" },
+      },
+      {
+        command: "infinitary-knowledge-axi",
+        verb: "record",
+        tool: "record_knowledge",
+        argv: [
+          "--action",
+          "publish",
+          "--request-id",
+          "req-1",
+          "--kind",
+          "concept",
+          "--title",
+          "AXI",
+        ],
+        expected: { action: "publish", request_id: "req-1", kind: "concept", title: "AXI" },
+      },
+      {
+        command: "infinitary-panel-axi",
+        verb: "lint",
+        tool: "lint_panel",
+        argv: ["--id", "p1"],
+        expected: { id: "p1" },
+      },
+      {
+        command: "infinitary-panel-axi",
+        verb: "place",
+        tool: "place_panel",
+        argv: ["--id", "p1"],
+        expected: { id: "p1" },
+      },
+      {
+        command: "infinitary-panel-axi",
+        verb: "capture",
+        tool: "capture_panel",
+        argv: ["--id", "p1"],
+        expected: { id: "p1" },
+      },
+    ];
+
+    expect(cases).toHaveLength(22);
+
+    for (const c of cases) {
+      calls.length = 0;
+      const res = await shell(granted, [c.verb, ...c.argv], {}, c.command);
+      expect(res.exitCode, `${c.command} ${c.verb}: ${res.stdout}`).toBe(0);
+      expect(calls, `${c.command} ${c.verb}`).toEqual([{ tool: c.tool, params: c.expected }]);
+      expect(res.stdout).toContain("help[");
+    }
+
+    // Bare home view returns task state as TOON with help lines.
+    const home = await shell(granted, [], {}, "infinitary-task-axi");
+    expect(home.exitCode).toBe(0);
+    expect(decode(home.stdout)).toMatchObject({
+      command: "infinitary-task-axi",
+      task: "INF-9584",
+      from: "infinitary-task-axi",
+    });
+
+    // Refusal from tool owner exits 1.
+    const refused = await shell(
+      granted,
+      ["report", "--text", "REFUSE_ME"],
+      {},
+      "infinitary-task-axi",
+    );
+    expect(refused.exitCode).toBe(1);
+    expect(refused.stdout).toContain("Report refused by owner.");
+    expect(refused.stdout).toContain("code: REFUSED");
+
+    // Malformed call exits 2 naming the field and its help.
+    const malformed = await shell(
+      granted,
+      ["report", "--summary", "Missing text"],
+      {},
+      "infinitary-task-axi",
+    );
+    expect(malformed.exitCode).toBe(2);
+    expect(malformed.stdout).toContain("code: VALIDATION_ERROR");
+    expect(malformed.stdout).toContain("--text");
+
+    // Host-side validateToolArgs enforces minLength and minItems, exiting 2 without running the tool.
+    calls.length = 0;
+    const emptyFile = await shell(
+      granted,
+      ["artifact", "--run-id", "1", "--artifact-id", "2", "--file", ""],
+      {},
+      "infinitary-forge-axi",
+    );
+    expect(emptyFile.exitCode).toBe(2);
+    expect(emptyFile.stdout).toContain("code: VALIDATION_ERROR");
+    const emptyFiles = await shell(
+      granted,
+      ["artifact", "--run-id", "1", "--artifact-id", "2", "--files-json", "[]"],
+      {},
+      "infinitary-forge-axi",
+    );
+    expect(emptyFiles.exitCode).toBe(2);
+    expect(emptyFiles.stdout).toContain("code: VALIDATION_ERROR");
+    expect(calls).toEqual([]);
+
+    // Forged key reaches nothing.
+    const forged = join(scratchDir("infinitary-bridge-forged-"), "k");
+    writeFileSync(forged, `x-infinitary-axi-key: ${"f".repeat(64)}\n`, { mode: 0o600 });
+    calls.length = 0;
+    const denied = await shell(
+      { env: { ...granted.env, INFINITARY_AXI_KEY: forged }, path: granted.path },
+      ["progress", "--text", "Should not reach"],
+      {},
+      "infinitary-task-axi",
+    );
+    expect(denied.exitCode).toBe(1);
+    expect(denied.stdout).toContain("code: NO_CHANNEL");
+    expect(calls).toEqual([]);
+
+    // Verb past Pi's shell cap answers `running:`, next call answers `BUSY`, then `earlier:`.
+    calls.length = 0;
+    const started = String(Date.now());
+    const slow = await shell(
+      granted,
+      ["read", "--path", "/slow"],
+      { [SHELL_CAP_ENV]: "900", [SHELL_STARTED_ENV]: started },
+      "infinitary-forge-axi",
+    );
+    expect(slow.exitCode).toBe(0);
+    expect(decode(slow.stdout)).toMatchObject({ running: "read" });
+
+    const busy = await shell(
+      granted,
+      [],
+      { [SHELL_CAP_ENV]: "900", [SHELL_STARTED_ENV]: String(Date.now()) },
+      "infinitary-forge-axi",
+    );
+    expect(busy.exitCode).toBe(1);
+    expect(busy.stdout).toContain("code: BUSY");
+
+    slowGate.resolve({ text: JSON.stringify({ status: 200, ok: true }) });
+    const earlier = await shell(granted, [], {}, "infinitary-forge-axi");
+    expect(earlier.exitCode).toBe(0);
+    expect(earlier.stdout).toContain("earlier:");
+    expect(earlier.stdout).toContain("status: 200");
+    expect(calls).toHaveLength(1);
+
+    // Remote work computer without panel tools: infinitary-panel-axi exits 1 with NO_TOOL.
+    const remoteGrant = channel.grantAppTools(
+      "remote-task",
+      boundTools.filter((t) => !t.name.endsWith("_panel")),
+    );
+    const noPanel = await shell(remoteGrant, ["lint", "--id", "p1"], {}, "infinitary-panel-axi");
+    expect(noPanel.exitCode).toBe(1);
+    expect(noPanel.stdout).toContain("code: NO_TOOL");
   });
 });

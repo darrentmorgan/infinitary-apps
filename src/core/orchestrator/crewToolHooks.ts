@@ -6,6 +6,13 @@ import { COMPUTER, HOME } from "@shared/deviceNames";
 import type { FmEvent } from "@shared/events";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { isPullRepair } from "@shared/routingPolicy";
+import { planOf } from "@shared/taskPlan";
+import {
+  CARD_AXI_COMMAND,
+  CHANGE_AXI_COMMAND,
+  isBridgedAppTool,
+  TASK_AXI_COMMAND,
+} from "../axi/appToolRegistry";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import { protectedPlaces } from "../files/fileReach";
 import type {
@@ -44,6 +51,7 @@ import {
   type TaskQueryRow,
 } from "../tasks/taskQuery";
 import type { WebReadInput } from "../web/publicPage";
+import { withCommitName } from "../workspace/commitName";
 import { cardMutationText } from "./cardMutationText";
 import { declareRunCheck } from "./checkRepair";
 import { CloudRuns } from "./cloudRuns";
@@ -400,6 +408,58 @@ export class CrewToolHooks {
         ...(taskFeedback ? { feedback: taskFeedback } : {}),
       }),
     };
+  }
+
+  /** Grants bound app tools (after openReads.serve and serveAnswerFiles) and commit name on this Mac. */
+  async homeShell(
+    taskId: string,
+    spec: Pick<import("../session/session").SessionSpec, "tools" | "shell" | "cwd">,
+    commitName?: (cwd: string) => Promise<import("../workspace/commitName").CommitName>,
+  ): Promise<import("../session/session").TaskShell | undefined> {
+    let shell = spec.shell;
+    const taskCommands = this.core.options.taskCommands;
+    if (taskCommands?.grantAppTools) {
+      const bridged = spec.tools.filter((tool) => isBridgedAppTool(tool.name));
+      if (bridged.length > 0)
+        shell = taskCommands.grantAppTools(taskId, bridged, (command) =>
+          this.appCommandHome(taskId, command),
+        );
+    }
+    return commitName ? withCommitName(shell, await commitName(spec.cwd)) : shell;
+  }
+
+  /** Read-only task state shown by a bare bridged app-tool command (INF-9584 part 1). */
+  appCommandHome(taskId: string, command: string): Record<string, unknown> {
+    const record = this.core.options.tasks.get(taskId);
+    if (!record) return {};
+    const openCards = this.core.cards
+      .openCardsFor(taskId)
+      .map((card) => ({ id: card.id, title: card.title }));
+    if (command === TASK_AXI_COMMAND) {
+      const plan = planOf(this.core.options.tasks.timeline(taskId));
+      return {
+        task: record.key,
+        status: record.status,
+        openCards: openCards.length,
+        ...(plan
+          ? {
+              // i18n-exempt: served to the crew in English
+              plan: `${plan.items.filter((i) => i.state === "done").length} of ${plan.items.length} done`,
+            }
+          : {}),
+      };
+    }
+    if (command === CARD_AXI_COMMAND) {
+      return { task: record.key, openCards };
+    }
+    if (command === CHANGE_AXI_COMMAND) {
+      return {
+        task: record.key,
+        delivery: record.delivery?.mode ?? "unknown",
+        ...(record.delivery?.prUrl ? { change: record.delivery.prUrl } : {}),
+      };
+    }
+    return { task: record.key };
   }
 
   /**

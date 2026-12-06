@@ -1,8 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { FIRST_CREWMATE_TITLE } from "@shared/firstCrewmateNote";
-import { WELCOME_TITLE } from "@shared/welcome";
+import { STAGE_GREETING_TITLE } from "@shared/stageGreeting";
+import { WELCOME_BODY, WELCOME_CHAPTERS, WELCOME_STARTERS, WELCOME_TITLE } from "@shared/welcome";
+import { CardStore } from "../../src/core/storage/cardStore";
+import { openDatabase } from "../../src/core/storage/db";
+import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { scratchDir } from "../helpers/scratchDirs";
-import { chooseWhereFirstMateLives } from "./firstLaunch";
+import { chooseWhereFirstMateLives, committedStageGreeting } from "./firstLaunch";
 import { cardBody } from "./frames";
 import { gitIdentityHome } from "./homeFixtures";
 import { type LaunchedApp, launchApp } from "./launch";
@@ -19,6 +23,7 @@ import {
   firstCrewmateCard,
 } from "./scenarios/firstCrewmateCard";
 import { cardReply, expectNoCard, shownCard, stageAtRest } from "./stack";
+import { pressKey } from "./windowKeys";
 
 /**
  * The first crewmate's note (INF-5532's approved plan; INF-9573's approved
@@ -99,7 +104,7 @@ test("a new person's first crewmate shows its note once, in place of the welcome
     await resizeWindow(app, page, { width: 1280, height: 900 });
     const input = promptInput(page);
 
-    await test.step("a key signed in through the gate brings the welcome", async () => {
+    await test.step("a key signed in through the gate brings the stage greeting with no welcome card", async () => {
       const gate = page.locator("[data-first-run-gate]");
       await expect(gate).toHaveAttribute("data-first-run-gate", "open", { timeout: 20_000 });
       await chooseWhereFirstMateLives(page, "here");
@@ -109,18 +114,18 @@ test("a new person's first crewmate shows its note once, in place of the welcome
       await aside.locator("input[type='password']").fill("xai-first-crewmate");
       await aside.getByRole("button", { name: "Submit" }).click();
       await expect(input).toBeEnabled();
-      await expect(shownCard(page, WELCOME_TITLE)).toBeVisible();
-      // The welcome's picture draws the live first mate in place of its still.
-      const welcome = cardBody(page, WELCOME_TITLE);
-      await expectLiveStage(welcome.locator('[data-inf-stage="firstmate"]'), 1);
-      await expect(welcome.locator('[data-part="firstmate"][data-inf-stage-still]')).toBeHidden();
+      await committedStageGreeting(page);
+      await expect(page.locator("[data-stage-greeting-title]")).toHaveText(STAGE_GREETING_TITLE);
+      await expectNoCard(page, WELCOME_TITLE);
     });
 
     let noteId = "";
-    await test.step("the first crewmate's start puts the welcome away and shows the note", async () => {
-      // Typed under the welcome, which its own words tell a new person to do.
+    await test.step("the first ask clears the greeting and the first crewmate's start shows the note", async () => {
+      await page.locator('[data-stage-starter="build"]').click();
+      await expect(input).toHaveValue("Build me ");
       await input.fill(`${SPAWN_PROMPT_MARKER} ${FIRST_CREWMATE_ASK}`);
       await input.press("Enter");
+      await expect(page.locator("[data-stage-greeting]")).toHaveCount(0);
       await expect(startedLine(page, await taskKey(page, FIRST_CREWMATE_ASK))).toBeVisible({
         timeout: 30_000,
       });
@@ -192,6 +197,99 @@ test("a new person's first crewmate shows its note once, in place of the welcome
       const record = await again.evaluate(() => window.infinitary.app.firstRun());
       expect(record.firstCrewmateNoteId).toBe(noteId);
     });
+  } finally {
+    await launched.close();
+  }
+});
+
+// Captain's answer to INF-9604 F10: keep a short end-to-end journey on a seeded old profile
+// confirming a saved How we work card still shows and steps aside for the first crewmate's note.
+test("an existing profile keeps its saved How we work card until the first crewmate's note takes its place", async () => {
+  test.setTimeout(2 * 60_000);
+  const userDataDir = scratchDir("infinitary-saved-welcome-");
+  const savedAt = Date.now() - 60_000;
+  const db = openDatabase(userDataDir);
+  new CardStore(db).upsert({
+    id: "card-saved-welcome",
+    title: WELCOME_TITLE,
+    author: "firstmate",
+    priority: 50,
+    meta: "firstmate",
+    body: WELCOME_BODY,
+    status: "ready",
+    createdAt: savedAt,
+    actions: [],
+    replies: false,
+    width: "regular",
+  });
+  new SettingsStore(db).setFirstRun({
+    welcomedAt: savedAt,
+    firstTurnAt: null,
+    welcomeState: "consumed",
+    welcomeCardId: "card-saved-welcome",
+    firstCrewmateAt: null,
+  });
+  db.close();
+
+  const launched = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    scenarios: [firstCrewmateCard],
+    prepareHome: gitIdentityHome("Old Profile", "old-profile@localhost"),
+    env: { INFINITARY_CLAUDE_CLI: writeMockClaudeClient(scratchDir("infinitary-claude-stub-")) },
+  });
+  try {
+    const { page, mockProvider } = launched;
+    if (!mockProvider) throw new Error("The journey needs its stand-in provider.");
+    await expect(shownCard(page, WELCOME_TITLE)).toBeVisible({ timeout: 20_000 });
+    const frame = cardBody(page, WELCOME_TITLE);
+    const figure = frame.locator("figure[data-chapter]");
+    await expect(figure).toBeVisible({ timeout: 20_000 });
+    await expect(cardReply(page).field).toHaveCount(0);
+    await expect(page.locator("[data-stage-greeting]")).toHaveCount(0);
+    const record = await page.evaluate(() => window.infinitary.app.firstRun());
+    expect(record).toMatchObject({
+      gateOpen: false,
+      welcomeState: "consumed",
+      welcomeCardId: "card-saved-welcome",
+    });
+    expect(record.greetingState).toBeUndefined();
+
+    // Next and Back step the chapter by keys.
+    const next = frame.getByRole("button", { name: "Next" });
+    const back = frame.getByRole("button", { name: "Back" });
+    await expect(figure).toHaveAttribute("data-chapter", "1");
+    await expect(figure.locator("[data-count]")).toHaveText(`1 / ${WELCOME_CHAPTERS}`);
+    await expect(back).toHaveAttribute("aria-disabled", "true");
+    await pressKey(next, "Enter");
+    await expect(figure).toHaveAttribute("data-chapter", "2");
+    await expect(figure.locator("[data-count]")).toHaveText(`2 / ${WELCOME_CHAPTERS}`);
+    await pressKey(back, "Enter");
+    await expect(figure).toHaveAttribute("data-chapter", "1");
+    await expect(figure.locator("[data-count]")).toHaveText(`1 / ${WELCOME_CHAPTERS}`);
+
+    // A starter puts its words in the message box by keys, caret after them, sending nothing.
+    const input = promptInput(page);
+    const requests = mockProvider.requests();
+    const [clone] = WELCOME_STARTERS;
+    await pressKey(frame.getByRole("button", { name: clone.label }), "Enter");
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue(clone.words);
+    expect(await input.evaluate((field: HTMLTextAreaElement) => field.selectionStart)).toBe(
+      clone.words.length,
+    );
+    await expect(shownCard(page, WELCOME_TITLE)).toBeVisible();
+    expect(mockProvider.requests()).toBe(requests);
+    expect((await page.evaluate(() => window.infinitary.app.firstRun())).firstTurnAt).toBeNull();
+
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${FIRST_CREWMATE_ASK}`);
+    await input.press("Enter");
+    await expect(startedLine(page, await taskKey(page, FIRST_CREWMATE_ASK))).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(shownCard(page, FIRST_CREWMATE_TITLE)).toBeVisible();
+    await expectNoCard(page, WELCOME_TITLE);
+    expect(await openTitles(page)).toEqual([FIRST_CREWMATE_TITLE]);
   } finally {
     await launched.close();
   }

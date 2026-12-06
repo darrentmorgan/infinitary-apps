@@ -32,6 +32,7 @@ import {
   deliveryChoices,
   type FolderOffer,
   opensPullRequest,
+  type RepoDelivery,
   type RepoPolicyPatch,
   type RepoSetupSpec,
   type RepoView,
@@ -39,7 +40,7 @@ import {
   repoDeliverySchema,
   runsHereOnly,
 } from "@shared/repos";
-import { rigorSchema } from "@shared/rigor";
+import { type Rigor, rigorSchema } from "@shared/rigor";
 import { signInPlace } from "@shared/signIns";
 import { AUTONOMY_WORDS, PROJECT_DELIVERY_WORDS, RIGOR_WORDS } from "@shared/vocabulary";
 import { resolveWorkComputer } from "@shared/workComputer";
@@ -104,10 +105,35 @@ export function batchSetupCardId(specs: readonly RepoSetupSpec[]): string {
 
 type RowAsks = Pick<SingleProjectSetupProposal, "delivery" | "autonomy" | "rigor" | "runsOn">;
 
+type ResolvedSetupChoice = {
+  name: string;
+  spec: RepoSetupSpec;
+  delivery: RepoDelivery;
+  autonomy: boolean;
+  rigor: Rigor;
+  runsOn: string | null;
+};
+
+type WaitingProjectSetup = {
+  host: string;
+  key: string;
+  choice: ResolvedSetupChoice;
+  work?: string;
+  dropped?: true;
+  batchKey?: string;
+};
+
 const NOT_READY_REASON = "the app was not ready to add projects yet.";
 
 export class ProjectSetups {
   private dispatch: CoreDispatch | undefined;
+  /**
+   * Setups that failed only because the host was not signed in (issue #613):
+   * kept by spec key with the captain's chosen settings and `work`, retried
+   * once when that host's sign-in becomes ready, and cleared on decline or a
+   * superseding setup attempt.
+   */
+  private readonly waitingForSignIn = new Map<string, WaitingProjectSetup>();
 
   constructor(private readonly options: ProjectSetupsOptions) {}
 
@@ -382,12 +408,154 @@ export class ProjectSetups {
     offer: ProjectSetupOffer,
     answers?: readonly CardAnswer[],
   ): Promise<void> {
+    this.clearWaiting(offer);
     const dispatch = this.dispatch;
     if (!dispatch) {
       this.couldNotAdd(offer, NOT_READY_REASON);
       return;
     }
-    const outcome = await this.setupItem(dispatch, offer, (field) => pickAnswer(answers, field));
+    const choice = resolveSetupChoice(offer, (field) => pickAnswer(answers, field));
+    const outcome = await this.runChoice(dispatch, choice, {
+      retainOnSignIn: {
+        ...(offer.work ? { work: offer.work } : {}),
+        ...(offer.dropped ? { dropped: true as const } : {}),
+      },
+    });
+    this.tellSingleOutcome(offer, outcome);
+  }
+
+  private async addBatch(
+    offer: ProjectSetupBatchOffer,
+    answers?: readonly CardAnswer[],
+  ): Promise<void> {
+    for (const item of offer.items) this.clearWaiting(item);
+    const includeAnswer = answers?.find((answer) => answer.name === FIELDS.include);
+    const ticked = includeAnswer
+      ? new Set(includeAnswer.values)
+      : new Set(offer.items.map((item) => item.token));
+    const dispatch = this.dispatch;
+    if (!dispatch) {
+      const rows: ProjectSetupRowOutcome[] = offer.items.map((item) => {
+        if (!ticked.has(item.token)) return { outcome: "not-ticked", name: item.name };
+        this.broadcastAddFailure(item.name, NOT_READY_REASON);
+        return { outcome: "failed", name: item.name, reason: NOT_READY_REASON };
+      });
+      this.options.tell({
+        kind: "project-setup",
+        outcome: "batch",
+        rows,
+        ...(offer.work ? { work: offer.work } : {}),
+      });
+      return;
+    }
+    const batchKey = batchSetupCardId(offer.items.map((item) => item.setup));
+    const rows: ProjectSetupRowOutcome[] = [];
+    for (const item of offer.items) {
+      if (!ticked.has(item.token)) {
+        rows.push({ outcome: "not-ticked", name: item.name });
+        continue;
+      }
+      const choice = resolveSetupChoice(item, (field) =>
+        pickAnswer(answers, batchSetupField(item.token, field)),
+      );
+      const outcome = await this.runChoice(dispatch, choice, {
+        retainOnSignIn: {
+          ...(offer.work ? { work: offer.work } : {}),
+          batchKey,
+        },
+      });
+      rows.push(outcome);
+    }
+    this.options.tell({
+      kind: "project-setup",
+      outcome: "batch",
+      rows,
+      ...(offer.work ? { work: offer.work } : {}),
+    });
+  }
+
+  /**
+   * Retry once every project-setup clone that failed with Not signed in to
+   * `host`, preserving the captain's chosen settings and `work`, then wake the
+   * first mate with the usual `project-setup` outcome. Returns how many
+   * waiting setups were resumed.
+   */
+  async resumeAfterSignIn(host: string): Promise<number> {
+    const matched = [...this.waitingForSignIn.values()].filter((entry) => entry.host === host);
+    if (matched.length === 0) return 0;
+    for (const entry of matched) this.waitingForSignIn.delete(entry.key);
+    const dispatch = this.dispatch;
+    if (!dispatch) {
+      for (const entry of matched) {
+        this.broadcastAddFailure(entry.choice.name, NOT_READY_REASON);
+        if (!entry.dropped) {
+          this.options.tell({
+            kind: "project-setup",
+            outcome: "failed",
+            name: entry.choice.name,
+            reason: NOT_READY_REASON,
+          });
+        }
+      }
+      return matched.length;
+    }
+    const results: {
+      entry: WaitingProjectSetup;
+      outcome: Exclude<ProjectSetupRowOutcome, { outcome: "not-ticked" }>;
+    }[] = [];
+    for (const entry of matched) {
+      // If the captain added this repository another way in the meantime (such as
+      // linking its local folder), drop the waiting clone with no retry or wake.
+      const checked = await this.options.repos.check(entry.choice.spec).catch(() => undefined);
+      if (checked && "existing" in checked) continue;
+      const outcome = await this.runChoice(dispatch, entry.choice, {});
+      results.push({ entry, outcome });
+    }
+    const batchGroups = new Map<
+      string,
+      { work?: string; rows: Exclude<ProjectSetupRowOutcome, { outcome: "not-ticked" }>[] }
+    >();
+    const singles: typeof results = [];
+    for (const result of results) {
+      const key = result.entry.batchKey;
+      if (key) {
+        const group = batchGroups.get(key) ?? {
+          ...(result.entry.work ? { work: result.entry.work } : {}),
+          rows: [],
+        };
+        group.rows.push(result.outcome);
+        batchGroups.set(key, group);
+      } else {
+        singles.push(result);
+      }
+    }
+    for (const { entry, outcome } of singles) {
+      this.tellSingleOutcome(entry, outcome);
+    }
+    for (const group of batchGroups.values()) {
+      if (group.rows.length === 1 && group.rows[0]) {
+        this.tellSingleOutcome({ work: group.work }, group.rows[0]);
+      } else if (group.rows.length > 1) {
+        this.options.tell({
+          kind: "project-setup",
+          outcome: "batch",
+          rows: group.rows,
+          ...(group.work ? { work: group.work } : {}),
+        });
+      }
+    }
+    return results.length;
+  }
+
+  private clearWaiting(item: Pick<ProjectSetupOffer, "setup" | "clone">): void {
+    this.waitingForSignIn.delete(specKey(item.setup));
+    if (item.clone) this.waitingForSignIn.delete(specKey(item.clone));
+  }
+
+  private tellSingleOutcome(
+    offer: { work?: string; dropped?: true },
+    outcome: Exclude<ProjectSetupRowOutcome, { outcome: "not-ticked" }>,
+  ): void {
     if (outcome.outcome === "failed") {
       this.tell(offer, {
         kind: "project-setup",
@@ -418,83 +586,42 @@ export class ProjectSetups {
     });
   }
 
-  private async addBatch(
-    offer: ProjectSetupBatchOffer,
-    answers?: readonly CardAnswer[],
-  ): Promise<void> {
-    const includeAnswer = answers?.find((answer) => answer.name === FIELDS.include);
-    const ticked = includeAnswer
-      ? new Set(includeAnswer.values)
-      : new Set(offer.items.map((item) => item.token));
-    const dispatch = this.dispatch;
-    if (!dispatch) {
-      const rows: ProjectSetupRowOutcome[] = offer.items.map((item) => {
-        if (!ticked.has(item.token)) return { outcome: "not-ticked", name: item.name };
-        this.broadcastAddFailure(item.name, NOT_READY_REASON);
-        return { outcome: "failed", name: item.name, reason: NOT_READY_REASON };
-      });
-      this.options.tell({
-        kind: "project-setup",
-        outcome: "batch",
-        rows,
-        ...(offer.work ? { work: offer.work } : {}),
-      });
-      return;
-    }
-    const rows: ProjectSetupRowOutcome[] = [];
-    for (const item of offer.items) {
-      if (!ticked.has(item.token)) {
-        rows.push({ outcome: "not-ticked", name: item.name });
-        continue;
-      }
-      const outcome = await this.setupItem(dispatch, item, (field) =>
-        pickAnswer(answers, batchSetupField(item.token, field)),
-      );
-      rows.push(outcome);
-    }
-    this.options.tell({
-      kind: "project-setup",
-      outcome: "batch",
-      rows,
-      ...(offer.work ? { work: offer.work } : {}),
-    });
-  }
-
-  private async setupItem(
+  private async runChoice(
     dispatch: CoreDispatch,
-    item: Pick<ProjectSetupOffer, "name" | "setup" | "clone" | "proposed">,
-    pick: (field: Exclude<(typeof FIELDS)[keyof typeof FIELDS], "include">) => string | undefined,
+    choice: ResolvedSetupChoice,
+    options: { retainOnSignIn?: { work?: string; dropped?: true; batchKey?: string } },
   ): Promise<Exclude<ProjectSetupRowOutcome, { outcome: "not-ticked" }>> {
-    const spec = pick(FIELDS.landing) === "clone" && item.clone ? item.clone : item.setup;
-    const delivery = repoDeliverySchema.safeParse(pick(FIELDS.delivery)).data;
-    const rigor = rigorSchema.safeParse(pick(FIELDS.care)).data ?? item.proposed.rigor;
-    const asks = pick(FIELDS.autonomy);
-    const autonomy = asks === "merges" ? true : asks === "asks" ? false : item.proposed.autonomy;
-    const where = pick(FIELDS.runsOn);
-    const runsOn =
-      where === undefined ? item.proposed.runsOn : where === RUNS_ON_THIS_MAC ? null : where;
+    const key = specKey(choice.spec);
+    this.waitingForSignIn.delete(key);
     let repo: RepoView;
     try {
-      const result = await dispatch("inf:repos:setup", [spec]);
+      const result = await dispatch("inf:repos:setup", [choice.spec]);
       if (!result.created) {
         return { outcome: "already", name: result.repo.name, repoId: result.repo.id };
       }
       repo = result.repo;
     } catch (error) {
       const refusal = error instanceof SignInRequiredError ? error.refusal : undefined;
+      if (refusal && options.retainOnSignIn) {
+        this.waitingForSignIn.set(key, {
+          host: refusal.host,
+          key,
+          choice,
+          ...options.retainOnSignIn,
+        });
+      }
       const text = refusal?.text ?? errorText(error);
-      this.broadcastAddFailure(item.name, text);
+      this.broadcastAddFailure(choice.name, text);
       return {
         outcome: "failed",
-        name: item.name,
+        name: choice.name,
         reason: refusal ? renderSignInRefusal(refusal) : text,
       };
     }
-    const chosen = delivery ?? item.proposed.delivery;
     const patch: Partial<RepoPolicyPatch> = {
-      ...(chosen !== repo.delivery ? { delivery: chosen } : {}),
-      ...(autonomy !== repo.autonomy ? { autonomy } : {}),
-      ...(rigor !== repo.rigor ? { rigor } : {}),
+      ...(choice.delivery !== repo.delivery ? { delivery: choice.delivery } : {}),
+      ...(choice.autonomy !== repo.autonomy ? { autonomy: choice.autonomy } : {}),
+      ...(choice.rigor !== repo.rigor ? { rigor: choice.rigor } : {}),
     };
     const unsaved: string[] = [];
     if (Object.keys(patch).length > 0) {
@@ -504,9 +631,9 @@ export class ProjectSetups {
         unsaved.push(errorText(error));
       }
     }
-    if (runsOn !== repo.runsOn && runsHereOnly(repo) === null) {
+    if (choice.runsOn !== repo.runsOn && runsHereOnly(repo) === null) {
       try {
-        repo = await dispatch("inf:devices:runs-on", [repo.id, runsOn]);
+        repo = await dispatch("inf:devices:runs-on", [repo.id, choice.runsOn]);
       } catch (error) {
         unsaved.push(errorText(error));
       }
@@ -527,6 +654,7 @@ export class ProjectSetups {
     const parsed = readOffer(arg);
     if (!parsed) return;
     if (parsed.kind === "batch") {
+      for (const item of parsed.offer.items) this.clearWaiting(item);
       const first = parsed.offer.items[0];
       if (!first) return;
       this.options.tell({
@@ -537,6 +665,7 @@ export class ProjectSetups {
       });
       return;
     }
+    this.clearWaiting(parsed.offer);
     this.tell(parsed.offer, {
       kind: "project-setup",
       outcome: "not-now",
@@ -545,7 +674,7 @@ export class ProjectSetups {
   }
 
   /** Tells the first mate how the captain answered a card it asked for; a dropped folder's it never asked. */
-  private tell(offer: ProjectSetupOffer, facts: ProjectSetupFacts): void {
+  private tell(offer: { dropped?: true }, facts: ProjectSetupFacts): void {
     if (!offer.dropped) this.options.tell(facts);
   }
 
@@ -598,6 +727,22 @@ function readOffer(arg: string | undefined): ParsedOffer | undefined {
   const single = projectSetupOfferSchema.safeParse(parsed);
   if (single.success) return { kind: "single", offer: single.data };
   return undefined;
+}
+
+function resolveSetupChoice(
+  item: Pick<ProjectSetupOffer, "name" | "setup" | "clone" | "proposed">,
+  pick: (field: Exclude<(typeof FIELDS)[keyof typeof FIELDS], "include">) => string | undefined,
+): ResolvedSetupChoice {
+  const spec = pick(FIELDS.landing) === "clone" && item.clone ? item.clone : item.setup;
+  const delivery =
+    repoDeliverySchema.safeParse(pick(FIELDS.delivery)).data ?? item.proposed.delivery;
+  const rigor = rigorSchema.safeParse(pick(FIELDS.care)).data ?? item.proposed.rigor;
+  const asks = pick(FIELDS.autonomy);
+  const autonomy = asks === "merges" ? true : asks === "asks" ? false : item.proposed.autonomy;
+  const where = pick(FIELDS.runsOn);
+  const runsOn =
+    where === undefined ? item.proposed.runsOn : where === RUNS_ON_THIS_MAC ? null : where;
+  return { name: item.name, spec, delivery, autonomy, rigor, runsOn };
 }
 
 function pickAnswer(answers: readonly CardAnswer[] | undefined, name: string): string | undefined {

@@ -21,6 +21,7 @@ import {
 import type { FmEvent } from "@shared/events";
 import { planItemStateSchema } from "@shared/taskPlan";
 import { cutText, cutTextEnd } from "@shared/textCut";
+import { bridgedToolFromShellCommand } from "../axi/appToolRegistry";
 import { runsTaskCommand, taskCommandShown } from "../axi/names";
 import { redactObserveText } from "../observe/redact";
 import { CAPTAIN_MESSAGE_OPENINGS, CAPTAIN_WORDS_HEAD } from "../orchestrator/captainWakes";
@@ -752,19 +753,26 @@ function callLine(
   at: number,
   worktree: string,
 ): Extract<CrewLine, { kind: "tool" }> {
-  const target = clip(redactObserveText(targetOf(name, args, worktree)));
+  const bridged =
+    name.toLowerCase() === "bash" && typeof args.command === "string"
+      ? bridgedToolFromShellCommand(args.command)
+      : undefined;
+  const shownName = bridged?.tool ?? name;
+  const target = bridged?.verb
+    ? `${bridged.command} ${bridged.verb}`
+    : clip(redactObserveText(targetOf(name, args, worktree)));
   const described = firstLine(args.description);
   const reading = described
     ? clip(redactObserveText(described))
     : target
       ? ""
-      : actionText({ at, name, arguments: args }, worktree);
-  const diff = diffOf(name, args);
+      : actionText({ at, name: shownName, arguments: args }, worktree);
+  const diff = diffOf(shownName, args);
   return {
     kind: "tool",
     id,
     at,
-    name,
+    name: shownName,
     target,
     reading,
     result: null,

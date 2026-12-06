@@ -32,13 +32,16 @@ import type { CredentialHealth, RenewalOutcome, RenewReason } from "./credential
  * of their own, which runs in the terminal's login (`~/.claude`, the
  * variable unset) until its one sign-in moves it. `antigravity-login` is the
  * sign-in the installed Antigravity program keeps for this user, which only
- * the program reads.
+ * the program reads; `antigravity-folder` is an Antigravity account's own
+ * isolated `.gemini` folder in the vault, run with `--gemini-dir` and
+ * `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`.
  */
 export type AccountBinding =
   | { via: "pi-runtime"; authPath: string; modelsPath: string }
   | { via: "own-folder"; configDir: string }
   | { via: "default-login" }
-  | { via: "antigravity-login" };
+  | { via: "antigravity-login" }
+  | { via: "antigravity-folder"; geminiDir: string };
 
 export type AccountStatus = {
   connected: boolean;
@@ -58,6 +61,8 @@ export type AccountStatus = {
   sentThrough?: string;
   /** Which login a Claude subscription uses (CredentialHealth). */
   claudeLogin?: "own-folder" | "terminal";
+  /** Which login an Antigravity account uses (CredentialHealth). */
+  antigravityLogin?: "own-folder" | "terminal";
   /**
    * Why connectedness could not be confirmed by the client's own status
    * read. Present only when this is not a positive client determination.
@@ -177,7 +182,10 @@ export interface AccountBackend {
 
 /** `status()` is this projection so existing connected-badge callers keep working. */
 export function statusFromHealth(health: CredentialHealth): AccountStatus {
-  const login = health.claudeLogin ? { claudeLogin: health.claudeLogin } : {};
+  const login = {
+    ...(health.claudeLogin ? { claudeLogin: health.claudeLogin } : {}),
+    ...(health.antigravityLogin ? { antigravityLogin: health.antigravityLogin } : {}),
+  };
   if (health.state === "unsigned") return { connected: false, ...login };
   if (health.state === "needs_reauth") {
     return {
@@ -199,5 +207,19 @@ export function statusFromHealth(health: CredentialHealth): AccountStatus {
     ...login,
     ...(health.reason ? { reason: health.reason } : {}),
     ...(health.detail ? { detail: health.detail } : {}),
+  };
+}
+
+/** Optional `AccountView` fields projected from a live `AccountStatus`. */
+export function accountViewStatusFields(status: AccountStatus) {
+  return {
+    ...(status.identity?.label ? { identity: status.identity.label } : {}),
+    ...(status.identity?.plan ? { plan: status.identity.plan } : {}),
+    ...(status.identity?.organization ? { organization: status.identity.organization } : {}),
+    ...(status.claudeLogin ? { claudeLogin: status.claudeLogin } : {}),
+    ...(status.antigravityLogin ? { antigravityLogin: status.antigravityLogin } : {}),
+    ...(status.access ? { access: status.access } : {}),
+    ...(status.gateway ? { gateway: status.gateway } : {}),
+    ...(status.sentThrough ? { sentThrough: status.sentThrough } : {}),
   };
 }

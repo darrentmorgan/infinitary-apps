@@ -126,7 +126,7 @@ export type EffectParam =
   | { kind: "request_write"; ask: string }
   | {
       kind: "open";
-      target: "settings" | "subscriptions" | "projects" | "browser";
+      target: "settings" | "subscriptions" | "projects" | "browser" | "wrapped";
       sign_in?: string;
       folder?: boolean;
       reader_account?: string;
@@ -484,12 +484,14 @@ const crewOpenEffectParam = Type.Object({
 });
 
 /**
- * The Firstmate's open effect: the same, and `folder` on `projects` for a
- * Choose folder button (docs/fleet.md, "A folder that is not there"). Its
- * words ride the actions parameter.
+ * The Firstmate's open effect: the same, `folder` on `projects` for a
+ * Choose folder button (docs/fleet.md, "A folder that is not there"), and
+ * `wrapped` for Open Wrapped (docs/usage.md, "The December door"). Its words
+ * ride the actions parameter.
  */
 const firstmateOpenEffectParam = Type.Object({
   ...openEffectParam.properties,
+  target: stringEnum(["settings", "subscriptions", "projects", "wrapped"]),
   folder: Type.Optional(Type.Boolean()),
 });
 
@@ -812,7 +814,7 @@ const crewmateCardParams = Type.Object({
   body_file: Type.Optional(
     Type.String({
       description:
-        "Write UTF-8 HTML card bodies in the task's card body folder outside the working copy; name an absolute or folder-relative path. Revise in place only what the captain's words changed, so the app can mark it. A full rewrite is fine when the answer changed shape; say so in the opening sentence. Call emit_card again with the same id. Give exactly one of body_file or body. The app reads only on this call.",
+        "Write UTF-8 HTML card bodies in the task's card body folder outside the working copy; name an absolute or folder-relative path. Revise in place only what the captain's words changed, so the app can mark it. A full rewrite is fine when the answer changed shape; say so in the opening sentence. Call emit_card again with the same id and the current title and actions. Give exactly one of body_file or body. The app reads only on this call.",
     }),
   ),
 });

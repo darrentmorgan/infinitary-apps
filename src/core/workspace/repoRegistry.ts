@@ -12,7 +12,7 @@ import {
   unlinkSync,
 } from "node:fs";
 import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
-import { type BatchRecord, batchRecordSchema } from "@shared/batches";
+import { type BatchRecord, batchRecordSchema, normalizeBatchRecord } from "@shared/batches";
 import { cloudRunsOf } from "@shared/cloudRuns";
 import {
   type ContributionRoute,
@@ -240,7 +240,7 @@ function noChecksOf(json: string): { noChecks?: NoChecksRecord } {
 function batchOf(json: string): { batch?: BatchRecord } {
   try {
     const parsed = batchRecordSchema.safeParse(JSON.parse(json));
-    return parsed.success ? { batch: parsed.data } : {};
+    return parsed.success ? { batch: normalizeBatchRecord(parsed.data) } : {};
   } catch {
     return {};
   }
@@ -1110,24 +1110,23 @@ export class RepoRegistry {
   recordBatch(id: string, record: BatchRecord): RepoView | undefined {
     const repo = this.get(id);
     if (!repo) return undefined;
+    const normalized = normalizeBatchRecord(record);
     const empty =
-      record.line.length === 0 &&
-      !record.open &&
-      record.receipts.length === 0 &&
-      record.leftOut.length === 0 &&
-      !record.sentBack?.length &&
-      !record.ways &&
-      // A declared fix and the versions it is carried from outlive every batch until it merges.
-      !record.fixes?.length &&
-      !record.held?.length &&
-      !record.fixBases &&
+      normalized.line.length === 0 &&
+      !normalized.open &&
+      normalized.receipts.length === 0 &&
+      normalized.leftOut.length === 0 &&
+      !normalized.sentBack?.length &&
+      !normalized.ways &&
+      // A repair set with an outstanding declared fix outlives every batch until it merges.
+      !normalized.repairSet &&
       // Who was told to rebuild on an open batch stays until that task closes.
-      !record.rebuilds?.length &&
+      !normalized.rebuilds?.length &&
       // The batches that ended in the last day stay for the Batches panel (docs/forge.md, "The Batches panel").
-      !record.finished?.length &&
+      !normalized.finished?.length &&
       // The captain's pause holds with nothing in line, so the next approval waits too.
-      !record.paused;
-    const json = empty ? null : JSON.stringify(batchRecordSchema.parse(record));
+      !normalized.paused;
+    const json = empty ? null : JSON.stringify(batchRecordSchema.parse(normalized));
     if (json === (repo.batch ? JSON.stringify(repo.batch) : null)) return repo;
     this.db.prepare("UPDATE repos SET batch_json = ? WHERE id = ?").run(json, id);
     this.projection?.delete(id);

@@ -313,7 +313,7 @@ The order is the rule's own:
 **A gate change restarts the clock.**
 A `captain` gate placed or released on an idle record is an act on it, so `idle_since` restarts there and the rungs start over rather than firing on the next tick.
 An ordinary note read or duplicate closure notifies its live author; when that starts a turn, its idle clock runs from the turn's end.
-Putting a decision aside neither releases its gate nor starts an author turn, and reading a marked saved answer still waits for explicit Done.
+Putting a decision aside neither releases its gate nor starts an author turn (its rest words say it still waits on the captain and that Decline ends it), whereas Decline ends the decision and releases its gate; reading a marked saved answer still waits for explicit Done.
 Rung 3 stays terminal.
 
 **The rungs.**

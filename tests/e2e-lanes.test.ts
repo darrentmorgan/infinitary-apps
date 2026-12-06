@@ -34,7 +34,7 @@ it("collects every spec once, isolates app boundaries and serializes voice, pain
     const path = [...ancestors, suite.title ?? ""];
     for (const spec of suite.specs ?? []) {
       for (const test of spec.tests) {
-        // The mixed Mac batch leaves these two projects to Linux; Mac-required cases must stay in a Mac lane.
+        // Styles and renderer specs are portable; Mac-required cases must stay in a Mac lane.
         if (["styles", "renderer"].includes(test.projectName))
           expect(
             spec.tags.map((tag) => `@${tag}`),

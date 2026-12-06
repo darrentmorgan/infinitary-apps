@@ -211,22 +211,6 @@
       <string>Bündel #%2$@ · %1$ld Änderungen</string>
     </dict>
   </dict>
-  <key>batchesPanelFailed</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld fehlgeschlagen: %2$@</string>
-      <key>other</key>
-      <string>%1$ld fehlgeschlagen, zuerst %2$@</string>
-    </dict>
-  </dict>
   <key>batchesPanelLeftOutCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -385,6 +369,22 @@
       <string>%1$ld wartet</string>
       <key>other</key>
       <string>%1$ld warten</string>
+    </dict>
+  </dict>
+  <key>batchesPanelWhoPassedRunning</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Die fehlgeschlagene Überprüfung hat beim erneuten Lauf bestanden. Es wird von selbst zusammengeführt, sobald die andere %1$ld Überprüfung fertig ist. Du musst nichts tun.</string>
+      <key>other</key>
+      <string>Die fehlgeschlagene Überprüfung hat beim erneuten Lauf bestanden. Es wird von selbst zusammengeführt, sobald die anderen %1$ld Überprüfungen fertig sind. Du musst nichts tun.</string>
     </dict>
   </dict>
   <key>cardAfterMergeWait</key>
@@ -2945,6 +2945,22 @@
       <string>Seit %2$@ angehalten: Die Überprüfungen sind fehlgeschlagen, deshalb wartet eine bestätigte Änderung. Änderungen, die du inzwischen bestätigst, warten dahinter in der Reihe.</string>
       <key>other</key>
       <string>Seit %2$@ angehalten: Die Überprüfungen sind fehlgeschlagen, deshalb warten %1$ld bestätigte Änderungen. Änderungen, die du inzwischen bestätigst, warten dahinter in der Reihe.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsBatchHeldNotCarried</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Seit %2$@ angehalten: Eine Änderung konnte nicht übernommen werden, deshalb wartet eine bestätigte Änderung. Änderungen, die du inzwischen bestätigst, warten dahinter in der Reihe.</string>
+      <key>other</key>
+      <string>Seit %2$@ angehalten: Eine Änderung konnte nicht übernommen werden, deshalb warten %1$ld bestätigte Änderungen. Änderungen, die du inzwischen bestätigst, warten dahinter in der Reihe.</string>
     </dict>
   </dict>
   <key>settingsProjectsBatchSentBack</key>

@@ -131,6 +131,7 @@
   "shellTopBarMinimize": "最小化",
   "shellTopBarRestore": "還原",
   "shellTopBarSettings": "設定",
+  "shellTopBarWrapped": "Wrapped {year}",
   "shellTranscribeFailed": "無法轉成文字。你仍然可以用打字的。",
   "shellUpdateAlpha": "Alpha 版更新",
   "shellUpdateAvailable": "有可用的更新：{version}",

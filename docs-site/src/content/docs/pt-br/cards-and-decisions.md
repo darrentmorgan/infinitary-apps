@@ -7,9 +7,9 @@ source:
   "#the-list":
     "849a894a786ac0a8"
   "#notes-and-decisions":
-    "2df084835111aaa8"
+    "bf6b3aee1900440d"
   "#answering-a-decision":
-    "f8589edcef5be450"
+    "1a7c11089dffd9a4"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
@@ -17,17 +17,19 @@ source:
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
-    "0f0199e57c015636"
+    "991e188c22a3d426"
+  "#when-a-card-no-longer-fits":
+    "7933ab3dbe226270"
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
     "258c94a7e72b5fe8"
   "#merge-cards":
-    "ab5bbeeb4528aa03"
+    "a40769bf23778a27"
   "#things-only-you-can-do":
     "57e2669030332ef6"
   "#past-cards":
-    "b775d81ff78d7033"
+    "74377ec88be08c7d"
 title: Cartões e decisões
 description: Como o seu imediato e a sua tripulação trazem respostas e decisões para você em cartões, e como respondê-los.
 ---
@@ -74,7 +76,7 @@ Um cartão é de um entre dois tipos, indicado no topo:
 - Uma **Decisão** pede que você escolha.
   Ela oferece duas ou três escolhas, e a que o autor recomenda é o botão principal.
 
-A maioria das decisões também tem um botão discreto, **Recusar**, para dizer não a todas as escolhas.
+A maioria das decisões também tem um botão discreto, **Recusar**, para encerrar o cartão sem nenhuma das escolhas; escreva no campo abaixo se quiser dizer o motivo.
 
 ## Responder a uma decisão {#answering-a-decision}
 
@@ -90,6 +92,7 @@ Clicar dentro do cartão nunca envia nada por conta própria.
 - Uma pergunta que você pode pular marca essa opção como **Padrão**.
   Se você não mexer na pergunta, sua resposta é a padrão.
 - Uma contagem ao lado dos botões diz quantas perguntas ainda precisam de resposta.
+  Quando os botões não cabem em uma linha, a contagem e **Recusar** ficam ao lado do campo de resposta.
 - Cada pergunta com opções termina com **Outra coisa**.
   Escolha essa opção e escreva sua própria resposta no campo que se abre.
 
@@ -156,11 +159,23 @@ Cada cartão tem um sinal de menos no canto, **Deixar de lado**.
 Ele esconde o cartão sem respondê-lo.
 Suas escolhas e o que você digitou ficam com ele.
 O cartão espera em Aguardando você, em Tarefas, e volta quando o autor o muda.
+Em uma decisão, o trabalho que aguarda essa decisão continua parado até você responder ou pressionar **Recusar**.
 
 - **Deixar o cartão de lado**: ⇧⌘M (Ctrl+Shift+M no Linux e no Windows).
 - **Deixar todos os cartões de lado ou trazê-los de volta**: ⌥⇧⌘M (Ctrl+Alt+Shift+M no Linux e no Windows).
 
 Para trazer um cartão de volta, clique na tarefa dele em Tarefas.
+
+## Quando um cartão não faz mais sentido {#when-a-card-no-longer-fits}
+
+Cada motivo pelo qual você quer encerrar ou tirar um cartão da frente tem um caminho:
+
+- **Não, nenhuma destas**: pressione **Recusar**. O cartão fecha e o autor segue em frente sem essas escolhas.
+- **Resolvido em outro lugar**: escreva onde foi resolvido e pressione **Recusar**. O cartão fecha e o autor lê esse trabalho e segue a partir dele sem refazê-lo nem desfazê-lo.
+- **Não se aplica mais**: escreva o motivo e pressione **Recusar**. O cartão fecha e o autor descarta a pergunta.
+- **Ainda não**: pressione **Deixar de lado**. O cartão se esconde e o trabalho continua esperando por você.
+- **Conversar sobre isso**: escreva sua mensagem e pressione **Chat**. O cartão continua aberto enquanto o autor responde, revisa ou retira.
+- **Visto e resolvido**: pressione **Fechar** em um cartão encerrado ou **Entendi** em uma nota. O cartão sai da tela e o registro não muda.
 
 ## Buscar palavras em um cartão {#finding-words-in-a-card}
 
@@ -208,6 +223,7 @@ Não há uma nota geral.
 **Arquivos para salvar.**
 Uma mudança pode trazer arquivos para você guardar, como um documento que ela edita ou uma imagem feita a partir dela.
 Cada um tem uma linha com **Salvar**, e nada chega ao seu computador até você apertar.
+Quando as palavras do cartão precisam do espaço, dois ou mais arquivos se recolhem em uma linha que os nomeia, com **Mostrar tudo** e **Salvar tudo**.
 Um arquivo da mudança vem da versão oferecida, e a linha diz quando um arquivo foi feito a partir de uma versão anterior.
 
 **Os botões.**
@@ -240,5 +256,5 @@ Se não deu certo, cole o que você viu no campo dele e escolha **Falhou**, e o 
 
 Um cartão que você respondeu fica guardado.
 Abra a tarefa dele e escolha a aba **Cartões** para lê-lo de novo, com o que você escolheu.
-Se o cartão trazia arquivos, eles voltam a aparecer abaixo dele com **Salvar** (ou **Abrir** depois de salvos) e **Salvar tudo** quando cinco ou mais se recolhem, da versão mais recente do cartão; nada é copiado até você pressioná-los.
+Se o cartão trazia arquivos, eles voltam a aparecer abaixo dele com **Salvar** (ou **Abrir** depois de salvos) e **Salvar tudo** quando se recolhem, da versão mais recente do cartão; nada é copiado até você pressioná-los.
 [A conversa inteira](/pt-br/the-first-mate/#the-whole-conversation) também lista os cartões que você respondeu, na visualização **Cartões**.

@@ -660,7 +660,8 @@ describe("the core, driven with no Electron in the process", () => {
     );
     expect(
       (await core.dispatch("inf:feed:recent", [])).filter(
-        (line) => line.text === `First mate · saved the standing direction "${rule}"`,
+        (line) =>
+          line.text === `First mate · saved the standing direction "${rule}" (not heard from you)`,
       ),
     ).toHaveLength(1);
     expect(await core.dispatch("inf:knowledge:direction", [{ id: "fix-merge" }])).toMatchObject({
@@ -696,9 +697,42 @@ describe("the core, driven with no Electron in the process", () => {
     expect(listed.current.directions).toContainEqual(
       expect.objectContaining({ id: "d:fix-merge" }),
     );
+    // Real dispatcher trail wiring for revise: heard revise of an unheard
+    // direction notes now heard, and uncited revise of a heard direction notes
+    // no longer heard (INF-9679 f-activity-revise-wiring-untested).
+    const ruleConfirmed = `${rule} Confirmed in Knowledge.`;
+    await core.dispatch("inf:knowledge:direction:set", [
+      {
+        op: "revise",
+        id: "d:fix-merge",
+        expectedRevision: 1,
+        text: ruleConfirmed,
+        reason: "Confirmed in Knowledge.",
+      },
+    ]);
+    expect(
+      (await core.dispatch("inf:feed:recent", [])).filter(
+        (line) =>
+          line.text ===
+          `Captain · revised the standing direction "${ruleConfirmed}" (now heard from you)`,
+      ),
+    ).toHaveLength(1);
+    const ruleDropped = `${rule} Reworded without citing.`;
     await change.run({
       action: "direction",
-      value: { op: "retire", id: "d:fix-merge", expectedRevision: 1 },
+      value: { op: "revise", id: "d:fix-merge", expectedRevision: 2, text: ruleDropped },
+      evidence: "Reworded without citing.",
+    });
+    expect(
+      (await core.dispatch("inf:feed:recent", [])).filter(
+        (line) =>
+          line.text ===
+          `First mate · revised the standing direction "${ruleDropped}" (no longer heard from you)`,
+      ),
+    ).toHaveLength(1);
+    await change.run({
+      action: "direction",
+      value: { op: "retire", id: "d:fix-merge", expectedRevision: 3 },
       evidence: "The captain retired it.",
     });
     const after = JSON.parse((await state.run({ area: "general" })).text).find(

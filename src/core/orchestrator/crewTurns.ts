@@ -1152,6 +1152,7 @@ export class CrewTurns {
     // A captured settle owns this idle boundary: the one waiting goes on now,
     // and no other queued guidance turn starts before its close/CI gates run.
     const settleWaited = this.core.settling.locks.turnEnded(task.id);
+    const deliver = () => this.deliverPendingToTask(task, { announce: true });
     if (settleWaited || this.core.options.tasks.get(task.id)?.pendingSettle) {
       // The settle's own outcome speaks for this boundary.
     } else if (recoverContext) {
@@ -1160,6 +1161,8 @@ export class CrewTurns {
       // A move asked for mid-turn runs at this boundary, and delivers what
       // waits once the task reopens on its new provider (INF-849).
       void this.core.moves.runMove(task.id, move);
+    } else if (this.core.moves.runQueuedAccountSwitch(task, deliver)) {
+      // Queued mid-turn account switch owns this idle boundary.
     } else if (this.core.options.tasks.get(task.id)?.shape?.computer_move?.phase === "waiting") {
       // The safe pause a move to another computer waited for. The move
       // looks first, so no waiting message beats it to this boundary; one
@@ -1167,11 +1170,9 @@ export class CrewTurns {
       // is answering, leaves the next turn to start here (INF-7437).
       // Delivery waits for the look's answer, so a look that awaits
       // anything before it claims the pause never loses that race.
-      void this.core.moves.runComputerMove(task.id, () =>
-        this.deliverPendingToTask(task, { announce: true }),
-      );
+      void this.core.moves.runComputerMove(task.id, deliver);
     } else {
-      this.deliverPendingToTask(task, { announce: true });
+      deliver();
     }
     // What a move continues from if that computer goes out of reach later
     // (docs/helper.md, "Moving a task off a computer that is out of reach").

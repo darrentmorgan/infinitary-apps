@@ -165,6 +165,7 @@ public enum PhoneRequest: String, Sendable {
     case cloudVoice = "inf:voice:cloud:get"
     case cloudVoiceEdit = "inf:voice:cloud:edit"
     case cloudVoiceTranscribe = "inf:voice:cloud:transcribe"
+    case firstRun = "inf:app:first-run"
     public var changes: Bool {
         switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .homeUpdateInstall, .homeUpdateLater, .devicesPush, .takeBack, .crewGroupingSet, .cloudVoiceEdit, .cloudVoiceTranscribe: true; default: false }
     }

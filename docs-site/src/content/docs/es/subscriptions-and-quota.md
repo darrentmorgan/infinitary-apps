@@ -5,11 +5,11 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "0bbdd5b2064b8f9c"
+    "56bca856585f99c8"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "db110b4126b9a6a7"
+    "929b90bc58499424"
   "#read-your-plans-allowance":
     "768b25fe184bdda6"
   "#claude-code-access-through-a-hub":
@@ -37,7 +37,7 @@ source:
   "#on-your-other-computers":
     "4687a2d45ad0cb59"
   "#usage":
-    "445abfc2212cd1b5"
+    "b5ee4ecde9b11381"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Suscripciones y asignación
@@ -77,6 +77,7 @@ Tu propia configuración de Claude Code, como tus instrucciones, habilidades y p
 
 Cuando una cuenta de Claude agota su cuota, las tareas que tiene pasan solas, entre turnos, a la cuenta de Claude con más cuota restante que su proyecto puede usar, y cada conversación sigue allí.
 Tu primer oficial pasa del mismo modo, solo a una cuenta en **Todos los proyectos**, y Actividad lo indica cada vez; nada vuelve atrás cuando la primera cuenta se restablece.
+Si mueves a tu primer oficial a otro proveedor desde una tarjeta de pausa, una tarjeta ofrece volver cuando la cuenta original vuelve a servir; pulsa **Seguir en** para mantener el proveedor actual y que no vuelva a preguntar en recuperaciones posteriores.
 Si ninguna cuenta que el proyecto puede usar tiene cuota, el trabajo espera al restablecimiento.
 
 ## Más de una suscripción de Claude {#more-than-one-claude-subscription}
@@ -107,15 +108,15 @@ Si Antigravity de Google está instalado en tu computadora, **Agregar cuenta** t
 
 Un ordenador de trabajo emparejado también puede usar su propia instalación de Antigravity y su propio inicio de sesión de Google.
 Actualiza ambos ordenadores y elige **Antigravity** en las opciones para añadir una cuenta de ese ordenador.
-Infinitary usa la sesión existente cuando puede; si no, abre el enlace de Google y pega el código en Ajustes.
+Abre el enlace de Google en el ordenador principal y pega el código en Ajustes para iniciar sesión con esa cuenta en su propia carpeta en el ordenador de trabajo.
 Tu primer oficial también puede usarlo: elige un modelo Gemini en **Modelo del primer oficial**.
 Mientras funciona con Antigravity, tu primer oficial no lee Gmail, Calendar ni otro contenido de Google por sí mismo, porque Antigravity guarda su propia copia de la conversación, a la que **Eliminar el contenido de Google** no llega; tus tripulantes sí lo siguen leyendo.
 Antes de iniciar sesión, Infinitary muestra lo que dicen los términos de Google: permiten que otra app ejecute Antigravity sin cambios, y si Google decide que un uso incumple sus términos, puede suspender tu acceso a Antigravity, y puedes apelar.
-El propio inicio de sesión de Google de Antigravity te conecta, así que Infinitary nunca ve tu contraseña ni tus tokens, y puedes conectar una cuenta de Antigravity.
-Si Antigravity ya tiene la sesión iniciada en tu computadora, **Iniciar sesión con Google** usa esa sesión sin abrir la página de Google, y la cuenta muestra tu plan, como Antigravity Starter Quota.
+El propio inicio de sesión de Google de Antigravity conecta cada cuenta en su propia carpeta dentro de Infinitary, separada del inicio de sesión de Antigravity de tu terminal, así que Infinitary nunca ve tu contraseña ni tus tokens.
+Las cuentas de Antigravity existentes siguen usando el inicio de sesión de tu terminal hasta que inicies sesión una vez más en la tarjeta que muestra Infinitary.
 Infinitary le pregunta a Antigravity qué modelos de Gemini ofrece tu plan al iniciarse, cada pocas horas y cuando abres **Inteligencia** en Configuración, sin enviar ningún mensaje, así que un modelo que Google añade a tu plan aparece por sí solo.
 Los modelos Orchestrator de Antigravity se omiten porque solo funcionan dentro de Antigravity.
-Para usar otra cuenta de Google, elige **Iniciar sesión con otra cuenta de Google** en el menú de la cuenta; también cambia la cuenta que usa Antigravity en tu terminal.
+Para usar otra cuenta de Google, elige **Iniciar sesión con otra cuenta de Google** en el menú de la cuenta; inicia sesión en la carpeta propia de esa fila y deja intacto el Antigravity de tu terminal.
 Su asignación se lee cada cinco minutos mientras tu tripulación o tu primer oficial trabajan con ella, y cuando abres **Inteligencia**.
 
 ## Leer la asignación de tu plan {#read-your-plans-allowance}
@@ -311,7 +312,8 @@ Una línea que sube significa que las tareas requieren más trabajo que antes.
 **Tareas recientes** enumera lo que usó cada tarea.
 Usa **Ordenar** para mostrar primero las tareas más recientes o el mayor coste estimado; **Ver más** añade diez tareas cada vez.
 
-**Wrapped**, junto a los hitos, dibuja una imagen de lo que hizo tu tripulación, para que la publiques.
+**Wrapped**, arriba a la derecha de Uso, dibuja una imagen de lo que hizo tu tripulación, para que la publiques.
+En diciembre también lo abre un botón **Wrapped** en la barra superior, y tu primer oficial puede ofrecértelo cuando pidas verlo.
 Elige un **Estilo**, unos **Colores** y un **Período**, y añade tu nombre si quieres.
 Presiona un número en la imagen para poner otro en su lugar; **Restablecer números** los devuelve.
 **Guardar imagen…** te pregunta dónde guardarla, empezando en Descargas, y **Copiar imagen** la copia al portapapeles.

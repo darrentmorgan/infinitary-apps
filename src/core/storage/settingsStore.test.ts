@@ -413,6 +413,28 @@ describe("SettingsStore preferences", () => {
     });
   });
 
+  // INF-9541's plan, part 1: the top bar's December door turns to an icon once
+  // Wrapped opened that December, so the day it opened is kept in a row an
+  // older build never meets, and a look written without it keeps it.
+  it("keeps the day Wrapped last opened in its own row, through a look written without it", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    settings.setAppearance({ theme: "dark", size: 125, usageWrappedOpened: "2026-12-05" });
+    settings.setAppearance({ theme: "light", size: 125 });
+    expect(new SettingsStore(db).getAppearance()).toMatchObject({
+      theme: "light",
+      usageWrappedOpened: "2026-12-05",
+    });
+    const row = JSON.parse(
+      (
+        db.prepare("SELECT value FROM settings WHERE key = ?").get("appearance") as {
+          value: string;
+        }
+      ).value,
+    );
+    expect(row).not.toHaveProperty("usageWrappedOpened");
+  });
+
   // The approved plan (INF-3674): a Settings choice overrides the computer's
   // language, and an older build still reads the rest of the look.
   it("keeps the language choice in its own row, and a look without one follows the computer", () => {

@@ -7,6 +7,7 @@ import { controllerOf } from "../plugins/frames/frameFocus";
 import { offersPointAt } from "./annotationBridge";
 import { bringIntoView, shownStageEntry } from "./cardFind";
 import { readingScrollTop } from "./cardKeys";
+import { CARD_BUTTONS, onCardButtons } from "./footerLift";
 
 /**
  * Moving a cursor and picking words in the shown card's body by keys, Vim's
@@ -84,9 +85,8 @@ function sightIn(frame: HTMLIFrameElement): { top: number; page: number } {
 
 function defaultCardButton(entry: HTMLElement): HTMLElement | null {
   return (
-    entry.querySelector<HTMLElement>(
-      "[data-card-actions] button[data-card-action-default]:enabled",
-    ) ?? entry.querySelector<HTMLElement>("[data-card-actions] button:enabled")
+    entry.querySelector<HTMLElement>(`${CARD_BUTTONS} button[data-card-action-default]:enabled`) ??
+    entry.querySelector<HTMLElement>(`${CARD_BUTTONS} button:enabled`)
   );
 }
 
@@ -154,10 +154,9 @@ function attachVisualHandlers(
       if (!frame.isConnected || !entry?.contains(frame)) return;
       const active = document.activeElement;
       const bodyEl = entry.querySelector("[data-card-body]");
-      const actionsEl = entry.querySelector("[data-card-actions]");
       const onCardOrBody = active === entry || active === bodyEl;
       const onFrame = active === frame;
-      const onButtons = active instanceof Node && !!actionsEl?.contains(active);
+      const onButtons = onCardButtons(entry, active);
       // Never pull focus or activate cursor/visual mode when focus rests outside this card.
       if (!onCardOrBody && !onFrame && !onButtons) return;
 
@@ -385,8 +384,7 @@ export function stepCardCursorQuestion(step: 1 | -1): boolean {
   if (!entry || !frame || !controller) return false;
   const state = useCardVisual.getState();
   const active = document.activeElement;
-  const onButtons =
-    active instanceof HTMLElement && entry.querySelector("[data-card-actions]")?.contains(active);
+  const onButtons = onCardButtons(entry, active);
   const inCursor = state.frame === frame && state.mode === "cursor";
   if (!inCursor && !(onButtons && buttonsFromCursor === frame)) {
     return false;
@@ -650,12 +648,7 @@ export function useCardVisualStage(entryKey: string | undefined): void {
     const onFocusIn = (event: FocusEvent) => {
       const target = event.target;
       const entry = shownStageEntry();
-      if (
-        buttonsFromCursor &&
-        (!entry ||
-          !(target instanceof Node) ||
-          !entry.querySelector("[data-card-actions]")?.contains(target))
-      ) {
+      if (buttonsFromCursor && (!entry || !onCardButtons(entry, target))) {
         buttonsFromCursor = null;
       }
       if (typingFromCursor && target !== typingFromCursor) {

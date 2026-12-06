@@ -48,6 +48,7 @@
   "integrationsConnectOfferNotNow": "Not now",
   "integrationsConnectOfferOpen": "Open Integrations to sign in to {name}.",
   "integrationsConnectOfferTitle": "Connect {name}",
+  "integrationsForgeSignedIn": "Signed in to {name}.",
   "integrationsGoogleAgentOn": "Google now takes your client.",
   "integrationsGoogleAgentRefused": "Mark your client for agents",
   "integrationsGoogleAgentRefusedDetail": "Google's Gmail, Calendar and Drive servers only take a client marked for an AI-powered agent. Open your client in Google Cloud, tick “Use this client for an AI-powered agent” and save. Infinitary checks again when you come back.",

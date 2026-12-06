@@ -31,7 +31,13 @@ import type {
   TaskMoveFrom,
   TurnImage,
 } from "./cards";
-import type { Idle, Presence, WindowControl, WindowState } from "./channels/shell";
+import type {
+  Idle,
+  OpenExternalResult,
+  Presence,
+  WindowControl,
+  WindowState,
+} from "./channels/shell";
 import type { CloudVoiceEdit, CloudVoiceView } from "./cloudVoice";
 import type { ConversationPage, ConversationPageRequest } from "./conversation";
 import type { AppCostLimitView, CostLimit } from "./costLimit";
@@ -249,8 +255,8 @@ export type FirstmateApi = {
     firstRun: () => Promise<FirstRunView>;
     /** A crewmate state word was shown in full; the core records it once. */
     noteCrewWord: (word: CrewWord) => Promise<FirstRunView>;
-    /** Open an https (or http loopback) URL in the system browser. */
-    openExternal: (url: string) => Promise<{ ok: true }>;
+    /** Open an https (or http loopback) URL in the system browser; reports refusal when the gate declines the address. */
+    openExternal: (url: string) => Promise<OpenExternalResult>;
     /** The system's folder picker: the chosen folder, or null when cancelled. */
     chooseFolder: (startAt?: string) => Promise<string | null>;
     /** The system's picker for one file: its path, or null when cancelled. */

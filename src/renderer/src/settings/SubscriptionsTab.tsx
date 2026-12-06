@@ -2,7 +2,7 @@ import type { AccountView } from "@shared/accounts";
 import { readerSheetAccount } from "@shared/allowanceReader";
 import * as m from "@shared/i18n/messages.generated";
 import type { AuthNotice, AuthPromptView, ProviderView } from "@shared/providers";
-import { catalogEntry } from "@shared/providers";
+import { catalogEntry, isOneActiveProvider } from "@shared/providers";
 import type {
   PiModelRefView,
   QuotaProviderView,
@@ -127,8 +127,9 @@ export function firstmateAccountChoices(
   now: number,
 ): FirstmateAccountChoice[] {
   if (!providerId) return [];
+  const oneActive = isOneActiveProvider(providerId);
   const choices = accounts
-    .filter((account) => account.providerId === providerId)
+    .filter((account) => account.providerId === providerId && (!oneActive || account.pinned))
     .map((account): FirstmateAccountChoice => {
       const view = rowView(account, quotaRowFor(account), now);
       const blocked =

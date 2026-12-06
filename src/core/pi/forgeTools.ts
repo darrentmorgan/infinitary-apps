@@ -147,7 +147,7 @@ export const PREPARE_CHANGE_STORY_DESCRIPTION = [
   "Optional sections, up to 8, add to the merge card: {id, data} for a section your guidance names, data an object matching its runbook's schema, or your own {title, place why|what-changed|before-after|checked|how-it-was-checked|heading, order?, body, text}: body an HTML file read as whatChangedPart is, text 1 to 20 lines for the pull request.",
   WHAT_CHANGED_PART_RULE,
   STORY_FILES_RULE,
-  "For each requiredActions entry, whyOnlyYou names what the crew lacks in one line of at most 100 characters. Check available access and tools first. Keep crew work in afterMerge and ask only for consent when that is all you lack.",
+  "requiredActions entries follow emit_card's required_actions rules; keep crew work in afterMerge.",
   "base, head and each captureHead are full 40-character commit ids from git rev-parse, never short; a later revision keeps the first base and each kept view's Before media.",
   "Before media name base, After media head; another version needs applicability and is kept, not displayed. Kind new has no Before.",
   "layout adjacent needs exactly two media in each shown state.",

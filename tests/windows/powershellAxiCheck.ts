@@ -40,12 +40,18 @@ export type PowerShellAxiReport = {
 
 const CREW_COMMANDS = [
   "infinitary-browser-axi",
+  "infinitary-card-axi",
+  "infinitary-change-axi",
   "infinitary-feedback-axi",
   "infinitary-files-axi",
+  "infinitary-forge-axi",
   "infinitary-integrations-axi",
+  "infinitary-knowledge-axi",
   "infinitary-load-axi",
+  "infinitary-panel-axi",
   "infinitary-secrets-axi",
   "infinitary-stops-axi",
+  "infinitary-task-axi",
 ] as const;
 
 // Ordinary-use reading used to drive LoadLine admission in Windows checks.
@@ -199,8 +205,42 @@ export async function verifyPowerShellTaskCommands(options: {
   const receivedCalls: Array<{ name: string; action: string; input: unknown; reason?: string }> =
     [];
   const receivedAskAhead: unknown[] = [];
+  const receivedAppCalls: Array<{ tool: string; params: Record<string, unknown> }> = [];
   const grant = channel.grant("ps-task", {
     load: line.forTask("ps-task"),
+    appTools: [
+      {
+        name: "note_progress",
+        label: "note_progress",
+        description: "Put one line on your task's own timeline.",
+        parameters: {
+          type: "object",
+          properties: {
+            text: { type: "string", description: "One line, sentence case, factual" },
+            plan: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  label: { type: "string" },
+                  short: { type: "string" },
+                  state: { type: "string", enum: ["done", "current", "next", "skipped"] },
+                },
+                required: ["label", "short", "state"],
+              },
+            },
+          },
+          required: ["text"],
+        } as never,
+        run: async (params) => {
+          receivedAppCalls.push({
+            tool: "note_progress",
+            params: params as Record<string, unknown>,
+          });
+          return { text: "Noted on your task's timeline." };
+        },
+      },
+    ],
     stops: {
       list: () => ({ stops: [], keeps: [] }),
       add: () => ({ text: "added" }),
@@ -258,6 +298,55 @@ export async function verifyPowerShellTaskCommands(options: {
       if (stops.status !== 0) {
         throw new Error(
           `${ps.name} infinitary-stops-axi failed (status=${stops.status}): ${stops.stdout} ${stops.stderr}`,
+        );
+      }
+
+      // 1b. Bridged app-tool command reaches BoundTool.run with identical parameters under PowerShell:
+      // inline flags (without bare `"` in plain strings, which PowerShell 5.1 legacy `.cmd` passing drops)
+      // and `--text-file` for arbitrary quotes.
+      receivedAppCalls.length = 0;
+      const appCall = await runPsNative(
+        ps.exe,
+        `infinitary-task-axi progress --text 'Checked single quotes & plan' --plan '[{"label":"Build bridge","short":"Bridge","state":"done"}]'`,
+        env,
+        dir,
+      );
+      if (
+        appCall.status !== 0 ||
+        receivedAppCalls.length !== 1 ||
+        JSON.stringify(receivedAppCalls[0]) !==
+          JSON.stringify({
+            tool: "note_progress",
+            params: {
+              text: "Checked single quotes & plan",
+              plan: [{ label: "Build bridge", short: "Bridge", state: "done" }],
+            },
+          })
+      ) {
+        throw new Error(
+          `${ps.name} infinitary-task-axi progress failed (status=${appCall.status}): calls=${JSON.stringify(receivedAppCalls)} stdout=${appCall.stdout} stderr=${appCall.stderr}`,
+        );
+      }
+      receivedAppCalls.length = 0;
+      const noteFile = join(dir, `note-${ps.name}.txt`);
+      writeFileSync(noteFile, 'Checked "quotes" & plan');
+      const appFileCall = await runPsNative(
+        ps.exe,
+        `infinitary-task-axi progress --text-file '${noteFile}'`,
+        env,
+        dir,
+      );
+      if (
+        appFileCall.status !== 0 ||
+        receivedAppCalls.length !== 1 ||
+        JSON.stringify(receivedAppCalls[0]) !==
+          JSON.stringify({
+            tool: "note_progress",
+            params: { text: 'Checked "quotes" & plan' },
+          })
+      ) {
+        throw new Error(
+          `${ps.name} infinitary-task-axi progress --text-file failed (status=${appFileCall.status}): calls=${JSON.stringify(receivedAppCalls)} stdout=${appFileCall.stdout} stderr=${appFileCall.stderr}`,
         );
       }
 

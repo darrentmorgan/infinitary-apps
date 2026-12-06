@@ -48,6 +48,7 @@
   "integrationsConnectOfferNotNow": "나중에",
   "integrationsConnectOfferOpen": "연동을 열어 {name}에 로그인하세요.",
   "integrationsConnectOfferTitle": "{name} 연결",
+  "integrationsForgeSignedIn": "{name}에 로그인했어요.",
   "integrationsGoogleAgentOn": "이제 Google이 클라이언트를 받아들여요.",
   "integrationsGoogleAgentRefused": "클라이언트를 에이전트용으로 표시하세요",
   "integrationsGoogleAgentRefusedDetail": "Google의 Gmail, 캘린더, 드라이브 서버는 AI 에이전트용으로 표시된 클라이언트만 받아요. Google Cloud에서 클라이언트를 열고 “Use this client for an AI-powered agent”를 체크한 뒤 저장하세요. 돌아오면 Infinitary가 다시 확인해요.",

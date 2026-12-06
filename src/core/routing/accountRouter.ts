@@ -1,4 +1,5 @@
 import { usedOn } from "@shared/accountUseOn";
+import { isOneActiveProvider } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { compareRunOutRoom } from "@shared/quotaSignals";
 import {
@@ -120,6 +121,7 @@ export class AccountSelector {
           account.id,
           account.providerId,
           account.enabled,
+          pool.pinnedAccount(account.providerId) === account.id,
           pool.connectedSync(account.id) ?? null,
           pool.withheldReason(account.id) ?? null,
           pool.limitedToSync?.(account.id) ?? null,
@@ -229,9 +231,14 @@ export class AccountSelector {
       this.candidatesFor(model.provider, model.id, undefined, project).some(
         (row) => row.accountId === accountId,
       );
+    const activeAllowed =
+      !account ||
+      !isOneActiveProvider(account.providerId) ||
+      this.options.pool.pinnedAccount(account.providerId) === accountId;
     if (
       accountId &&
       account?.enabled &&
+      activeAllowed &&
       serves &&
       this.options.pool.connectedSync(accountId) !== false &&
       this.allows(accountId, project)
@@ -282,11 +289,27 @@ export class AccountSelector {
       taskId,
     )?.accountId;
     if (picked) return picked;
+    const project = this.projectOf(taskId);
+    // In one-active mode, answer the active account even when spent so routing
+    // ranks the model on its spent reading rather than falling back to another
+    // account or the provider's aggregate reading.
+    if (isOneActiveProvider(piProviderId)) {
+      const active = this.options.pool.pinnedAccount(piProviderId);
+      if (!active) return undefined;
+      const candidate = this.candidatesFor(piProviderId, model, placed, project).find(
+        (row) =>
+          row.accountId === active &&
+          row.enabled &&
+          row.connected !== false &&
+          row.withheld === undefined &&
+          !passing?.includes(row.accountId),
+      );
+      return candidate?.accountId;
+    }
     // No account the project may use has room: the model is ranked by the
     // allowed one with the most, so it reads as spent and the task waits.
     // Undefined would rank it by the provider's whole reading, a left-out
     // account's room among it.
-    const project = this.projectOf(taskId);
     const all = this.options.pool.list(piProviderId);
     if (all.every((account) => this.allows(account.id, project))) return undefined;
     return this.candidatesFor(piProviderId, model, placed, project)
@@ -366,11 +389,11 @@ export class AccountSelector {
    */
   roomElsewhere(
     piProviderId: string,
-    fromAccountId: string,
+    fromAccountId: string | undefined,
     project: string | null,
   ): string | undefined {
     const candidates = this.candidatesFor(piProviderId, undefined, undefined, project).filter(
-      (row) => row.accountId !== fromAccountId,
+      (row) => fromAccountId === undefined || row.accountId !== fromAccountId,
     );
     if (candidates.length === 0) return undefined;
     const flagship = this.options.flagshipAccountId();
@@ -381,6 +404,8 @@ export class AccountSelector {
         ? { protect: { accountId: flagship, floorPercent: FLAGSHIP_RESERVE_FLOOR_PERCENT } }
         : {}),
       project,
+      // Only for the switch card's offer to the captain, never for binding.
+      accountMode: "spread",
     }).accountId;
   }
 
@@ -399,6 +424,7 @@ export class AccountSelector {
     model: string | undefined,
     project: string | null,
   ): string | undefined {
+    if (isOneActiveProvider(piProviderId)) return undefined;
     const candidates = this.candidatesFor(piProviderId, model, undefined, project).filter(
       (row) =>
         row.accountId !== fromAccountId &&
@@ -409,6 +435,26 @@ export class AccountSelector {
     );
     const best = candidates.sort(compareRunOutRoom)[0];
     return best?.accountId;
+  }
+
+  /** The active account (pin) of a one-active provider, or undefined. */
+  activeAccount(providerId: string): string | undefined {
+    return isOneActiveProvider(providerId)
+      ? this.options.pool.pinnedAccount(providerId)
+      : undefined;
+  }
+
+  /**
+   * Whether the account's model list offers `model` (ignoring allowance,
+   * health, and pin). Answers true when no non-empty model list is on hand
+   * for the account.
+   */
+  offersModel(accountId: string, model: { provider: string; id: string }): boolean {
+    const listed = this.options
+      .accountModels?.()
+      ?.find((row) => row.accountId === accountId)?.models;
+    if (!listed || listed.length === 0) return true;
+    return listed.some((entry) => entry.provider === model.provider && entry.id === model.id);
   }
 
   /**
@@ -422,6 +468,11 @@ export class AccountSelector {
     model: { provider: string; id: string },
     project: string | null,
   ): boolean {
+    if (
+      isOneActiveProvider(model.provider) &&
+      this.options.pool.pinnedAccount(model.provider) !== accountId
+    )
+      return false;
     const candidate = this.candidatesFor(model.provider, model.id, undefined, project).find(
       (row) => row.accountId === accountId,
     );
@@ -453,11 +504,20 @@ export class AccountSelector {
     const pool = this.options.pool;
     const account = pool.list().find((row) => row.id === accountId);
     if (!account?.enabled || pool.connectedSync(accountId) === false) return false;
+    if (
+      isOneActiveProvider(account.providerId) &&
+      pool.pinnedAccount(account.providerId) !== accountId
+    )
+      return false;
     return pool.withheldReason(accountId) === undefined && pool.heldSpent?.(accountId) !== true;
   }
 
   labelOf(accountId: string): string | undefined {
     return this.options.pool.list().find((account) => account.id === accountId)?.label;
+  }
+
+  providerOf(accountId: string): string | undefined {
+    return this.options.pool.list().find((account) => account.id === accountId)?.providerId;
   }
 
   /** The accounts of the provider whose Use on leaves out `project`, for the record. */

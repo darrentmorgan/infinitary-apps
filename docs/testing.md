@@ -302,9 +302,7 @@ The split is by measured time ("Journey groups by measured time", below): the na
 The desktop lane's two groups (`desktop-1` and `desktop-2`, the jobs named `Desktop journeys (Mac; group N/2)`) are split the same way by the Mac times, with no job of their own work to count, and each runs `scripts/journey-groups.ts --lane desktop`; the lane's files still run one at a time inside each, since they need a quiet machine.
 A round therefore needs four Macs at once, and the desktop lane's time is half what one job took.
 On GitHub's own Macs (`macos-15`, three processors and 7 GB), which run the same journeys about three times slower, the parallel journeys job is four, `parallel-1` to `parallel-4`, the jobs named `Parallel journeys (Mac; group N/4)`: with the native job they are five groups of about equal time, balanced by GitHub's Mac's own measured times (`macHosted` and `macHostedJobs` in the record), and each takes every processor but one, since such a Mac runs its job alone (INF-6330's plan, option D).
-The `native` kind sends the parallel journeys there ("Each Mac job's kind and size").
-The mixed-runner batch places `parallel-4` and the native job on split Macs with their own worker counts, and leaves `styles` and `renderer` to the full Linux sweep.
-The three hosted parallel groups and two split jobs share every `application` file; other full checks keep their existing projects and partition.
+The `native` kind sends the parallel journeys there ("Each Mac job's kind and size"), except in the swept batch, which passes `release_split` (falling back to `split`) as `native_runner` so all four batch Mac lanes run on the project's compute Macs.
 An outside contributor runs every group on GitHub's Macs.
 The journeys part of an alpha, with no native job, runs the whole parallel lanes in the parallel journeys job.
 Each passes `--no-deps`, so neither parallel group pulls in desktop, its lanes' teardown.
@@ -808,7 +806,7 @@ The group passes only when every round passes, with a warning and a summary nami
 A group whose run never printed Vitest's closing summary, such as one its time limit stopped, or whose log names no failed file, stays failed.
 The confirm covers the Linux test groups only: a failed code check, Mac lane or startup fixture still fails main's run, which is never retried.
 `tests/release-workflows-main-check.test.ts` holds the trigger, the skipped paths against real merges, the queue, the calls, the outside merge's stop and the phone release's call of every part.
-Beside the wait, its `sort` job reads each push against the swept batch ("The swept batch"): a push whose files are exactly a passed batch's skips the full check once the wait ends, and only files no batch built get the full check (the captain's pick on INF-3052, "A: keep a fallback full check on main for versions no batch built").
+Beside the wait, its `sort` job reads each push against the swept batch ("The swept batch"): a push whose files are exactly a passed batch's skips the full check once the wait ends, or reruns only the lanes that batch did not pass on its first try when it changed its own check, and only files no batch built get the full check (the captain's pick on INF-3052, "A: keep a fallback full check on main for versions no batch built").
 
 ## The swept batch
 
@@ -836,7 +834,7 @@ The release notes check counts that commit as no change of its own (`docs/releas
 The sweep is `verify.yml` with every journey and without the phone check, the whole check an alpha reuses: an alpha from a merge it checked runs no lane itself (the captain on INF-2508: "Keep every journey in the batch, and let an alpha reuse them").
 A sweep without every journey's complete set still lends its Linux checks and Mac lanes, and the alpha then runs every journey itself (INF-2480; `scripts/main-alpha-proof.mjs`).
 Its eight Linux test groups use `LINUX_RUNNER`, the PC-only queue, then hosted Ubuntu when unset; they do not use `LINUX_QUEUES.checks`, whose mixed fleet includes guests without Chromium dependencies; its other Linux jobs stay hosted.
-Three parallel Mac groups use the hosted `native` queue; the fourth, the native job and the desktop groups use the `release_split` queue ("Each Mac job's kind and size").
+All four Mac lanes (the native job, the parallel journeys job and both desktop groups) use the `release_split` queue, falling back to `split`, so batches do not queue behind contributor runs on GitHub's Macs ("Each Mac job's kind and size").
 Beside it, the `critical-path` job runs the critical path on the same version on GitHub's hosted Linux ("The critical path"), so the batch's check runs it whatever part of the full check the sweep runs (the captain, on INF-2508: "the e2e journey + browser tests should all run during the sweep batch").
 The `startup` job runs the Linux automatic startup fixtures, `linux-startup.yml`, on the same version on GitHub's hosted Ubuntu, so they run before a merge (the captain's pick on INF-3052, "In the batch check, beside the critical-path journey").
 The `notes` job runs the release notes check, `node scripts/release-notes.ts batch`, and the phone contract flag on the same version on GitHub's hosted Ubuntu, measured from the main version the batch left: each change's commit must add its note or exclusion as the alpha counts it (`docs/release-notes.md`, "The release check"), so a held batch's fix, whose own check skipped both ("A pushed branch"), has its note read before it merges.
@@ -882,6 +880,12 @@ That holds for a batch merged after it passed on its confirm too, since the batc
 A pull request's run reads its workflows and their actions from the pull request itself, so a batch that changes one chose its own check, and main runs its full check instead, unless that run passed every job main's full check runs outright (INF-8458's fix, the captain's pick "Both: rerun less often, and confirm what still reruns").
 Those jobs are `verify.yml`'s request, its Linux checks and Mac lanes as the alpha's proof reads them, and the Linux startup fixtures (`ranMainCheck` in `scripts/main-alpha-proof.mjs`), each passed on its own, with no confirm or Mac allocation retry standing in, since a batch that changed its check files chose those verdicts too.
 Main's full check reads `verify.yml` and every action at the same version, so rerunning it after such a run would only roll the same tests again.
+Any other such push is partly covered: a run passed on exactly these files, so every lane it passed on its first try passed on them with no confirm or retry standing in, and only the rest runs again.
+The lanes are `scripts/check-lanes.mjs`'s: the Linux checks, the Mac native lane, each Linux test group and the Linux startup fixtures, which main's full check runs, and the journey lanes, the Mac's parallel and two desktop groups and the twelve Linux journey groups, which the alpha runs.
+The sort names the lanes main's full check runs that the run did not pass on its first try, and separately the journey lanes it did not pass on its first try (`sortBatchPull` in `scripts/batch.mjs`).
+A job named `Main push · Partly covered by batch run N` then stands beside main's check, which calls `verify.yml` with only those lanes in its `lanes` list, keeps its in-group confirm (INF-8478), and runs the startup fixtures only when they are named; its summary lists them, and when it names none, no lane runs.
+The alpha then runs only the named journey lanes ("Cutting an alpha" in `docs/alpha.md`).
+`verify.yml`'s `lanes` list selects its lane matrix, its Linux test groups and its Linux journey groups by those ids (`selectLanes`), and an id no lane has fails the call instead of running fewer lanes; its Linux test groups and `source-journeys.yml`'s full suite list the same groups as the catalog, which `tests/release-workflows-verification.test.ts` holds equal, since a workflow's matrix cannot read a script.
 The files that run reads are `batch-pull-request.yml` and every file under `.github/` that a file it reads names outside a comment, in a `uses`, a sparse checkout or a command, read the same way in turn, a named folder with every file in it (`batchRunCheckFiles`).
 They are read from the pushed version, which is the batch's whenever a run passed on its tree, and they include what a job of that run could reach even when it did not start.
 A changed file only the Windows check drives, its workflow `windows.yml` and the actions that workflow names in a `uses` which no other file of the run reads (`windowsOnlyCheckFiles`), keeps the push covered too: the batch's run started the Windows check on its own version, since `scripts/windows-paths.ts` counts those files as its own, and chose nothing else of its checks.
@@ -890,6 +894,7 @@ A file list GitHub cut short counts as a changed check file.
 Anything else gets the full check: a commit that merged no batch pull request, such as a pull request merged through its own review or a commit pushed by hand, and a batch merged after `main` moved under it, since the pushed files are then not the ones the batch checked.
 The sort writes why it sorted the push, in one sentence, to its run's summary and as a notice, such as the changed check files it read or that GitHub named no pull request the commit merged.
 Each of its GitHub reads waits out GitHub not answering, a server error or a rate limit, for up to 10 minutes (`SORT_PATIENCE` in `scripts/github-patience.mjs`), so a short GitHub outage no longer sends a batch's push to the full check; past that it gets the full check.
+The alpha's proof follows a partly covered run to the batch pull request's run too: it requires every lane main's full check runs to have passed in that run on its first try or in main's run, and the journey lanes it did not pass on its first try are the alpha's to run (`verifyPartlyCoveredMain` in `scripts/main-alpha-proof.mjs`).
 The alpha's proof follows a covered run to the batch pull request's run: it requires a completed run of `batch-pull-request.yml`, started by a pull request from a batch branch of this repository, whose last job names the source's tree, and after passed confirms it counts each failed job of the checks as passed, since the confirms ran its failed files again (`scripts/main-alpha-proof.mjs`, `docs/alpha.md` "Cutting an alpha").
 It still reads a run of the team queue this project merged through before, for an alpha whose source that queue merged.
 The fleet never cancels a running batch or a running main check unless the captain asks; a batch's own stop at failed code checks or at a confirm that failed again is the batch's, not the fleet's.
@@ -910,7 +915,7 @@ The post-run fallback for allocation-only failures still applies to runs that di
 
 ## A job GitHub never placed
 
-GitHub's own Macs run a batch's parallel journeys and an alpha cut's native tests and parallel journeys (the `native` kind, "Each Mac job's kind and size"), and when GitHub finds no Mac for one of them it cancels the job itself after a wait of up to about forty minutes.
+GitHub's own Macs run an alpha cut's and a crew request's native tests and parallel journeys (the `native` kind, "Each Mac job's kind and size"), and a batch's when neither `release_split` nor `split` is configured; when GitHub finds no Mac for one of them it cancels the job itself after a wait of up to about forty minutes.
 Such a job ends with no runner and no step, and its check carries GitHub's own annotation, `The job was not acquired by Runner of type hosted even after multiple attempts`.
 The jobs API says `cancelled`, but the workflow's dependency result can be `abandoned`.
 The batch reads that dependency under `!cancelled()` and verifies the original job's runner, steps, hosted Mac label and annotation in the current attempt.
@@ -1942,7 +1947,7 @@ Other jobs read `fromJSON(vars.MAC_QUEUES || '{}').<kind>` before their old labe
 | Kind | Jobs | Its queue places it |
 | --- | --- | --- |
 | `split` | `verify.yml`'s Mac lanes, the full Mac check: native tests, replay and package; parallel journeys; two desktop journeys groups | in a virtual Mac only |
-| `native` | `verify.yml`'s native tests, replay and package and its parallel journeys, ahead of `split` and of `release_split`, except for the mixed batch's native job and fourth parallel group | GitHub's own `macos-15`, not the placement service |
+| `native` | `verify.yml`'s native tests, replay and package and its parallel journeys, ahead of `split` and of `release_split`, except in the swept batch, which passes `release_split` as `native_runner` | GitHub's own `macos-15`, not the placement service |
 | `check` | none of its own: the full Mac check's lanes fall back to it after `split` and `journeys` | anywhere |
 | `journeys` | `journeys.yml`'s `affected-journeys` | anywhere |
 | `phone` | `phone.yml`'s `native-phone` | on any compute Mac's phone place |
@@ -1962,9 +1967,8 @@ A dry run asks for the ordinary kinds, so a rehearsal never takes a release's pl
 The batch checks' sweep, the alpha's full check, hands `release_split` the same way.
 The `native` kind is the one kind whose queue is GitHub's, `macos-15`, free in a public project: a release's five jobs can take GitHub's five Macs and leave the project's Macs to the desktop journeys (INF-6330's plan, option D).
 Those lanes read it before `verify.yml`'s `mac_runner` input, while the desktop lanes keep the input's queue; a request's own `native_runner` input comes first, to measure another runner, such as `macos-15-intel`, before a switch.
-When `native` names a hosted Mac, the batch passes `hosted_group_runner` for its native job and `parallel-4`: `release_split`, falling back to `split`.
-The other three parallel jobs use the hosted queue, and an allocation retry computes the same five groups as the sweep.
-Without either split queue, the native job stays with the parallel jobs.
+The batch passes `release_split` (falling back to `split`) as `native_runner` so all four batch Mac lanes run on the project's compute Macs without changing `MAC_QUEUES.native`, which crew requests and releases still read.
+Without either split queue, the batch falls back to `native`, and an allocation retry keeps the same routing.
 A batch and an alpha cut each retry an eligible hosted Mac allocation cancellation on the same queue, once in the same attempt ("A job GitHub never placed").
 Removing `native` from `MAC_QUEUES` sends them back to `split` in one parallel journeys job.
 The full Mac check's lanes ask for `split`, then the `journeys` kind, whose queue already takes journeys-sized jobs, then `check`, then the old label, so until `MAC_QUEUES` names `split` they run where journeys run.
@@ -2117,9 +2121,6 @@ Playwright's own `--shard` cuts a lane into equal counts of files in listing ord
 A group with no file runs nothing, since Playwright given no file runs every one.
 The times are `tests/helpers/journeyTimings.json`: each file's job seconds on Linux, on the project's Macs and on GitHub's Mac (its work over the workers that ran it), and each Mac job's seconds outside its journeys on each kind of Mac, the head start its group begins with.
 A file with no measured time, a new journey, weighs the median of the measured ones.
-The mixed Mac batch (`scripts/batch-mac-groups.ts`) deals the application files longest hosted time first, choosing the job that would finish earliest with that file on its actual machine.
-Each job starts with its own machine’s measured non-journey time; both kinds keep their own median for unmeasured files.
-The batch leaves the pure styles and renderer projects to Linux only in this mixed placement; Mac-only requests, direct alpha checks and outside contributors keep their existing selection.
 On Linux the journeys whose far computer is this one go to the first group of their lane before the rest are split, their seconds its head start, so that group's job can keep an x64 place with an SSH server ("Each Linux job's kind").
 GitHub's Macs run the same file at different speeds from round to round: in three batch rounds a group's journeys took 1.3 to 2.6 times the record, and the two longest files, `forge-signin.spec.ts` and `gitlab-delivery.spec.ts`, swung 2.4 and 3.7 times while the rest of their group swung about 1.5, so one group ran 40 minutes in one round and 24 in another while the others stayed near 26.
 The record's longest-of-several rule gives such a file its worst round's weight, which keeps two of them out of one group; write `--hosted` times from several rounds, never one.

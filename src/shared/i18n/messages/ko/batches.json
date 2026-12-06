@@ -11,7 +11,6 @@
   "batchesControlStopUnconfirmed": "{label}의 병합을 이미 보내서 더 이상 중지할 수 없어요.",
   "batchesControlStopUnread": "앱이 {label}을(를) 닫도록 요청했지만 프로젝트가 있는 곳에서 다시 읽지 못해서 닫혔는지 알 수 없어요. 새 일괄 끌어오기 요청은 일시 정지되어 있고, 앱이 다음 확인 때 다시 읽어요.",
   "batchesPanelAfter": "#{number} 다음",
-  "batchesPanelAnswerYourself": "직접 답하기",
   "batchesPanelBatchTitle": {
     "plural": "count",
     "other": "일괄 끌어오기 요청 #{number} · 변경 {count}개"
@@ -32,10 +31,7 @@
   "batchesPanelCombining": "묶는 중",
   "batchesPanelEmpty": "이 프로젝트에 일괄 끌어오기 요청이 없어요",
   "batchesPanelEndedTook": "{time} · {took} 걸림",
-  "batchesPanelFailed": {
-    "plural": "count",
-    "other": "{count}개 실패, 첫 번째: {first}"
-  },
+  "batchesPanelFailed": "실패: {names}",
   "batchesPanelFailedNames": "실패한 검사: {names}",
   "batchesPanelFix": "수정: {keys}",
   "batchesPanelHeld": "보류 중 {duration}",
@@ -93,6 +89,7 @@
   "batchesPanelNextReviewSentence": "{key}이(가) 새 버전을 검토하고 있어요.",
   "batchesPanelNoneWaiting": "대기 중인 변경 없음",
   "batchesPanelNothingToControl": "지금은 여기서 그렇게 할 수 있는 것이 없어요.",
+  "batchesPanelOpenCard": "카드 열기",
   "batchesPanelOpenSettings": "설정에서 열기",
   "batchesPanelOpenTask": "{key} 열기",
   "batchesPanelOpening": "여는 중",
@@ -117,6 +114,7 @@
   "batchesPanelRepairing": "복구 중 {duration}",
   "batchesPanelRerunPassed": "다시 실행해서 통과",
   "batchesPanelResume": "재개",
+  "batchesPanelReviewFix": "수정 검토",
   "batchesPanelStartNow": "지금 시작",
   "batchesPanelStateChecking": "{time}부터 검사 중",
   "batchesPanelStateCombining": "최신 기본 분기에서 변경을 다시 묶고 있어요",
@@ -134,6 +132,7 @@
   "batchesPanelStoppedNumber": "#{number} 직접 중지함",
   "batchesPanelTitle": "일괄 끌어오기 요청",
   "batchesPanelTryAgain": "다시 시도",
+  "batchesPanelTryAgainEffect": "다시 시도하면 배치를 다시 묶고 모든 검사를 처음부터 다시 실행합니다.",
   "batchesPanelWaiting": {
     "plural": "count",
     "other": "변경 {count}개 대기 중"
@@ -156,16 +155,20 @@
   "batchesPanelWaitsRebuildingAhead": "다음 배치를 위해 재구성 중 ({key}와 충돌)",
   "batchesPanelWaitsRepair": "재구성 전 이전 복구를 기다리는 중",
   "batchesPanelWaitsRepairAhead": "재구성 전 {key}의 복구를 기다리는 중",
-  "batchesPanelWhoApprove": "{key}이(가) 수정을 만들었어요. 승인을 기다려요.",
-  "batchesPanelWhoCard": "{key}이(가) 카드에서 답을 기다려요.",
-  "batchesPanelWhoFixing": "{key}이(가) 수정하고 있어요. 수정이 이 일괄 끌어오기 요청에 들어가고 검사가 다시 실행돼요.",
+  "batchesPanelWhoApprove": "{key}이(가) 수정을 만들었습니다. 승인하면 이 배치가 병합됩니다.",
+  "batchesPanelWhoCard": "{key}이(가) 계속하려면 답변이 필요합니다.",
+  "batchesPanelWhoFixing": "{key}이(가) 수정을 만들었습니다. 이 배치에 합류해 검사를 다시 실행합니다.",
   "batchesPanelWhoNoWay": "프로젝트의 병합 설정이 이 병합 방식을 거부해요.",
-  "batchesPanelWhoNone": "아직 복구가 진행되고 있지 않아요. 보류됐을 때 일등항해사에게 알렸어요.",
-  "batchesPanelWhoOwn": "{key}이(가) 자기 변경을 복구하고 있어요",
-  "batchesPanelWhoPassed": "실패한 검사가 다시 실행해서 통과했어요. 다른 검사가 통과하면 병합돼요.",
+  "batchesPanelWhoNone": "이 배치를 고치는 사람이 없습니다. 보류되었을 때 일등항해사에게 알렸습니다.",
+  "batchesPanelWhoOwn": "{key}이(가) 자신의 변경을 고치고 있습니다. 따로 할 일은 없습니다.",
+  "batchesPanelWhoPassed": "실패한 검사가 다시 실행되어 통과했습니다. 앱이 다음에 확인할 때 병합됩니다. 따로 할 일은 없습니다.",
+  "batchesPanelWhoPassedRunning": {
+    "plural": "count",
+    "other": "실패한 검사가 다시 실행되어 통과했습니다. 나머지 검사 {count}개가 끝나면 자동으로 병합됩니다. 따로 할 일은 없습니다."
+  },
   "batchesPanelWhoRefused": "프로젝트가 있는 곳에서 병합이 거부됐어요.",
-  "batchesPanelWhoRepairing": "{key}이(가) 복구하고 있어요",
+  "batchesPanelWhoRepairing": "{key}이(가) 실패한 검사를 고치고 있습니다. 따로 할 일은 없습니다.",
   "batchesPanelWhoRule": "필수 검토 같은 프로젝트가 있는 곳의 규칙이 막고 있어요.",
-  "batchesPanelWhoSentBack": "{key}이(가) 변경을 돌려보내고 나머지를 수정하고 있어요. 일괄 끌어오기 요청은 그 수정을 기다려요.",
+  "batchesPanelWhoSentBack": "{key}이(가) 실패한 변경을 빼고 나머지를 고치고 있습니다.",
   "batchesReadWords": "승인된 변경을 묶은 일괄 끌어오기 요청"
 }

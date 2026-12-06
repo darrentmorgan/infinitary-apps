@@ -11,7 +11,7 @@ import {
 } from "@shared/cards";
 import { type ChoiceCarried, cardChromeValueSchema } from "@shared/choiceCarried";
 import { z } from "zod";
-import { keepFiles, keepImages } from "../attachments";
+import { type FileReferenceComputer, keepFiles, keepImages } from "../attachments";
 import {
   type MessageFile,
   withKeptFiles,
@@ -61,11 +61,14 @@ export type NotePress = { words: string; carried?: ChoiceCarried };
  */
 export type KeptCarried = { record: ChoiceCarriedRecord; images?: ChoiceCarried["images"] };
 
-export function keepCarried(carried: ChoiceCarried): KeptCarried {
+export function keepCarried(
+  carried: ChoiceCarried,
+  sourceComputer?: FileReferenceComputer,
+): KeptCarried {
   const cut: MessageFile[] = [];
   let files = carried.files?.length ? withPastedFiles("", carried.files, cut, "firstmate") : "";
   const keptFiles = carried.attachedFiles?.length
-    ? keepFiles(randomUUID(), carried.attachedFiles)
+    ? keepFiles(randomUUID(), carried.attachedFiles, sourceComputer)
     : undefined;
   if (keptFiles?.length) {
     cut.push(...keptFiles);
@@ -80,13 +83,25 @@ export function keepCarried(carried: ChoiceCarried): KeptCarried {
       ...(pictures?.length ? { pictures } : {}),
       ...(keptFiles?.length
         ? {
-            keptFiles: keptFiles.map(({ name, path, bytes, sha256 }) => ({
-              kind: "file" as const,
-              name,
-              path,
-              bytes,
-              sha256,
-            })),
+            keptFiles: keptFiles.map((file) =>
+              file.kind === "reference"
+                ? {
+                    kind: "reference" as const,
+                    name: file.name,
+                    path: file.path,
+                    bytes: file.bytes,
+                    sha256: file.sha256,
+                    computer: file.computer,
+                    ...(file.computerId ? { computerId: file.computerId } : {}),
+                  }
+                : {
+                    kind: "file" as const,
+                    name: file.name,
+                    path: file.path,
+                    bytes: file.bytes,
+                    sha256: file.sha256,
+                  },
+            ),
           }
         : {}),
       ...(sentFiles ? { sentFiles } : {}),

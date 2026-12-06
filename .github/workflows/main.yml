@@ -92,7 +92,12 @@ jobs:
   # batch that changed one still covers its push when its run passed every
   # job the full check below runs outright, with no confirm or retry
   # standing in (INF-8458's fix, the captain's pick "Both: rerun less often,
-  # and confirm what still reruns"). The sort writes why to the run's summary.
+  # and confirm what still reruns"). Otherwise it partly covers its push:
+  # the full check below runs only the lanes of main's full check that are no
+  # journey lanes and that the batch's run did not pass on its first try, and
+  # the alpha runs only the journey lanes it did not pass on its first try
+  # (scripts/check-lanes.mjs). The sort writes why to the run's summary,
+  # naming those lanes.
   # Each of its GitHub reads waits out GitHub not answering for up to 10
   # minutes (scripts/github-patience.mjs): one server error once sent a
   # batch's push to the full check and its alpha to every journey, about 74
@@ -109,6 +114,8 @@ jobs:
       kind: ${{ steps.sort.outputs.kind }}
       batch: ${{ steps.sort.outputs.batch }}
       pull: ${{ steps.sort.outputs.pull }}
+      lanes: ${{ steps.sort.outputs.lanes }}
+      startup: ${{ steps.sort.outputs.startup }}
     steps:
       # GitHub can refuse a job's token for minutes, past actions/checkout's
       # own three tries in about 40 seconds, so every checkout of main's check
@@ -125,6 +132,7 @@ jobs:
           sparse-checkout: |
             scripts/batch.mjs
             scripts/batch-pull.mjs
+            scripts/check-lanes.mjs
             scripts/ci-job-names.mjs
             scripts/main-alpha-proof.mjs
             scripts/github-patience.mjs
@@ -188,6 +196,10 @@ jobs:
             core.setOutput('kind', sorted.kind);
             core.setOutput('batch', String(sorted.run ?? ''));
             core.setOutput('pull', String(sorted.pull ?? ''));
+            // A partly covered push's verify call takes verify.yml's lanes
+            // alone; its startup fixtures are this run's own job.
+            core.setOutput('lanes', JSON.stringify((sorted.lanes ?? []).filter((lane) => lane !== 'startup')));
+            core.setOutput('startup', String((sorted.lanes ?? []).includes('startup')));
   # A push whose files are a passed batch's. The alpha's proof follows its
   # name to the batch run (scripts/main-alpha-proof.mjs).
   covered:
@@ -199,6 +211,20 @@ jobs:
       - env:
           BATCH: ${{ needs.sort.outputs.batch }}
         run: echo "Batch run $BATCH swept exactly these files."
+  # A push a batch partly covered. The alpha's proof follows its name to the
+  # batch run, whose first-try lanes count beside the lanes this run reruns
+  # (scripts/main-alpha-proof.mjs).
+  partial:
+    needs: [alpha-wait, sort]
+    if: needs.sort.outputs.kind == 'partial'
+    name: ${{ format('{0} · Partly covered by batch run {1}', (github.event_name != 'workflow_dispatch' && 'Main push' || 'Manual request'), needs.sort.outputs.batch) }}
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          BATCH: ${{ needs.sort.outputs.batch }}
+          LANES: ${{ needs.sort.outputs.lanes }}
+          STARTUP: ${{ needs.sort.outputs.startup }}
+        run: echo "Batch run $BATCH swept exactly these files; this run reruns $LANES (startup fixtures $STARTUP), the lanes it did not pass on its first try."
   # A push that merged an outside pull request on a commit main's check
   # accounted for (scripts/batch.mjs): the run stops itself, as alpha-wait.yml
   # stops a paused one. The next sort reads this job's name to know the run
@@ -229,10 +255,11 @@ jobs:
             core.setFailed('GitHub had not cancelled this check after ten minutes.');
   # The full check's checks part: the Linux checks, and the Mac lanes with
   # only the journeys tagged MAC_ONLY_TAG. The rest of the journeys run at the
-  # release (INF-2480).
+  # release (INF-2480). A partly covered push runs only the lanes its sort
+  # named, with the same confirm, and none when it named none.
   verify:
     needs: [alpha-wait, sort]
-    if: ${{ !cancelled() && needs.sort.outputs.kind != 'covered' && needs.sort.outputs.kind != 'outside' }}
+    if: ${{ !cancelled() && needs.sort.outputs.kind != 'covered' && needs.sort.outputs.kind != 'outside' && (needs.sort.outputs.kind != 'partial' || needs.sort.outputs.lanes != '[]') }}
     name: ${{ format('{0} · Desktop checks', (github.event_name != 'workflow_dispatch' && 'Main push' || 'Manual request')) }}
     uses: ./.github/workflows/verify.yml
     with:
@@ -249,11 +276,12 @@ jobs:
       # confirms its own (INF-8458's fix; docs/testing.md, "Main's desktop
       # release check"). Main's check is still never retried.
       confirm_in_group: true
+      lanes: ${{ needs.sort.outputs.kind == 'partial' && needs.sort.outputs.lanes || '' }}
   # The Linux automatic startup fixtures, beside the full check, on GitHub's
   # hosted Ubuntu; a covered push's batch ran them (batch-checks.yml).
   startup:
     needs: [alpha-wait, sort]
-    if: ${{ !cancelled() && needs.sort.outputs.kind != 'covered' && needs.sort.outputs.kind != 'outside' }}
+    if: ${{ !cancelled() && needs.sort.outputs.kind != 'covered' && needs.sort.outputs.kind != 'outside' && (needs.sort.outputs.kind != 'partial' || needs.sort.outputs.startup == 'true') }}
     name: ${{ format('{0} · Linux startup', (github.event_name != 'workflow_dispatch' && 'Main push' || 'Manual request')) }}
     uses: ./.github/workflows/linux-startup.yml
     with:
@@ -265,8 +293,8 @@ jobs:
   # end and reads its proof (scripts/main-alpha-proof.mjs). A check started
   # by hand cuts no alpha.
   alpha:
-    needs: [alpha-wait, sort, covered, outside, verify, startup]
-    if: ${{ !cancelled() && !failure() && github.event_name != 'workflow_dispatch' && (needs.sort.outputs.kind == 'full' || needs.sort.outputs.kind == 'covered') }}
+    needs: [alpha-wait, sort, covered, partial, outside, verify, startup]
+    if: ${{ !cancelled() && !failure() && github.event_name != 'workflow_dispatch' && (needs.sort.outputs.kind == 'full' || needs.sort.outputs.kind == 'covered' || needs.sort.outputs.kind == 'partial') }}
     name: ${{ format('{0} · Start the alpha cut', (github.event_name != 'workflow_dispatch' && 'Main push' || 'Manual request')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10

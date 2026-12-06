@@ -549,8 +549,17 @@ export function createCatalogDispatch({
       } else if (name === "private-site-allow") {
         trail(name, { site: addedPrivateSite(before.get(name), after) }, actor);
       } else if (name === "direction") {
-        const { op, direction } = result as InvokeResponse<"inf:knowledge:direction:set">;
-        trail(name, { op, text: direction.text }, actor);
+        const { op, direction, wasHeard } = result as InvokeResponse<"inf:knowledge:direction:set">;
+        trail(
+          name,
+          {
+            op,
+            text: direction.text,
+            heard: Boolean(direction.heard),
+            wasHeard: Boolean(wasHeard),
+          },
+          actor,
+        );
         services.corrections?.cases.saved(direction.id);
       } else if (name === "crew-reasoning") {
         trail(name, { key: args[0], slot: args[1], level: args[2] }, actor);

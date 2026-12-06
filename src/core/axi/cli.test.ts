@@ -1,8 +1,9 @@
 import { decode } from "@toon-format/toon";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CREWMATE_STOPS_LINE } from "../pi/piResources";
+import { CREWMATE_LOAD_LINE, CREWMATE_STOPS_LINE } from "../pi/piResources";
 import { CREWMATE_SECRETS_LINE } from "../secrets/commandWords";
 import { parseAxiArguments, runTaskAxiCli, type TaskAxiCli } from "./cli";
+import { loadAxi } from "./loadCommands";
 import { secretsAxi } from "./secretsCommands";
 import { stopsAxi } from "./stopCommands";
 
@@ -214,5 +215,36 @@ describe("the isolated task AXI runtime", () => {
     for (const sentence of movedSentences) {
       expect(CREWMATE_SECRETS_LINE).not.toContain(sentence);
     }
+  });
+
+  // The load command's top-level help holds how a declared run waits and what stays reserved, and
+  // CREWMATE_LOAD_LINE names that help (docs/orchestrator-contract.md, "How a trim works"). It is the
+  // top-level help because the launcher sends `run --help` to the native wrapper's usage.
+  it("says in load command help how a declared run waits and what stays reserved", async () => {
+    const tool = loadAxi("1.0.0", async () => {
+      throw new Error("help must not connect");
+    });
+    process.exitCode = 0;
+    let text = "";
+    await runTaskAxiCli(tool, ["--help"], {
+      write: (chunk) => {
+        text += chunk;
+      },
+    });
+    expect(process.exitCode).toBe(0);
+    const parsed = decode(text) as {
+      description?: string;
+      commands?: { command: string; description: string }[];
+    };
+    expect(parsed.description).toContain("Running work is never killed, paused or slowed.");
+    const run = parsed.commands?.find((entry) => entry.command === "run")?.description;
+    expect(run).toContain("Wait in this computer's line, which this task shows,");
+    expect(run).toContain(
+      "Processors stay reserved until a complete reading covers verified launch, then measured load counts instead; memory growth stays reserved until the group exits.",
+    );
+    expect(CREWMATE_LOAD_LINE).toContain(
+      "`infinitary-load-axi --help` says how a run waits and what stays reserved.",
+    );
+    expect(CREWMATE_LOAD_LINE).not.toContain("measured processor load");
   });
 });

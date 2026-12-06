@@ -3,9 +3,9 @@ source:
   start:
     "989446edf4bba757"
   "#what-you-need":
-    "2e2285e2ad1b8840"
+    "d78ccea7d31cbdb1"
   "#1-install-infinitary":
-    "de7d5e706eee195a"
+    "a8986359157edc55"
   "#2-start-it":
     "06c78753821318b5"
   "#3-let-your-other-computer-in":
@@ -43,7 +43,7 @@ São quatro passos no computador sem tela e depois dois no seu outro computador:
 
 ## Do que você precisa {#what-you-need}
 
-- **Um computador Linux com processador x64 e systemd**, como Ubuntu ou Fedora.
+- **Um computador Linux com processador x64 ou ARM64 e systemd**, como Ubuntu ou Fedora.
   No Ubuntu 24.04 ou 26.04 e no Fedora, o pacote traz todo o resto de que o Infinitary precisa lá.
 - **Uma conta comum lá, não o root.**
   Faça login nessa conta por SSH para cada passo abaixo.
@@ -70,7 +70,7 @@ sudo apt install ./infinitary-*.deb
 No Fedora, instale o .rpm do mesmo jeito, com `sudo dnf install ./infinitary-*.rpm`.
 O pacote também instala o git e o Xvfb, de que o Infinitary precisa para rodar lá.
 
-Em outro sistema Linux x64, baixe o AppImage e permita que ele seja executado com `chmod +x`.
+Em outro sistema Linux x64 ou ARM64, baixe o AppImage e permita que ele seja executado com `chmod +x`.
 Ele precisa do git, do Xvfb e do FUSE 2 instalados, e de bibliotecas que um desktop tem e que muitas vezes faltam em um servidor, como o GTK 3.
 Onde esta página diz `infinitary`, digite o caminho do arquivo AppImage no lugar.
 

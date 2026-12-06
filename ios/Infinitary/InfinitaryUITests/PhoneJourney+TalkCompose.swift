@@ -195,7 +195,7 @@ extension PhoneJourney {
         XCTAssertTrue(cardName.waitForPresence(timeout: 15), "The press shows on the strip as a card round: \(app.debugDescription)")
         XCTAssertTrue(cardName.label.contains(title), "The card round names the card")
         let bubble = app.buttons["last-turn-you"]
-        XCTAssertEqual(bubble.label, label, "The card round shows the button's own words")
+        XCTAssertEqual(bubble.label, "Chose “\(label)”", "The card round reads as a past choice")
         XCTAssertTrue(app.staticTexts["last-turn-older-you"].exists, "The message before it stays as the older round")
         verifyCardRowPlaces(name: cardName, answer: bubble)
         try await appearances("strip-card-round", showing: bubble)
@@ -257,7 +257,7 @@ extension PhoneJourney {
         let newest = app.buttons["last-turn-card"], older = app.buttons["last-turn-older-card"]
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label CONTAINS %@", title), object: newest, timeout: 15), .completed,
                        "The newer press is the newest round: \(app.debugDescription)")
-        XCTAssertEqual(app.buttons["last-turn-you"].label, try XCTUnwrap(waiting["label"] as? String))
+        XCTAssertEqual(app.buttons["last-turn-you"].label, "Chose “\(try XCTUnwrap(waiting["label"] as? String))”")
         XCTAssertTrue(older.waitForPresence(timeout: 10), "The press before it is the older round, not the message: \(app.debugDescription)")
         XCTAssertTrue(older.label.contains(chart), "The older round names the first card pressed")
         XCTAssertFalse(app.staticTexts["last-turn-older-you"].exists, "The message before both presses leaves the strip")

@@ -28,7 +28,7 @@ import { otherCheckedOutBranch } from "./checkedOutHead";
 import { programsWithheld } from "./crewmatePrograms";
 import { type CrewmateProcedureFacts, crewmateProcedureFor } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
-import { handedFilesLines } from "./handedPictures";
+import { handedFilesLines, referencedFilesLines } from "./handedPictures";
 import {
   type BasisBriefFacts,
   type BriefPart,
@@ -180,13 +180,19 @@ export class CrewBrief {
     const sources = briefSources(tasks, taskId, basis);
     const refs = briefPictureRefs(tasks, sources, extra);
     const files = [...sources.flatMap((id) => tasks.capture.messageFiles(id)), ...extraFiles];
-    const host = handoverHost(
-      this.host.machineOf(taskId),
-      this.options.machines,
-      (path, name, sha256) =>
-        this.host.deliverHandover(taskId, path, name, sha256).then((delivered) => delivered.path),
+    const dedupedFiles = [...new Map(files.map((file) => [file.sha256, file])).values()];
+    const binaryFiles = dedupedFiles.filter((file) => file.kind === "file");
+    const referencedFiles = dedupedFiles.filter(
+      (file): file is Extract<MessageFile, { kind: "reference" }> => file.kind === "reference",
     );
-    if (!host.receives && (refs.length || files.length)) throw new Error(HANDOVER_UPDATE_REFUSAL);
+    const textFiles = dedupedFiles.filter((file) => file.kind === "text");
+    const taskMachine = this.host.machineOf(taskId);
+    const host = handoverHost(taskMachine, this.options.machines, (path, name, sha256) =>
+      this.host.deliverHandover(taskId, path, name, sha256).then((delivered) => delivered.path),
+    );
+    if (!host.receives && (refs.length || binaryFiles.length || textFiles.length)) {
+      throw new Error(HANDOVER_UPDATE_REFUSAL);
+    }
     const deliver = host.deliver;
     const facts: BriefPictures = { riding: [], more: [], missing: 0 };
     const riding: AttachmentRef[] = [];
@@ -212,9 +218,6 @@ export class CrewBrief {
       if (named) facts.more.push(named);
       else facts.missing += 1;
     }
-    const dedupedFiles = [...new Map(files.map((file) => [file.sha256, file])).values()];
-    const binaryFiles = dedupedFiles.filter((file) => file.kind === "file");
-    const textFiles = dedupedFiles.filter((file) => file.kind !== "file");
     const binaryHanded =
       binaryFiles.length > 0 ? await handOverFiles(host, binaryFiles) : undefined;
     const textLines = await Promise.all(
@@ -224,10 +227,12 @@ export class CrewBrief {
         return `Attached file ${file.name}: ${await deliver(file.path, file.name, file.sha256)} (the full copy in your hand-over folder).`;
       }),
     );
+    const refLines = referencedFilesLines(referencedFiles, taskMachine);
     return {
       section: [
         renderPicturesSection(facts),
         binaryHanded ? handedFilesLines(binaryHanded.handed, binaryHanded.missing) : "",
+        refLines,
         ...textLines,
       ]
         .filter(Boolean)

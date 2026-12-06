@@ -177,6 +177,22 @@ const CASES: WordsCases<FirstmateCaptainWakeKind> = {
         "[fm-op] the captain did not add alpha, beta: they chose Not now on the batch setup card, or closed it. Nothing was added, so do not start work that needs them; ask again only if they do.",
     },
   ],
+  "forge-sign-in": [
+    {
+      name: "card-initiated forge sign-in succeeded",
+      wake: {
+        facts: {
+          kind: "forge-sign-in",
+          host: "github.com",
+          name: "GitHub",
+          card: { id: "alori-sign-in", title: "Sign in to GitHub to clone alori" },
+          actionLabel: "Sign in to GitHub",
+        },
+      },
+      words:
+        '[fm-op] the captain finished signing in to GitHub (github.com) after choosing Sign in to GitHub on card "Sign in to GitHub to clone alori" (alori-sign-in). Continue from where that card left off.',
+    },
+  ],
   "device-add": [
     {
       name: "added, with the line that finished it",

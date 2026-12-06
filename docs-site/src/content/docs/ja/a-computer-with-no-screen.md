@@ -3,9 +3,9 @@ source:
   start:
     "989446edf4bba757"
   "#what-you-need":
-    "2e2285e2ad1b8840"
+    "d78ccea7d31cbdb1"
   "#1-install-infinitary":
-    "de7d5e706eee195a"
+    "a8986359157edc55"
   "#2-start-it":
     "06c78753821318b5"
   "#3-let-your-other-computer-in":
@@ -43,7 +43,7 @@ description: 誰も前に座らない Linux サーバーなどのコンピュー
 
 ## 必要なもの {#what-you-need}
 
-- **x64 プロセッサーと systemd を備えた Linux コンピューター**（Ubuntu や Fedora など）。
+- **x64 または ARM64 プロセッサーと systemd を備えた Linux コンピューター**（Ubuntu や Fedora など）。
   Ubuntu 24.04 または 26.04 と Fedora では、Infinitary がそこで必要とするほかのものはすべてパッケージに含まれています。
 - **そのコンピューターの、root ではない通常のアカウント。**
   以下の各手順では、SSH でそのアカウントにログインします。
@@ -70,7 +70,7 @@ sudo apt install ./infinitary-*.deb
 Fedora では、同じように `sudo dnf install ./infinitary-*.rpm` で .rpm をインストールします。
 パッケージは、Infinitary がそこで動くのに必要な git と Xvfb もインストールします。
 
-そのほかの x64 Linux システムでは、AppImage をダウンロードし、`chmod +x` で実行を許可します。
+そのほかの x64 または ARM64 の Linux システムでは、AppImage をダウンロードし、`chmod +x` で実行を許可します。
 git、Xvfb、FUSE 2 がインストールされている必要があり、GTK 3 など、デスクトップにはあってもサーバーには入っていないことが多いライブラリも必要です。
 このページで `infinitary` と書かれているところでは、代わりに AppImage ファイルのパスを入力します。
 

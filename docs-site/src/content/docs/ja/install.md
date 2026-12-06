@@ -5,13 +5,13 @@ source:
   "#on-a-mac":
     "41e34bebe6aafab9"
   "#on-linux":
-    "67db898d794e6a05"
+    "ecca2a66dbe6c87a"
   "#on-windows":
     "58efc96df0345ded"
   "#on-iphone-and-ipad":
     "37bf114272f9b390"
   "#what-you-need":
-    "1312599f340cffbd"
+    "8edaeb9a7c639d07"
   "#your-first-launch":
     "fb31037e15ecc404"
 title: インストール
@@ -31,7 +31,7 @@ Apple シリコン搭載の Mac 用、または Intel 搭載の Mac 用の **デ
 
 Ubuntu または Debian では **.deb** パッケージを、Fedora では **.rpm** パッケージを選び、システムのソフトウェアインストーラーで開きます。
 Arch または Omarchy では Arch パッケージのレシピを、NixOS では Nix のレシピを使います。
-そのほかの x64 Linux システムでは、**AppImage** をダウンロードし、ファイルのプロパティでプログラムとしての実行を許可してから開きます。
+そのほかの x64 または ARM64 の Linux システムでは、**AppImage** をダウンロードし、ファイルのプロパティでプログラムとしての実行を許可してから開きます。
 AppImage ではコンピューターがあなた本人であることを確認できないため、そこでは乗組員のシークレットの使用を、使用を承認するスマートフォンや Mac からしか許可できません。.deb、.rpm、Arch のパッケージなら、コンピューター自体であなたを確認できます。
 
 ## Windows の場合 {#on-windows}
@@ -59,7 +59,7 @@ iPhone と iPad 版の Infinitary は [App Store](https://apps.apple.com/app/inf
 ## 必要なもの {#what-you-need}
 
 - **コンピューター。**
-  macOS 12 以降の Mac、x64 プロセッサーを搭載した Linux コンピューター、または x64 プロセッサーを搭載した Windows 11 PC（試験版）。
+  macOS 12 以降の Mac、x64 または ARM64 プロセッサーを搭載した Linux コンピューター、または x64 プロセッサーを搭載した Windows 11 PC（試験版）。
 - **AI のサブスクリプション。**
   一等航海士には、応答できるサブスクリプションが少なくとも 1 つ必要です：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、または AWS へのサインインを使う Amazon Bedrock。
 - **Claude を使う場合は Claude Code。**

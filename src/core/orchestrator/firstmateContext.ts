@@ -17,6 +17,7 @@ import { catalogEntry } from "@shared/providers";
 import { PREMIUM_SLOT, SLOTS, type Slot, servedModelKey, servedProviderOf } from "@shared/quota";
 import { opensPullRequest, type RepoView } from "@shared/repos";
 import { assignedToFirstmate } from "@shared/routingPolicy";
+import { STAGE_GREETING_ANSWER, STAGE_GREETING_TITLE } from "@shared/stageGreeting";
 import { cutText } from "@shared/textCut";
 import { encode } from "@toon-format/toon";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
@@ -732,7 +733,8 @@ export class FirstmateContext {
     const integrations = this.options.integrations?.rosterLine();
     const captainResolutions = this.renderCaptainResolutions(Date.now());
     const threadActivity = this.renderThreadActivity(Date.now());
-    const introductionId = this.options.settings.getFirstRun().welcomeCardId;
+    const firstRun = this.options.settings.getFirstRun();
+    const introductionId = firstRun.welcomeCardId;
     const introduction = introductionId
       ? this.options.tasks.capture.taskForCard(introductionId)
       : undefined;
@@ -810,7 +812,14 @@ export class FirstmateContext {
               body: introduction.outcome,
               already_created: true,
             }
-          : undefined,
+          : firstRun.greetingState === "stage"
+            ? {
+                surface: "stage",
+                title: STAGE_GREETING_TITLE,
+                body: STAGE_GREETING_ANSWER,
+                already_created: true,
+              }
+            : undefined,
       ),
       schedules: rows(
         schedules.map((record) => ({

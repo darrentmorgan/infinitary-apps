@@ -32,7 +32,12 @@ import {
 import { deviceArrival } from "@shared/deviceArrival";
 import * as m from "@shared/i18n/messages.generated";
 import { integrationSignIn, openedSection } from "@shared/integrations";
-import { messagePicturesGo, picturesBytes, takeFilesWithinBudget } from "@shared/pictureSets";
+import {
+  messagePicturesGo,
+  picturesBytes,
+  takeFilesWithinBudget,
+  toTurnFile,
+} from "@shared/pictureSets";
 import type { FrameAnswers, FrameBox } from "@shared/plugins/bridge";
 import { isPreparing } from "../attachments/intake";
 import { forgetMarked, markedPictureCount, markedPictures } from "../cards/markedPictures";
@@ -49,6 +54,7 @@ import {
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { openReaderSheet } from "../settings/AllowanceReaderSheet";
 import { arrivalOf } from "../settings/accountArrival";
+import { askWrapped } from "../settings/wrappedAsk";
 import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
 import { pressesSoFar } from "./presses";
 import { messageProjectFilter } from "./projectFocus";
@@ -299,7 +305,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       throw new Error(fileOtherMacWords(mac));
     }
     const files = held.pastes.map(({ text, name }) => ({ text, ...(name ? { name } : {}) }));
-    const attachedFiles = held.files.map(({ name, data }) => ({ name, data }));
+    const attachedFiles = held.files.map(toTurnFile);
     return {
       ...(held.notes.length ? { notes: held.notes } : {}),
       ...(files.length ? { files } : {}),
@@ -571,6 +577,10 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
                 },
               });
           }
+        } else if (effect?.kind === "open" && effect.target === "wrapped") {
+          // Open Wrapped: Usage's Wrapped view in this window (docs/usage.md, "The December door").
+          askWrapped();
+          set({ view: "settings", settingsSection: "usage" });
         } else if (effect?.kind === "open" && !folderButton) {
           // A crewmate's reader opens its sheet filled in for review; nothing saves it but Save.
           const readerAccount =
@@ -880,9 +890,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
                 ...filter,
                 ...(notes.length ? { notes } : {}),
                 ...(files.length ? { files } : {}),
-                ...(attachedFiles.length
-                  ? { attachedFiles: attachedFiles.map(({ name, data }) => ({ name, data })) }
-                  : {}),
+                ...(attachedFiles.length ? { attachedFiles: attachedFiles.map(toTurnFile) } : {}),
                 ...(answers?.length ? { answers } : {}),
                 images: [
                   ...images.map((image) => ({

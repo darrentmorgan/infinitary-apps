@@ -5,9 +5,10 @@ import { parseArgs } from "node:util";
 
 export type IntakeStep = "wake" | "reader" | "proposer" | "send" | "thankyou";
 
-export const STEP_MODULES: Record<IntakeStep, { module: string; cases: readonly string[] }> = {
+/** Each step's run sheets, as `--module` names them, and the cases they hold between them. */
+export const STEP_MODULES: Record<IntakeStep, { modules: readonly string[]; cases: readonly string[] }> = {
   wake: {
-    module: "scripts/evals/intakeReplayWake.ts",
+    modules: ["scripts/evals/intakeReplayWake.ts"],
     cases: [
       "inc-02-wake-open-round",
       "inc-12-wake-duplicate-review",
@@ -18,7 +19,7 @@ export const STEP_MODULES: Record<IntakeStep, { module: string; cases: readonly 
     ],
   },
   reader: {
-    module: "scripts/evals/intakeReplayReader.ts",
+    modules: ["scripts/evals/intakeReplayReader.ts"],
     cases: [
       "inc-10-reader-new-comment",
       "inc-25-reader-lane-limits",
@@ -26,7 +27,7 @@ export const STEP_MODULES: Record<IntakeStep, { module: string; cases: readonly 
     ],
   },
   proposer: {
-    module: "scripts/evals/intakeReplayProposer.ts",
+    modules: ["scripts/evals/intakeReplayProposer1.ts", "scripts/evals/intakeReplayProposer2.ts"],
     cases: [
       "inc-01-proposer-already-shipped",
       "inc-03-proposer-use-send-task",
@@ -37,10 +38,11 @@ export const STEP_MODULES: Record<IntakeStep, { module: string; cases: readonly 
       "inc-23-proposer-skip-with-welcome-words",
       "inc-24-proposer-paged-waiting-tasks",
       "inc-26-proposer-existing-work-and-new",
+      "inc-31-proposer-outside-request-first",
     ],
   },
   send: {
-    module: "scripts/evals/intakeReplaySend.ts",
+    modules: ["scripts/evals/intakeReplaySend1.ts", "scripts/evals/intakeReplaySend2.ts"],
     cases: [
       "inc-04-send-after-reproduce",
       "inc-06-send-fix-already-shipped",
@@ -54,7 +56,7 @@ export const STEP_MODULES: Record<IntakeStep, { module: string; cases: readonly 
     ],
   },
   thankyou: {
-    module: "scripts/evals/intakeReplayThankYou.ts",
+    modules: ["scripts/evals/intakeReplayThankYou.ts"],
     cases: ["inc-07-thankyou-unreleased-repro-version"],
   },
 };
@@ -84,6 +86,7 @@ export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> =
   "Check starts": ["proposer", "send"],
   "Once main passes": ["reader", "proposer"],
   "After the click": ["proposer"],
+  "The outside request first": ["proposer"],
   "The review": ["wake", "proposer"],
   "Carrying it to the merge": ["wake"],
   "The send task": ["wake", "proposer", "send"],
@@ -165,7 +168,7 @@ export function planReplayForSections(sections: readonly string[]): ReplayPlan {
     }
   }
   const steps = ALL_STEPS.filter((s) => stepSet.has(s));
-  const modules = steps.map((s) => STEP_MODULES[s].module);
+  const modules = steps.flatMap((s) => [...STEP_MODULES[s].modules]);
   const cases = steps.flatMap((s) => [...STEP_MODULES[s].cases]);
   return { sections: [...sections], unmappedSections: unmapped, steps, modules, cases };
 }

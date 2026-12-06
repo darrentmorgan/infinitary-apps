@@ -529,6 +529,16 @@
       "why": "runs the secrets command"
     },
     {
+      "from": "orchestrator",
+      "to": "axi",
+      "why": "grants a session's bound app tools to the task channel"
+    },
+    {
+      "from": "storage",
+      "to": "axi",
+      "why": "maps bridged task commands to their app tools for repetition tracking"
+    },
+    {
       "from": "browser",
       "to": "axi",
       "why": "hears browser commands on the task channel"

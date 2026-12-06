@@ -269,11 +269,12 @@ export function registerIpc(options: IpcOptions): void {
   });
 
   // A refusal or a failure leaves a quiet line (docs/ui-plugins.md, "A
-  // frame's links"); the window's own lines say what came before.
+  // frame's links"); refusal returns `{ ok: false, refused: true }` so the
+  // window can surface it.
   handleInvoke("inf:app:open-external", rendererSource, async (_event, url) => {
     if (!isAllowedOpenExternalUrl(url)) {
       console.warn(`[infinitary] link ${url}: not opened, it is not an address the app opens`);
-      return { ok: true as const };
+      return { ok: false as const, refused: true as const };
     }
     try {
       await host.openExternal(url);

@@ -56,7 +56,6 @@ export const FILE_FOLLOWUP_TOOL_NAME = "file_followup";
 export const START_PROGRAM_TOOL_NAME = "start_program";
 export const NOTE_PROGRESS_TOOL_NAME = "note_progress";
 export const REPORT_TOOL_NAME = "report";
-const CUT_WORDS = `Up to ${DELIVERED_ASK_LIMIT} characters are delivered; a longer one arrives cut with its counts, and your report keeps it whole for a tasks key read of reports.`;
 export const REPLY_TOOL_NAME = "reply";
 
 /**
@@ -118,6 +117,7 @@ export const REPORT_TOOL_DESCRIPTION = [
   "For new outcomes, lead with the result in a few plain sentences.",
   "Not progress (note_progress) or repeated reports.",
   "Autonomy on: at green, show the merge card as with autonomy off; the app merges from it unless a standing exception passes asks_first, citing the direction.",
+  `needs_firstmate, waiting_for and a waiting reason deliver up to ${DELIVERED_ASK_LIMIT} characters each; a longer one arrives cut with its counts, and your report keeps it whole for a tasks key read of reports.`,
 ].join(" ");
 
 /** INF-2796: where work that needs a crewmate's own merge first goes now. */
@@ -363,7 +363,7 @@ export const REPORT_TOOL = crewmateTool({
       Type.Object(
         {
           reason: Type.String({
-            description: `What the captain still has to read or decide, in a few plain words. ${CUT_WORDS}`,
+            description: "What the captain still has to read or decide, in a few plain words.",
           }),
           card_id: Type.Optional(
             Type.String({
@@ -380,7 +380,7 @@ export const REPORT_TOOL = crewmateTool({
       Type.Object(
         {
           minutes: Type.Number(),
-          waiting_for: Type.String({ description: `What you wait for. ${CUT_WORDS}` }),
+          waiting_for: Type.String({ description: "What you wait for." }),
         },
         {
           description:
@@ -414,7 +414,8 @@ export const REPORT_TOOL = crewmateTool({
     ),
     needs_firstmate: Type.Optional(
       Type.String({
-        description: `Relay captain-approved builds by reply, merges, discards, stronger models or unrelated work, with exact words and final specification. For checks you cannot run or work on another computer, name the computer, need and destination. Wakes the first mate when sent, even with a card or wait; it authorizes nothing. Requested answers use responses, not progress or news. ${CUT_WORDS}`,
+        description:
+          "Relay captain-approved builds by reply, merges, discards, stronger models or unrelated work, with exact words and final specification. For checks you cannot run or work on another computer, name the computer, need and destination. Wakes the first mate when sent, even with a card or wait; it authorizes nothing. Requested answers use responses, not progress or news.",
       }),
     ),
     captain_words_from: Type.Optional(

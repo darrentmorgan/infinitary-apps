@@ -1,4 +1,5 @@
 import type { AccountView } from "@shared/accounts";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import {
   CLAUDE_ACCESS_ALLOWANCE_TEXT,
   CLAUDE_ACCESS_LABEL,
@@ -12,7 +13,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { QuotaProviderView } from "@shared/quota";
 import { KEYCHAIN_VALUE_FAILURE_DETAIL } from "@shared/quota";
 import { describe, expect, it } from "vitest";
-import { keepGoingItem } from "./AccountRow";
+import { accountSettingItems, keepGoingItem } from "./AccountRow";
 import { offersKeepGoing } from "./accountRows";
 import { firstmateAccountChoices, rowView } from "./SubscriptionsTab";
 import { SUBSCRIPTIONS_WORDS } from "./subscriptionsWords";
@@ -407,6 +408,36 @@ describe("Firstmate account choices", () => {
       Date.now(),
     );
     expect(read).toEqual([]);
+  });
+
+  // INF-9071 part 1: one-active providers (Antigravity) list only the active account
+  // in the First mate account picker, and offer Make active in non-active rows' menus.
+  it("lists only the active account for a one-active provider and offers Make active on non-active rows", () => {
+    const ag = (id: string, label: string, extra: Partial<AccountView> = {}): AccountView => ({
+      ...account,
+      id,
+      providerId: ANTIGRAVITY_PROVIDER_ID,
+      label,
+      ...extra,
+    });
+    const active = ag("acct_ag1", "Personal", { pinned: true });
+    const other = ag("acct_ag2", "Work", { pinned: false });
+    const paused = ag("acct_ag3", "Spare", { pinned: false, enabled: false });
+    // Even with multiple enabled Antigravity accounts, only the active one is eligible,
+    // so the multi-account picker returns [].
+    expect(
+      firstmateAccountChoices([active, other], ANTIGRAVITY_PROVIDER_ID, noRow, Date.now()),
+    ).toEqual([]);
+
+    const noop = { onTogglePin: () => {}, onStartRename: () => {}, onSetEnabled: () => {} };
+    expect(accountSettingItems(active, noop).prefer).toBeNull();
+    const makeActive = accountSettingItems(other, noop).prefer;
+    expect(makeActive).toMatchObject({ id: "make-active", label: "Make active" });
+    expect(makeActive && "checked" in makeActive ? makeActive.checked : undefined).toBeUndefined();
+    expect(accountSettingItems(paused, noop).prefer).toMatchObject({
+      id: "make-active",
+      disabled: true,
+    });
   });
 });
 

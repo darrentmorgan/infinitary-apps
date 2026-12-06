@@ -121,6 +121,9 @@ export const SCHEDULED_CITES_DIRECTION =
 export const DIRECTION_REFUSED = "Direction refused: nothing was saved.";
 // i18n-exempt: a refusal served to the first mate, never shown to a person
 const DIRECTION_CITES = `Cite turn for words the captain typed this turn, a card's id for the captain's reply or click there, or ${CREWMATE_TAB_VIA} or ${STANDING_WORDS_FROM} with task naming the task; or leave from out to save it on your own judgment, not heard.`;
+/** Refusal when `app_change` `direction` receives the read-side `heard` field instead of `from`. */
+// i18n-exempt: a refusal served to the first mate, never shown to a person
+export const DIRECTION_HEARD_FIELD_REFUSAL = `${DIRECTION_REFUSED} value has unrecognized field heard (the host sets heard from your citation). Pass from instead. ${DIRECTION_CITES}`;
 
 /** Why a direction change's citation is refused, after `DIRECTION_REFUSED`. */
 // i18n-exempt: refusals served to the first mate, never shown to a person

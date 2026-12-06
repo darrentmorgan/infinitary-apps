@@ -6,6 +6,7 @@ import {
   type BatchRebuild,
   type BatchReceipt,
   type BatchRecord,
+  type BatchRepairSet,
   type BatchSendBack,
   type BatchStatus,
   type CreditPerson,
@@ -13,9 +14,51 @@ import {
   type FinishedBatch,
   nextBatchAt,
   type OpenBatch,
+  repairTrialOf,
 } from "@shared/batches";
 import { BATCH_WAITING_WORDS } from "../forge";
 import { type Combined, LEFT_OUT_WORDS } from "./combine";
+import {
+  awaitedJoins,
+  clearMemberRefusal,
+  declarationOf,
+  declarationsOf,
+  declared,
+  fixWaits,
+  hasJoinedFixRefusal,
+  hasMemberRefusal,
+  heldVersions,
+  markFix,
+  repairUnanswered,
+  setFixRefusal,
+  setMemberRefusal,
+  setTrial,
+  trialStands,
+  unfixed,
+  withdrawnFix,
+  withoutTrial,
+} from "./repairSet";
+
+export {
+  awaitedJoins,
+  clearMemberRefusal,
+  declarationOf,
+  declarationsOf,
+  declared,
+  fixWaits,
+  hasJoinedFixRefusal,
+  hasMemberRefusal,
+  heldVersions,
+  markFix,
+  repairUnanswered,
+  setFixRefusal,
+  setMemberRefusal,
+  setTrial,
+  trialStands,
+  unfixed,
+  withdrawnFix,
+  withoutTrial,
+};
 
 /**
  * The rules of a project's line and its one open batch (docs/forge.md,
@@ -36,13 +79,15 @@ export type Standing =
       place: "line" | "batch" | "held";
       /** Why its batch holds, where it does. */
       hold?: BatchHold["reason"];
+      /** True when a checks-kind hold was recorded because a change could not be carried. */
+      notCarried?: true;
       number?: number;
       url?: string | null;
     }
   /**
    * The only change of a batch whose checks failed, or a held batch's declared fix whose
-   * early run with the batch failed at this version (`OpenBatch.trial`): its own crewmate
-   * repairs it in a new version.
+   * early run with the batch failed at this version (`repairSet.fixes[].trial`): its own
+   * crewmate repairs it in a new version.
    */
   | { state: "failed"; checks: string[]; number?: number; url?: string | null }
   /**
@@ -63,36 +108,65 @@ export type Standing =
    * Sent back from its batch at this version (INF-5097 piece 1): like the
    * only change of a failed batch, its crewmate repairs it in a new version.
    */
-  | { state: "sent-back"; reason: string; number?: number; url?: string | null };
+  | { state: "sent-back"; reason: string; number?: number; url?: string | null }
+  /**
+   * A held batch's declared fix or member that could not be carried by a combine
+   * or early run (INF-5323): nothing was pushed and the batch stays held until
+   * a new version, withdrawal, re-approval or send-back ends it.
+   */
+  | { state: "refused"; reason: string; number?: number; url?: string | null };
 
 /** A change's place at `head`; undefined when the record holds none for that version. */
 export function standing(record: BatchRecord, taskId: string, head: string): Standing | undefined {
   const receipt = record.receipts.find((entry) => entry.taskId === taskId && entry.head === head);
   if (receipt) return { state: "merged", receipt };
+  const request = {
+    ...(record.open?.number !== undefined ? { number: record.open.number } : {}),
+    ...(record.open?.url !== undefined ? { url: record.open.url } : {}),
+  };
+  const repairSet = record.repairSet;
+  if (repairSet) {
+    const refusedMember = repairSet.members.find(
+      (entry) =>
+        entry.taskId === taskId &&
+        entry.refusal?.head === head &&
+        !repairSet.sentBack.includes(entry.taskId),
+    );
+    if (refusedMember?.refusal)
+      return { state: "refused", reason: refusedMember.refusal.reason, ...request };
+    const refusedFix = repairSet.fixes.find(
+      (fix) => (fix.taskId === taskId || fix.boundCommit === head) && fix.refusal?.head === head,
+    );
+    if (refusedFix?.refusal)
+      return { state: "refused", reason: refusedFix.refusal.reason, ...request };
+  }
   const member = record.open?.members.find(
     (entry) => entry.taskId === taskId && entry.head === head,
   );
   if (member && record.open) {
     const hold = record.open.hold;
-    const request = {
-      ...(record.open.number !== undefined ? { number: record.open.number } : {}),
-      ...(record.open.url !== undefined ? { url: record.open.url } : {}),
-    };
     return hold?.reason === "checks" && record.open.members.length === 1
       ? { state: "failed", checks: hold.checks, ...request }
       : hold
-        ? { state: "waiting", place: "held", hold: hold.reason, ...request }
+        ? {
+            state: "waiting",
+            place: "held",
+            hold: hold.reason,
+            ...(hold.reason === "checks" && hold.checks.length === 0 && hold.detail
+              ? { notCarried: true as const }
+              : {}),
+            ...request,
+          }
         : { state: "waiting", place: "batch", ...request };
   }
   // A held batch's fix whose early run failed at this version, approved or not: its crewmate
-  // repairs it in a new version, and the hold stays (`OpenBatch.trial`).
-  const trial = record.open?.trial;
+  // repairs it in a new version, and the hold stays (`repairSet.fixes[].trial`).
+  const trial = repairTrialOf(record);
   if (trial?.failed && trial.task === taskId && trial.version === head)
     return {
       state: "failed",
       checks: trial.failed,
-      ...(record.open?.number !== undefined ? { number: record.open.number } : {}),
-      ...(record.open?.url !== undefined ? { url: record.open.url } : {}),
+      ...request,
     };
   if (record.line.some((entry) => entry.taskId === taskId && entry.head === head)) {
     // Told to rebuild while in line, with that rebuild standing: no batch carries this version,
@@ -157,7 +231,26 @@ export function sendBack(
     ...(notRun ? { notRun } : {}),
   };
   const without = withdraw(record, taskId);
-  return { record: { ...without, sentBack: [...(without.sentBack ?? []), sent] }, sent };
+  const rs = without.repairSet;
+  const repairSet: BatchRepairSet | undefined = rs
+    ? {
+        ...rs,
+        sentBack: rs.sentBack.includes(taskId) ? rs.sentBack : [...rs.sentBack, taskId],
+        members: rs.members.map((entry) => {
+          if (entry.taskId !== taskId) return entry;
+          const { refusal: _refusal, ...rest } = entry;
+          return rest;
+        }),
+      }
+    : undefined;
+  return {
+    record: {
+      ...without,
+      ...(repairSet ? { repairSet } : {}),
+      sentBack: [...(without.sentBack ?? []), sent],
+    },
+    sent,
+  };
 }
 
 export function batchStatus(place: Standing): BatchStatus {
@@ -171,6 +264,12 @@ export function batchStatus(place: Standing): BatchStatus {
       return {
         kind: "failed",
         words: BATCH_STATUS_WORDS.sentBack(place.reason),
+        ...link(place.url),
+      };
+    case "refused":
+      return {
+        kind: "failed",
+        words: BATCH_STATUS_WORDS.refused(place.reason),
         ...link(place.url),
       };
     case "left-out":
@@ -187,7 +286,7 @@ export function batchStatus(place: Standing): BatchStatus {
         : place.place === "held"
           ? {
               kind: "paused",
-              words: BATCH_STATUS_WORDS.held(place.hold ?? "checks"),
+              words: BATCH_STATUS_WORDS.held(place.hold ?? "checks", place.notCarried),
               ...link(place.url),
             }
           : { kind: "in-batch", words: BATCH_STATUS_WORDS.batch, ...link(place.url) };
@@ -197,28 +296,86 @@ export function batchStatus(place: Standing): BatchStatus {
 /**
  * Put an approved change in line, in approval order. An earlier version of
  * the same task leaves the line and the open batch: only the approved
- * version is carried. `fix` marks the change the held batch's declared fix,
- * also when that version already waits in line: a fix may be declared after
- * its approval, and the same approval may come again.
+ * version is carried. A change carrying a declared fix updates its repair
+ * set entry (`approved`, `base`) and drops `onBatch` and any earlier version's
+ * refusal; `fix` marks are never written onto line entries.
  */
-export function enqueue(record: BatchRecord, approved: BatchChange): BatchRecord {
-  // The held version an approval verified a declared fix on goes with its repair as it enters
-  // the line, before any combine, so a version approved in its place is carried from it too.
-  // It stays on the approved version as well: once that declaration is gone, as when another
-  // task's repair closes or declares again, the version is still carried from it, never whole.
-  const { heldBase } = approved;
-  const repair = declarationOf(record, approved);
-  const bound =
-    approved.fix && heldBase && repair && !record.fixBases?.[repair]
-      ? { ...record, fixBases: { ...record.fixBases, [repair]: heldBase } }
-      : record;
-  if (standing(bound, approved.taskId, approved.head)?.state === "waiting") {
-    const marked = approved.fix ? markFix(bound, approved.taskId) : bound;
-    const based = (entry: BatchChange) =>
-      entry.taskId === approved.taskId && entry.head === approved.head && !entry.heldBase
-        ? { ...entry, heldBase }
-        : entry;
-    return heldBase ? { ...marked, line: marked.line.map(based) } : marked;
+export function enqueue(record: BatchRecord, rawApproved: BatchChange): BatchRecord {
+  const { fix: _legacyFix, ...approvedNoFix } = rawApproved;
+  const { heldBase } = approvedNoFix;
+  let bound = record;
+  const repair = declarationOf(bound, approvedNoFix);
+  const isFix = Boolean(repair);
+  const approved: BatchChange = isFix
+    ? (() => {
+        const { onBatch: _onBatch, ...rest } = approvedNoFix;
+        return rest;
+      })()
+    : approvedNoFix;
+  if (repair && bound.repairSet) {
+    const rs = bound.repairSet;
+    bound = {
+      ...bound,
+      repairSet: {
+        ...rs,
+        fixes: rs.fixes.map((fix) => {
+          if (fix.taskId !== repair) return fix;
+          const keepRefusal = fix.refusal?.head === approved.head ? fix.refusal : undefined;
+          const { refusal: _r, ...rest } = fix;
+          return {
+            ...rest,
+            approved: approved.head,
+            ...(!fix.base && heldBase ? { base: heldBase } : {}),
+            ...(keepRefusal ? { refusal: keepRefusal } : {}),
+          };
+        }),
+      },
+    };
+  }
+  // If a held member whose approval ended is re-approved at the same version, clear only its
+  // approval-ended refusal (keep any combine refusal until a combine or answer ends it).
+  if (
+    bound.repairSet?.members.some(
+      (entry) => entry.taskId === approved.taskId && entry.refusal?.head === approved.head,
+    )
+  ) {
+    bound = clearMemberRefusal(bound, approved.taskId, "approval");
+  }
+  const place = standing(bound, approved.taskId, approved.head);
+  if (place?.state === "waiting" || place?.state === "refused") {
+    const inLine = bound.line.some(
+      (entry) => entry.taskId === approved.taskId && entry.head === approved.head,
+    );
+    const inOpen = bound.open?.members.some(
+      (entry) => entry.taskId === approved.taskId && entry.head === approved.head,
+    );
+    if (inLine || inOpen) {
+      const cleaned =
+        inOpen && bound.line.some((entry) => entry.taskId === approved.taskId)
+          ? { ...bound, line: bound.line.filter((entry) => entry.taskId !== approved.taskId) }
+          : bound;
+      const marked = isFix ? markFix(cleaned, approved.taskId) : cleaned;
+      const based = (entry: BatchChange) =>
+        entry.taskId === approved.taskId && entry.head === approved.head && !entry.heldBase
+          ? { ...entry, heldBase }
+          : entry;
+      return heldBase ? { ...marked, line: marked.line.map(based) } : marked;
+    }
+  }
+  // A non-fix held member re-approved at a new version stays in the held batch so
+  // held members change only on answers (send-back can still answer it); the new version waits in line.
+  const heldMember =
+    !isFix &&
+    bound.open?.hold !== undefined &&
+    bound.open.members.some((entry) => entry.taskId === approved.taskId);
+  if (heldMember) {
+    return {
+      ...bound,
+      line: [...bound.line.filter((entry) => entry.taskId !== approved.taskId), approved].sort(
+        (a, b) => a.at - b.at,
+      ),
+      leftOut: bound.leftOut.filter((entry) => entry.taskId !== approved.taskId),
+    };
   }
   const without = withdraw(bound, approved.taskId);
   return {
@@ -229,41 +386,10 @@ export function enqueue(record: BatchRecord, approved: BatchChange): BatchRecord
 }
 
 /**
- * Every declared fix a change carries, by the task that declared it: its own
- * task's, and each whose task had committed exactly this commit as it
- * declared it (`fixHeads`), as when another task takes that repair's delivery
- * over. No other commit of another task carries a declaration, and only the
- * change's own approval puts it in line.
- */
-export function declarationsOf(
-  record: Pick<BatchRecord, "fixes" | "fixHeads">,
-  change: Pick<BatchChange, "taskId" | "head">,
-): string[] {
-  return (record.fixes ?? []).filter(
-    (taskId) => taskId === change.taskId || record.fixHeads?.[taskId] === change.head,
-  );
-}
-
-/**
- * The declared fix a change is carried as, of those it carries
- * (`declarationsOf`): the one a held batch waits for first (`awaits`), so a
- * change at that fix's exact commit ends the wait though its own task
- * declared the fix too, then its own task's, then another's.
- */
-export function declarationOf(
-  record: Pick<BatchRecord, "fixes" | "fixHeads" | "open">,
-  change: Pick<BatchChange, "taskId" | "head">,
-): string | undefined {
-  const carried = declarationsOf(record, change);
-  const awaits = record.open?.awaits;
-  if (awaits && carried.includes(awaits)) return awaits;
-  return carried.includes(change.taskId) ? change.taskId : carried[0];
-}
-
-/**
  * Take a task's change out of the line and the open batch: its approval was
  * withdrawn, or it was sent back. An open batch that carried it combines
- * again without it (`stale`).
+ * again without it (`stale`). Any refusal on a member that leaves the open
+ * batch is dropped so no orphan refusal can lock the batch.
  */
 export function withdraw(record: BatchRecord, taskId: string): BatchRecord {
   const open = record.open;
@@ -271,8 +397,21 @@ export function withdraw(record: BatchRecord, taskId: string): BatchRecord {
   // A member built on the withdrawn change goes back in line and waits for it.
   const behind = open?.members.filter((entry) => entry.after === taskId) ?? [];
   const leaving = new Set([taskId, ...behind.map((entry) => entry.taskId)]);
+  const rs = record.repairSet;
+  const nextRs =
+    open && member && rs?.members.some((entry) => leaving.has(entry.taskId) && entry.refusal)
+      ? {
+          ...rs,
+          members: rs.members.map((entry) => {
+            if (!leaving.has(entry.taskId) || !entry.refusal) return entry;
+            const { refusal: _r, ...clean } = entry;
+            return clean;
+          }),
+        }
+      : rs;
   return {
     ...record,
+    ...(nextRs ? { repairSet: nextRs } : {}),
     line: [...record.line.filter((entry) => entry.taskId !== taskId), ...behind.map(asChange)].sort(
       (a, b) => a.at - b.at,
     ),
@@ -320,7 +459,9 @@ export function placeOf(record: BatchRecord, taskId: string): LinePlace | undefi
  * already in line or in the open batch keeps its place and takes the story's
  * title and words; an open batch whose member's words changed combines again
  * so that change's commit says them (`stale`). Any other version of the task
- * leaves, as a withdrawn one does: only the approved version is carried.
+ * leaves the line and any unheld batch, as a withdrawn one does; a held member
+ * under a failed-checks hold, a member holding a combine refusal, or a refused
+ * joined fix stays in the held batch so its refusal remains answerable.
  */
 export function reworded(
   record: BatchRecord,
@@ -329,8 +470,22 @@ export function reworded(
   const waits = (entry: BatchChange) =>
     entry.taskId === change.taskId && entry.head === change.head;
   const open = record.open;
-  if (!record.line.some(waits) && !open?.members.some(waits))
+  if (!record.line.some(waits) && !open?.members.some(waits)) {
+    const keepInOpen =
+      open?.hold !== undefined &&
+      open.members.some((entry) => entry.taskId === change.taskId) &&
+      (open.hold.reason === "checks" ||
+        hasMemberRefusal(record, "combine", change.taskId) ||
+        hasJoinedFixRefusal(record, change.taskId));
+    if (keepInOpen) {
+      const line = record.line.filter((entry) => entry.taskId !== change.taskId);
+      const leftOut = record.leftOut.filter((entry) => entry.taskId !== change.taskId);
+      return line.length === record.line.length && leftOut.length === record.leftOut.length
+        ? record
+        : { ...record, line, leftOut };
+    }
     return withdraw(record, change.taskId);
+  }
   const says = (entry: BatchChange) =>
     !waits(entry) || (entry.title === change.title && entry.body === change.body);
   const worded = <Entry extends BatchChange>(entry: Entry): Entry =>
@@ -371,114 +526,12 @@ export function resumed(record: BatchRecord): BatchRecord {
 }
 
 /**
- * Mark the change a task has waiting in line as the held batch's declared
- * fix. The same record when it has none there, or it is marked already.
- */
-export function markFix(record: BatchRecord, taskId: string): BatchRecord {
-  if (!record.line.some((entry) => entry.taskId === taskId && !entry.fix)) return record;
-  return {
-    ...record,
-    // A fix is carried from the held version it builds on, never as a change rebuilt on a batch.
-    line: record.line.map((entry) => {
-      if (entry.taskId !== taskId) return entry;
-      const { onBatch: _onBatch, ...change } = entry;
-      return { ...change, fix: true as const };
-    }),
-  };
-}
-
-/**
- * The record after its batch merged with the fixes in `joined`, or ended:
- * those declarations and their marks answer nothing now. A declared fix that
- * has not merged stays declared, with the versions that held, so it is still
- * carried as its own difference and never with the work of a change sent
- * back; once no fix is left, the versions that held go too.
- */
-export function unfixed(record: BatchRecord, joined: readonly string[]): BatchRecord {
-  const left = (record.fixes ?? []).filter((taskId) => !joined.includes(taskId));
-  const { fixes: _fixes, held, fixBases, fixHeads, ...rest } = record;
-  const kept = (by: Record<string, string> = {}) =>
-    Object.fromEntries(Object.entries(by).filter(([taskId]) => left.includes(taskId)));
-  const [bases, heads] = [kept(fixBases), kept(fixHeads)];
-  return {
-    ...rest,
-    ...(left.length ? { fixes: left, ...(held ? { held } : {}) } : {}),
-    ...(Object.keys(bases).length ? { fixBases: bases } : {}),
-    ...(Object.keys(heads).length ? { fixHeads: heads } : {}),
-    line: record.line.map(({ fix, ...entry }) =>
-      fix && declarationsOf({ fixes: left, fixHeads: heads }, entry).length
-        ? { ...entry, fix }
-        : entry,
-    ),
-  };
-}
-
-/**
- * The record with `taskId` declared the held batch's fix: the declaration,
- * the commit its task had committed as it declared it (`at`, `fixHeads`), the
- * mark on each change in line that carries the declaration, and the held
- * version kept among those that held, so the repair's base outlives the hold
- * until the repair merges or its task closes. Declared again, the commit it
- * names now is the one bound, and none when none can be read: a change at the
- * earlier one carries it no more.
- */
-export function declared(record: BatchRecord, taskId: string, at?: string): BatchRecord {
-  const fixes = record.fixes ?? [];
-  const head = record.open?.hold?.head;
-  const held = record.held ?? [];
-  const { [taskId]: _earlier, ...heads } = record.fixHeads ?? {};
-  const next = unfixed(
-    {
-      ...record,
-      fixes: fixes.includes(taskId) ? fixes : [...fixes, taskId],
-      fixHeads: at ? { ...heads, [taskId]: at } : heads,
-      ...(head && !held.includes(head) ? { held: [head, ...held] } : {}),
-    },
-    [],
-  );
-  return next.line
-    .filter((entry) => declarationsOf(next, entry).includes(taskId))
-    .reduce((marked, entry) => markFix(marked, entry.taskId), next);
-}
-
-/**
- * The versions of the project's batch that held, newest first, with the
- * open batch's own held version for a record saved before they were kept.
- */
-export function heldVersions(record: BatchRecord): string[] {
-  const held = record.held ?? [];
-  const head = record.open?.hold?.head;
-  return head && !held.includes(head) ? [head, ...held] : held;
-}
-
-/**
- * Whether the held batch's wait for its repair's fix ends now: the awaited
- * change is approved, its task's own or another task's that carries that
- * same declaration (`declarationsOf`), or, once that repair's task closed
- * (`awaits` empty), any declared fix is.
- */
-export function awaitedJoins(record: BatchRecord): boolean {
-  const awaits = record.open?.awaits;
-  if (!awaits) return fixWaits(record);
-  return record.line.some(
-    (entry) => entry.taskId === awaits || declarationsOf(record, entry).includes(awaits),
-  );
-}
-
-export function fixWaits(record: BatchRecord): boolean {
-  return Boolean(record.open?.hold) && record.line.some((entry) => entry.fix);
-}
-
-/**
  * The changes the next combine carries, in order. A new batch takes the
- * whole line. An open batch combines its own members again. A held batch's
- * answer (a fix joining, Try again, a send-back) is `fixes`: the members and
- * the approved declared fixes behind them, and nothing else from the line,
- * which forms the next batch (the captain's pick on INF-7598's card). `line`
- * adds every change waiting behind the members, for an open batch whose
- * every member left, so nothing held is left in it. Once a batch has held,
- * no combine of it takes a change rebuilt on its version either: that change
- * goes first in the next batch.
+ * whole line. An open batch that has never held combines its own members
+ * again (`none`), or with the line (`line`). Once a batch has held, `join`
+ * stops applying: every combine carries the held members still in the set
+ * (less those sent back), then its approved fixes from the line, and nothing
+ * else from the line, whatever started the combine (INF-9435 part 2).
  */
 export function carried(
   record: BatchRecord,
@@ -486,21 +539,20 @@ export function carried(
   /** Whether a task closed, merged or not; absent, none has. */
   closed: (taskId: string) => boolean = () => false,
 ): BatchChange[] {
+  const rs = record.repairSet;
   // A declared fix goes with the base its repair was verified on, whichever version of it this
   // is; the held version verified for this very version comes first, whatever is declared now.
   const based = (change: BatchChange): BatchChange => {
-    const heldBase =
-      change.heldBase ?? record.fixBases?.[declarationOf(record, change) ?? change.taskId];
+    const repair = declarationOf(record, change);
+    const fixEntry = rs?.fixes.find((f) => f.taskId === (repair ?? change.taskId));
+    const heldBase = change.heldBase ?? fixEntry?.base;
     return heldBase ? { ...change, heldBase } : change;
   };
-  // A change rebuilt on an open batch goes right behind the changes it was built on: first
-  // in a new batch, behind the members when the line joins a batch every member left, and,
-  // when an open batch that never held is combined again with those changes still in it,
-  // right behind them then too.
+  const isFix = (entry: BatchChange) => declarationsOf(record, entry).length > 0;
   // A clashing version whose rebuild stands waits for the rebuilt version, in no batch.
   const line = record.line.filter((entry) => !rebuildStands(record, entry));
-  const rebuilt = line.filter((entry) => entry.onBatch && !entry.fix);
-  const rest = line.filter((entry) => !entry.onBatch && !entry.fix);
+  const rebuilt = line.filter((entry) => entry.onBatch && !isFix(entry));
+  const rest = line.filter((entry) => !entry.onBatch && !isFix(entry));
   if (!record.open)
     return inTurn(
       [...rebuilt, ...line.filter((entry) => !rebuilt.includes(entry))],
@@ -508,23 +560,28 @@ export function carried(
       closed,
     ).map(based);
   const open = record.open;
+  const everHeld = open.hold !== undefined || open.holds !== undefined;
+  if (everHeld) {
+    const sentBack = new Set(rs?.sentBack ?? []);
+    const members = open.members.filter((entry) => !sentBack.has(entry.taskId)).map(asChange);
+    const memberIds = new Set(members.map((entry) => entry.taskId));
+    const fixes = line.filter((entry) => isFix(entry) && !memberIds.has(entry.taskId));
+    return [...members, ...inTurn(fixes, memberIds, closed)].map(based);
+  }
   const behindOpen = (entry: BatchChange) =>
     (entry.onBatch?.members ?? []).every((carried) =>
       open.members.some(
         (member) => member.taskId === carried.taskId && member.head === carried.head,
       ),
     );
-  const fixes = line.filter((entry) => entry.fix || declarationsOf(record, entry).length > 0);
-  const everHeld = open.hold !== undefined || open.holds !== undefined;
+  const fixes = line.filter(isFix);
   const joining =
     join === "line"
       ? [...fixes, ...rebuilt, ...rest]
       : join === "fixes"
         ? fixes
-        : everHeld
-          ? []
-          : rebuilt.filter(behindOpen);
-  const members = record.open.members.map(asChange);
+        : rebuilt.filter(behindOpen);
+  const members = open.members.map(asChange);
   return [
     ...members,
     ...inTurn(joining, new Set(members.map((entry) => entry.taskId)), closed),
@@ -591,24 +648,29 @@ export function asChange(member: BatchMember): BatchChange {
 
 /**
  * The record with the base each combine verified for a declared fix, whether
- * the fix joined or was left out. It is saved before the batch is pushed, so
- * a push that never comes back still keeps the base the repair was checked on.
- * A repair keeps the first base verified for it: a version verified on another
- * keeps that one itself (`carried`).
+ * the fix joined or was left out. It is saved before the push, so a push that
+ * never comes back still keeps the base the repair was checked on. A repair
+ * keeps the first base verified for it: a version verified on another keeps
+ * that one itself (`carried`).
  */
-export function withBases<T extends Pick<BatchRecord, "fixes" | "fixBases" | "fixHeads">>(
-  record: T,
-  result: Combined,
-): T {
-  const verified = [...result.members, ...result.leftOut.map((entry) => entry.change)].flatMap(
-    (change) => {
-      const repair = change.heldBase ? declarationOf(record, change) : undefined;
-      return repair ? [[repair, change.heldBase]] : [];
-    },
-  );
-  return verified.length
-    ? { ...record, fixBases: { ...Object.fromEntries(verified), ...record.fixBases } }
-    : record;
+export function withBases(record: BatchRecord, result: Combined): BatchRecord {
+  const rs = record.repairSet;
+  if (!rs) return record;
+  const verified = new Map<string, string>();
+  for (const change of [...result.members, ...result.leftOut.map((entry) => entry.change)]) {
+    if (!change.heldBase) continue;
+    const repair = declarationOf(record, change);
+    if (repair && !verified.has(repair)) verified.set(repair, change.heldBase);
+  }
+  if (verified.size === 0) return record;
+  let changed = false;
+  const fixes = rs.fixes.map((fix) => {
+    const base = verified.get(fix.taskId);
+    if (!base || fix.base) return fix;
+    changed = true;
+    return { ...fix, base };
+  });
+  return changed ? { ...record, repairSet: { ...rs, fixes } } : record;
 }
 
 /**
@@ -626,8 +688,9 @@ export function combined(
     ...result.members.map((member) => member.taskId),
     ...result.leftOut.map((entry) => entry.change.taskId),
   ]);
+  const cleanMembers: BatchMember[] = result.members.map(({ fix: _fix, ...member }) => member);
   const { open: previous, ...rest } = record;
-  const open: OpenBatch | undefined = result.members.length
+  const open: OpenBatch | undefined = cleanMembers.length
     ? {
         branch: batch.branch,
         ...(batch.origin !== undefined ? { origin: batch.origin } : {}),
@@ -639,15 +702,38 @@ export function combined(
         ...(previous?.holds !== undefined ? { holds: previous.holds } : {}),
         // Its repair stays its repair while the same pull request carries it.
         ...(previous?.repair !== undefined ? { repair: previous.repair } : {}),
-        members: result.members,
+        members: cleanMembers,
         since: previous?.since ?? batch.at,
       }
     : undefined;
   // A new batch from the line starts the project's gap; the open batch combined again does not.
   const formed = open && !previous ? batch.at : record.formed;
+  const withVerified = withBases(record, result);
+  const rs = withVerified.repairSet;
+  const nextRepairSet: BatchRepairSet | undefined = rs
+    ? (() => {
+        const joinedFixes = new Set(
+          cleanMembers.flatMap((member) => declarationsOf(withVerified, member)),
+        );
+        const fixes = rs.fixes.map((fix) => {
+          if (!joinedFixes.has(fix.taskId)) return fix;
+          const { trial: _t, refusal: _r, ...kept } = fix;
+          return kept;
+        });
+        if (!open && fixes.length === 0) return undefined;
+        const { awaits: _a, passed: _p, ...rsRest } = rs;
+        return {
+          ...rsRest,
+          members: cleanMembers.map(({ taskId, head }) => ({ taskId, head })),
+          sentBack: [],
+          fixes,
+        };
+      })()
+    : undefined;
+  const { repairSet: _oldRs, ...restNoRs } = rest;
   return {
-    ...rest,
-    ...withBases(rest, result),
+    ...restNoRs,
+    ...(nextRepairSet ? { repairSet: nextRepairSet } : {}),
     ...(formed !== undefined ? { formed } : {}),
     // A change whose base did not combine goes back in line, in approval order.
     line: [
@@ -656,7 +742,7 @@ export function combined(
           !carriedIds.has(entry.taskId) &&
           !result.waiting?.some((change) => change.taskId === entry.taskId),
       ),
-      ...(result.waiting ?? []),
+      ...(result.waiting ?? []).map(({ fix: _fix, ...change }) => change),
     ].sort((a, b) => a.at - b.at),
     ...(open ? { open } : {}),
     leftOut: [
@@ -673,7 +759,7 @@ export function combined(
         ...(entry.clash &&
         entry.change.approval &&
         entry.change.fork === undefined &&
-        !entry.change.fix &&
+        declarationsOf(record, entry.change).length === 0 &&
         !entry.change.heldBase
           ? { candidate: entry.change }
           : {}),
@@ -683,9 +769,10 @@ export function combined(
 }
 
 /**
- * Hold the open batch at its version, kept among the record's versions that
- * held so a fix built on it can join (`combine`'s `held`). Answers `fresh` only for
- * a hold this version did not already carry, so its owner hears of it once.
+ * Hold the open batch at its version, creating or updating `repairSet` so
+ * held versions, members, sent-back list and declared fixes live in one place.
+ * Answers `fresh` only for a hold this version did not already carry, so its
+ * owner hears of it once.
  */
 export function hold(
   record: BatchRecord,
@@ -707,55 +794,50 @@ export function hold(
       fresh: false,
     };
   }
-  const held = [next.head, ...(record.held ?? []).filter((head) => head !== next.head)];
+  const existing = record.repairSet;
+  const sameVersion = existing?.held[0] === next.head || open.hold?.head === next.head;
+  const held = [next.head, ...(existing?.held ?? []).filter((head) => head !== next.head)];
+  const fixes = (existing?.fixes ?? []).map(({ trial: _t, ...fix }) => fix);
+  const members = open.members.map(({ taskId, head }) => {
+    const prev = sameVersion
+      ? existing?.members.find((m) => m.taskId === taskId && m.head === head)
+      : undefined;
+    return prev?.refusal ? { taskId, head, refusal: prev.refusal } : { taskId, head };
+  });
+  const repairSet: BatchRepairSet = {
+    held,
+    members,
+    sentBack: sameVersion ? (existing?.sentBack ?? []) : [],
+    fixes,
+    ...(sameVersion && existing?.awaits !== undefined ? { awaits: existing.awaits } : {}),
+    ...(sameVersion && existing?.passed?.head === next.head ? { passed: existing.passed } : {}),
+  };
   return {
-    record: { ...record, held, open: { ...open, hold: next, holds: (open.holds ?? 0) + 1 } },
+    record: {
+      ...record,
+      repairSet,
+      open: { ...open, hold: next, holds: (open.holds ?? 0) + 1 },
+    },
     fresh: true,
   };
 }
 
 /**
  * End the open batch's hold, any wait for a fix and any early run with one: its checks run
- * again, or it was combined again.
+ * again, or it was combined again. Keeps `passed` and declared fixes in `repairSet`.
  */
 export function release(record: BatchRecord): BatchRecord {
   if (!record.open?.hold) return record;
-  const { hold: _hold, awaits: _awaits, trial: _trial, ...open } = record.open;
-  return { ...record, open };
-}
-
-/**
- * Whether the open batch's early run with its declared fix (`OpenBatch.trial`) still answers
- * the batch as it stands: held for its checks at its version, with no rerun declared passed
- * there and no merge sent, and carrying the same members, at the same versions and words, as
- * the run was combined from. Otherwise the batch combines as it would without one.
- */
-export function trialStands(record: BatchRecord): boolean {
-  const open = record.open;
-  const trial = open?.trial;
-  if (!open || !trial || open.hold?.reason !== "checks" || open.hold.head !== open.head)
-    return false;
-  if (open.passed?.head === open.head || open.unconfirmed || open.queued) return false;
-  const held = trial.members.slice(0, -1);
-  return (
-    held.length === open.members.length &&
-    held.every((member, at) => {
-      const now = open.members[at];
-      return (
-        now?.taskId === member.taskId &&
-        now.head === member.head &&
-        now.title === member.title &&
-        now.body === member.body
-      );
-    })
-  );
-}
-
-/** The record with no early run on its open batch. */
-export function withoutTrial(record: BatchRecord): BatchRecord {
-  if (!record.open?.trial) return record;
-  const { trial: _trial, ...open } = record.open;
-  return { ...record, open };
+  const { hold: _hold, ...open } = record.open;
+  const rs = record.repairSet;
+  const repairSet: BatchRepairSet | undefined = rs
+    ? (() => {
+        const { awaits: _awaits, ...rsRest } = rs;
+        const fixes = rsRest.fixes.map(({ trial: _trial, ...fix }) => fix);
+        return { ...rsRest, fixes };
+      })()
+    : undefined;
+  return { ...record, open, ...(repairSet ? { repairSet } : {}) };
 }
 
 /**
@@ -765,21 +847,31 @@ export function withoutTrial(record: BatchRecord): BatchRecord {
  */
 export function promoted(record: BatchRecord, approved: BatchChange): BatchRecord {
   const open = record.open;
-  const trial = open?.trial;
+  const trial = repairTrialOf(record);
   const fix = trial?.members.at(-1);
   if (!open || !trial || !fix) return record;
-  const {
-    hold: _hold,
-    awaits: _awaits,
-    passed: _passed,
-    stale: _stale,
-    generated: _generated,
-    trial: _trial,
-    ...rest
-  } = open;
-  const heldBase = approved.heldBase ?? fix.heldBase;
+  const { hold: _hold, stale: _stale, generated: _generated, ...rest } = open;
+  const { fix: _approvedFix, ...cleanApproved } = approved;
+  const heldBase = cleanApproved.heldBase ?? fix.heldBase;
+  const nextMembers: BatchMember[] = [
+    ...trial.members.slice(0, -1).map(({ fix: _f, ...m }) => m),
+    { ...cleanApproved, ...(heldBase ? { heldBase } : {}), commit: fix.commit },
+  ];
+  const rs = record.repairSet;
+  const nextRs: BatchRepairSet | undefined = rs
+    ? (() => {
+        const { awaits: _a, passed: _p, ...rsRest } = rs;
+        return {
+          ...rsRest,
+          members: nextMembers.map(({ taskId, head }) => ({ taskId, head })),
+          sentBack: [],
+          fixes: rsRest.fixes.map(({ trial: _t, refusal: _r, ...f }) => f),
+        };
+      })()
+    : undefined;
   return {
     ...record,
+    ...(nextRs ? { repairSet: nextRs } : {}),
     line: record.line.filter(
       (entry) => entry.taskId !== approved.taskId || entry.head !== approved.head,
     ),
@@ -788,10 +880,7 @@ export function promoted(record: BatchRecord, approved: BatchChange): BatchRecor
       head: trial.head,
       base: trial.base,
       ...(trial.generated ? { generated: trial.generated } : {}),
-      members: [
-        ...trial.members.slice(0, -1),
-        { ...approved, ...(heldBase ? { heldBase } : {}), commit: fix.commit },
-      ],
+      members: nextMembers,
     },
   };
 }
@@ -881,7 +970,7 @@ export function reopened(record: BatchRecord, at?: number, stopped?: true): Batc
 export function abandoned(record: BatchRecord, at: number): BatchRecord {
   const { open, finished: _finished, ...rest } = record;
   if (!open) return record;
-  return { ...rest, ...finishedWith(record, open, "closed", at) };
+  return unfixed({ ...rest, ...finishedWith(record, open, "closed", at) }, []);
 }
 
 /**
@@ -1266,8 +1355,10 @@ export function changeLineBatchBases(
     (change) => change.taskId === taskId && change.head === head,
   );
   const fix = declarationOf(record, { taskId, head: head ?? "" });
-  if (fix || kept?.fix || kept?.heldBase) {
-    const held = kept?.heldBase ?? (fix ? record.fixBases?.[fix] : undefined);
+  if (fix || kept?.heldBase) {
+    const held =
+      kept?.heldBase ??
+      (fix ? record.repairSet?.fixes.find((f) => f.taskId === fix)?.base : undefined);
     return held ? [held] : heldVersions(record);
   }
   if (kept?.onBatch) return [kept.onBatch.head];
@@ -1287,7 +1378,8 @@ export function readingBatchBases(record: BatchRecord, taskId: string): string[]
     .filter((change) => change.taskId === taskId)
     .map((change) => change.head);
   // A declared fix reads from the held version it is carried from, whatever its head.
-  const fix = record.fixes?.includes(taskId) ? (record.fixHeads?.[taskId] ?? "") : undefined;
+  const declaredFix = record.repairSet?.fixes.find((f) => f.taskId === taskId);
+  const fix = declaredFix ? (declaredFix.boundCommit ?? "") : undefined;
   return [
     ...new Set([
       ...rebuildVersions(record, taskId),
@@ -1395,65 +1487,61 @@ export function repaired(record: BatchRecord, taskId: string): BatchRecord {
 }
 
 /**
- * Whether `taskId` is the recorded repair (`OpenBatch.repair`) of a batch
- * held for its checks and the record holds no answer to that hold: no fix
- * of its own declared, no fix awaited after its send-back, no send-back
- * made since the hold began, and no rerun declared passed at the held
- * version. A hold for the project's merge setting or a rule where it lives
- * asks nothing of a repair, and a batch no longer held owes nothing.
- */
-export function repairUnanswered(record: BatchRecord, taskId: string): boolean {
-  const open = record.open;
-  const hold = open?.hold;
-  if (!open || hold?.reason !== "checks" || open.repair !== taskId) return false;
-  if (record.fixes?.includes(taskId) || open.awaits === taskId) return false;
-  if (open.passed?.head === hold.head) return false;
-  // A send-back is saved before the combine it starts, which may not finish: the hold can outlive it.
-  return !record.sentBack?.some((entry) => entry.number === open.number && entry.at >= hold.at);
-}
-
-/**
  * Drop what only closed tasks still hold: a merged receipt once read, a
  * left-out note, a send-back, a declared fix, and the repair of the open
  * batch (`OpenBatch.repair`). A held batch that waited
  * for a repair whose task closed stays held with no owner of the wait
- * (`awaits` empty), until another repair's fix is approved or Try again.
+ * (`repairSet.awaits` empty), until another repair's fix is approved or Try again.
  */
 export function pruned(record: BatchRecord, live: (taskId: string) => boolean): BatchRecord {
   const receipts = record.receipts.filter((entry) => live(entry.taskId));
   const leftOut = record.leftOut.filter((entry) => live(entry.taskId));
   const sentBack = record.sentBack?.filter((entry) => live(entry.taskId));
   const rebuilds = record.rebuilds?.filter((entry) => live(entry.taskId));
-  const fixes = record.fixes?.filter(live);
   const open = record.open;
-  const orphaned = Boolean(open?.awaits) && !live(open?.awaits as string);
+  const rs = record.repairSet;
+  const fixes = rs?.fixes.filter(
+    (fix) => live(fix.taskId) || (Boolean(open?.hold) && Boolean(fix.trial)),
+  );
+  const orphaned = Boolean(rs?.awaits) && !live(rs?.awaits as string);
   const unrepaired = open?.repair !== undefined && !live(open.repair);
   if (
     receipts.length === record.receipts.length &&
     leftOut.length === record.leftOut.length &&
     sentBack?.length === record.sentBack?.length &&
     rebuilds?.length === record.rebuilds?.length &&
-    fixes?.length === record.fixes?.length &&
+    fixes?.length === rs?.fixes.length &&
     !orphaned &&
     !unrepaired
   )
     return record;
-  const { sentBack: _sentBack, rebuilds: _rebuilds, ...rest } = record;
+  const { sentBack: _sentBack, rebuilds: _rebuilds, repairSet: _oldRs, ...rest } = record;
   let kept = open;
-  if (kept && orphaned) kept = { ...kept, awaits: "" };
   if (kept && unrepaired) {
     const { repair: _repair, ...without } = kept;
     kept = without;
   }
-  const next = {
+  let nextRs = rs;
+  if (nextRs) {
+    const keptFixes = fixes ?? [];
+    const awaits = orphaned ? "" : nextRs.awaits;
+    if (keptFixes.length === 0 && !kept?.hold && !nextRs.passed && awaits === undefined) {
+      nextRs = undefined;
+    } else {
+      nextRs = {
+        ...nextRs,
+        fixes: keptFixes,
+        ...(awaits !== undefined ? { awaits } : {}),
+      };
+    }
+  }
+  return {
     ...rest,
     receipts,
     leftOut,
     ...(sentBack?.length ? { sentBack } : {}),
     ...(rebuilds?.length ? { rebuilds } : {}),
+    ...(nextRs ? { repairSet: nextRs } : {}),
     ...(kept && kept !== open ? { open: kept } : {}),
   };
-  return fixes?.length === record.fixes?.length
-    ? next
-    : unfixed({ ...next, fixes: fixes ?? [] }, []);
 }

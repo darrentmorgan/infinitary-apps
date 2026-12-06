@@ -7,9 +7,9 @@ source:
   "#the-list":
     "849a894a786ac0a8"
   "#notes-and-decisions":
-    "2df084835111aaa8"
+    "bf6b3aee1900440d"
   "#answering-a-decision":
-    "f8589edcef5be450"
+    "1a7c11089dffd9a4"
   "#the-reply-field-and-the-thread":
     "f631f5ce0887530a"
   "#pointing-at-part-of-a-card":
@@ -17,17 +17,19 @@ source:
   "#pointing-at-a-picture":
     "fcd6ef23f15f740f"
   "#putting-a-card-aside":
-    "0f0199e57c015636"
+    "991e188c22a3d426"
+  "#when-a-card-no-longer-fits":
+    "7933ab3dbe226270"
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
     "258c94a7e72b5fe8"
   "#merge-cards":
-    "ab5bbeeb4528aa03"
+    "a40769bf23778a27"
   "#things-only-you-can-do":
     "57e2669030332ef6"
   "#past-cards":
-    "b775d81ff78d7033"
+    "74377ec88be08c7d"
 title: Karten und Entscheidungen
 description: Wie dein erster Offizier und deine Crew dir Antworten und Entscheidungen als Karten bringen und wie du sie beantwortest.
 ---
@@ -74,7 +76,7 @@ Eine Karte ist von einer von zwei Arten, die oben auf ihr steht:
 - Eine **Entscheidung** bittet dich zu wählen.
   Sie bietet zwei oder drei Möglichkeiten, und die, die ihr Verfasser empfiehlt, ist die Hauptschaltfläche.
 
-Die meisten Entscheidungen haben außerdem eine dezente Schaltfläche **Ablehnen**, um zu allen Möglichkeiten nein zu sagen.
+Die meisten Entscheidungen haben außerdem eine dezente Schaltfläche **Ablehnen**, um die Karte ohne eine ihrer Optionen zu beenden; tippe in das Feld darunter, wenn du den Grund nennen möchtest.
 
 ## Eine Entscheidung beantworten {#answering-a-decision}
 
@@ -90,6 +92,7 @@ Ein Klick in die Karte sendet nie von selbst etwas.
 - Eine Frage, die du überspringen darfst, kennzeichnet diese Möglichkeit stattdessen mit **Standard**.
   Lässt du die Frage unberührt, ist deine Antwort der Standard.
 - Eine Zahl bei den Schaltflächen sagt, wie viele Fragen noch eine Antwort brauchen.
+  Passen die Schaltflächen nicht in eine Zeile, stehen die Zahl und **Ablehnen** neben dem Antwortfeld.
 - Jede Frage mit Möglichkeiten endet mit **Etwas anderes**.
   Wähl es und schreib deine eigene Antwort in das Feld, das sich öffnet.
 
@@ -156,11 +159,23 @@ Jede Karte hat in ihrer Ecke ein Minus, **Beiseitelegen**.
 Es blendet die Karte aus, ohne sie zu beantworten.
 Deine Auswahl und alles, was du getippt hast, bleiben bei ihr.
 Die Karte wartet in „Aufgaben“ unter „Wartet auf dich“ und kommt zurück, wenn ihr Verfasser sie ändert.
+Bei einer Entscheidung bleibt die Arbeit, die auf diese Entscheidung wartet, angehalten, bis du antwortest oder **Ablehnen** drückst.
 
 - **Karte beiseitelegen**: ⇧⌘M (Ctrl+Shift+M unter Linux und Windows).
 - **Alle Karten beiseitelegen oder zurückholen**: ⌥⇧⌘M (Ctrl+Alt+Shift+M unter Linux und Windows).
 
 Um eine Karte zurückzuholen, klick in „Aufgaben“ auf ihre Aufgabe.
+
+## Wenn eine Karte nicht mehr passt {#when-a-card-no-longer-fits}
+
+Für jeden Grund, aus dem eine Karte weg soll, gibt es einen Weg:
+
+- **Nein, keine davon**: Drücke **Ablehnen**. Die Karte schließt sich, und ihr Verfasser macht ohne diese Optionen weiter.
+- **Anderswo geklärt**: Tippe ein, wo es geklärt wurde, und drücke **Ablehnen**. Die Karte schließt sich, und ihr Verfasser liest diese Arbeit und macht von dort weiter, ohne sie zu wiederholen oder rückgängig zu machen.
+- **Gilt nicht mehr**: Tippe warum und drücke **Ablehnen**. Die Karte schließt sich, und ihr Verfasser lässt die Frage fallen.
+- **Noch nicht**: Drücke **Beiseitelegen**. Die Karte wird ausgeblendet, und ihre Arbeit wartet weiter auf dich.
+- **Darüber sprechen**: Tippe deine Worte und drücke **Chat**. Die Karte bleibt offen, während ihr Verfasser antwortet, sie überarbeitet oder zurückzieht.
+- **Gesehen und erledigt**: Drücke **Schließen** auf einer beendeten Karte oder **Verstanden** auf einer Notiz. Die Karte verschwindet vom Bildschirm, und das Protokoll bleibt unverändert.
 
 ## Worte in einer Karte suchen {#finding-words-in-a-card}
 
@@ -208,6 +223,7 @@ Es gibt keine Gesamtnote.
 **Dateien zum Sichern.**
 Eine Änderung kann dir Dateien zum Behalten mitbringen, etwa ein Dokument, das sie bearbeitet, oder ein daraus erstelltes Bild.
 Jede hat eine Zeile mit **Sichern**, und nichts erreicht deinen Computer, bevor du darauf drückst.
+Brauchen die Worte der Karte den Platz, klappen zwei oder mehr Dateien zu einer Zeile ein, die sie nennt, mit **Alle anzeigen** und **Alle sichern**.
 Eine Datei in der Änderung stammt aus der angebotenen Version, und die Zeile sagt, wenn eine Datei aus einer früheren Version erstellt wurde.
 
 **Die Schaltflächen.**
@@ -240,5 +256,5 @@ Hat es nicht funktioniert, füg in ihr Feld ein, was du gesehen hast, und wähl 
 
 Eine Karte, die du beantwortet hast, bleibt erhalten.
 Öffne ihre Aufgabe und wähl den Tab **Karten**, um sie noch einmal zu lesen, zusammen mit dem, was du gewählt hast.
-Wenn die Karte Dateien enthielt, erscheinen sie wieder darunter mit **Sichern** (oder **Öffnen**, sobald gesichert) und **Alle sichern**, wenn fünf oder mehr eingeklappt sind, jeweils aus der neuesten Version der Karte; nichts wird kopiert, bis du darauf drückst.
+Wenn die Karte Dateien enthielt, erscheinen sie wieder darunter mit **Sichern** (oder **Öffnen**, sobald gesichert) und **Alle sichern**, wenn sie eingeklappt sind, jeweils aus der neuesten Version der Karte; nichts wird kopiert, bis du darauf drückst.
 Auch [die ganze Unterhaltung](/de/the-first-mate/#the-whole-conversation) listet in ihrer Ansicht **Karten** die Karten, die du beantwortet hast.

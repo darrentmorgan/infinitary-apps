@@ -163,6 +163,9 @@ A click whose answers name directions by `d:` id heard only the ones it names, a
 Yes, and make it standing on a crewmate's write card is such a click: its wake hands the first mate the words the card showed, to keep as the project's direction citing that card (`docs/forge.md`, "A write that asks").
 A change the captain makes in the window is heard from the window; the dispatcher drops any `heard` a request carries, so only the core sets it.
 A change with no `from` still saves, on the first mate's own judgment: it guides work as an instruction, but it is no yes and passes no hold.
+Passing the read-side `heard` field instead of `from` is refused without saving, naming `from` and its four citations (`turn`, a card's id, `crewmate-tab` or `standing` with `task`).
+An uncited save or revision answers the first mate in words that it is not heard and passes no hold (and says when it dropped `heard` from an earlier heard revision), and the direction's Activity line notes when a save is not heard or when `heard` changed.
+A correction offer's Keep wakes tell the first mate to cite the offer card as `from`, and `correction_case` `recover` confirms an offer as kept only once the saved revision is heard from the captain.
 A revision is heard only from what its own change carried, so a later revision with no cited words is not heard, even when an earlier one was.
 Only a heard current revision is consent: `keptYeses` (`src/core/tasks/alreadyAllowed.ts`) lists a project direction for a check approval, a visible validation effect or a kept write (`docs/forge.md`, "A write that asks") only then, so an approval that rests on one waits for a click once its current revision is not heard.
 `renderDirections` serves each direction's `heard`, where it was heard or `false`, and Knowledge's inspector says it for the current revision and for each one in the history.

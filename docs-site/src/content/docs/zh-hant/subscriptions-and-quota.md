@@ -5,11 +5,11 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "0bbdd5b2064b8f9c"
+    "56bca856585f99c8"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "db110b4126b9a6a7"
+    "929b90bc58499424"
   "#read-your-plans-allowance":
     "768b25fe184bdda6"
   "#claude-code-access-through-a-hub":
@@ -37,7 +37,7 @@ source:
   "#on-your-other-computers":
     "4687a2d45ad0cb59"
   "#usage":
-    "445abfc2212cd1b5"
+    "b5ee4ecde9b11381"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: 訂閱方案與額度
@@ -77,6 +77,7 @@ Claude 帳號不太一樣。
 
 當某個 Claude 帳號的額度用完時，它上面的任務會在兩輪之間自動移到其專案可以使用、剩餘額度最多的 Claude 帳號，每段對話都會在那裡繼續。
 大副也會這樣移動，但只會移到設為 **所有專案** 的帳號，每次動態裡都會說明；第一個帳號重設後不會移回去。
+當你從暫停卡片把大副移到另一個提供方後，原帳號恢復可用時會出現一張詢問是否移回的卡片；點 **留在** 即可維持目前提供方，之後的恢復不會再詢問。
 如果專案可以使用的帳號都沒有額度，工作會等待重設。
 
 ## 多個 Claude 訂閱方案 {#more-than-one-claude-subscription}
@@ -107,15 +108,15 @@ Anthropic 的條款不允許共用登入，其方案限額也以一般的個人�
 
 配對的工作電腦也可以使用自己安裝的 Antigravity 和自己的 Google 登入。
 更新兩台電腦後，在該電腦的新增帳號選項中選擇 **Antigravity**。
-Infinitary 會盡可能使用現有的登入；否則，開啟 Google 連結並將代碼貼回設定。
+在主電腦上開啟 Google 連結並將代碼貼回設定，即可在工作電腦上將該帳號登入到它自己的資料夾。
 你的大副也可以用它工作：在 **大副的模型** 裡選一個 Gemini 模型。
 大副在 Antigravity 上執行時，不會自己讀取 Gmail、日曆或其他 Google 內容，因為 Antigravity 會保留自己的一份對話副本，**刪除 Google 內容** 無法觸及；你的船員仍然可以讀取。
 登入之前，Infinitary 會顯示 Google 條款的內容：條款允許其他應用程式不加修改地執行 Antigravity；如果 Google 認定某種用法違反條款，可以暫停你的 Antigravity 存取權，你可以提出申訴。
-登入由 Antigravity 自己的 Google 登入完成，所以 Infinitary 絕不會看到你的密碼或權杖，你可以連結一個 Antigravity 帳號。
-如果你電腦上的 Antigravity 已經登入，**使用 Google 登入** 會直接使用這次登入，不開啟 Google 的頁面，帳號會顯示你的方案，例如 Antigravity Starter Quota。
+Antigravity 自己的 Google 登入會將每個帳號登入到 Infinitary 內各自的專用資料夾，與終端機中的 Antigravity 登入分開，因此 Infinitary 絕不會看到你的密碼或權杖。
+既有的 Antigravity 帳號會繼續使用終端機的登入，直到你在 Infinitary 顯示的卡片上再登入一次。
 Infinitary 會在啟動時、每隔幾小時以及你在設定中開啟 **智慧等級** 時詢問 Antigravity 你的方案提供哪些 Gemini 模型，不傳送任何訊息，所以 Google 為你的方案新增的模型會自動出現。
 Antigravity 的 Orchestrator 模型只能在 Antigravity 內使用，因此不包含在內。
-要使用其他 Google 帳號，請在帳號選單中選擇 **使用其他 Google 帳號登入**；這也會切換終端機中 Antigravity 使用的帳號。
+要使用其他 Google 帳號，請在帳號選單中選擇 **使用其他 Google 帳號登入**；它會登入到該列自己的資料夾，不影響終端機中的 Antigravity。
 船員或大副用它工作時，它的額度每五分鐘讀取一次；你打開 **智慧等級** 時也會讀取。
 
 ## 查看方案額度 {#read-your-plans-allowance}
@@ -311,7 +312,8 @@ Infinitary 只會讀取這個檔案：絕不會變更它，也絕不會使用寫
 **最近的任務** 會列出每項任務用了多少。
 使用 **排序** 可依最新或預估費用最高排列；**查看更多** 每次增加十項任務。
 
-里程碑旁邊的 **Wrapped** 會繪製一張記錄船員工作成果的圖片，供你發布。
+用量頁右上角的 **Wrapped** 會繪製一張記錄船員工作成果的圖片，供你發布。
+12 月裡，頂列的 **Wrapped** 按鈕也能開啟它；你想看時，大副也可以給你一個開啟它的按鈕。
 選擇 **樣式**、**配色** 和 **期間**，想要的話再加上你的名字。
 在圖片上按下一個數字，就能把另一個數字換到它的位置；**重設數字** 會恢復原樣。
 **儲存圖片…** 會詢問儲存位置，預設在「下載項目」中，**拷貝圖片** 會把它放到剪貼板。

@@ -478,6 +478,15 @@ export function setup(
     held: [] as BatchHeld[],
     /** Each failure of a held batch's early run with its fix: the fix's task and the checks that failed. */
     trialFailed: [] as { task: string; failed: string[] | undefined }[],
+    /** Each stop-rule refusal on a held batch's fix or member (INF-5323). */
+    repairRefused: [] as {
+      kind: "fix" | "member";
+      taskId: string;
+      head: string;
+      reason: string;
+      base?: string;
+      trial?: true;
+    }[],
     notes: [] as Said[],
     taskNotes: [] as { taskId: string; text: string }[],
     pushes: [] as { branch: string; head: string; expected: string | null }[],
@@ -548,6 +557,15 @@ export function setup(
       held: (held) => heard.held.push(held),
       trialFailed: ({ trial }) =>
         heard.trialFailed.push({ task: trial.task, failed: trial.failed }),
+      repairRefused: ({ kind, taskId, head, reason, base, trial }) =>
+        heard.repairRefused.push({
+          kind,
+          taskId,
+          head,
+          reason,
+          ...(base ? { base } : {}),
+          ...(trial ? { trial } : {}),
+        }),
       note: (fact) => heard.notes.push(fact),
       checksRead: (repoId) => heard.checksRead.push(repoId),
       taskNote: (taskId, text) => heard.taskNotes.push({ taskId, text }),
@@ -625,7 +643,7 @@ export function setup(
           }
           // As git answers it (combine.held.test.ts): a fix carries its difference from the held
           // version its branch builds on, and a branch that lost a verified one is left out.
-          if (change.fix || change.heldBase) {
+          if (change.fix || change.heldBase || input.fixTasks?.has(change.taskId)) {
             const on = builtOn.get(change.head);
             if (change.heldBase && on !== change.heldBase) {
               leftOut.push({

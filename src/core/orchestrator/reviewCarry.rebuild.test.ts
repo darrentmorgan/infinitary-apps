@@ -499,9 +499,12 @@ describe("the bases a task's readings measure from", () => {
       line: [],
       receipts: [],
       leftOut: [],
-      held: ["h2", "h1"],
-      fixes: [TASK],
-      fixBases: { [TASK]: "h1" },
+      repairSet: {
+        held: ["h2", "h1"],
+        members: [],
+        sentBack: [],
+        fixes: [{ taskId: TASK, base: "h1" }],
+      },
     } as unknown as BatchRecord;
 
     expect(readingBatchBases(record, TASK)).toEqual(["h1"]);

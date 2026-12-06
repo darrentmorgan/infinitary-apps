@@ -237,24 +237,6 @@
       <string>Lot #%2$@ · %1$ld modifications</string>
     </dict>
   </dict>
-  <key>batchesPanelFailed</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld échouée : %2$@</string>
-      <key>many</key>
-      <string>%1$ld échouées, la première : %2$@</string>
-      <key>other</key>
-      <string>%1$ld échouées, la première : %2$@</string>
-    </dict>
-  </dict>
   <key>batchesPanelLeftOutCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -433,6 +415,24 @@
       <string>%1$ld en attente</string>
       <key>other</key>
       <string>%1$ld en attente</string>
+    </dict>
+  </dict>
+  <key>batchesPanelWhoPassedRunning</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>La vérification en échec a réussi en étant relancée. Le lot fusionne de lui-même dès que l’autre vérification (%1$ld) se termine. Rien n’est attendu de vous.</string>
+      <key>many</key>
+      <string>La vérification en échec a réussi en étant relancée. Le lot fusionne de lui-même dès que les %1$ld autres vérifications se terminent. Rien n’est attendu de vous.</string>
+      <key>other</key>
+      <string>La vérification en échec a réussi en étant relancée. Le lot fusionne de lui-même dès que les %1$ld autres vérifications se terminent. Rien n’est attendu de vous.</string>
     </dict>
   </dict>
   <key>cardAfterMergeWait</key>
@@ -3313,6 +3313,24 @@
       <string>Retenu depuis %2$@ : ses vérifications ont échoué, donc %1$ld modifications approuvées attendent. Les modifications que vous approuvez entre-temps attendent à la suite.</string>
       <key>other</key>
       <string>Retenu depuis %2$@ : ses vérifications ont échoué, donc %1$ld modifications approuvées attendent. Les modifications que vous approuvez entre-temps attendent à la suite.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsBatchHeldNotCarried</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Retenu depuis %2$@ : une modification n’a pas pu être reprise, donc une modification approuvée attend. Les modifications que vous approuvez entre-temps attendent à la suite.</string>
+      <key>many</key>
+      <string>Retenu depuis %2$@ : une modification n’a pas pu être reprise, donc %1$ld modifications approuvées attendent. Les modifications que vous approuvez entre-temps attendent à la suite.</string>
+      <key>other</key>
+      <string>Retenu depuis %2$@ : une modification n’a pas pu être reprise, donc %1$ld modifications approuvées attendent. Les modifications que vous approuvez entre-temps attendent à la suite.</string>
     </dict>
   </dict>
   <key>settingsProjectsBatchSentBack</key>

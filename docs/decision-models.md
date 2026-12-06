@@ -243,10 +243,10 @@ Neither a receipt nor a draft offer is an active direction.
 
 `CorrectionCases` exposes bounded inspection, exact project offers, verified saving recovery and agent-declared affected-work guidance through `correction_case`.
 Its ordinary first-mate card has its own operation row and never changes the original task's approval or merge controls.
-A keep choice resolves the card normally but leaves that operation pending until the existing direction writer's exact identifier, wording, scope and revision read back successfully.
+A keep choice resolves the card normally but leaves that operation pending until the existing direction writer's exact identifier, wording, scope, revision and heard mark read back successfully.
 The selected-case wake carries the recovery pointer across a quit before saving; readback also handles a quit after saving and before confirmation.
-It goes out once per chosen offer; when the first mate's turn on it ends without the save landing, the sweep asks once more, as its own retry, and never again.
-A different revision that landed meanwhile is not asked about again; it waits on the first mate's new offer.
+It goes out once per chosen offer; when the first mate's turn on it ends without a heard save landing, the sweep asks once more, as its own retry, and never again.
+An unheard save with matching wording stays pending, its expected revision is advanced to that revision so the sweep asks once more for a cited revise, and no kept confirmation is posted until a heard revision lands; a different wording that landed meanwhile is not asked about again and waits on the first mate's new offer.
 A chosen instruction the first mate cannot save ends through `ignore` with a reply.
 The captain's Keep already took the offer card off the stack, so the reply also goes where a kept confirmation goes, the card or task they replied on, and into the feed.
 A Keep on wording no offer recorded, such as a card revised outside `offer`, can never be read back: unless a written keep request already holds the operation, the card resolves like any first-mate card and the case ends.

@@ -378,7 +378,9 @@ export function boardChipsOf(board: PanelTaskBoard): BoardChip[] {
       .filter((task) => boardLaneOf(task, board.at) !== null)
       .map((task) => task.projectId),
   );
-  const projects = board.projects.filter((project) => withTiles.has(project.id));
+  const projects = board.projects.filter(
+    (project) => !project.archived && withTiles.has(project.id),
+  );
   if (projects.length < 2) return [];
   return [
     { id: null, label: m.nowPanelBoardAllProjects() },

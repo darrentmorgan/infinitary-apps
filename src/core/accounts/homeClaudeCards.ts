@@ -24,6 +24,7 @@ export function startHomeClaudeCards({
   supervisor,
   ticker,
   broadcastEvent,
+  offerAnswers,
 }: {
   computerIds: Deps["computerIds"];
   computers: Deps["computers"];
@@ -34,6 +35,7 @@ export function startHomeClaudeCards({
   supervisor: Pick<CrewSupervisor, "moves" | "cards">;
   ticker: Deps["ticker"];
   broadcastEvent: (event: FmEvent) => void;
+  offerAnswers?: Deps["offerAnswers"];
 }) {
   const cards = startClaudeAccountCards({
     computerIds,
@@ -56,6 +58,7 @@ export function startHomeClaudeCards({
         taskId,
       }),
     cards: supervisor.cards.hostCards,
+    offerAnswers,
     ticker,
     readFacts: (read) => tasks.readProjection(read),
   });

@@ -19,12 +19,15 @@ import {
   classifyHead,
   type DroppedPath,
   decodeText,
+  hasControlChars,
+  REFERENCED_FILE_MAX_BYTES,
   safeDisplayName,
   sniffImageType,
 } from "@shared/attachments";
 import type { TurnImage } from "@shared/cards";
-import { MESSAGE_FILES_MAX_BYTES, type TurnFile } from "@shared/pictureSets";
+import { isTurnReferencedFile, MESSAGE_FILES_MAX_BYTES, type TurnFile } from "@shared/pictureSets";
 import type { MessageFile } from "./overflow";
+import { LOCAL_MACHINE_ID } from "./session/session";
 
 /**
  * The one owner of the files a captain's message carries
@@ -36,8 +39,8 @@ import type { MessageFile } from "./overflow";
  *   before acceptance: an unsent draft is session memory only.
  * - A file the captain CHOSE through the system picker is read here
  *   (`importChosenFile`): regular files only, never through a symlink,
- *   bounded while reading, and an unsupported format is never read past its
- *   head - only its path comes back.
+ *   bounded while reading; files over 25 MB up to 1 GB are stream-hashed in
+ *   chunks and returned as references without copying.
  *
  * Originals are never edited, moved or deleted.
  */
@@ -143,19 +146,49 @@ export function keepImages(
   return refs;
 }
 
+/** The computer that sent a referenced file, resolved by the core from the authenticated connection. */
+export type FileReferenceComputer = {
+  computer: string;
+  computerId: string;
+};
+
 /**
- * Give an accepted message its own copies of its attached non-text or >5 MB files
- * under `<userData>/attachments/<messageId>/` (0700 folders, 0600 files, temp-file
- * write). Enforces `MESSAGE_FILES_MAX_BYTES` across the batch; a failure removes
- * whatever files this call wrote without touching any pictures in the same folder.
+ * Give an accepted message its own copies of its attached kept files under
+ * `<userData>/attachments/<messageId>/` (0700 folders, 0600 files, temp-file
+ * write) and record any `kind: "reference"` entries without copying bytes.
+ * Enforces `MESSAGE_FILES_MAX_BYTES` across kept files and `REFERENCED_FILE_MAX_BYTES`
+ * per reference; a failure removes whatever files this call wrote without
+ * touching any pictures in the same folder.
  */
-export function keepFiles(messageId: string, files: readonly TurnFile[]): MessageFile[] {
+export function keepFiles(
+  messageId: string,
+  files: readonly TurnFile[],
+  sourceComputer: FileReferenceComputer = { computer: "home", computerId: LOCAL_MACHINE_ID },
+): MessageFile[] {
   if (!/^[A-Za-z0-9-]{8,64}$/.test(messageId)) throw new Error("A message id is malformed.");
   const kept: MessageFile[] = [];
   const written: string[] = [];
   let totalBytes = 0;
   try {
     for (const [index, entry] of files.entries()) {
+      if (isTurnReferencedFile(entry)) {
+        if (entry.bytes <= 0 || entry.bytes > REFERENCED_FILE_MAX_BYTES) {
+          throw new Error("A referenced file must be between 1 byte and 1 GB.");
+        }
+        if (hasControlChars(entry.path)) {
+          throw new Error("A referenced file path cannot contain control characters.");
+        }
+        kept.push({
+          kind: "reference",
+          name: safeDisplayName(entry.name),
+          path: entry.path,
+          bytes: entry.bytes,
+          sha256: entry.sha256,
+          computer: sourceComputer.computer,
+          computerId: sourceComputer.computerId,
+        });
+        continue;
+      }
       const bytes = Buffer.from(entry.data, "base64");
       totalBytes += bytes.length;
       if (totalBytes > MESSAGE_FILES_MAX_BYTES) {
@@ -222,12 +255,66 @@ export function loadImages(refs: readonly AttachmentRef[]): TurnImage[] {
   return images;
 }
 
+const HASH_CHUNK_BYTES = 1024 * 1024;
+
+/**
+ * Stream-hashes an already-opened regular file handle without buffering the whole
+ * file in memory; returns undefined if the file grew or changed while hashing.
+ */
+async function hashOpenHandle(
+  handle: Awaited<ReturnType<typeof open>>,
+  before: { size: number; mtimeMs: number },
+): Promise<string | undefined> {
+  const hash = createHash("sha256");
+  const chunk = Buffer.allocUnsafe(Math.min(HASH_CHUNK_BYTES, Math.max(1, before.size)));
+  let offset = 0;
+  while (offset < before.size) {
+    const { bytesRead } = await handle.read(
+      chunk,
+      0,
+      Math.min(chunk.length, before.size - offset),
+      offset,
+    );
+    if (bytesRead === 0) break;
+    hash.update(chunk.subarray(0, bytesRead));
+    offset += bytesRead;
+  }
+  const after = await handle.stat();
+  if (offset !== before.size || after.size !== before.size || after.mtimeMs !== before.mtimeMs) {
+    return undefined;
+  }
+  return hash.digest("hex");
+}
+
 export async function inspectPath(path: string): Promise<DroppedPath> {
   try {
     const stat = await lstat(path);
     if (stat.isSymbolicLink()) return { kind: "shortcut" };
     if (stat.isDirectory()) return { kind: "folder", path };
-    if (stat.isFile()) return { kind: "regular", path };
+    if (stat.isFile()) {
+      if (stat.size > MESSAGE_FILES_MAX_BYTES && stat.size <= REFERENCED_FILE_MAX_BYTES) {
+        let handle: Awaited<ReturnType<typeof open>> | undefined;
+        try {
+          handle = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+          const before = await handle.stat();
+          if (!before.isFile()) return { kind: "other" };
+          const head = Buffer.alloc(Math.min(ATTACHMENT_HEAD_BYTES, before.size));
+          const { bytesRead } = await handle.read(head, 0, head.length, 0);
+          const kind = classifyHead(head.subarray(0, bytesRead), before.size);
+          if (kind.kind !== "image") {
+            if (hasControlChars(path)) return { kind: "other" };
+            const sha256 = await hashOpenHandle(handle, before);
+            if (!sha256) return { kind: "other" };
+            return { kind: "regular", path, bytes: before.size, sha256 };
+          }
+        } catch {
+          return { kind: "other" };
+        } finally {
+          await handle?.close().catch(() => {});
+        }
+      }
+      return { kind: "regular", path };
+    }
   } catch {}
   return { kind: "other" };
 }
@@ -235,7 +322,8 @@ export async function inspectPath(path: string): Promise<DroppedPath> {
 /**
  * Read one file the captain chose in the picker. A regular file only, opened
  * without following a link; the head says what it is, and any file within its
- * cap is read on into an image, UTF-8 text, or kept file chip.
+ * cap is read on into an image, UTF-8 text, kept file chip, or (>25 MB up to
+ * 1 GB) a reference chip hashed in a stream without copying.
  */
 export async function importChosenFile(path: string): Promise<ChosenFile> {
   const name = safeDisplayName(basename(path));
@@ -243,6 +331,9 @@ export async function importChosenFile(path: string): Promise<ChosenFile> {
   if (place.kind === "folder") return { kind: "folder", name };
   if (place.kind === "shortcut") return { kind: "shortcut", name };
   if (place.kind !== "regular") return { kind: "unreadable", name };
+  if (place.bytes !== undefined && place.sha256 !== undefined) {
+    return { kind: "reference", name, path, bytes: place.bytes, sha256: place.sha256 };
+  }
   let handle: Awaited<ReturnType<typeof open>> | undefined;
   try {
     handle = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
@@ -254,9 +345,16 @@ export async function importChosenFile(path: string): Promise<ChosenFile> {
     if (kind.kind === "image" && before.size > ATTACHMENT_MAX_BYTES) {
       return { kind: "too-big", name };
     }
+    if (kind.kind !== "image" && before.size > REFERENCED_FILE_MAX_BYTES) {
+      return { kind: "over-limit", name };
+    }
     const maxBytes = kind.kind === "image" ? ATTACHMENT_MAX_BYTES : MESSAGE_FILES_MAX_BYTES;
     if (before.size > maxBytes) {
-      return { kind: "unsupported", name, path };
+      if (hasControlChars(path)) return { kind: "unreadable", name };
+      const sha256 = await hashOpenHandle(handle, before);
+      return sha256
+        ? { kind: "reference", name, path, bytes: before.size, sha256 }
+        : { kind: "unreadable", name };
     }
     // Bounded while reading: a file that grows past its cap is refused.
     const body = Buffer.alloc(Math.min(before.size, maxBytes) + 1);

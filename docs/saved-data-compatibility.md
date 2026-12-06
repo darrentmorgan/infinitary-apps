@@ -357,11 +357,11 @@ The format revision therefore stays at 1.
 
 ## Attached files kept with a message or a card's choice
 
-A message to the first mate that carried non-text or >5 MB files stores each kept copy's metadata (`{ kind: "file", name, path, bytes, sha256 }`) inside `captain_asks.images_json`, alongside its pictures and text-file entries, with the private copy in `<userData>/attachments/<messageId>/` (`docs/composer.md`, "Files").
-What a card's field sent with a choice (`ChoiceCarriedRecord`) may also carry an optional `keptFiles` array of the same `{ kind: "file", name, path, bytes, sha256 }` entries so a task started from that choice can hand the copies over (`docs/task-capture.md`).
-A task filed or started from a first-mate card choice or answer-closing choice also keeps that optional `keptFiles` array on its saved `"chose"` origin inside the task's `note` event (`data.origin.keptFiles`), so a start that waits in the queue or resumes after a relaunch still reads and hands over the copies.
+A message to the first mate that carried non-text or >5 MB files stores each kept copy's metadata (`{ kind: "file", name, path, bytes, sha256 }`) or, for a >25 MB file up to 1 GB that stays on its computer, its reference (`{ kind: "reference", name, path, bytes, sha256, computer, computerId }`) inside `captain_asks.images_json`, alongside its pictures and text-file entries, with kept copies in `<userData>/attachments/<messageId>/` and nothing copied for references (`docs/composer.md`, "Files").
+What a card's field sent with a choice (`ChoiceCarriedRecord`) may also carry an optional `keptFiles` array of the same `kind: "file"` and `kind: "reference"` entries so a task started from that choice can hand copies over or brief the crewmate to copy references (`docs/task-capture.md`).
+A task filed or started from a first-mate card choice or answer-closing choice also keeps that optional `keptFiles` array on its saved `"chose"` origin inside the task's `note` event (`data.origin.keptFiles`), so a start that waits in the queue or resumes after a relaunch still reads and hands over the copies or references.
 All three live in existing JSON columns (`captain_asks.images_json`, card `action` observations, `card_resolved` events, and `task_events` `note` events), so no migration adds them, and rows saved before them read the same.
-An older build skips `kind: "file"` entries in `captain_asks.images_json` (pictures and text files on the same row still read as before), ignores the extra `keptFiles` property on a saved `"chose"` origin (reading its card, choice and written words as before), and reads a `ChoiceCarriedRecord` holding `keptFiles` as unreadable because its schema is strict, so it reads that choice as having carried nothing; nothing is rewritten or deleted, and a build that knows the fields reads them whole again.
+An older build skips `kind: "file"` and `kind: "reference"` entries in `captain_asks.images_json` (pictures and text files on the same row still read as before), ignores the extra `keptFiles` property on a saved `"chose"` origin (reading its card, choice and written words as before), and reads a `ChoiceCarriedRecord` holding `keptFiles` as unreadable because its schema is strict, so it reads that choice as having carried nothing; nothing is rewritten or deleted, and a build that knows the fields reads them whole again.
 The format revision therefore stays at 1.
 
 ## A message's receipt for the files it sent
@@ -692,6 +692,11 @@ Its conversation's id is a settings row of its own, `firstmate-antigravity-sessi
 Forgetting the first mate clears both; nothing else writes them, and no migration or saved-data format revision is needed.
 An older build has no Antigravity seat, so it treats a first mate choice on that account as one it cannot seat, and it leaves the row and the folder untouched.
 
+Each Antigravity account signed in after per-account folders landed keeps its agy folder at `accounts/google-antigravity/<id>/home/.gemini` (mode `0700`) and writes `antigravity-folder.json` (`{ "version": 1 }`) in its vault directory; the first mate seat (`firstmate/antigravity/antigravity-cli`) and crewmates (`<task>/sessions/antigravity/antigravity-cli`) keep their own real `antigravity-cli` folders and conversations, linking only `antigravity-oauth-token` to `<account>/home/.gemini/antigravity-cli/antigravity-oauth-token` (symlink on macOS/Linux, hard link on Windows) and running with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`.
+Removing the account empties the shared token inode (clearing any Windows hard links left in task or seat folders even if ACP logout fails or unlinks the account's copy) and deletes its `home` folder without touching any task's or the seat's `antigravity-cli` conversations, and forgetting the first mate removes `firstmate/antigravity` (including its `agy` conversation copy) while leaving the account's token file intact.
+An account connected before this change has no `antigravity-folder.json` and keeps using the Terminal's Keychain sign-in until one sign-in asked on a card moves it into its own folder.
+On a downgrade to a build that predates per-account folders, the older build ignores `antigravity-folder.json` and spawns `agy` without `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`: its seat or crewmate can follow the leftover `antigravity-oauth-token` link without the file-token switch, which on `agy` falls back to the Terminal's Keychain sign-in or moves a refreshed file token into the shared Keychain item (the INF-8994 risk).
+
 ## What the team queue left saved
 
 Infinitary no longer ships or reads a team queue in a project (`docs/forge.md`, "A project that still carries the team queue's files"), and what earlier builds saved for it stays where it is.
@@ -923,3 +928,9 @@ No published view reads the column; undoing it drops the column and removes the 
 The person's own styles and themes stay in the rows they were saved in, `ambient-own-styles` and `own-color-themes`, now kept only by the first mate's computer (`docs/view.md`, "Your own styles and themes"), so no migration moves them.
 A computer controlling another keeps its look's lists as before, in `appearance.json` and `own-color-themes.json`, and adds `own-list-joined.json` once its list joined; an older build ignores that file and reads the lists, which then hold the joined copy.
 Nothing is dropped on the join: a theme or style whose name is taken by different content is kept under a new name, and a pick of it follows the new id.
+
+## Held batch repair set
+
+A project's `repos.batch_json` now keeps a held batch's state in one `repairSet` object (`BatchRepairSet`, `docs/forge.md`, "A held batch"): `held`, `members`, `sentBack`, `fixes` (each with `taskId`, `boundCommit`, `base`, `approved`, `trial` and `refusal`), `awaits` and `passed`.
+Records saved by earlier builds with the scattered fields (`fixes`, `fixHeads`, `fixBases`, `held`, `open.awaits`, `open.trial`, `open.passed` and `line[].fix`) map into `repairSet` on read (`normalizeBatchRecord` in `src/shared/batches.ts`, called by `RepoRegistry` on read and write) and strip those legacy fields on the next save.
+An older build's schema strips `repairSet`, and this build no longer writes the legacy fields, so an older build that opens a held batch still reads its `hold` and `members` but drops its declared fixes, bound commits, verified bases, early run, awaited fix and declared pass on its next save; no database migration or format revision change is needed, so the format revision stays at 1.

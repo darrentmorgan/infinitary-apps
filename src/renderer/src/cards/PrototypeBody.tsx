@@ -222,6 +222,13 @@ type BodyProps = {
    */
   admit?: () => boolean;
   /**
+   * A link in the body was refused by the card or main-process gate on the
+   * captain's own press (docs/ui-plugins.md, "A frame's links").
+   */
+  onRefusedLink?: (href: string) => void;
+  /** A link in the body was accepted by the browser, clearing any earlier refusal notice. */
+  onOpenedLink?: () => void;
+  /**
    * A starter in the body was pressed (`data-inf-draft`): the words to start
    * the message box with. Only the captain's own press reaches it - the
    * card on screen, its frame holding the window's focus. Absent, a press
@@ -613,7 +620,8 @@ function cardFrameSpec(
     },
     // A link takes the captain out of the app, into the browser: only the
     // captain's own click or Enter on it. Each step that stops it says why
-    // on the console (../plugins/frames/frameLink).
+    // on the console (../plugins/frames/frameLink), and a refusal on the
+    // captain's press surfaces on the card through `onRefusedLink`.
     onLink: (href) =>
       openFrameLink(href, {
         admitted,
@@ -621,6 +629,8 @@ function cardFrameSpec(
           whenFrameHoldsFocus(() => frameRef.current, then, GESTURE_FOCUS_FRAMES, otherwise),
         focusedOn: () => describeFocus(document.activeElement),
         open: (address) => window.infinitary.app.openExternal(address),
+        onRefused: props.onRefusedLink,
+        onOpened: props.onOpenedLink,
       }),
     // Words for the message box move the captain's focus there: only his
     // own press, as a link opens only then.
@@ -922,6 +932,8 @@ export function CardFactsFrame(props: {
   theme: FrameTheme;
   title: string;
   width?: CardWidth;
+  onRefusedLink?: (href: string) => void;
+  onOpenedLink?: () => void;
 }) {
   // The strip's own words are saved in English, like a body's (docs/i18n.md, "Saved facts").
   const facts = useMemo(() => wordSaidBody(props.facts).body, [props.facts]);
@@ -934,6 +946,8 @@ export function CardFactsFrame(props: {
       floor={0}
       declaredActionIds={[]}
       onAction={() => Promise.resolve()}
+      onRefusedLink={props.onRefusedLink}
+      onOpenedLink={props.onOpenedLink}
       inPlace
       {...(props.width ? { width: props.width } : {})}
     />

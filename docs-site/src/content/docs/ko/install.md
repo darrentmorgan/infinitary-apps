@@ -5,13 +5,13 @@ source:
   "#on-a-mac":
     "41e34bebe6aafab9"
   "#on-linux":
-    "67db898d794e6a05"
+    "ecca2a66dbe6c87a"
   "#on-windows":
     "58efc96df0345ded"
   "#on-iphone-and-ipad":
     "37bf114272f9b390"
   "#what-you-need":
-    "1312599f340cffbd"
+    "8edaeb9a7c639d07"
   "#your-first-launch":
     "fb31037e15ecc404"
 title: 설치
@@ -31,7 +31,7 @@ Apple 실리콘 Mac이나 Intel Mac에 맞는 **디스크 이미지(.dmg)** 파�
 
 Ubuntu나 Debian이라면 **.deb** 패키지를, Fedora라면 **.rpm** 패키지를 고르고, 시스템의 소프트웨어 설치 프로그램으로 여세요.
 Arch나 Omarchy에서는 Arch 패키지 레시피를, NixOS에서는 Nix 레시피를 쓰세요.
-다른 x64 Linux 시스템에서는 **AppImage**를 내려받고, 파일 속성에서 프로그램으로 실행하도록 허용한 다음 여세요.
+다른 x64 또는 ARM64 Linux 시스템에서는 **AppImage**를 내려받고, 파일 속성에서 프로그램으로 실행하도록 허용한 다음 여세요.
 AppImage에서는 컴퓨터가 선장님 본인인지 확인할 수 없어서, 그곳에서는 선원들의 비밀 정보 사용을 승인하는 휴대폰이나 Mac에서만 허용할 수 있어요. .deb, .rpm, Arch 패키지는 컴퓨터 자체에서 본인을 확인해요.
 
 ## Windows에서 {#on-windows}
@@ -59,7 +59,7 @@ iPhone과 iPad용 Infinitary는 [App Store](https://apps.apple.com/app/infinitar
 ## 필요한 것 {#what-you-need}
 
 - **컴퓨터.**
-  macOS 12 이상의 Mac, x64 프로세서를 쓰는 Linux 컴퓨터, 또는 x64 프로세서를 쓰는 Windows 11 PC(실험 버전)예요.
+  macOS 12 이상의 Mac, x64 또는 ARM64 프로세서를 쓰는 Linux 컴퓨터, 또는 x64 프로세서를 쓰는 Windows 11 PC(실험 버전)예요.
 - **AI 구독.**
   일등항해사에게는 답할 수 있는 구독이 하나 이상 필요해요: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, API 키를 쓰는 OpenRouter, 또는 AWS 로그인을 쓰는 Amazon Bedrock이에요.
 - **Claude를 쓴다면 Claude Code.**

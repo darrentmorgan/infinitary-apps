@@ -12,6 +12,7 @@ import { parsePlanParts } from "../../src/core/tasks/planChain.ts";
 import type { ModelSession, SessionEvent, SessionSpec } from "../../src/core/session/session.ts";
 import type { FmEvent } from "../../src/shared/events.ts";
 import { cardIdFromEmitResult } from "../dispatch-corpus/cards.ts";
+import { cardIdFromCommandResult, resolveCrewCommandCall } from "./commandCalls.ts";
 import type { ReplayIds } from "./ids.ts";
 import {
   type CrewPart,
@@ -295,10 +296,12 @@ export class CrewPlayback {
     recordedResult: string | undefined,
     spec: CrewmateSpec,
   ): void {
-    const args = this.host.ids.mapArgs(part.args) as JsonRecord;
+    const resolved = resolveCrewCommandCall(part.name, part.args);
+    const toolName = resolved?.name ?? part.name;
+    const args = this.host.ids.mapArgs(resolved?.args ?? part.args) as JsonRecord;
     const text = (key: string) => (typeof args[key] === "string" ? (args[key] as string) : "");
     try {
-      switch (part.name) {
+      switch (toolName) {
         case "emit_card": {
           // A plan card's parts play as declared, so today's check of a
           // chain refuses what it would refuse live (INF-8804).
@@ -325,7 +328,11 @@ export class CrewPlayback {
           );
           if (shown) {
             this.cardIds.add(shown);
-            const was = recordedResult ? cardIdFromEmitResult(recordedResult) : null;
+            const was = recordedResult
+              ? resolved
+                ? cardIdFromCommandResult(recordedResult)
+                : cardIdFromEmitResult(recordedResult)
+              : null;
             if (was) this.host.ids.alias(was, shown);
           }
           break;

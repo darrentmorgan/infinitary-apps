@@ -1056,8 +1056,7 @@ describe("public CI admission", () => {
     for (const uses of called(batch))
       if (uses !== "./.github/workflows/source-journeys.yml")
         expect(called(contributors).has(uses), uses).toBe(true);
-    const routing =
-      "trigger ref mac_runner native_runner hosted_group_runner fleet_tests confirm".split(" ");
+    const routing = "trigger ref mac_runner native_runner fleet_tests confirm".split(" ");
     const selection = (job: Job | undefined) =>
       Object.entries(job?.with ?? {})
         .filter(([name]) => !routing.includes(name))

@@ -6,6 +6,7 @@ import type { CoreServices } from "../coreServices";
 import type { DeviceSignIns } from "../devices/deviceSignIns";
 import type { EventSeam } from "../eventSeam";
 import { creditsOfferCardId } from "../orchestrator/hostCards";
+import type { OfferAnswers } from "../orchestrator/offerAnswers";
 import type { AccountVault } from "../pi/accountVault";
 import { CreditsCards, type CreditsCardsOptions } from "./creditsCards";
 import type { HomeQuota } from "./homeQuota";
@@ -27,8 +28,19 @@ export function startHomeCredits(options: {
   models: SavedResetModels;
   version: string;
   broadcastEvent: EventSeam["broadcastEvent"];
+  offerAnswers?: Pick<OfferAnswers, "isDeclined" | "clear">;
 }) {
-  const { homeQuota, vault, quota, deviceSignIns, computerPort, cards, models, version } = options;
+  const {
+    homeQuota,
+    vault,
+    quota,
+    deviceSignIns,
+    computerPort,
+    cards,
+    models,
+    version,
+    offerAnswers,
+  } = options;
   const { broadcastEvent } = options;
   const creditsCards = new CreditsCards({
     at: (deviceId) => computerPort.at(deviceId),
@@ -55,6 +67,7 @@ export function startHomeCredits(options: {
     },
     cards,
     note: (text) => broadcastEvent({ type: "firstmate_note", text }),
+    offerAnswers,
     now: Date.now,
   });
   const setKeepGoingOnCredits: CoreServices["setKeepGoingOnCredits"] = (accountId, on, deviceId) =>

@@ -15,7 +15,7 @@ import {
   taskFactsPartOf,
   withMergeClosesLine,
 } from "@shared/cards";
-import type { ChangeReceipt } from "@shared/change";
+import type { ChangeReceipt, ChangeRecord } from "@shared/change";
 import {
   CHECKS_ABSENT_WORDS,
   CHECKS_UNREADABLE_WORDS,
@@ -31,6 +31,7 @@ import {
   checksSpanWords,
 } from "@shared/checksSpan";
 import { type FactDotState, factDotSvg } from "@shared/factDot";
+import { changePageUrl } from "@shared/forgeKinds";
 import { overrideCellWords, overrideWords, standingOverride } from "@shared/holds";
 import { formatList } from "@shared/i18n/format";
 import { type Said, said, saidMark, saidPart, saidWords } from "@shared/i18n/said";
@@ -67,7 +68,7 @@ import {
 import { changeLineBatchBases } from "../batches/line";
 import { recordSections } from "../forge/recordSections";
 import type { EmittedCardInput } from "../session/tools";
-import { currentReceipt, mergingClose } from "../storage/changeProjection";
+import { currentChange, currentReceipt, mergingClose } from "../storage/changeProjection";
 import type { RunWatch, TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
@@ -337,6 +338,80 @@ export const FOLLOWUP_WORDS: Record<FollowupState, { word: string; sentence: str
 /** One 10px state dot, the one drawing every fact strip shares (`@shared/factDot`). */
 const statusDot = factDotSvg;
 
+/**
+ * The change a card's fact strip describes (issue #619): derived from its
+ * completion offer or its merge action's review id. When absent or matching the
+ * task's current change, the strip reads the task's current delivery slot;
+ * otherwise it reads that pull request's own `ChangeRecord`.
+ */
+export type SettleFactsTarget = {
+  prNumber?: number;
+  repoId?: string;
+  branch?: string;
+  headSha?: string;
+  reviewId?: string;
+  prUrl?: string;
+};
+
+/** Extract the strip target from a card's offer or merge review effect. */
+export function settleFactsTargetOf(
+  card: Pick<Card, "actions"> & { id?: string; offerId?: string },
+  record: TaskRecord | undefined,
+): SettleFactsTarget | undefined {
+  const delivery = record?.delivery;
+  const offer =
+    card.id && card.offerId
+      ? delivery?.completionOffers?.find(
+          (entry) => entry.cardId === card.id && entry.offerId === card.offerId,
+        )
+      : undefined;
+  const reviewId = card.actions.map(mergeEffectOf).find((effect) => effect?.review)?.review;
+  if (!offer && !reviewId) return undefined;
+  const review = reviewId
+    ? delivery?.checkTarget?.id === reviewId
+      ? delivery.checkTarget
+      : delivery?.mergeReviews?.find((entry) => entry.id === reviewId)
+    : undefined;
+  const prNumber = offer ? (offer.shownFor ?? offer.prNumber) : review?.number;
+  const repoId = offer?.destination?.repoId ?? review?.repoId;
+  const branch = offer?.destination?.branch ?? review?.branch;
+  const headSha = offer?.headSha ?? review?.headSha;
+  const prUrl = review
+    ? changePageUrl(review.kind, review.host, `${review.owner}/${review.name}`, review.number)
+    : undefined;
+  return {
+    ...(prNumber !== undefined ? { prNumber } : {}),
+    ...(repoId !== undefined ? { repoId } : {}),
+    ...(branch !== undefined ? { branch } : {}),
+    ...(headSha !== undefined ? { headSha } : {}),
+    ...(reviewId !== undefined ? { reviewId } : {}),
+    ...(prUrl ? { prUrl } : {}),
+  };
+}
+
+/** Stable cache key for a strip target within a projection pass. */
+function settleFactsTargetKey(target: SettleFactsTarget | undefined): string {
+  if (!target) return "";
+  return `${target.prNumber ?? ""}\0${target.repoId ?? ""}\0${target.branch ?? ""}\0${target.headSha ?? ""}\0${target.reviewId ?? ""}`;
+}
+
+/** Per-pass symbol map so open cards for different targets cache strips separately. */
+export function settleFactsOwners(): (
+  part: TaskFactsPart,
+  target: SettleFactsTarget | undefined,
+) => symbol {
+  const owners = new Map<string, symbol>();
+  return (part, target) => {
+    const key = `${part}:${settleFactsTargetKey(target)}`;
+    let owner = owners.get(key);
+    if (!owner) {
+      owner = Symbol(`settle facts ${key}`);
+      owners.set(key, owner);
+    }
+    return owner;
+  };
+}
+
 /** What the fact strip reads of the supervisor beyond its options. */
 export type SettleFactsHost = {
   now(): number;
@@ -385,12 +460,18 @@ export class SettleFacts {
    * (`taskFactsPartOf`). Returns an HTML fragment, or undefined when the
    * task is unknown.
    */
-  strip(taskId: string, part: TaskFactsPart = "whole"): string | undefined {
+  strip(
+    taskId: string,
+    part: TaskFactsPart = "whole",
+    target?: SettleFactsTarget,
+  ): string | undefined {
     const record = this.options.tasks.get(taskId);
     if (!record) return undefined;
     const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
     const delivery = this.host.taskDelivery(taskId) ?? "local-only";
     const now = this.host.now();
+    const scoped = target ? this.resolveNonCurrentTarget(record, target) : undefined;
+    const factsDelivery = scoped ? scoped.delivery : record.delivery;
     const states: { level: SettleLevel; html: string }[] = [];
     const needs: string[] = [];
     // Each state names its fact in `data-fact`, so a reader finds a fact by
@@ -414,12 +495,12 @@ export class SettleFacts {
         html: `<span class="inf-foot-state${label ? "" : " inf-foot-alone"}" data-fact="${fact}"${attributes ? ` ${attributes}` : ""} data-level="${level}"${title}${stop}>${statusDot(dot)}${label ? `<span class="inf-foot-k">${label}</span> ` : ""}<span class="${SETTLE_FACT_VALUE_CLASS}">${value}</span></span>${rest ? `<span class="inf-foot-rest" data-rest="${fact}" aria-hidden="true">${escapeCardText(rest)}</span>` : ""}`,
       });
     };
-    const ci = record.delivery?.ci;
+    const ci = factsDelivery?.ci;
     // The Checks state counts and times the change's own checks; where the
     // change stands in its batch has its own Batch check state (INF-3208).
-    const own = record.delivery ? ownDelivery(record.delivery) : undefined;
+    const own = factsDelivery ? ownDelivery(factsDelivery) : undefined;
     const observed = own ? currentCheckSummary(own) : undefined;
-    const ciAt = record.delivery?.ciAt;
+    const ciAt = factsDelivery?.ciAt;
     if ((ci || observed) && ciAt !== undefined) {
       // In the open: the one state word, how long running checks have run
       // and how long ago finished ones finished. On rest: the counts, how
@@ -466,7 +547,7 @@ export class SettleFacts {
     // a phone check, in a state of its own named by the run: the Checks
     // state counts only the pull request's own checks, so a long wait for a
     // machine would otherwise show nowhere.
-    for (const run of record.delivery ? watchedRuns(record.delivery) : []) {
+    for (const run of factsDelivery ? watchedRuns(factsDelivery) : []) {
       state(
         "run",
         run.reading.state === "running" ? "running" : "idle",
@@ -478,21 +559,21 @@ export class SettleFacts {
         `Requested run ${run.runId} at ${run.reading.head.slice(0, 7)}, which the app watches; read ${checksFinishedAgo(run.reading.at, now)}`,
       );
     }
-    const batch = record.delivery ? batchCheck(record.delivery) : undefined;
+    const batch = factsDelivery ? batchCheck(factsDelivery) : undefined;
     if (batch) {
       state("batch", batch.dot, BATCH_CHECK_WORDS.label, batch.value, batch.rest);
       if (batch.why) needs.push(why("batch", batch.why));
       if (batch.history) needs.push(batch.history);
     }
-    const verdicts = record.delivery ? checkVerdicts(record.delivery, now) : "";
+    const verdicts = factsDelivery ? checkVerdicts(factsDelivery, now) : "";
     if (verdicts) needs.push(verdicts);
     // The independent review's word on a change (delivery rigor phase 2,
     // at any care since INF-1875): the verdict in the open, the head it
     // read and the risk beside CI on rest, never a hold (Q4), or where the
     // review stands while it is live; only a Careful task awaits one.
-    const offered = record.delivery?.headSha;
+    const offered = factsDelivery?.headSha;
     {
-      const review = record.delivery;
+      const review = factsDelivery;
       if (review?.reviewVerdict) {
         // A pass that does not cover the version on offer reads as one at
         // an earlier version, never a plain green pass (INF-3141), or at a
@@ -533,19 +614,19 @@ export class SettleFacts {
             ...(review.reviewRiskNote ? [review.reviewRiskNote] : []),
           ].join(" "),
         );
-      } else if (this.host.reviewOpen(record.id)) {
+      } else if (!scoped && this.host.reviewOpen(record.id)) {
         state("review", "running", "Review", "open");
       }
     }
     // A review the host requires of the pull request on offer (docs/forge.md,
     // "A review the host requires"): who it waits on or who asked for
     // changes. Its own fact, beside the crew's Review above.
-    const approval = offeredPullReview(record.delivery);
+    const approval = offeredPullReview(factsDelivery);
     // The crew's review draft (docs/forge.md, "A project whose merges need a
     // review"): who the click would ask, before anyone has seen it.
-    const draft = offersReviewDraft(record.delivery);
+    const draft = offersReviewDraft(factsDelivery);
     if (draft) {
-      const kept = offeredDraftReview(record.delivery);
+      const kept = offeredDraftReview(factsDelivery);
       state(
         "approval",
         "idle",
@@ -581,7 +662,7 @@ export class SettleFacts {
     // The captain's standing override (docs/delivery-rigor.md, "The
     // holds"): what his words passed, with his words and how long on rest.
     // One for an earlier version passes nothing now, so it shows nothing.
-    const override = standingOverride(record.delivery, record.delivery?.headSha);
+    const override = standingOverride(factsDelivery, factsDelivery?.headSha);
     if (override) {
       state(
         "override",
@@ -597,7 +678,9 @@ export class SettleFacts {
     // strip words it in its own language and a reader that does not shows
     // the English. A section the host draws from its record, such as a
     // runbook's Live validation, counts the record as its card draws it.
-    const story = this.options.tasks.delivery.changePresentation(taskId)?.revisions.at(-1);
+    const story = this.options.tasks.delivery
+      .changePresentation(taskId, scoped?.branch, scoped?.prNumber)
+      ?.revisions.at(-1);
     if (story && (offered === undefined || story.head === offered)) {
       const records = recordSections(story, (id) =>
         this.options.runbooks?.cardSection(id, record.repoId ?? undefined),
@@ -625,16 +708,16 @@ export class SettleFacts {
     // The change by the forge's own label (`#N`, or the sent-up branch) and
     // its page where the host has one - never parsed back out of a link.
     const changeLabel =
-      record.delivery?.changeLabel ??
-      (record.delivery?.prNumber !== undefined ? `#${record.delivery.prNumber}` : undefined);
-    const prUrl = record.delivery?.prUrl;
+      factsDelivery?.changeLabel ??
+      (factsDelivery?.prNumber !== undefined ? `#${factsDelivery.prNumber}` : undefined);
+    const prUrl = factsDelivery?.prUrl;
     const link = prUrl && /^https:\/\//.test(prUrl) ? escapeCardText(prUrl) : undefined;
     // A change open_change opened in another managed project names that
     // project beside its number (INF-2510).
-    const target = record.delivery?.checkTarget;
+    const targetRepo = scoped ? scoped.repoId : record.delivery?.checkTarget?.repoId;
     const elsewhere =
-      target?.repoId && target.repoId !== record.repoId
-        ? this.options.repos.get(target.repoId)?.name
+      targetRepo && targetRepo !== record.repoId
+        ? this.options.repos.get(targetRepo)?.name
         : undefined;
     if (changeLabel || link) {
       const label = escapeCardText(
@@ -651,7 +734,7 @@ export class SettleFacts {
     // git by the host, beside the change it measures: the signed counts in
     // the open, the words on rest. Shown only while it was read at the
     // version on offer; an unread change shows nothing, never a zero.
-    const lines = record.delivery?.changeLines;
+    const lines = factsDelivery?.changeLines;
     if (lines && (offered === undefined || lines.head === offered)) {
       ref(
         "lines",
@@ -669,7 +752,7 @@ export class SettleFacts {
             lines.projectSettings ?? [],
           )
         : "";
-    this.readChangeLines(record);
+    if (!scoped) this.readChangeLines(record);
     // The stamped tier is the care this task actually ran at, including
     // the captain's per-task ask, not the project's standing setting; it
     // shows only when it is not Default (the captain's answer 3).
@@ -694,6 +777,60 @@ export class SettleFacts {
         : ""
     }<span class="inf-foot-ref">${refs.join("")}</span></p>${filesLine}`;
     return `${SETTLE_FACTS_OPEN}${line}${needed.length > 0 ? `<section class="inf-foot-needs">${needed.join("")}</section>` : ""}</div>`;
+  }
+
+  /**
+   * When a card targets a change other than the task's current one (issue #619),
+   * build a scoped delivery view from that change's own `ChangeRecord`, omitting
+   * current-only facts such as line counts. Returns undefined when `target` is
+   * already the task's current change.
+   */
+  private resolveNonCurrentTarget(
+    record: TaskRecord,
+    target: SettleFactsTarget,
+  ):
+    | {
+        delivery: TaskDelivery;
+        repoId: string | undefined;
+        branch: string | undefined;
+        prNumber: number | undefined;
+      }
+    | undefined {
+    const delivery = record.delivery;
+    const current = currentChange(delivery, record.branch);
+    const currentRepoId = delivery?.checkTarget?.repoId ?? record.repoId ?? undefined;
+    const prNumber = target.prNumber;
+    const branch = target.branch;
+    const repoId = target.repoId ?? record.repoId ?? undefined;
+    const headSha = target.headSha;
+    const nonCurrent =
+      (prNumber !== undefined && prNumber !== current.number) ||
+      (branch !== undefined && branch !== current.branch) ||
+      (repoId !== undefined && repoId !== currentRepoId);
+    if (!nonCurrent) return undefined;
+    const changes = this.options.tasks.changesFor?.(record.id) ?? [];
+    const change =
+      changes.find(
+        (item) =>
+          (repoId === undefined || item.repoId === repoId) &&
+          (prNumber !== undefined
+            ? item.handle?.number === prNumber &&
+              (branch === undefined || item.head.branch === branch)
+            : branch !== undefined && item.head.branch === branch),
+      ) ??
+      (prNumber !== undefined
+        ? changes.find(
+            (item) =>
+              (repoId === undefined || item.repoId === repoId) && item.handle?.number === prNumber,
+          )
+        : undefined);
+    return nonCurrentDelivery(record, change, {
+      prNumber,
+      repoId,
+      branch,
+      headSha,
+      prUrl: target.prUrl,
+    });
   }
 
   /** One sentence per rule or file the change reaches under `.infinitary/`, or nothing. */
@@ -850,6 +987,82 @@ export class SettleFacts {
       .join("");
     return `<div class="inf-followups" data-followups><div class="inf-followups-k">Filed while working on this</div>${html}</div>`;
   }
+}
+
+function nonCurrentDelivery(
+  record: TaskRecord,
+  change: ChangeRecord | undefined,
+  target: {
+    prNumber?: number;
+    repoId?: string;
+    branch?: string;
+    headSha?: string;
+    prUrl?: string;
+  },
+): {
+  delivery: TaskDelivery;
+  repoId: string | undefined;
+  branch: string | undefined;
+  prNumber: number | undefined;
+} {
+  const version =
+    (target.headSha ? change?.versions.find((v) => v.head === target.headSha) : undefined) ??
+    change?.versions.at(-1);
+  const headSha = target.headSha ?? version?.head;
+  const checks = version?.checks ?? undefined;
+  const reviewedVersion = version?.review
+    ? version
+    : change
+      ? [...change.versions].reverse().find((v) => v.review !== null)
+      : undefined;
+  const review = reviewedVersion?.review ?? undefined;
+  const prNumber = change?.handle?.number ?? target.prNumber;
+  const prUrl = change?.handle?.url ?? target.prUrl;
+  const changeLabel =
+    change?.handle?.label ?? (prNumber !== undefined ? `#${prNumber}` : undefined);
+  const override = version?.consent?.override ?? change?.override ?? undefined;
+  const pullReview =
+    prNumber !== undefined && record.delivery?.pullReview?.number === prNumber
+      ? record.delivery.pullReview
+      : undefined;
+  const reviewDraft =
+    prNumber !== undefined && record.delivery?.reviewDraft?.number === prNumber
+      ? record.delivery.reviewDraft
+      : undefined;
+  return {
+    repoId: change?.repoId ?? target.repoId ?? record.repoId ?? undefined,
+    branch: change?.head.branch ?? target.branch,
+    prNumber,
+    delivery: {
+      mode: record.delivery?.mode ?? "local-only",
+      ...(prNumber !== undefined ? { prNumber } : {}),
+      ...(prUrl ? { prUrl } : {}),
+      ...(changeLabel ? { changeLabel } : {}),
+      ...(headSha ? { headSha } : {}),
+      ...(checks?.state ? { ci: checks.state } : {}),
+      ...(checks?.snapshot ? { checks: checks.snapshot } : {}),
+      ...(checks?.at !== undefined
+        ? { ciAt: checks.at }
+        : version?.at != null
+          ? { ciAt: version.at }
+          : {}),
+      ...(checks?.startedAt !== undefined ? { ciStartedAt: checks.startedAt } : {}),
+      ...(checks?.finishedAt !== undefined ? { ciFinishedAt: checks.finishedAt } : {}),
+      ...(checks?.main && version ? { mainChecks: { head: version.head, ...checks.main } } : {}),
+      ...(review && reviewedVersion
+        ? {
+            reviewVerdict: review.verdict,
+            reviewSha: reviewedVersion.head,
+            ...(review.risk ? { reviewRisk: review.risk } : {}),
+            ...(review.riskNote ? { reviewRiskNote: review.riskNote } : {}),
+            ...(review.at !== undefined ? { reviewedAt: review.at } : {}),
+          }
+        : {}),
+      ...(override ? { override: override as TaskDelivery["override"] } : {}),
+      ...(pullReview ? { pullReview } : {}),
+      ...(reviewDraft ? { reviewDraft } : {}),
+    },
+  };
 }
 
 /**

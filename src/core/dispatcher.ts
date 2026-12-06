@@ -351,7 +351,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       const projectFilter = projectFilterOf(turn, services.captainPlaces.fromPhone());
       const captainPlace = services.captainPlaces.place();
       await services.firstmate.converse({
-        ...prepareComposerTurn(turn),
+        ...prepareComposerTurn(turn, services.captainPlaces.sourceComputer()),
         projectFilter,
         ...(captainPlace ? { captainPlace } : {}),
       });
@@ -375,7 +375,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       const { images, files, attachedFiles } = more ?? {};
       const captainPlace = services.captainPlaces.place();
       await services.firstmate.converse({
-        ...prepareComposerTurn({ text, taskId, images, files, attachedFiles }),
+        ...prepareComposerTurn(
+          { text, taskId, images, files, attachedFiles },
+          services.captainPlaces.sourceComputer(),
+        ),
         ...(captainPlace ? { captainPlace } : {}),
       });
       return { ok: true as const };

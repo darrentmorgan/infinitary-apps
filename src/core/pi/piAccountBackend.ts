@@ -185,7 +185,6 @@ export class PiAccountBackend implements AccountBackend {
         openExternal: request.bridge.openExternal,
       },
       {
-        onFatal: fail,
         answer: (prompt) => {
           if (enterpriseHost === undefined || enterpriseAsked || prompt.type !== "text")
             return undefined;

@@ -293,7 +293,7 @@ A rule with an Only if condition that is saved or turned on while the screen can
 The scheduler tells it each rule that ends enabled after a create, an edit, a turn-on or a resume (`enabled` on `SchedulerOptions`); a draft saved alone offers nothing until it is turned on.
 The card names the rule and its condition, says every other event still wakes the first mate, and shows what turning the screen on sends, with the rest of the use's disclosure folded, so its Turn on is the person's agreement to that disclosure's version.
 Turn on runs the host operation `turn-on-event-screen` with that version, which switches the use on as Settings' consent dialog does (`DecisionModels.setUse`); a version the home has moved past is refused with a feed line.
-Not now only closes the card; a later qualifying save offers it again, revising the one card in place rather than stacking another.
+Not now (`decline-offer`) records a no in `SettingsStore` (`OfferAnswers`) for that rule across restarts while the card offers the same choice, so re-saving or editing the same rule does not ask again; another rule with an Only if condition, or a new choice (such as Turn on once the decision model is approved), asks again, revising the one card in place rather than stacking another.
 When the answering decision model's approval predates the screen, Turn on needs that approval too, so the card's button opens Settings instead.
 Turning the screen on in Settings takes the card down.
 A desktop view whose hello does not list `event-screen-offer` is sent the card with Not now alone, and its words name where the screen turns on in Settings.

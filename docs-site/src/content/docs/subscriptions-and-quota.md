@@ -36,6 +36,7 @@ Your own Claude Code setup, such as your instructions, skills and plugins, still
 
 When a Claude account runs out of allowance, the tasks on it move by themselves, between turns, to the Claude account with the most allowance left that their project may use, and each conversation carries on there.
 Your first mate moves the same way, only to an account set to **All projects**, and Activity says so each time; nothing moves back when the first account resets.
+When you move your first mate to another provider from a pause card, a card offers to move back once the original account can serve again; press **Stay on** to keep your current provider so later recoveries stop asking.
 If no account the project may use has allowance, the work waits for the reset.
 
 ## More than one Claude subscription
@@ -66,15 +67,15 @@ If Google's Antigravity is installed on your computer, **Add account** also offe
 
 A paired computer that runs work can also use its own Antigravity installation and Google sign-in.
 Choose **Antigravity** under that computer’s **Add account** controls after updating both computers.
-Infinitary uses the sign-in already on the work computer when it can; otherwise open the Google link and paste the code back in Settings.
+Open the Google link at the home and paste the code back in Settings to sign that account into its own folder on the work computer.
 Your first mate can run on it too: pick a Gemini model under **First mate model**.
 While it runs on Antigravity, your first mate does not read Gmail, Calendar or other Google content itself, because Antigravity keeps its own copy of the conversation, which **Delete Google content** cannot reach; your crewmates still read it.
 Before you sign in, Infinitary shows what Google's terms say: they let another app run Antigravity unchanged, and if Google decides a use breaks its terms, it can suspend your Antigravity access, which you can appeal.
-Antigravity's own Google sign-in signs you in, so Infinitary never sees your password or tokens, and you can connect one Antigravity account.
-If Antigravity is already signed in on your computer, **Sign in with Google** uses that sign-in without opening Google's page, and the account shows your plan, such as Antigravity Starter Quota.
+Antigravity's own Google sign-in signs each account into its own folder inside Infinitary, separate from the Antigravity sign-in your terminal uses, so Infinitary never sees your password or tokens.
+Existing Antigravity accounts keep using your terminal's sign-in until you sign in once more on the card Infinitary raises.
 Infinitary asks Antigravity which Gemini models your plan offers when it starts, every few hours and when you open **Intelligence** in Settings, without sending a message, so a model Google adds to your plan shows up on its own.
 Antigravity's Orchestrator models are left out because they work only inside Antigravity.
-To use another Google account, choose **Sign in with another Google account** in the account's menu; it also switches the account Antigravity uses in your terminal.
+To use another Google account, choose **Sign in with another Google account** in the account's menu; it signs into that row's own folder and leaves your terminal's Antigravity untouched.
 Its allowance is read every five minutes while your crew or first mate works on it, and when you open **Intelligence**.
 
 ## Read your plan's allowance
@@ -270,7 +271,8 @@ A line that climbs means tasks are taking more work than before.
 **Recent tasks** lists what each task used.
 Use **Sort** to show newest tasks or the highest estimated cost first; **See more** adds ten tasks at a time.
 
-**Wrapped**, beside the milestones, draws a picture of what your crew did, for you to post.
+**Wrapped**, at the top right of Usage, draws a picture of what your crew did, for you to post.
+In December a **Wrapped** button in the top bar opens it too, and your first mate can offer it when you ask to see it.
 Choose a **Look**, **Colors** and a **Period**, and add your name if you like.
 Press a number on the picture to swap another one into its place; **Reset numbers** puts them back.
 **Save picture…** asks where to keep it, starting in Downloads, and **Copy picture** puts it on the clipboard.

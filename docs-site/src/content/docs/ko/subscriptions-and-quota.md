@@ -5,11 +5,11 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "0bbdd5b2064b8f9c"
+    "56bca856585f99c8"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "db110b4126b9a6a7"
+    "929b90bc58499424"
   "#read-your-plans-allowance":
     "768b25fe184bdda6"
   "#claude-code-access-through-a-hub":
@@ -37,7 +37,7 @@ source:
   "#on-your-other-computers":
     "4687a2d45ad0cb59"
   "#usage":
-    "445abfc2212cd1b5"
+    "b5ee4ecde9b11381"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: 구독과 사용 한도
@@ -77,6 +77,7 @@ Claude 계정은 달라요.
 
 Claude 계정의 할당량이 떨어지면, 그 계정의 작업은 턴 사이에 그 프로젝트가 쓸 수 있는 Claude 계정 가운데 할당량이 가장 많이 남은 계정으로 저절로 옮겨지고, 각 대화는 거기서 이어져요.
 일등항해사도 같은 방식으로 옮겨지지만 **모든 프로젝트**로 설정된 계정으로만 옮겨지고, 그때마다 활동에 표시돼요. 처음 계정이 재설정돼도 다시 돌아가지 않아요.
+일시 중지 카드에서 일등항해사를 다른 제공자로 옮겼다면, 원래 계정이 다시 일할 수 있을 때 돌아갈지 묻는 카드가 떠요. 현재 제공자에 계속 머물려면 **머물기**를 누르세요. 그러면 이후에 회복되어도 다시 묻지 않아요.
 그 프로젝트가 쓸 수 있는 계정에 할당량이 없으면, 작업은 재설정을 기다려요.
 
 ## Claude 구독 여러 개 {#more-than-one-claude-subscription}
@@ -107,15 +108,15 @@ Anthropic 약관은 로그인 공유를 허용하지 않고, 요금제 한도는
 
 페어링한 작업 컴퓨터도 자체 Antigravity 설치와 Google 로그인을 사용할 수 있습니다.
 두 컴퓨터를 업데이트한 뒤 해당 컴퓨터의 계정 추가 항목에서 **Antigravity**를 선택하세요.
-Infinitary는 가능한 경우 기존 로그인을 사용합니다. 그렇지 않으면 Google 링크를 열고 설정에 코드를 붙여 넣으세요.
+홈 컴퓨터에서 Google 링크를 열고 설정에 코드를 붙여 넣으면 작업 컴퓨터의 자체 폴더에 그 계정이 로그인돼요.
 일등항해사도 이것으로 일할 수 있어요. **일등항해사 모델**에서 Gemini 모델을 고르세요.
 Antigravity로 일하는 동안 일등항해사는 Gmail, 캘린더 같은 Google 내용을 직접 읽지 않아요. Antigravity가 대화의 자체 사본을 보관하는데, **Google 내용 삭제**가 거기까지 닿지 않기 때문이에요. 선원은 계속 읽을 수 있어요.
 로그인하기 전에 Infinitary가 Google 약관의 내용을 보여 줘요: 약관은 다른 앱이 Antigravity를 바꾸지 않고 실행하는 것을 허용하고, Google이 어떤 사용이 약관을 어긴다고 판단하면 Antigravity 접근을 정지할 수 있으며, 이에 이의를 제기할 수 있어요.
-Antigravity 자체의 Google 로그인으로 로그인하므로 Infinitary는 비밀번호나 토큰을 절대 보지 않으며, Antigravity 계정은 하나만 연결할 수 있어요.
-컴퓨터의 Antigravity가 이미 로그인되어 있으면 **Google로 로그인**은 Google 페이지를 열지 않고 그 로그인을 쓰며, 계정에는 Antigravity Starter Quota 같은 요금제가 표시돼요.
+Antigravity의 자체 Google 로그인이 각 계정을 터미널의 Antigravity 로그인과 분리된 Infinitary 내부 전용 폴더에 로그인시키므로, Infinitary는 비밀번호나 토큰을 절대 보지 못해요.
+기존 Antigravity 계정은 Infinitary가 띄우는 카드에서 한 번 더 로그인할 때까지 터미널의 로그인을 계속 써요.
 Infinitary는 시작할 때, 몇 시간마다, 그리고 설정에서 **지능**을 열 때 메시지를 보내지 않고 요금제에서 쓸 수 있는 Gemini 모델을 Antigravity에 물어보므로, Google이 요금제에 추가한 모델이 저절로 나타나요.
 Antigravity의 Orchestrator 모델은 Antigravity 안에서만 작동해서 제외돼요.
-다른 Google 계정을 쓰려면 계정 메뉴에서 **다른 Google 계정으로 로그인**을 고르세요. 터미널의 Antigravity가 쓰는 계정도 바뀌어요.
+다른 Google 계정을 쓰려면 계정 메뉴에서 **다른 Google 계정으로 로그인**을 고르세요. 이 행의 자체 폴더로 로그인하며 터미널의 Antigravity는 그대로 남아요.
 사용 한도는 선원이나 일등항해사가 그것으로 일하는 동안 5분마다, 그리고 **지능**을 열 때 읽어요.
 
 ## 요금제의 사용 한도 읽기 {#read-your-plans-allowance}
@@ -312,7 +313,8 @@ Infinitary는 파일을 읽기만 해요: 파일을 절대 바꾸지 않고, 그
 **최근 작업**은 작업마다 쓴 양을 보여 줘요.
 **정렬**에서 최신순 또는 추정 비용이 높은 순을 고르고, **더 보기**로 열 개씩 추가해요.
 
-마일스톤 옆의 **Wrapped**는 선원들이 해낸 일을 담은 게시용 이미지를 그려 줘요.
+사용량 오른쪽 위의 **Wrapped**는 선원들이 해낸 일을 담은 게시용 이미지를 그려 줘요.
+12월에는 상단 바의 **Wrapped** 버튼으로도 열 수 있고, 보고 싶다고 하면 일등항해사가 열 수 있는 버튼을 보여 줘요.
 **모양**, **색상**, **기간**을 고르고, 원하면 이름도 넣으세요.
 이미지에서 숫자를 누르면 다른 숫자를 그 자리로 바꿔 넣을 수 있어요. **숫자 초기화**로 되돌려요.
 **이미지 저장…**은 다운로드에서 시작해 저장할 곳을 묻고, **이미지 복사**는 클립보드에 복사해요.

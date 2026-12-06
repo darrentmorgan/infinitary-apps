@@ -1400,7 +1400,7 @@ export function requestWriteEffectOf(
  */
 export const shellEffectSchema = z.object({
   kind: z.literal("open"),
-  target: z.enum(["settings", "subscriptions", "projects", "devices", "browser"]),
+  target: z.enum(["settings", "subscriptions", "projects", "devices", "browser", "wrapped"]),
   /**
    * `browser`: the task's browser view to open, as the card's attachment
    * named it, with the card it came from (docs/task-browser.md, "Asking

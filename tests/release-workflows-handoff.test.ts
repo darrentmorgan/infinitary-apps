@@ -781,10 +781,14 @@ describe("the signed channel workflow", () => {
       } = {},
     ) => {
       const temp = consumed.temp;
-      const packages = join(temp, "linux-packages");
-      mkdirSync(packages);
-      for (const name of linuxPackages)
-        writeFileSync(join(packages, name), options.packages?.[name] ?? bytes);
+      const packagesX64 = join(temp, "linux-packages-x64");
+      const packagesArm64 = join(temp, "linux-packages-arm64");
+      mkdirSync(packagesX64);
+      mkdirSync(packagesArm64);
+      for (const name of linuxPackagesX64)
+        writeFileSync(join(packagesX64, name), options.packages?.[name] ?? bytes);
+      for (const name of linuxPackagesArm64)
+        writeFileSync(join(packagesArm64, name), options.packages?.[name] ?? bytes);
       const windowsSums = `${shaOf(windowsBytes)} *${windowsName}`;
       const download = join(temp, "windows-download");
       mkdirSync(download);
@@ -879,11 +883,17 @@ describe("the signed channel workflow", () => {
     // INF-5230's piece 1: the Windows installer the alpha's Windows check built and tested.
     const windowsName = `Infinitary-${version}-windows-x64-setup.exe`;
     const windowsBytes = Buffer.concat([bytes, Buffer.from("windows")]);
-    const linuxPackages = [
+    const linuxPackagesX64 = [
       deb,
       `infinitary-${version}-linux-x86_64.rpm`,
-      `Infinitary-${version}-linux-x86_64.AppImage`,
+      `infinitary-${version}-linux-x86_64.AppImage`,
     ];
+    const linuxPackagesArm64 = [
+      `infinitary-${version}-linux-arm64.deb`,
+      `infinitary-${version}-linux-aarch64.rpm`,
+      `infinitary-${version}-linux-arm64.AppImage`,
+    ];
+    const linuxPackages = [...linuxPackagesX64, ...linuxPackagesArm64];
     const shaOf = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
     /** Each published file's bytes on a place, its checksum sidecars aside. */
     const held = (files: Record<string, string | Buffer> | null) =>
@@ -1402,7 +1412,10 @@ describe("the publication job's fetch-back", () => {
     for (const name of [
       debName,
       `infinitary-${version}-linux-x86_64.rpm`,
-      `Infinitary-${version}-linux-x86_64.AppImage`,
+      `infinitary-${version}-linux-x86_64.AppImage`,
+      `infinitary-${version}-linux-arm64.deb`,
+      `infinitary-${version}-linux-aarch64.rpm`,
+      `infinitary-${version}-linux-arm64.AppImage`,
     ])
       writeFileSync(join(packages, name), `the package ${name}`);
     const rendered = spawnSync(

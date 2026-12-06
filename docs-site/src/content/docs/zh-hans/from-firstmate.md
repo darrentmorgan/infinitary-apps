@@ -3,7 +3,7 @@ source:
   start:
     "0f902e32a5ab69d0"
   "#how-a-move-works":
-    "5475238e63f55479"
+    "62a27c54262907d7"
   "#what-comes-over":
     "0829cfda17c5cae8"
   "#what-stays-behind":
@@ -19,7 +19,7 @@ description: 在不改动原文件夹的前提下，把 kunchenguid/firstmate �
 
 ## 迁移如何进行 {#how-a-move-works}
 
-1. 点击欢迎卡片上的 **迁入我的项目**，或在设置 → **项目** 中点击 **迁移 kunchenguid/firstmate 配置**（或运行同名命令），也可以直接让大副迁移并给出你的 `kunchenguid/firstmate` 文件夹路径。
+1. 点击首次启动开头语下方的 **迁入我的项目**，或在设置 → **项目** 中点击 **迁移 kunchenguid/firstmate 配置**（或运行同名命令），也可以直接让大副迁移并给出你的 `kunchenguid/firstmate` 文件夹路径。
    在大副所在电脑上，这些按钮和命令会打开文件夹选择器，把带该文件夹路径的请求草稿放进消息框而不发送。
 2. 一名船员会只读检查该文件夹以及所有本地副手目录，不修改任何文件，然后汇报找到的项目。
 3. 大副会通过 Infinitary 自己的项目设置卡片提议这些项目。

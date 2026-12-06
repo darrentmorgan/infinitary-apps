@@ -259,7 +259,7 @@ function StepBody({
   );
 }
 
-/** What this computer's own sign-in says, with Open the sign-in page while it has a page. */
+/** What this computer's own sign-in says, with the address to copy and Open the sign-in page. */
 function NoticeLine({
   notice,
   waiting,
@@ -270,12 +270,32 @@ function NoticeLine({
   waiting: boolean;
   onCancel: () => void;
 }) {
+  const [openErrorUrl, setOpenErrorUrl] = useState<string | null>(null);
+  const openFailed =
+    Boolean(notice.openFailed) || (Boolean(notice.url) && openErrorUrl === notice.url);
   return (
     <div className="fm-sign-in-step-line" data-sign-in-notice={notice.kind}>
       {notice.message}
       {notice.providerId === CLAUDE_PROVIDER_ID && notice.kind !== "info" && (
         <div data-claude-own-subscription="" style={{ marginTop: 6 }}>
           {m.accountsConnectClaudeOwnSubscription()}
+        </div>
+      )}
+      {openFailed && (
+        <p
+          role="alert"
+          className="fm-code-step-error"
+          data-sign-in-open-failed=""
+          style={{ marginTop: 8 }}
+        >
+          {notice.deviceCodeOption
+            ? m.accountsConnectNoBrowserCodex()
+            : m.accountsConnectNoBrowser()}
+        </p>
+      )}
+      {notice.url && (
+        <div className="fm-sign-in-url" data-sign-in-url="">
+          {notice.url}
         </div>
       )}
       {(notice.url || waiting) && (
@@ -286,12 +306,17 @@ function NoticeLine({
               size="sm"
               onClick={() => {
                 const url = notice.url;
-                if (url) void window.infinitary.app.openExternal(url).catch(() => {});
+                if (!url) return;
+                void window.infinitary.app.openExternal(url).then(
+                  () => setOpenErrorUrl((prev) => (prev === url ? null : prev)),
+                  () => setOpenErrorUrl(url),
+                );
               }}
             >
               {m.accountsConnectOpenSignIn()}
             </Button>
           )}
+          {notice.url && <CopyAddress key={notice.url} url={notice.url} />}
           {waiting && (
             <Button variant="ghost" size="sm" onClick={onCancel}>
               {m.accountsConnectCancel()}
@@ -301,6 +326,26 @@ function NoticeLine({
       )}
       {notice.userCode && <span className="fm-code-step-code">{notice.userCode}</span>}
     </div>
+  );
+}
+
+function CopyAddress({ url }: { url: string }) {
+  const { state, copy, status } = useCopyCode(url, true, {
+    copied: m.accountsConnectAddressCopied(),
+  });
+  return (
+    <>
+      <Button
+        variant="secondary"
+        size="sm"
+        pending={state === "copying"}
+        pendingLabel={m.accountsCopyCodeCopying()}
+        onClick={() => void copy()}
+      >
+        {m.accountsConnectCopyAddress()}
+      </Button>
+      {status}
+    </>
   );
 }
 

@@ -408,3 +408,203 @@ describe("a tradeoff row names its own option", () => {
     expect(cases).toBe(4 * 2 * (7 + 7 ** 2 + 7 ** 3));
   });
 });
+
+// INF-9666: a table written just after its question's fieldset, as 137 of 405
+// saved cards with a chart put it, weighs that question. Before, it weighed the
+// whole body, so a row naming a value another question offered first, such as
+// as-built, drew its chart in that earlier question.
+describe("a tradeoff table after its question's fieldset", () => {
+  /** Each question's legend and the marks drawn inside it, in the chart's words. */
+  function chartsByQuestion(html: string): { question: string; marks: string[] }[] {
+    const root = parse(html) as unknown as Parameters<typeof DomUtils.findAll>[1];
+    return DomUtils.findAll((each) => each.name === "fieldset", root).map((fieldset) => ({
+      question: DomUtils.textContent(
+        DomUtils.findOne((each) => each.name === "legend", [fieldset]) ?? fieldset,
+      ).trim(),
+      marks: DomUtils.findAll(
+        (each) => "data-inf-tradeoff-words" in (each.attribs ?? {}),
+        fieldset.children,
+      ).map((words) => DomUtils.textContent(words).trim()),
+    }));
+  }
+
+  // card-11b37dff-card-room-plan as its author first wrote it: questions 1
+  // and 3 both offer as-built, each followed by its own table.
+  const ROOM_PLAN = `<h3>Three earlier choices this changes</h3>
+<fieldset>
+  <legend>1. How should file rows behave in a card whose body has to scroll?</legend>
+  <label><input type="radio" name="files" value="fold-when-scrolls" data-inf-recommended> Fold two or more files to one named row, only when the body scrolls</label>
+  <label><input type="radio" name="files" value="fold-always"> Always fold two or more files to one named row</label>
+  <label><input type="radio" name="files" value="as-built" data-inf-current> Keep whole rows for one to four files</label>
+  <label><input type="radio" name="files" value="other" data-inf-write-in> Something else</label>
+</fieldset>
+<table data-inf-tradeoff>
+  <tr><td></td><th>Room to read</th><th>Files at a glance</th><th>Same look everywhere</th></tr>
+  <tr data-inf-option="fold-when-scrolls"><td>Fold only when the body scrolls</td><td data-inf-level="high">8.9 more lines to read</td><td data-inf-level="high">every file shows when there is room</td><td data-inf-level="medium">two looks, one per body size</td></tr>
+  <tr data-inf-option="fold-always"><td>Always one named row</td><td data-inf-level="high">8.9 more lines to read</td><td data-inf-level="low">a press to see each file</td><td data-inf-level="high">one look on every card</td></tr>
+  <tr data-inf-option="as-built"><td>Whole rows for one to four files</td><td data-inf-level="low">3.4 lines to read</td><td data-inf-level="high">every file shows</td><td data-inf-level="high">one look on every card</td></tr>
+</table>
+<p class="inf-muted">My pick: fold only when the body scrolls; it gives up one look on every card.</p>
+<fieldset>
+  <legend>2. Should the You asked label and its bubble share one row?</legend>
+  <label><input type="radio" name="asked" value="one-row" data-inf-recommended> Yes, the bubble beside the label (saves 21 px)</label>
+  <label><input type="radio" name="asked" value="stacked" data-inf-current> No, keep the bubble under the label</label>
+  <label><input type="radio" name="asked" value="other" data-inf-write-in> Something else</label>
+</fieldset>
+<fieldset>
+  <legend>3. Where should the question count and Decline go when the buttons do not fit on one row?</legend>
+  <label><input type="radio" name="footer" value="lift-when-needed" data-inf-recommended> Beside the reply field, only when the buttons would need two rows</label>
+  <label><input type="radio" name="footer" value="lift-always"> Always beside the reply field</label>
+  <label><input type="radio" name="footer" value="as-built" data-inf-current> A button row of their own, as today</label>
+  <label><input type="radio" name="footer" value="other" data-inf-write-in> Something else</label>
+</fieldset>
+<table data-inf-tradeoff>
+  <tr><td></td><th>Room to read</th><th>Room to type</th><th>Same place every card</th></tr>
+  <tr data-inf-option="lift-when-needed"><td>Beside the field when needed</td><td data-inf-level="high">one button row fewer</td><td data-inf-level="high">the field keeps its width when there is room</td><td data-inf-level="medium">moves only on crowded cards</td></tr>
+  <tr data-inf-option="lift-always"><td>Always beside the field</td><td data-inf-level="high">one button row fewer</td><td data-inf-level="medium">the field is always narrower</td><td data-inf-level="high">one place on every card</td></tr>
+  <tr data-inf-option="as-built"><td>A row of their own</td><td data-inf-level="low">two button rows on crowded cards</td><td data-inf-level="high">the field keeps its width</td><td data-inf-level="medium">a second row on crowded cards</td></tr>
+</table>`;
+
+  it("draws each question's chart in that question when two questions offer as-built", () => {
+    expect(tradeoffProblem(ROOM_PLAN)).toBeUndefined();
+    expect(chartsByQuestion(withTradeoffCharts(ROOM_PLAN))).toEqual([
+      {
+        question: "1. How should file rows behave in a card whose body has to scroll?",
+        marks: [
+          "Fold two or more files to one named row, only when the body scrolls",
+          "Always fold two or more files to one named row",
+          "Keep whole rows for one to four files",
+        ],
+      },
+      { question: "2. Should the You asked label and its bubble share one row?", marks: [] },
+      {
+        question:
+          "3. Where should the question count and Decline go when the buttons do not fit on one row?",
+        marks: [
+          "Beside the reply field, only when the buttons would need two rows",
+          "Always beside the reply field",
+          "A button row of their own, as today",
+        ],
+      },
+    ]);
+  });
+
+  // INF-8231's six record gaps, each question offering record and code and
+  // each followed by its table: every chart drew in gap 1.
+  const SIX_RECORD_GAPS = `<fieldset>
+  <legend>Gap 1: which side changes?</legend>
+  <label><input type="radio" name="gap1-automation-mark" value="record" data-inf-recommended> Update the record: one typed fact sets the mark</label>
+  <label><input type="radio" name="gap1-automation-mark" value="code"> Change the code: the first mate declares every time again</label>
+  <label><input type="radio" name="gap1-automation-mark" value="other" data-inf-write-in> Something else</label>
+</fieldset>
+<table data-inf-tradeoff>
+  <tr><td></td><th>Fewer cards</th><th>Agent judgment</th></tr>
+  <tr data-inf-option="record"><th>Update the record</th><td data-inf-level="high">Automation work stays off your cards</td><td data-inf-level="medium">The first mate can still override</td></tr>
+  <tr data-inf-option="code"><th>Change the code</th><td data-inf-level="low">FYI cards return when the first mate forgets</td><td data-inf-level="high">The first mate decides each task</td></tr>
+</table>
+<fieldset>
+  <legend>Gap 2: which side changes?</legend>
+  <label><input type="radio" name="gap2-decision-model" value="record" data-inf-recommended> Update the record: name the switch as a bounded exception</label>
+  <label><input type="radio" name="gap2-decision-model" value="code"> Change the code: remove Screen approval requests</label>
+  <label><input type="radio" name="gap2-decision-model" value="other" data-inf-write-in> Something else</label>
+</fieldset>
+<table data-inf-tradeoff>
+  <tr><td></td><th>Fewer asks</th><th>Control</th></tr>
+  <tr data-inf-option="record"><th>Update the record</th><td data-inf-level="high">The switch stays for you to turn on</td><td data-inf-level="medium">A model judges, but only under your earlier yes</td></tr>
+  <tr data-inf-option="code"><th>Change the code</th><td data-inf-level="low">Every uncovered request asks you</td><td data-inf-level="high">Every outside write waits for your click</td></tr>
+</table>
+<fieldset>
+  <legend>Gap 3: which side changes?</legend>
+  <label><input type="radio" name="gap3-backends" value="record" data-inf-recommended> Update the record: three backends, and call sites branch per backend</label>
+  <label><input type="radio" name="gap3-backends" value="code"> Change the code: each backend declares its differences once</label>
+  <label><input type="radio" name="gap3-backends" value="other" data-inf-write-in> Something else</label>
+</fieldset>
+<table data-inf-tradeoff>
+  <tr><td></td><th>Maintainability</th><th>Reliability</th></tr>
+  <tr data-inf-option="record"><th>Update the record</th><td data-inf-level="medium">The next backend adds its own branches</td><td data-inf-level="high">No session code moves</td></tr>
+  <tr data-inf-option="code"><th>Change the code</th><td data-inf-level="high">A backend is one factory and one catalog entry</td><td data-inf-level="medium">About 32 branches move under every session start</td></tr>
+</table>
+<fieldset>
+  <legend>Gap 4: which side changes?</legend>
+  <label><input type="radio" name="gap4-integrations-forge" value="record"> Update the record: the service keeps the forge's place rules</label>
+  <label><input type="radio" name="gap4-integrations-forge" value="code" data-inf-recommended> Change the code: place facts any kind can declare</label>
+  <label><input type="radio" name="gap4-integrations-forge" value="other" data-inf-write-in> Something else</label>
+</fieldset>
+<table data-inf-tradeoff>
+  <tr><td></td><th>Maintainability</th><th>Ship fast</th></tr>
+  <tr data-inf-option="record"><th>Update the record</th><td data-inf-level="low">Each new kind with removals needs service code</td><td data-inf-level="high">One sentence</td></tr>
+  <tr data-inf-option="code"><th>Change the code</th><td data-inf-level="high">A new kind declares removals like a forge</td><td data-inf-level="medium">One folder, plus reading older saved yeses</td></tr>
+</table>
+<fieldset>
+  <legend>Gap 5: which side changes?</legend>
+  <label><input type="radio" name="gap5-phone-exceptions" value="record" data-inf-recommended> Update the record: list the three as approved exceptions</label>
+  <label><input type="radio" name="gap5-phone-exceptions" value="code"> Change the code: remove them, or build Mac counterparts</label>
+  <label><input type="radio" name="gap5-phone-exceptions" value="other" data-inf-write-in> Something else</label>
+</fieldset>
+<table data-inf-tradeoff>
+  <tr><td></td><th>User experience</th><th>Same on every device</th></tr>
+  <tr data-inf-option="record"><th>Update the record</th><td data-inf-level="high">Widget, Shortcuts and sample stay</td><td data-inf-level="low">Four phone-only features on record</td></tr>
+  <tr data-inf-option="code"><th>Change the code</th><td data-inf-level="low">Phone people lose them, or wait for Mac builds</td><td data-inf-level="high">The phone matches the Mac again</td></tr>
+</table>
+<fieldset>
+  <legend>Gap 6: which side changes?</legend>
+  <label><input type="radio" name="gap6-n-new" value="record"> Update the record: the phone stops, the Mac goes round</label>
+  <label><input type="radio" name="gap6-n-new" value="code" data-inf-recommended> Change the code: the Mac stops after one pass too</label>
+  <label><input type="radio" name="gap6-n-new" value="other" data-inf-write-in> Something else</label>
+</fieldset>
+<table data-inf-tradeoff>
+  <tr><td></td><th>Same on every device</th><th>Reliability</th></tr>
+  <tr data-inf-option="record"><th>Update the record</th><td data-inf-level="low">One key, two behaviors</td><td data-inf-level="medium">The Mac can still loop on lost seen marks</td></tr>
+  <tr data-inf-option="code"><th>Change the code</th><td data-inf-level="high">One rule on both</td><td data-inf-level="high">N new always ends</td></tr>
+</table>`;
+
+  it("draws each of six questions' charts in its own question when all six offer the same values", () => {
+    expect(tradeoffProblem(SIX_RECORD_GAPS)).toBeUndefined();
+    const drawn = chartsByQuestion(withTradeoffCharts(SIX_RECORD_GAPS));
+    expect(drawn.map((each) => each.question)).toEqual([
+      "Gap 1: which side changes?",
+      "Gap 2: which side changes?",
+      "Gap 3: which side changes?",
+      "Gap 4: which side changes?",
+      "Gap 5: which side changes?",
+      "Gap 6: which side changes?",
+    ]);
+    // The chart orders a question's marks by its own rule; this test owns only
+    // which question each mark stands in.
+    const sorted = (marks: string[]) => [...marks].sort();
+    expect(drawn.map((each) => sorted(each.marks))).toEqual(
+      [
+        [
+          "Update the record: one typed fact sets the mark",
+          "Change the code: the first mate declares every time again",
+        ],
+        [
+          "Update the record: name the switch as a bounded exception",
+          "Change the code: remove Screen approval requests",
+        ],
+        [
+          "Update the record: three backends, and call sites branch per backend",
+          "Change the code: each backend declares its differences once",
+        ],
+        [
+          "Update the record: the service keeps the forge's place rules",
+          "Change the code: place facts any kind can declare",
+        ],
+        [
+          "Update the record: list the three as approved exceptions",
+          "Change the code: remove them, or build Mac counterparts",
+        ],
+        [
+          "Update the record: the phone stops, the Mac goes round",
+          "Change the code: the Mac stops after one pass too",
+        ],
+      ].map(sorted),
+    );
+  });
+
+  it("weighs the whole body when no fieldset ends before the table", () => {
+    const body = `${THREE}\n${question("")}`;
+    expect(tradeoffProblem(body)).toBeUndefined();
+    expect(chartsByQuestion(withTradeoffCharts(body))[0]?.marks).toHaveLength(3);
+  });
+});

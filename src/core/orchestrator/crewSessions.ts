@@ -46,7 +46,6 @@ import {
 } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
-import { withCommitName } from "../workspace/commitName";
 import type { CrewCore } from "./crewCore";
 import { foldRecoveryText, foldTold, heardFold } from "./crewFolds";
 import type { InterruptSource, MoveTarget, TaskRuntime } from "./crewRuntime";
@@ -271,8 +270,8 @@ export class CrewSessions {
     // A computer that runs work resolves its own (`SessionHost`); a fenced
     // session has no shell to commit from.
     const commitName = this.core.options.commitName;
-    if (commitName && crewmate.machineId === LOCAL_MACHINE_ID && !spec.fenced)
-      spec.shell = withCommitName(spec.shell, await commitName(spec.cwd));
+    if (crewmate.machineId === LOCAL_MACHINE_ID && !spec.fenced)
+      spec.shell = await this.core.toolHooks.homeShell(task.id, spec, commitName);
     if (this.core.disposed()) throw new Error("This computer is stopping.");
     beforeOpen?.(spec.model);
     const session = await factory.open(spec);
@@ -1055,8 +1054,8 @@ export class CrewSessions {
           taskId: record.id,
           machineId: machine,
           cwd,
-          ...(fresh ? {} : { resumeToken: record.sessionFile }),
-          ...(restarting ? { fresh: true } : {}),
+          ...(fresh || move?.fresh ? {} : { resumeToken: record.sessionFile }),
+          ...(restarting || move?.fresh ? { fresh: true } : {}),
           ...(reattaching ? { reattach: true } : {}),
           ...asked,
           ...this.core.toolHooks.crewmateHooks(task, livePersonal),

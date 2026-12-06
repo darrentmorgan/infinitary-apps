@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   controlsOf,
+  holdSentence,
   holdState,
   leftOutNext as panelLeftOutNext,
+  shortCheckName,
 } from "../../resources/runbooks/batches/panel/words";
 import {
   type BatchHoldFacts,
@@ -151,6 +153,35 @@ describe("who has a held batch's next step", () => {
     const others = ["approve", "card", "setting", "rule", "none"] as const;
     for (const state of crew) expect(crewHolds(state)).toBe(true);
     for (const state of others) expect(crewHolds(state)).toBe(false);
+  });
+
+  // Intent: INF-9564 approved plan part 1: a failed check shows the part after its last " / ",
+  // and a passed rerun names how many other checks are still running or the app's next look.
+  it("shows a check's job name after the last ' / ' and words a passed rerun by running checks", () => {
+    expect(shortCheckName("Batch checks / Integration tests (Linux; group 2/2)")).toBe(
+      "Integration tests (Linux; group 2/2)",
+    );
+    expect(shortCheckName("CI / Batch / Unit tests")).toBe("Unit tests");
+    expect(shortCheckName("unit-tests")).toBe("unit-tests");
+    const open = {
+      number: 31,
+      url: null,
+      since: 0,
+      members: [],
+      hold: { reason: "checks" as const, at: 0, checks: ["CI / unit"], detail: null },
+      queued: false,
+      stale: false,
+      fixKeys: [],
+      checks: { head: "a".repeat(40), at: 0, passed: 73, failed: 1, running: 5, failedNames: [] },
+      repair: null,
+      awaitsFix: false,
+      passed: true,
+      checkingFix: null,
+    };
+    expect(holdSentence(open, "passed")).toContain("other 5 checks finish");
+    expect(holdSentence({ ...open, checks: { ...open.checks, running: 0 } }, "passed")).toContain(
+      "app’s next look",
+    );
   });
 
   it("is the same rule in the Batches panel, which keeps its own copy", () => {

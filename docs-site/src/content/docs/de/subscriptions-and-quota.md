@@ -5,11 +5,11 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "0bbdd5b2064b8f9c"
+    "56bca856585f99c8"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "db110b4126b9a6a7"
+    "929b90bc58499424"
   "#read-your-plans-allowance":
     "768b25fe184bdda6"
   "#claude-code-access-through-a-hub":
@@ -37,7 +37,7 @@ source:
   "#on-your-other-computers":
     "4687a2d45ad0cb59"
   "#usage":
-    "445abfc2212cd1b5"
+    "b5ee4ecde9b11381"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Abos und Kontingent
@@ -77,6 +77,7 @@ Deine eigene Claude-Code-Einrichtung, etwa deine Anweisungen, Skills und Plugins
 
 Ist das Kontingent eines Claude-Kontos aufgebraucht, wechseln die Aufgaben darauf von selbst zwischen zwei Runden zu dem Claude-Konto mit dem meisten Kontingent, das ihr Projekt nutzen darf, und jede Unterhaltung geht dort weiter.
 Dein erster Offizier wechselt genauso, nur zu einem Konto mit **Alle Projekte**, und Aktivität sagt es jedes Mal; nichts wechselt zurück, wenn das erste Konto zurückgesetzt wird.
+Wenn du deinen ersten Offizier über eine Pause-Karte zu einem anderen Anbieter verschiebst, bietet eine Karte die Rückkehr an, sobald das ursprüngliche Konto wieder dient; wähle **Bleiben**, um beim aktuellen Anbieter zu bleiben, damit spätere Erholungen nicht erneut fragen.
 Hat kein Konto, das das Projekt nutzen darf, noch Kontingent, wartet die Arbeit auf das Zurücksetzen.
 
 ## Mehr als ein Claude-Abo {#more-than-one-claude-subscription}
@@ -107,15 +108,15 @@ Wenn Googles Antigravity auf deinem Computer installiert ist, bietet **Konto hin
 
 Ein gekoppelter Arbeitscomputer kann auch seine eigene Antigravity-Installation und Google-Anmeldung verwenden.
 Aktualisiere beide Computer und wähle dann **Antigravity** unter den Optionen zum Hinzufügen eines Kontos für diesen Computer.
-Infinitary nutzt nach Möglichkeit die bestehende Anmeldung; andernfalls öffne den Google-Link und füge den Code in den Einstellungen ein.
+Öffne den Google-Link auf dem Hauptcomputer und füge den Code in den Einstellungen ein, um dieses Konto in einem eigenen Ordner auf dem Arbeitscomputer anzumelden.
 Auch dein erster Offizier kann damit arbeiten: Wähle unter **Modell des ersten Offiziers** ein Gemini-Modell.
 Solange er über Antigravity läuft, liest dein erster Offizier Gmail, Kalender und andere Google-Inhalte nicht selbst, weil Antigravity eine eigene Kopie des Gesprächs behält, die **Google-Inhalte löschen** nicht erreicht; deine Crewmitglieder lesen sie weiterhin.
 Bevor du dich anmeldest, zeigt Infinitary, was Googles Bedingungen sagen: Sie erlauben einer anderen App, Antigravity unverändert auszuführen, und wenn Google entscheidet, dass eine Nutzung gegen die Bedingungen verstößt, kann es deinen Zugang zu Antigravity sperren, wogegen du Einspruch einlegen kannst.
-Antigravitys eigene Google-Anmeldung meldet dich an, sodass Infinitary dein Passwort oder deine Tokens nie sieht, und du kannst ein Antigravity-Konto verbinden.
-Ist Antigravity auf deinem Computer schon angemeldet, nutzt **Mit Google anmelden** diese Anmeldung, ohne Googles Seite zu öffnen, und das Konto zeigt deinen Tarif, etwa Antigravity Starter Quota.
+Antigravitys eigene Google-Anmeldung meldet jedes Konto in einem eigenen Ordner in Infinitary an, getrennt von der Antigravity-Anmeldung deines Terminals, sodass Infinitary dein Passwort oder deine Tokens nie sieht.
+Bestehende Antigravity-Konten nutzen weiter die Anmeldung deines Terminals, bis du dich auf der Karte von Infinitary einmal neu anmeldest.
 Infinitary fragt Antigravity beim Start, alle paar Stunden und wenn du in den Einstellungen **Intelligenz** öffnest, welche Gemini-Modelle dein Tarif anbietet, ohne eine Nachricht zu senden, sodass ein Modell, das Google deinem Tarif hinzufügt, von selbst erscheint.
 Die Orchestrator-Modelle von Antigravity werden ausgelassen, weil sie nur in Antigravity funktionieren.
-Um ein anderes Google-Konto zu nutzen, wähle im Menü des Kontos **Mit einem anderen Google-Konto anmelden**; das wechselt auch das Konto, das Antigravity in deinem Terminal nutzt.
+Um ein anderes Google-Konto zu nutzen, wähle im Menü des Kontos **Mit einem anderen Google-Konto anmelden**; es meldet sich im eigenen Ordner dieser Zeile an und lässt dein Antigravity im Terminal unverändert.
 Sein Kontingent wird alle fünf Minuten gelesen, solange deine Crew oder dein erster Offizier damit arbeitet, und wenn du **Intelligenz** öffnest.
 
 ## Das Kontingent deines Tarifs ablesen {#read-your-plans-allowance}
@@ -311,7 +312,8 @@ Eine steigende Linie heißt, dass Aufgaben mehr Arbeit brauchen als zuvor.
 **Letzte Aufgaben** listet auf, was jede Aufgabe genutzt hat.
 Mit **Sortieren** stehen die neuesten Aufgaben oder die höchsten geschätzten Kosten zuerst; **Mehr anzeigen** ergänzt jeweils zehn Aufgaben.
 
-**Wrapped** neben den Meilensteinen zeichnet ein Bild davon, was deine Crew geschafft hat, zum Posten.
+**Wrapped** oben rechts unter Nutzung zeichnet ein Bild davon, was deine Crew geschafft hat, zum Posten.
+Im Dezember öffnet es auch eine **Wrapped**-Schaltfläche in der oberen Leiste, und dein Erster Offizier kann es dir anbieten, wenn du danach fragst.
 Wähl einen **Stil**, **Farben** und einen **Zeitraum**, und füg auf Wunsch deinen Namen hinzu.
 Drück eine Zahl auf dem Bild, um eine andere an ihre Stelle zu setzen; **Zahlen zurücksetzen** stellt sie wieder her.
 **Bild speichern…** fragt, wo es hin soll, und beginnt in Downloads, und **Bild kopieren** legt es in die Zwischenablage.

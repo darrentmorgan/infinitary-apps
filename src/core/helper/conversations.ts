@@ -454,6 +454,7 @@ export async function startConversations(options: {
       ? {
           commands: {
             grant: (task, tools) => browsers.grant(task, tools),
+            grantAppTools: (task, appTools) => browsers.grantAppTools(task, appTools),
             close: (task) => browsers.close(task),
           },
         }

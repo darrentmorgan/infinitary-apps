@@ -7,7 +7,8 @@ import {
 } from "@shared/cardSections";
 import { inLanguage } from "@shared/i18n/current";
 import { formatNumber, pluralCategory } from "@shared/i18n/format";
-import { languageFormatTag } from "@shared/i18n/languages";
+import { isPseudoLanguage, languageFormatTag } from "@shared/i18n/languages";
+import { CATALOG_LANGUAGES } from "@shared/i18n/messages.generated";
 import type { RunbookManifest } from "@shared/runbooks";
 import {
   checkPartials,
@@ -24,7 +25,7 @@ import { runbookPath } from "./runbookFiles";
  * The languages a runbook's foot words may come in: the app's catalog
  * languages, never a pseudo-language (docs/i18n.md, "The shipped languages").
  */
-const WORD_LANGUAGES = ["en", "ar", "de", "es", "fr", "ja", "ko", "pt-BR", "zh-Hans", "zh-Hant"];
+const WORD_LANGUAGES: readonly string[] = CATALOG_LANGUAGES.filter((tag) => !isPseudoLanguage(tag));
 const PLURAL_FORMS = ["zero", "one", "two", "few", "many", "other"] as const;
 
 export type Message =

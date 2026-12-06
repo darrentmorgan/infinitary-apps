@@ -3,9 +3,9 @@ source:
   start:
     "989446edf4bba757"
   "#what-you-need":
-    "2e2285e2ad1b8840"
+    "d78ccea7d31cbdb1"
   "#1-install-infinitary":
-    "de7d5e706eee195a"
+    "a8986359157edc55"
   "#2-start-it":
     "06c78753821318b5"
   "#3-let-your-other-computer-in":
@@ -43,7 +43,7 @@ description: شغّل Infinitary بأمر على خادم Linux أو حاسوب 
 
 ## ما تحتاج إليه {#what-you-need}
 
-- **حاسوب Linux بمعالج x64 وsystemd**، مثل Ubuntu أو Fedora.
+- **حاسوب Linux بمعالج x64 أو ARM64 وsystemd**، مثل Ubuntu أو Fedora.
   على Ubuntu 24.04 أو 26.04 وعلى Fedora، تجلب الحزمة كل ما يحتاج إليه Infinitary هناك غير ذلك.
 - **حساب عادي هناك، لا root.**
   سجّل الدخول إلى ذلك الحساب عبر SSH لكل خطوة أدناه.
@@ -70,7 +70,7 @@ sudo apt install ./infinitary-*.deb
 على Fedora، ثبّت ملف .rpm بالطريقة نفسها، باستخدام `sudo dnf install ./infinitary-*.rpm`.
 تثبّت الحزمة أيضًا git وXvfb، اللذين يحتاج إليهما Infinitary ليعمل هناك.
 
-على نظام Linux آخر بمعالج x64، نزّل ملف AppImage واسمح له بالعمل باستخدام `chmod +x`.
+على نظام Linux آخر بمعالج x64 أو ARM64، نزّل ملف AppImage واسمح له بالعمل باستخدام `chmod +x`.
 يحتاج إلى تثبيت git وXvfb وFUSE 2، وإلى مكتبات يملكها حاسوب مكتبي وكثيرًا ما يفتقدها الخادم، مثل GTK 3.
 حيثما تقول هذه الصفحة `infinitary`، اكتب مسار ملف AppImage بدلًا منه.
 

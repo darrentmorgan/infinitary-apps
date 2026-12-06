@@ -5,13 +5,13 @@ source:
   "#on-a-mac":
     "41e34bebe6aafab9"
   "#on-linux":
-    "67db898d794e6a05"
+    "ecca2a66dbe6c87a"
   "#on-windows":
     "58efc96df0345ded"
   "#on-iphone-and-ipad":
     "37bf114272f9b390"
   "#what-you-need":
-    "1312599f340cffbd"
+    "8edaeb9a7c639d07"
   "#your-first-launch":
     "fb31037e15ecc404"
 title: 安裝
@@ -31,7 +31,7 @@ description: 下載 Mac、Linux 或 Windows 版的 Infinitary 穩定版，或在
 
 Ubuntu 或 Debian 請選擇 **.deb** 套件，Fedora 請選擇 **.rpm** 套件，再用系統的軟體安裝程式打開。
 Arch 或 Omarchy 請使用 Arch 套件配方；NixOS 請使用 Nix 配方。
-在其他 x64 Linux 系統上，請下載 **AppImage**，在它的檔案內容中允許它以程式執行，然後打開它。
+在其他 x64 或 ARM64 Linux 系統上，請下載 **AppImage**，在它的檔案內容中允許它以程式執行，然後打開它。
 AppImage 無法讓你的電腦確認是你本人，所以在那裡只能從核准使用機密的手機或 Mac 允許船員使用機密；.deb、.rpm 和 Arch 套件會在電腦本身上確認你本人。
 
 ## 在 Windows 上 {#on-windows}
@@ -59,7 +59,7 @@ Windows 版 Infinitary 是實驗版。
 ## 你需要什麼 {#what-you-need}
 
 - **一台電腦。**
-  搭載 macOS 12 或更新版本的 Mac、搭載 x64 處理器的 Linux 電腦，或搭載 x64 處理器的 Windows 11 電腦（實驗版）。
+  搭載 macOS 12 或更新版本的 Mac、搭載 x64 或 ARM64 處理器的 Linux 電腦，或搭載 x64 處理器的 Windows 11 電腦（實驗版）。
 - **一個 AI 訂閱方案。**
   你的大副至少需要一個能回應的訂閱方案：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、搭配 API 金鑰的 OpenRouter，或搭配你 AWS 登入的 Amazon Bedrock。
 - **使用 Claude 需要 Claude Code。**

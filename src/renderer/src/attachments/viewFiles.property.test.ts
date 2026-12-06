@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { DroppedPath } from "@shared/attachments";
 import { COMPOSER_NOTICE_WORDS } from "@shared/composer";
 import type { ThisMac } from "@shared/devices";
@@ -44,8 +45,9 @@ describe("formal verification: view attached files (INF-8893 part 2)", () => {
   // Rule 1 (bounded): across every combination of machine role (home vs view), home capability
   // (message-any-files present vs absent), destination (main, reply, crewmate), and file outcome
   // (fits <=25 MB, overflows 25 MB, >25 MB with path, >25 MB without path), the one shared intake
-  // implementation attaches chips iff home or view-with-anyFiles, refuses older views with
-  // file-other-mac, and refuses over-budget / >25 MB files on capable views with files-budget.
+  // implementation attaches chips iff home or view-with-anyFiles, turns >25 MB and overflowing
+  // local files on home into reference chips with verified sha256, refuses older views with
+  // file-other-mac, and refuses over-budget / >25 MB files on view-only computers with files-budget.
   it("rule 1 (bounded): exhaustive capability and file-size gating across home and view destinations", async () => {
     const configs: { label: string; thisMac: ThisMac }[] = [
       { label: "home", thisMac: { role: "home" as const, left: null } },
@@ -113,12 +115,17 @@ describe("formal verification: view attached files (INF-8893 part 2)", () => {
           }
 
           const path = "/Users/me/report.pdf";
-          const droppedPath: DroppedPath =
-            fileCase === "over-25mb-no-path" ? { kind: "no-path" } : { kind: "regular", path };
           const bytes =
             fileCase === "over-25mb-path" || fileCase === "over-25mb-no-path"
               ? pdfBytes(MESSAGE_FILES_MAX_BYTES + 1)
               : pdfBytes(128);
+          const expectedSha = createHash("sha256").update(bytes).digest("hex");
+          const droppedPath: DroppedPath =
+            fileCase === "over-25mb-no-path"
+              ? { kind: "no-path" }
+              : fileCase === "over-25mb-path"
+                ? { kind: "regular", path, bytes: bytes.length, sha256: expectedSha }
+                : { kind: "regular", path };
           await giveFiles(dest, [makeFile("report.pdf", bytes)], {
             dropped: async () => droppedPath,
           });
@@ -146,29 +153,49 @@ describe("formal verification: view attached files (INF-8893 part 2)", () => {
               expect(text).toBe("");
             }
           } else if (fileCase === "overflow") {
-            // The pre-filled chip stays; the overflowing file is either typed (home), refused with
-            // files-budget (capable view), or refused with file-other-mac (older view).
-            expect(heldFiles.map((f) => f.name)).toEqual(["full.pdf"]);
+            // The pre-filled chip stays; the overflowing file becomes a reference chip (home),
+            // or is refused with files-budget (view-only) or file-other-mac (older view).
             if (isHome) {
-              expect(text).toContain(path);
+              expect(heldFiles.map((f) => f.name)).toEqual(["full.pdf", "report.pdf"]);
+              expect(heldFiles[1]).toMatchObject({
+                name: "report.pdf",
+                path,
+                data: "",
+                reference: true,
+                sha256: expectedSha,
+              });
+              expect(text).toBe("");
               expect(notice).toBeFalsy();
             } else if (canAttach) {
+              expect(heldFiles.map((f) => f.name)).toEqual(["full.pdf"]);
               expect(notice).toBe("files-budget");
               expect(COMPOSER_NOTICE_WORDS["files-budget"]).toContain("25 MB");
               expect(text).toBe("");
             } else {
+              expect(heldFiles.map((f) => f.name)).toEqual(["full.pdf"]);
               expect(notice).toBe("file-other-mac");
               expect(text).toBe("");
             }
           } else if (fileCase === "over-25mb-path") {
-            expect(heldFiles).toEqual([]);
             if (isHome) {
-              expect(text).toContain(path);
+              expect(heldFiles).toMatchObject([
+                {
+                  name: "report.pdf",
+                  path,
+                  bytes: bytes.length,
+                  data: "",
+                  reference: true,
+                  sha256: expectedSha,
+                },
+              ]);
+              expect(text).toBe("");
               expect(notice).toBeFalsy();
             } else if (canAttach) {
+              expect(heldFiles).toEqual([]);
               expect(notice).toBe("files-budget");
               expect(text).toBe("");
             } else {
+              expect(heldFiles).toEqual([]);
               expect(notice).toBe("file-other-mac");
               expect(text).toBe("");
             }

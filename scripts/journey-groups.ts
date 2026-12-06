@@ -22,7 +22,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { APPLICATION_SUITES, FAR_LINUX_JOURNEYS, RENDERER_SUITES } from "../tests/e2e/lanes.ts";
-import { batchMacGroup } from "./batch-mac-groups.ts";
 import { balanceShards, fileWeights, type ShardTimings } from "./shard-balance.ts";
 
 export type JourneyPlatform = "linux" | "mac" | "mac-hosted";
@@ -139,12 +138,6 @@ function main(): void {
     const at = own.indexOf(flag);
     return at < 0 ? "" : (own[at + 1] ?? "");
   };
-  if (own.includes("--batch-mac")) {
-    const lane = value("--batch-mac");
-    const files = batchMacGroup(lane, laneFiles("parallel"), readJourneyTimings());
-    console.log(`Batch Mac group ${lane}: ${files.length} application files`);
-    return runFiles(files, playwright);
-  }
   const platform = value("--platform");
   const lane = value("--lane");
   const [index = 0, count = 0] = value("--group").split("/").map(Number);

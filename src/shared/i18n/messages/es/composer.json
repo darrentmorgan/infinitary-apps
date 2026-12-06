@@ -1,5 +1,6 @@
 {
   "composerContinueWriting": "Seguir escribiendo",
+  "composerFileOver1gb": "Ese archivo supera 1 GB, el máximo que un compañero puede copiar.",
   "composerFilesBudget": "Un mensaje lleva hasta {max} MB de archivos en total.",
   "composerFolderNotProject": "No se pudo añadir esa carpeta como proyecto.",
   "composerFolderProject": "Esa carpeta ya es uno de tus proyectos.",

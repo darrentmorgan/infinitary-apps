@@ -493,7 +493,6 @@ async function buildRecord() {
     usable: () => true,
     hasActivity: () => true,
     ...crewFacts(tasks),
-    createWelcome: () => {},
     createFirstCrewmateNote: () => {},
     now,
   });

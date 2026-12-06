@@ -16,6 +16,7 @@ import {
   startCardCursor,
   stepCardCursorQuestion,
 } from "../cards/cardVisual";
+import { CARD_BUTTONS } from "../cards/footerLift";
 import { askQuestionStep } from "../cards/questionEvent";
 import {
   isRecordView,
@@ -203,7 +204,7 @@ function litListRowPart(entryId: string, selector: string): HTMLElement | null {
 
 /** The shown decision's way to say no (INF-3108): the app's Decline or the author's own. */
 const declineButton = (entryId: string) =>
-  shownPart(entryId, "[data-card-actions] button[data-card-declines]:not(:disabled)");
+  shownPart(entryId, `${CARD_BUTTONS} button[data-card-declines]:not(:disabled)`);
 
 /** The shown card's field, or that of the request docked beside a shown browser's page. */
 const replyField = (cardId: string) =>
@@ -234,8 +235,8 @@ const browserCardBack = (entryId: string) =>
 const cardBody = (entryId: string) => shownPart(entryId, "[data-card-body]");
 
 const cardButton = (cardId: string) =>
-  shownPart(cardId, "[data-card-actions] button[data-card-action-default]:enabled") ??
-  shownPart(cardId, "[data-card-actions] button:enabled") ??
+  shownPart(cardId, `${CARD_BUTTONS} button[data-card-action-default]:enabled`) ??
+  shownPart(cardId, `${CARD_BUTTONS} button:enabled`) ??
   answerDoneButton(cardId);
 
 /**
@@ -246,7 +247,8 @@ function pressCardChoice(index: number, command: ShellCommandId, via: CommandVia
   const s = useShellStore.getState();
   const entryId = shownEntry(s)?.id;
   if (!entryId || !cardReadyForCommands(s, entryId)) return;
-  const button = shownPart(entryId, `[data-card-actions] [data-card-choice="${index}"]`);
+  // Decline may stand beside the field (`useFooterLift`).
+  const button = shownPart(entryId, `${CARD_BUTTONS} [data-card-choice="${index}"]`);
   if (button) pressForCommand(button, command, via);
 }
 

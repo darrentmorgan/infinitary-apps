@@ -45,7 +45,7 @@ A card is one of two kinds, marked at its top:
 - A **Decision** asks you to choose.
   It offers two or three choices, and the one its author recommends is the main button.
 
-Most decisions also have a quiet **Decline** button, to say no to every choice.
+Most decisions also have a quiet **Decline** button, to end the card with none of its choices; type in the field below if you want to say why.
 
 ## Answering a decision
 
@@ -61,6 +61,7 @@ Clicking inside the card never sends anything on its own.
 - A question you may skip tags that option **Default** instead.
   If you leave the question untouched, your answer is the default.
 - A count by the buttons says how many questions still need an answer.
+  When the buttons would not fit on one row, the count and **Decline** sit beside the reply field.
 - Each question with options ends with **Something else**.
   Pick it and write your own answer in the field that opens.
 
@@ -127,11 +128,23 @@ Each card has a minus in its corner, **Put aside**.
 It hides the card without answering it.
 Your picks and anything you typed stay with it.
 The card waits under Waiting on you in Tasks, and comes back when its author changes it.
+On a decision, the work waiting on that decision stays held until you answer or press **Decline**.
 
 - **Put card aside**: ⇧⌘M (Ctrl+Shift+M on Linux and Windows).
 - **Put every card aside or bring them back**: ⌥⇧⌘M (Ctrl+Alt+Shift+M on Linux and Windows).
 
 To bring a card back, click its task in Tasks.
+
+## When a card no longer fits
+
+Each reason you want a card gone has one way:
+
+- **No, none of these**: press **Decline**. The card closes, and its author goes on without those choices.
+- **Settled elsewhere**: type where it was settled and press **Decline**. The card closes, and its author reads that work and goes on from it without redoing or undoing it.
+- **No longer applies**: type why and press **Decline**. The card closes, and its author drops the question.
+- **Not yet**: press **Put aside**. The card hides, and its work still waits on you.
+- **Talk it over**: type your words and press **Chat**. The card stays open while its author answers, revises or withdraws it.
+- **Seen and done with**: press **Close** on an ended card, or **Got it** on a note. The card leaves your screen and the record stays unchanged.
 
 ## Finding words in a card
 
@@ -179,6 +192,7 @@ There is no overall score.
 **Files to save.**
 A change can bring files for you to keep, such as a document it edits or a picture made from it.
 Each has a row with **Save**, and nothing reaches your computer until you press it.
+When the card's words need the room, two or more files fold to one row that names them, with **Show all** and **Save all**.
 A file in the change comes from the version on offer, and the row says when a file was made from an earlier version.
 
 **The buttons.**
@@ -211,5 +225,5 @@ If it did not work, paste what you saw into its field and choose **It failed**, 
 
 A card you answered is kept.
 Open its task and choose the **Cards** tab to read it again, with what you chose.
-If the card carried files, they appear under it again with **Save** (or **Open** once saved) and **Save all** when five or more fold, from the card's latest version; nothing is copied until you press them.
+If the card carried files, they appear under it again with **Save** (or **Open** once saved) and **Save all** when they fold, from the card's latest version; nothing is copied until you press them.
 [The whole conversation](/the-first-mate/#the-whole-conversation) lists the cards you answered too, in its **Cards** view.

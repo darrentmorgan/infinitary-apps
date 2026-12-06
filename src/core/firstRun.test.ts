@@ -1,6 +1,7 @@
 import { onStage } from "@shared/cards";
 import { FIRST_CREWMATE_ANSWER, FIRST_CREWMATE_TITLE } from "@shared/firstCrewmateNote";
-import { WELCOME_ANSWER, WELCOME_NOTE, WELCOME_TITLE } from "@shared/welcome";
+import { type FirstRunRecord, showsStageGreeting } from "@shared/firstRun";
+import { WELCOME_NOTE, WELCOME_TITLE } from "@shared/welcome";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   crewFacts,
@@ -59,12 +60,6 @@ function setup(initialOpen = true) {
         activity ||
         hasPriorActivity({ tasks, cards: cardStore, repos: { hasProject: () => false } }),
       ...crewFacts(tasks),
-      createWelcome: (consume) => {
-        cards.addRecordedFirstmateNote(WELCOME_NOTE, consume, {
-          replies: false,
-          width: "regular",
-        });
-      },
       createFirstCrewmateNote: (record, welcomeCardId) =>
         presentFirstCrewmateNote(cards)(record, welcomeCardId),
       getCard: (cardId) => cards.get(cardId),
@@ -129,8 +124,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("immediate welcome", () => {
-  it("persists pending on fresh gated setup, then commits one Firstmate note and completed answer before returning ready", () => {
+// Source: user feedback that the first answer hid behind the welcome (INF-9573, part stage-greeting).
+describe("stage greeting", () => {
+  it("persists pending on fresh gated setup, then records stage greeting without committing a welcome card", () => {
     const f = setup();
     expect(f.service().view()).toMatchObject({
       gateOpen: true,
@@ -139,81 +135,83 @@ describe("immediate welcome", () => {
     });
     expect(f.published).toEqual([]);
     f.ready();
-    const order: string[] = [];
-    f.tasks.onChange(() => {
-      expect(f.cardStore.listOpen()).toHaveLength(1);
-      expect(f.settings.getFirstRun().welcomeState).toBe("consumed");
-      order.push("committed");
-    });
     const view = f.service().view();
-    order.push("ready");
-    expect(order).toEqual(["committed", "ready"]);
-    expect(view).toMatchObject({ gateOpen: false, welcomeState: "consumed", welcomedAt: 1000 });
-    expect(f.published).toEqual([[view.welcomeCardId]]);
-    expect(f.cards().snapshot()[0]).toMatchObject({
-      id: view.welcomeCardId,
-      title: WELCOME_TITLE,
-      author: "firstmate",
-      actions: [],
-      status: "ready",
-      replies: false,
-      width: "regular",
+    expect(view).toMatchObject({
+      gateOpen: false,
+      welcomeState: "consumed",
+      greetingState: "stage",
+      welcomedAt: 1000,
     });
-    // Its record keeps the welcome in words, not its picture and script.
-    expect(f.tasks.capture.taskForCard(view.welcomeCardId as string)).toMatchObject({
-      kind: "question",
-      status: "done",
-      outcome: WELCOME_ANSWER,
-    });
+    expect(view.welcomeCardId).toBeUndefined();
+    expect(showsStageGreeting(view, false)).toBe(true);
+    expect(f.published).toEqual([]);
+    expect(f.cards().snapshot()).toEqual([]);
+    expect(f.tasks.list()).toEqual([]);
     f.service().reconcile();
     f.reopen();
     f.service().view();
     f.ready();
     f.service().view();
-    expect(f.tasks.list()).toHaveLength(1);
-    expect(f.cardStore.listOpen()).toHaveLength(1);
+    expect(f.tasks.list()).toEqual([]);
+    expect(f.cardStore.listOpen()).toEqual([]);
+    expect(f.settings.getFirstRun().welcomedAt).toBe(1000);
     f.close();
   });
 
-  it("recovers pending readiness changed while closed, restoring identity and thread without rewriting", () => {
+  it("recovers pending readiness changed while closed and keeps stage greeting across restarts", () => {
     const f = setup();
     f.service().reconcile();
     f.ready();
     f.restart();
     const first = f.service().view();
-    const id = first.welcomeCardId as string;
-    f.cards().addMessage(id, "captain", "Where do I start?");
-    f.cards().addMessage(id, "firstmate", "Choose a project.");
+    expect(first).toMatchObject({
+      gateOpen: false,
+      welcomeState: "consumed",
+      greetingState: "stage",
+      welcomedAt: 1000,
+    });
+    expect(showsStageGreeting(first, false)).toBe(true);
     f.restart();
     f.service().reconcile();
     expect(f.settings.getFirstRun()).toEqual(firstRunRecord(first));
-    expect(
-      f
-        .cards()
-        .thread(id)
-        .messages.map((m) => m.text),
-    ).toEqual(["Where do I start?", "Choose a project."]);
-    expect(f.tasks.list()).toHaveLength(1);
+    expect(f.cards().snapshot()).toEqual([]);
     f.close();
   });
 
-  it("does not recreate a dismissed or cleaned-up card", () => {
-    const f = setup();
-    f.service().reconcile();
-    f.ready();
-    const id = f.service().view().welcomeCardId as string;
+  it("preserves an existing welcome card without showing the stage greeting or recreating it after dismissal", () => {
+    const f = setup(false);
+    let id = "";
+    f.cards().addRecordedFirstmateNote(
+      WELCOME_NOTE,
+      (cardId) => {
+        id = cardId;
+        f.settings.setFirstRun({
+          welcomedAt: 500,
+          firstTurnAt: null,
+          welcomeState: "consumed",
+          welcomeCardId: cardId,
+        });
+      },
+      { replies: false, width: "regular" },
+    );
+    const view = f.service().view();
+    expect(view).toMatchObject({ welcomeState: "consumed", welcomeCardId: id });
+    expect(view.greetingState).toBeUndefined();
+    expect(showsStageGreeting(view, false)).toBe(false);
+    expect(
+      f
+        .cards()
+        .snapshot()
+        .map((c) => c.title),
+    ).toEqual([WELCOME_TITLE]);
     const card = f.cards().get(id);
     if (!card) throw new Error("no welcome");
     f.cards().pressNote(card);
     f.restart();
     f.service().reconcile();
     expect(f.cards().snapshot()).toEqual([]);
-    // Simulate retention deleting the stored card, not the durable eligibility record.
-    f.db.prepare("DELETE FROM cards WHERE id = ?").run(id);
-    f.restart();
-    f.service().reconcile();
-    expect(f.cards().snapshot()).toEqual([]);
     expect(f.settings.getFirstRun()).toMatchObject({ welcomeState: "consumed", welcomeCardId: id });
+    expect(f.settings.getFirstRun().greetingState).toBeUndefined();
     f.close();
   });
 
@@ -233,13 +231,14 @@ describe("immediate welcome", () => {
       f.restart();
       f.service().view();
       expect(f.settings.getFirstRun().welcomeState).toBe("skipped");
+      expect(f.settings.getFirstRun().greetingState).toBeUndefined();
       expect(f.cards().snapshot()).toEqual([]);
       expect(f.settings.getFirstRun().welcomedAt).toBe(kind === "legacy with stamp" ? 12 : null);
       f.close();
     },
   );
 
-  it("keeps the welcome through the captain's own setup changes, which are bookkeeping, not use", () => {
+  it("keeps the stage greeting through the captain's own setup changes, which are bookkeeping, not use", () => {
     const f = setup();
     expect(f.service().view().welcomeState).toBe("pending");
     // Saving a connection, a crew slot and the Firstmate's model each leave
@@ -259,8 +258,12 @@ describe("immediate welcome", () => {
     expect(f.service().view().welcomeState).toBe("pending");
     f.ready();
     const view = f.service().view();
-    expect(view).toMatchObject({ gateOpen: false, welcomeState: "consumed" });
-    expect(f.cards().snapshot()).toMatchObject([{ id: view.welcomeCardId, title: WELCOME_TITLE }]);
+    expect(view).toMatchObject({
+      gateOpen: false,
+      welcomeState: "consumed",
+      greetingState: "stage",
+    });
+    expect(f.cards().snapshot()).toEqual([]);
     f.close();
     // Any other row is still prior use.
     const used = setup();
@@ -307,20 +310,22 @@ describe("immediate welcome", () => {
     });
     expect(f.cards().snapshot()).toEqual([]);
     f.ready();
-    expect(f.service().view().welcomeState).toBe("consumed");
+    expect(f.service().view()).toMatchObject({
+      welcomeState: "consumed",
+      greetingState: "stage",
+    });
     f.close();
   });
 
-  it("rolls back the card, answer, board sequence and consumption together before retry", () => {
+  it("leaves pending for retry if recording stage greeting fails", () => {
     const f = setup();
     f.service().view();
     f.ready();
-    const seq = f.tasks.boardSeq();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const set = f.settings.setFirstRun.bind(f.settings);
     vi.spyOn(f.settings, "setFirstRun").mockImplementation((record) => {
-      set(record);
       if (record.welcomeState === "consumed") throw new Error("crash before commit");
+      set(record);
     });
     expect(f.service().view()).toMatchObject({
       gateOpen: false,
@@ -328,20 +333,18 @@ describe("immediate welcome", () => {
       welcomedAt: null,
     });
     expect(f.cards().snapshot()).toEqual([]);
-    expect(f.cardStore.listOpen()).toEqual([]);
-    expect(f.tasks.list()).toEqual([]);
-    expect(f.tasks.boardSeq()).toBe(seq);
-    expect(f.published).toEqual([]);
     expect(warn).toHaveBeenCalledTimes(1);
     vi.restoreAllMocks();
     f.restart();
-    expect(f.service().view().welcomeState).toBe("consumed");
-    expect(f.tasks.list()).toHaveLength(1);
-    expect(f.cards().snapshot()).toHaveLength(1);
+    expect(f.service().view()).toMatchObject({
+      welcomeState: "consumed",
+      greetingState: "stage",
+    });
+    expect(f.cards().snapshot()).toEqual([]);
     f.close();
   });
 
-  it("input accepted first terminally skips the uncreated welcome; creation first retains it", () => {
+  it("input accepted first terminally skips pending greeting; greeting first ends visibility at firstTurnAt", () => {
     const inputFirst = setup();
     inputFirst.service().view();
     inputFirst.service().noteCaptainTurn();
@@ -351,23 +354,27 @@ describe("immediate welcome", () => {
       welcomeState: "skipped",
       welcomedAt: null,
     });
+    expect(inputFirst.settings.getFirstRun().greetingState).toBeUndefined();
     expect(inputFirst.cards().snapshot()).toEqual([]);
     inputFirst.tick();
     inputFirst.service().noteCaptainTurn();
     expect(inputFirst.settings.getFirstRun().firstTurnAt).toBe(1000);
-    const welcomeFirst = setup();
-    welcomeFirst.service().view();
-    welcomeFirst.ready();
-    const id = welcomeFirst.service().view().welcomeCardId;
-    welcomeFirst.service().noteCaptainTurn();
-    expect(welcomeFirst.service().view()).toMatchObject({
+
+    const greetingFirst = setup();
+    greetingFirst.service().view();
+    greetingFirst.ready();
+    const beforeTurn = greetingFirst.service().view();
+    expect(showsStageGreeting(beforeTurn, false)).toBe(true);
+    greetingFirst.service().noteCaptainTurn();
+    const afterTurn = greetingFirst.service().view();
+    expect(afterTurn).toMatchObject({
       welcomeState: "consumed",
-      welcomeCardId: id,
+      greetingState: "stage",
       firstTurnAt: 1000,
     });
-    expect(welcomeFirst.cards().snapshot()).toHaveLength(1);
+    expect(showsStageGreeting(afterTurn, false)).toBe(false);
     inputFirst.close();
-    welcomeFirst.close();
+    greetingFirst.close();
   });
 });
 
@@ -440,13 +447,17 @@ describe("the first crewmate's note", () => {
       .snapshot()
       .map((card) => card.title);
 
-  it("puts the open welcome away and shows the note once, at a new person's first start", () => {
+  it("shows the note once at a stage-greeted new person's first start", () => {
     const f = setup();
     f.service().view();
     f.ready();
-    const welcome = f.service().view();
-    expect(welcome).toMatchObject({ welcomeState: "consumed", firstCrewmateAt: null });
-    expect(openTitles(f)).toEqual([WELCOME_TITLE]);
+    const greeted = f.service().view();
+    expect(greeted).toMatchObject({
+      welcomeState: "consumed",
+      greetingState: "stage",
+      firstCrewmateAt: null,
+    });
+    expect(openTitles(f)).toEqual([]);
     seedTask(f.tasks, { id: "first", title: "First work", status: "running" });
     f.tick();
     f.service().noteCrewmateStarted();
@@ -461,7 +472,6 @@ describe("the first crewmate's note", () => {
     });
     // The captain's choice on INF-7001's review: the note takes a reply the first mate answers.
     expect(f.cards().snapshot()[0]).not.toHaveProperty("replies");
-    // Its record keeps the note in words, and the welcome is settled as put away.
     expect(f.tasks.capture.taskForCard(record.firstCrewmateNoteId as string)).toMatchObject({
       kind: "question",
       status: "done",
@@ -483,7 +493,32 @@ describe("the first crewmate's note", () => {
     f.close();
   });
 
-  it("shows nothing to a profile without the welcome, or one that already had a crewmate", () => {
+  it("puts an existing saved welcome card away when the first crewmate's note goes up", () => {
+    const f = setup();
+    let welcomeId = "";
+    f.cards().addRecordedFirstmateNote(WELCOME_NOTE, (id) => {
+      welcomeId = id;
+      f.settings.setFirstRun({
+        ...f.settings.getFirstRun(),
+        welcomedAt: 1000,
+        welcomeState: "consumed",
+        welcomeCardId: id,
+        firstCrewmateAt: null,
+      });
+    });
+    expect(openTitles(f)).toEqual([WELCOME_TITLE]);
+    seedTask(f.tasks, { id: "first", title: "First work", status: "running" });
+    f.tick();
+    f.service().noteCrewmateStarted();
+    const record = f.settings.getFirstRun();
+    expect(record.firstCrewmateAt).toBe(1001);
+    expect(openTitles(f)).toEqual([FIRST_CREWMATE_TITLE]);
+    expect(f.cards().has(welcomeId)).toBe(false);
+    expect(f.cardStore.listOpen().map((card) => card.id)).toEqual([record.firstCrewmateNoteId]);
+    f.close();
+  });
+
+  it("shows nothing to a profile without the greeting, or one that already had a crewmate", () => {
     const skipped = setup(false);
     expect(skipped.service().view()).toMatchObject({
       welcomeState: "skipped",
@@ -499,13 +534,12 @@ describe("the first crewmate's note", () => {
     crewed.service().view();
     crewed.ready();
     crewed.service().view();
-    // A record from before this version, written once its welcome was consumed.
     const { firstCrewmateAt: _, ...older } = crewed.settings.getFirstRun();
     crewed.settings.setFirstRun(older);
     seedTask(crewed.tasks, { id: "built-before", title: "Earlier work", status: "completed" });
     expect(crewed.service().view().firstCrewmateAt).toBe(1000);
     crewed.service().noteCrewmateStarted();
-    expect(openTitles(crewed)).toEqual([WELCOME_TITLE]);
+    expect(openTitles(crewed)).toEqual([]);
     crewed.close();
   });
 
@@ -903,7 +937,6 @@ describe("a connection's fresh check", () => {
       hasCrewHistory: () => false,
       hasFinishedTask: () => false,
       thirdCrewmateDone: () => false,
-      createWelcome: () => {},
       createFirstCrewmateNote: () => {},
     });
     expect(service.view()).toMatchObject({ gateOpen: true, freshCheck });
@@ -933,7 +966,6 @@ describe("an untouched profile", () => {
         }),
       hasConnections: () => accounts,
       ...crewFacts(fixture.tasks),
-      createWelcome: () => {},
       createFirstCrewmateNote: () => {},
     });
     expect(service.view().untouched).toBe(true);
@@ -945,5 +977,184 @@ describe("an untouched profile", () => {
     // So does a task on the board.
     seedTask(fixture.tasks, { id: "first", title: "First work", status: "queued" });
     expect(service.view().untouched).toBeUndefined();
+  });
+});
+
+// Formal verification (bounded checks) for INF-9573 part stage-greeting:
+// Rule 1: Across every sequence of up to 4 events from every initial profile state,
+// an eligible new profile enters greetingState "stage" at most once, never creates
+// a welcome card, a profile with prior activity/turn/welcome card never enters
+// greetingState "stage", and the first crewmate's note is presented at most once
+// and only when welcomeState is "consumed".
+// Rule 2: showsStageGreeting is true if and only if view != null, !gateOpen,
+// greetingState === "stage", firstTurnAt === null, and !cardUp.
+describe("formal verification: stage greeting invariants (bounded)", () => {
+  it("Rule 1: once-only greeting delivery, legacy preservation, and note eligibility across all sequences up to length 4", () => {
+    type InitKind = "uninitialized" | "pending" | "skipped" | "legacy-welcome" | "already-stage";
+    type Event = "gate-open" | "usable" | "activity" | "turn" | "crewmate";
+    const initKinds: InitKind[] = [
+      "uninitialized",
+      "pending",
+      "skipped",
+      "legacy-welcome",
+      "already-stage",
+    ];
+    const events: Event[] = ["gate-open", "usable", "activity", "turn", "crewmate"];
+
+    const initialRecord = (kind: InitKind): FirstRunRecord => {
+      switch (kind) {
+        case "uninitialized":
+          return { welcomedAt: null, firstTurnAt: null, welcomeState: "uninitialized" };
+        case "pending":
+          return { welcomedAt: null, firstTurnAt: null, welcomeState: "pending" };
+        case "skipped":
+          return { welcomedAt: null, firstTurnAt: null, welcomeState: "skipped" };
+        case "legacy-welcome":
+          return {
+            welcomedAt: 50,
+            firstTurnAt: null,
+            welcomeState: "consumed",
+            welcomeCardId: "card-legacy",
+          };
+        case "already-stage":
+          return {
+            welcomedAt: 50,
+            firstTurnAt: null,
+            welcomeState: "consumed",
+            greetingState: "stage",
+          };
+      }
+    };
+
+    const sequences: Event[][] = [[]];
+    for (let len = 1; len <= 4; len++) {
+      const prev = sequences.filter((s) => s.length === len - 1);
+      for (const prefix of prev) {
+        for (const ev of events) sequences.push([...prefix, ev]);
+      }
+    }
+
+    let checked = 0;
+    for (const kind of initKinds) {
+      for (const seq of sequences) {
+        checked++;
+        let record = initialRecord(kind);
+        let gateOpen = kind === "uninitialized" || kind === "pending";
+        let usable = !gateOpen;
+        let hasActivity = false;
+        let clock = 100;
+        let noteCreations = 0;
+        let stageEntries = 0;
+        let disqualifiedBeforeGreeting = false;
+        let sawWelcomedAt: number | null = record.welcomedAt;
+
+        const service = new FirstRunService({
+          settings: {
+            getFirstRun: () => record,
+            setFirstRun: (next) => {
+              if (record.greetingState !== "stage" && next.greetingState === "stage") {
+                stageEntries++;
+              }
+              record = next;
+            },
+          },
+          gateOpen: () => gateOpen,
+          usable: () => usable,
+          hasActivity: () => hasActivity,
+          hasCrewHistory: () => false,
+          hasFinishedTask: () => false,
+          thirdCrewmateDone: () => false,
+          createFirstCrewmateNote: (stamp) => {
+            noteCreations++;
+            stamp(`note-${noteCreations}`);
+          },
+          now: () => ++clock,
+        });
+
+        for (const ev of seq) {
+          switch (ev) {
+            case "gate-open":
+              gateOpen = true;
+              usable = false;
+              service.reconcile();
+              break;
+            case "usable":
+              gateOpen = false;
+              usable = true;
+              service.reconcile();
+              break;
+            case "activity":
+              if (record.greetingState !== "stage") disqualifiedBeforeGreeting = true;
+              hasActivity = true;
+              service.reconcile();
+              break;
+            case "turn":
+              if (record.greetingState !== "stage") disqualifiedBeforeGreeting = true;
+              service.noteCaptainTurn();
+              break;
+            case "crewmate":
+              service.noteCrewmateStarted();
+              break;
+          }
+          if (sawWelcomedAt !== null) {
+            expect(record.welcomedAt).toBe(sawWelcomedAt);
+          } else if (record.welcomedAt !== null) {
+            sawWelcomedAt = record.welcomedAt;
+          }
+        }
+
+        // Never enters stage greeting more than once.
+        expect(stageEntries).toBeLessThanOrEqual(1);
+        // Skipped, legacy-welcome, or profiles with activity/turn before greeting never enter stage greeting.
+        if (kind === "skipped" || kind === "legacy-welcome" || disqualifiedBeforeGreeting) {
+          expect(record.greetingState).toBeUndefined();
+          expect(stageEntries).toBe(0);
+        }
+        // Legacy welcome retains its welcomeCardId.
+        if (kind === "legacy-welcome") {
+          expect(record.welcomeCardId).toBe("card-legacy");
+        }
+        // New profiles never get a welcomeCardId.
+        if (kind !== "legacy-welcome") {
+          expect(record.welcomeCardId).toBeUndefined();
+        }
+        // First crewmate note is created at most once, and never for skipped profiles.
+        expect(noteCreations).toBeLessThanOrEqual(1);
+        if (record.welcomeState !== "consumed") {
+          expect(noteCreations).toBe(0);
+        }
+      }
+    }
+    expect(checked).toBe(5 * (1 + 5 + 25 + 125 + 625));
+  });
+
+  it("Rule 2: showsStageGreeting holds iff view is present, gate is closed, greetingState is stage, firstTurnAt is null, and no card is up", () => {
+    type Case = [Parameters<typeof showsStageGreeting>[0], boolean, boolean];
+    const cases: Case[] = [
+      [null, false, false],
+      [null, true, false],
+      [undefined, false, false],
+      [undefined, true, false],
+      [{ gateOpen: false, greetingState: "stage", firstTurnAt: null }, false, true],
+      [{ gateOpen: false, greetingState: "stage", firstTurnAt: null }, true, false],
+      [{ gateOpen: false, greetingState: "stage", firstTurnAt: 1000 }, false, false],
+      [{ gateOpen: false, greetingState: "stage", firstTurnAt: 1000 }, true, false],
+      [{ gateOpen: false, greetingState: undefined, firstTurnAt: null }, false, false],
+      [{ gateOpen: false, greetingState: undefined, firstTurnAt: null }, true, false],
+      [{ gateOpen: false, greetingState: undefined, firstTurnAt: 1000 }, false, false],
+      [{ gateOpen: false, greetingState: undefined, firstTurnAt: 1000 }, true, false],
+      [{ gateOpen: true, greetingState: "stage", firstTurnAt: null }, false, false],
+      [{ gateOpen: true, greetingState: "stage", firstTurnAt: null }, true, false],
+      [{ gateOpen: true, greetingState: "stage", firstTurnAt: 1000 }, false, false],
+      [{ gateOpen: true, greetingState: "stage", firstTurnAt: 1000 }, true, false],
+      [{ gateOpen: true, greetingState: undefined, firstTurnAt: null }, false, false],
+      [{ gateOpen: true, greetingState: undefined, firstTurnAt: null }, true, false],
+      [{ gateOpen: true, greetingState: undefined, firstTurnAt: 1000 }, false, false],
+      [{ gateOpen: true, greetingState: undefined, firstTurnAt: 1000 }, true, false],
+    ];
+    for (const [view, cardUp, expected] of cases) {
+      expect(showsStageGreeting(view, cardUp)).toBe(expected);
+    }
+    expect(cases).toHaveLength(20);
   });
 });

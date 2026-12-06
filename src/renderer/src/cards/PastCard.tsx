@@ -17,6 +17,7 @@ import { useCutWords } from "../design/core/overflowTitle";
 import { NoteAnchor } from "./AnnotationControls";
 import { afterMergeParts } from "./afterMergeStrip";
 import { CardFiles } from "./CardFiles";
+import { CardRefusedLink } from "./CardRefusedLink";
 import { MessageList } from "./CardThread";
 import { pastReadingPlaceId, useCardReadingPlace } from "./cardReadingPlace";
 import { useCardTask } from "./cardTask";
@@ -145,6 +146,10 @@ export function PastCardColumn({
   const sentWords = anythingElseOf(past.answers);
   const carried = past.carried;
   const bodyRef = useCardReadingPlace(pastReadingPlaceId(past.id));
+  const [refusedState, setRefusedState] = useState<{ pastId: string; href: string } | null>(null);
+  const refusedLink = refusedState?.pastId === past.id ? refusedState.href : null;
+  const noteRefusedLink = (href: string) => setRefusedState({ pastId: past.id, href });
+  const clearRefusedLink = () => setRefusedState(null);
   // A card the app wrote itself is titled in the window's language (docs/i18n.md).
   const shownTitle = wordedTitle(past.title, past.body);
   return (
@@ -217,7 +222,16 @@ export function PastCardColumn({
           </div>
         </>
       }
-      attachment={past.files?.length ? <PastCardFiles past={past} /> : undefined}
+      attachment={
+        refusedLink !== null || past.files?.length ? (
+          <>
+            {refusedLink !== null && (
+              <CardRefusedLink href={refusedLink} onDismiss={clearRefusedLink} />
+            )}
+            {past.files?.length ? <PastCardFiles past={past} /> : null}
+          </>
+        ) : undefined
+      }
       // What the card's field sent with the choice under the buttons (INF-924): its words in one
       // quiet line, its notes as a sent reply draws them, its pictures small, or by name
       // when the home kept no link to them, and its text files as rows (`choice-attachments`);
@@ -327,6 +341,8 @@ export function PastCardColumn({
             ? { inset: { from: asideRef, until: riskBodyInset(), gap: RISK_CHART_GAP } }
             : {})}
           onAction={noAction}
+          onRefusedLink={noteRefusedLink}
+          onOpenedLink={clearRefusedLink}
           onPicture={
             onPicture as
               | ((

@@ -5,13 +5,13 @@ source:
   "#on-a-mac":
     "41e34bebe6aafab9"
   "#on-linux":
-    "67db898d794e6a05"
+    "ecca2a66dbe6c87a"
   "#on-windows":
     "58efc96df0345ded"
   "#on-iphone-and-ipad":
     "37bf114272f9b390"
   "#what-you-need":
-    "1312599f340cffbd"
+    "8edaeb9a7c639d07"
   "#your-first-launch":
     "fb31037e15ecc404"
 title: Instalar
@@ -31,7 +31,7 @@ Si eliges el **ZIP**, ábrelo y mueve la app Infinitary extraída a **Aplicacion
 
 Elige el paquete **.deb** para Ubuntu o Debian, o el paquete **.rpm** para Fedora, y ábrelo con el instalador de software de tu sistema.
 Para Arch u Omarchy, usa la receta del paquete de Arch; para NixOS, usa la receta de Nix.
-En otros sistemas Linux x64, descarga la **AppImage**, permite que se ejecute como programa en las propiedades del archivo y luego ábrela.
+En otros sistemas Linux x64 o ARM64, descarga la **AppImage**, permite que se ejecute como programa en las propiedades del archivo y luego ábrela.
 Una AppImage no permite que tu computadora confirme que eres tú, así que allí los usos de secretos de tu tripulación solo se pueden permitir desde un teléfono o Mac que los apruebe; los paquetes .deb, .rpm y Arch te confirman en la propia computadora.
 
 ## En Windows {#on-windows}
@@ -59,7 +59,7 @@ Consulta [iPhone y iPad](/es/iphone-and-ipad/) para ver cómo unirte a tu comput
 ## Lo que necesitas {#what-you-need}
 
 - **Una computadora.**
-  Una Mac con macOS 12 o posterior, una computadora Linux con procesador x64, o una PC con Windows 11 y procesador x64 (experimental).
+  Una Mac con macOS 12 o posterior, una computadora Linux con procesador x64 o ARM64, o una PC con Windows 11 y procesador x64 (experimental).
 - **Una suscripción de IA.**
   Tu primer oficial necesita al menos una suscripción que pueda responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter con una clave de API, o Amazon Bedrock con tu inicio de sesión de AWS.
 - **Claude Code, para Claude.**

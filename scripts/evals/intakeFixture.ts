@@ -108,6 +108,7 @@ export const PROPOSER_REPLAY_SECTIONS = [
   "Reproduce first",
   "Measure first",
   "After the click",
+  "The outside request first",
   "The send task",
   "What is odd",
   "When the work ends",

@@ -34,6 +34,7 @@ import {
   useKnowledgeHere,
 } from "../plugins/point/openKnowledge";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
+import { CardRefusedLink } from "./CardRefusedLink";
 import { closeCardFindFrom } from "./cardFind";
 import { recordOpenSections, recordReadingPlaceId, useCardReadingPlace } from "./cardReadingPlace";
 import type { HtmlCardBody } from "./PrototypeBody";
@@ -334,8 +335,20 @@ export function RecordCard({
     const reason = start?.reason ?? (partsSentenceSpeaks(shown) ? "" : base.status.reason);
     return reason === base.status.reason ? base : { ...base, status: { ...base.status, reason } };
   }, [shown, start, modelName, clock, minute]);
+  const [refusedState, setRefusedState] = useState<{ taskId: string; href: string } | null>(null);
+  const refusedLink = refusedState?.taskId === taskId ? refusedState.href : null;
   const openLink = (href: string) => {
-    if (isSafeCardHref(href)) void window.infinitary.app.openExternal(href).catch(() => {});
+    if (!isSafeCardHref(href)) {
+      setRefusedState({ taskId, href });
+      return;
+    }
+    void window.infinitary.app
+      .openExternal(href)
+      .then((result) => {
+        if (!result.ok && result.refused) setRefusedState({ taskId, href });
+        else setRefusedState(null);
+      })
+      .catch(() => {});
   };
 
   const bodyRef = useCardReadingPlace(recordReadingPlaceId(taskId));
@@ -367,6 +380,11 @@ export function RecordCard({
   return (
     <ResponseCard
       bodyRef={bodyRef}
+      attachment={
+        refusedLink !== null ? (
+          <CardRefusedLink href={refusedLink} onDismiss={() => setRefusedState(null)} />
+        ) : undefined
+      }
       recordTaskId={taskId}
       width="100%"
       chrome={

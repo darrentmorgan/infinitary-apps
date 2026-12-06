@@ -407,7 +407,7 @@ export class BatchMerges {
         url: open.url ?? null,
       });
     await forge.deleteBranch?.(open.branch).catch(() => {});
-    const saved = this.host.save(repo.id, abandoned(unfixed(record, []), this.host.options.now()));
+    const saved = this.host.save(repo.id, abandoned(record, this.host.options.now()));
     this.host.settleTold(saved, open.branch);
     return saved;
   }

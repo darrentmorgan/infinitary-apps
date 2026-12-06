@@ -617,7 +617,7 @@ Phases 0-8 were implemented: Pi, then Claude Max, then Cursor; Cursor was remove
   Spawn and resume are the only attachment points; resume re-checks the account and moves to a sibling with a feed line.
   A task has one crewmate at a time (`CrewSessions.resumeTask`): a resume joins the open already under way, or the crewmate already holding the conversation, and is refused while that crewmate is starting or stopping.
   A move waits for an open under way to end, and an open whose crewmate a move, stop or close let go meanwhile disposes the session it opened.
-- **The flagship**: the first mate agent pins one account - a Pi account, since rev-9 the Claude login, or the installed Antigravity program's sign-in (`firstmate-account` setting, derived once like the fixed model).
+- **The flagship**: the first mate agent pins one account - a Pi account, since rev-9 a Claude account, or an Antigravity account in its own folder or on the installed program's sign-in (`firstmate-account` setting, derived once like the fixed model).
   Rebind happens only at attachment points - app start, explicit pin change, or the exhaustion ladder at an idle boundary - never mid-turn.
   A quit or a home move stops an attachment under way (`FirstmateSeat.dispose`): one still waiting on its model or account makes no folder and opens no session, and one already opening is waited for, at most `QUIT_SETTLE_MS`, and the session it opened is closed.
   The ladder: sibling rebind (feed line) → cross-provider decision card (a model change always asks) → paused with its class's card while the durable inbox holds turns, for every cut-off class, not only a spent allowance (§16.8).
@@ -641,7 +641,7 @@ A Claude subscription is reachable only through Claude's own client - its OAuth 
   `PROVIDER_CATALOG` entries name their `backend` and the `roles` they may serve (`src/shared/providers.ts`).
   Claude is `backend: "claude"`, `roles: ["firstmate", "crewmate"]` (rev-9; `["crewmate"]` before it).
 - **Eligibility, asserted at every binding path.**
-  `Flagship.isEligible` checks three things no single edit can widen - the catalog role lists `firstmate`, the provider's backend has a seat (`SEAT_BINDINGS`), and the vault binding is one that seat stands on (`pi-runtime` for Pi, `own-folder` or `default-login` for Claude, `antigravity-login` for Antigravity) - plus the one serveability predicate (a cut-off or a missing client withholds the account).
+  `Flagship.isEligible` checks three things no single edit can widen - the catalog role lists `firstmate`, the provider's backend has a seat (`SEAT_BINDINGS`), and the vault binding is one that seat stands on (`pi-runtime` for Pi, `own-folder` or `default-login` for Claude, `antigravity-folder` or `antigravity-login` for Antigravity) - plus the one serveability predicate (a cut-off or a missing client withholds the account).
   `deriveForProvider`, a persisted pin, both exhaustion-ladder rungs, and both IPC setters (`firstmate-account`, and `firstmate-model` through `Flagship.servesFirstmate`) go through it, refusing with a user-facing reason.
   `resolveModel` (`firstmateModelPick.ts`) derives only a model that can answer the first mate (its role, and an account the seat can stand on), and ranks high → medium → premium → low across Pi, Claude and Antigravity without provider preference; within a level a model whose description says it reads pictures goes first, so a pasted picture reaches a first mate that can read it, while the level still outranks pictures.
   An Auto derivation may choose Claude or Antigravity, while a later cross-provider move still asks the captain.
@@ -873,6 +873,7 @@ Every class reaches the seat through the one admission ladder, the same for a Pi
   A pause card the captain replied under stays until the first mate answers there (`docs/card-threads.md`, "A reply while the first mate is down").
   A cut-off recorded or cleared on any account is heard at once, as the crew lanes hear it (`AccountVault.onCutOffChange` → `FirstmateAgent.onCutOffChanged`), rather than at the next tick.
   A seat the captain moved off a paused account remembers where it was (`firstmate-moved-from`), and when that account serves again it is offered "Move your first mate back to <provider>?" once (`card-fm-move-back`), which does nothing until clicked.
+  Its `Stay on <current provider>` (`decline-move-back`, `declines`) clears `firstmate-moved-from` as a Settings pick does, withdraws the card, records a `move-back-declined` row and writes one feed line naming Settings → Intelligence, so later recoveries raise nothing until a new move off a paused account writes `firstmate-moved-from` again.
   The refused card's "Try again" clears the refusal (S7's `tryAgain`) and drains once: that drain is the attempt.
   The spent-allowance card's "Recheck allowance" reads the account's login and its allowance again (`FirstmateAgent.recheckAllowance`), then reads the way back and drains once; a switched login clears the old login's spent allowance, so the kept words go through once.
   Its attempt, offered once a recheck from the card leaves the seat paused (whether or not its reading was taken), ends the hold and its refused reading on the captain's word (`Flagship.tryPastSpent`) and drains once: that drain is the attempt, and the provider's answer to it decides, as for a refusal (`docs/quota.md`, "Clearing, only when a fact changes").
@@ -882,7 +883,7 @@ Every class reaches the seat through the one admission ladder, the same for a Pi
   The context block stays the host's truth.
   A move makes the rows held for the account it left due at once.
 - **The ledger.**
-  Every seat-binding decision - derived, pinned, rebound, move offered, paused, moved, move back offered, serves again, try again - is an `account` row with `taskId: "firstmate"` (`Flagship.record`).
+  Every seat-binding decision - derived, pinned, rebound, move offered, paused, moved, move back offered, move back declined, serves again, try again - is an `account` row with `taskId: "firstmate"` (`Flagship.record`).
 - **While paused the idle ladder waits too** (the owner's Q2 a, `docs/report-sort.md`): a wake still waiting on the first mate's lane is not ignored, so the captain sees the one seat card, never a stall card per idle crewmate.
 
 ## 17. The core/host split (daemon study D0 + D1, 2026-09-01)
@@ -997,7 +998,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A frame body's height reaches the host asynchronously (frame ResizeObserver -> bridge message -> React state), so an e2e layout claim waits until the body fits its frame and reads every box it compares in ONE evaluate once they hold still, never several `boundingBox()` calls.
 - The account broker (rev-7, `docs/architecture.md` §16): provider sign-ins live in per-account stores owned by `AccountVault` (`src/core/pi/accountVault.ts`) - one 0700 dir per account, Infinitary never reads a token, removal cannot touch a sibling.
   Direct injection only (NO proxy): a crewmate's account → its binding through the `SessionBinder` - the account's own `ModelRuntime` on Pi, the account itself on Claude.
-  The first mate flagship is one account (Pi, the Claude login since rev-9, or the Antigravity program's sign-in) rebindable ONLY at attachment points (app start, explicit pin, exhaustion ladder at idle) - never mid-turn; the real-Pi rebind contract test (`firstmateSession.rebind.contract.test.ts`) gates that path.
+  The first mate flagship is one account (Pi, Claude since rev-9, or an Antigravity account in its own folder or on the installed program's sign-in) rebindable ONLY at attachment points (app start, explicit pin, exhaustion ladder at idle) - never mid-turn; the real-Pi rebind contract test (`firstmateSession.rebind.contract.test.ts`) gates that path.
   Backend admission: `ControlProfile` and `admits` in `src/core/session/session.ts` - the seat preset needs native steer; followup-queue backends serve crewmates only, and each session repeats its factory's profile so the supervisor can decide per task.
 - Credential health (provider-agnostic, `docs/architecture.md` §16.4): `AccountBackend.health()` / `renew()` is the one owner of "keep every account healthy".
   `status()` is a projection of health.

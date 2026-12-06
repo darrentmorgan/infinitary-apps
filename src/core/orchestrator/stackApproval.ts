@@ -1,5 +1,6 @@
 import type { BatchChange, BatchRecord } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
+import { declarationsOf } from "../batches/line";
 import type { StackReplay } from "../batches/stackReplay";
 import { forgeLocationOf } from "../forge";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
@@ -63,7 +64,7 @@ export function originalStackBase(
     !entry ||
     entry.branch !== under.branch ||
     entry.admission?.approval !== approval.id ||
-    entry.fix ||
+    (repo.batch && declarationsOf(repo.batch, entry).length > 0) ||
     entry.heldBase ||
     entry.fork ||
     (!entry.after && entry.base)
@@ -119,11 +120,11 @@ export function stackReplayFor(
     !parent.admission ||
     child.after !== parent.taskId ||
     child.base !== parent.branch ||
-    child.fix ||
+    (repo.batch && declarationsOf(repo.batch, child).length > 0) ||
     child.fork ||
     child.onBatch ||
     child.heldBase ||
-    parent.fix ||
+    (repo.batch && declarationsOf(repo.batch, parent).length > 0) ||
     parent.fork ||
     parent.heldBase ||
     (!parent.after && parent.base)

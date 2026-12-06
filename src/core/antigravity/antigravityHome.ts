@@ -46,7 +46,7 @@ export class AntigravityHome {
     | undefined;
   private noteCutOff: ((accountId: string, cutOff: CutOff) => void) | undefined;
   private kept: Pick<IntegrationsService, "kept"> | undefined;
-  private vault: Pick<AccountVault, "list" | "get" | "cutOff" | "health"> | undefined;
+  private vault: Pick<AccountVault, "list" | "get" | "cutOff" | "health" | "binding"> | undefined;
   private served: Pick<ServedModels, "refresh"> | undefined;
   /** The vault's folder of account folders, each account's at `<provider>/<account id>`. */
   private accountsDir: string | undefined;
@@ -107,9 +107,11 @@ export class AntigravityHome {
       accounts: antigravityAccounts(
         () => vault.list(),
         (accountId) => vault.cutOff(accountId)?.class === "signed_out",
+        (accountId) => this.folderOf(accountId),
       ),
       record: (accountId, window) => pushed.record(accountId, window),
       onWorkingRead: () => void quota.refresh("pushed"),
+      onSignedOut: (accountId) => noteCutOff(accountId, { class: "signed_out" }),
       ...(this.standIns.readUsage ? { read: this.standIns.readUsage } : {}),
     });
   }
@@ -127,6 +129,7 @@ export class AntigravityHome {
     return createAntigravitySessionFactory({
       clientVersion,
       ...(paths ? { seatHome: paths.firstmateAntigravityDir } : {}),
+      accountFolder: (accountId) => this.folderOf(accountId),
       ...(this.standIns.launch ? { launch: this.standIns.launch } : {}),
       ...(this.standIns.home ? { home: this.standIns.home } : {}),
       log: (line) => console.warn(`[antigravity-session] ${line}`),
@@ -261,6 +264,15 @@ export class AntigravityHome {
     if (this.offers.note(id, checked.offered)) await this.served?.refresh(id).catch(() => {});
     if (checked.tierChanged) await vault.health(id, { refresh: true }).catch(() => {});
     return checked;
+  }
+
+  private folderOf(accountId: string): string | undefined {
+    try {
+      const binding = this.vault?.binding(accountId);
+      return binding?.via === "antigravity-folder" ? binding.geminiDir : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   /** Whether an account's offers, or its last check, are too recent to check again on opening. */

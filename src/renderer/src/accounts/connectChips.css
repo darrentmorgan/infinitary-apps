@@ -251,3 +251,19 @@
   font-size: var(--text-xs);
   color: var(--fg-3);
 }
+
+.fm-sign-in-url {
+  margin-top: var(--space-2);
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--fg-1);
+  background: var(--bg-3);
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-s);
+  overflow-wrap: anywhere;
+  user-select: text;
+  max-height: 72px;
+  overflow-y: auto;
+}

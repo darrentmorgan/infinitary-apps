@@ -38,9 +38,14 @@ function isRest(phase: Phase): phase is Extract<Phase, { kind: "idle" | "stopped
   return phase.kind === "idle" || phase.kind === "stopped";
 }
 
+/** A mid-turn account switch waiting for the turn's idle boundary. */
+export type QueuedAccountSwitch = { providerId: string; fallbackAccountId: string };
+
 /** One owner for a runtime's phase and the durable rows its current work carries. */
 export class CrewTurn {
   private phase: Phase;
+  /** An account switch asked for mid-turn, carried out at the turn's end. */
+  private pendingAccountSwitch: QueuedAccountSwitch | undefined;
 
   constructor(kind: "opening" | "idle") {
     this.phase = kind === "idle" ? { kind } : { kind, batch: { ids: [], steers: [], prompt: [] } };
@@ -147,6 +152,16 @@ export class CrewTurn {
 
   queueMove(move: MoveAsk): void {
     if (!isRest(this.phase)) this.phase.move = move;
+  }
+
+  queueAccountSwitch(next: QueuedAccountSwitch): void {
+    if (!isRest(this.phase)) this.pendingAccountSwitch = next;
+  }
+
+  takeAccountSwitch(): QueuedAccountSwitch | undefined {
+    const next = this.pendingAccountSwitch;
+    this.pendingAccountSwitch = undefined;
+    return next;
   }
 
   /** A numbered prompt can arrive after the client continuation it joined. */

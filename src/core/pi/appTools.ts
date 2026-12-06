@@ -27,6 +27,7 @@ import { Type } from "typebox";
 import { LOCAL_CLIENT } from "../connection/connection";
 import type { CoreDispatch } from "../dispatcher";
 import { renderSignInRefusal, SignInRequiredError } from "../forge";
+import { DIRECTION_HEARD_FIELD_REFUSAL } from "../orchestrator/captainOverrides";
 import { boundTool, stringEnum } from "../session/tools";
 import { appReadList, type ReadHost, runAppRead, windowComputer } from "./appReads";
 import { listSurfaces } from "./personalizeTool";
@@ -69,6 +70,8 @@ function heardOf(
     text?: string;
     scope?: string;
   };
+  if (typeof change === "object" && change !== null && Object.hasOwn(change, "heard"))
+    return { ok: false, text: DIRECTION_HEARD_FIELD_REFUSAL };
   if (change.from === undefined && change.task === undefined) return { ok: true };
   return delegate.heard
     ? delegate.heard(change)

@@ -185,20 +185,6 @@
       <string>一括プルリクエスト #%2$@ · 変更%1$ld件</string>
     </dict>
   </dict>
-  <key>batchesPanelFailed</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%1$ld件失敗（最初：%2$@）</string>
-    </dict>
-  </dict>
   <key>batchesPanelLeftOutCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -337,6 +323,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld件待機中</string>
+    </dict>
+  </dict>
+  <key>batchesPanelWhoPassedRunning</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>失敗したチェックは再実行で通過しました。残り %1$ld 件のチェックが終わると自動でマージされます。あなたの操作は不要です。</string>
     </dict>
   </dict>
   <key>cardAfterMergeWait</key>
@@ -2577,6 +2577,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%2$@ から保留中：チェックに失敗したため、承認済みの変更%1$ld件が待機しています。その間に承認した変更は、その後ろに並びます。</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsBatchHeldNotCarried</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@ から保留中：変更を取り込めなかったため、承認済みの変更%1$ld件が待機しています。その間に承認した変更は、その後ろに並びます。</string>
     </dict>
   </dict>
   <key>settingsProjectsBatchSentBack</key>

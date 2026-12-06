@@ -206,7 +206,7 @@ jobs:
       hosted: true
       fleet_tests: true
       mac_runner: ${{ fromJSON(vars.MAC_QUEUES || '{}').release_split || '' }}
-      hosted_group_runner: &batch-native ${{ startsWith(fromJSON(vars.MAC_QUEUES || '{}').native, 'macos-') && (fromJSON(vars.MAC_QUEUES || '{}').release_split || fromJSON(vars.MAC_QUEUES || '{}').split) || '' }}
+      native_runner: &batch-native ${{ fromJSON(vars.MAC_QUEUES || '{}').release_split || fromJSON(vars.MAC_QUEUES || '{}').split || '' }}
       confirm: true
 
   read-mac-retry:
@@ -255,8 +255,8 @@ jobs:
       all_journeys: true
       hosted: true
       mac_runner: ${{ fromJSON(vars.MAC_QUEUES || '{}').release_split || '' }}
-      hosted_group_runner: *batch-native
-      batch_retry_lanes: ${{ needs.read-mac-retry.outputs.lanes }}
+      native_runner: *batch-native
+      lanes: ${{ needs.read-mac-retry.outputs.lanes }}
 
   # The critical path (INF-2507; docs/testing.md, "The critical path") on the
   # batch's version, in a job of its own, so the batch's check runs it

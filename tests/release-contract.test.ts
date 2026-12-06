@@ -18,6 +18,7 @@ import { describe, expect, it, vi } from "vitest";
 import { buildFseventsdRestartHelper } from "../scripts/build-load-supervisor.ts";
 import { ARCHES, manifestEntry } from "../scripts/ensure-bundled-git.ts";
 import { SIGNING_TEAMS } from "../scripts/release-signing-team.ts";
+import { publishedAssetName } from "../src/core/devices/publishedBuilds";
 import { PUBLIC_RELEASE_NAMES } from "../src/core/update/releaseSource";
 import { BUNDLE_ID, HOMEPAGE, renderCask } from "../src/core/update/tapPublication";
 import {
@@ -494,6 +495,13 @@ describe("electron-builder configuration", () => {
       "infinitary-secrets-axi",
       // INF-3447 piece 1's stops command, which registers how to stop what a task leaves running.
       "infinitary-stops-axi",
+      // INF-9584 part 1's six bridged crewmate app-tool commands.
+      "infinitary-task-axi",
+      "infinitary-card-axi",
+      "infinitary-change-axi",
+      "infinitary-forge-axi",
+      "infinitary-knowledge-axi",
+      "infinitary-panel-axi",
       // Firstmate 3000's name for the command stays, for a crewmate told it before the rename.
       "fm-browser-axi",
     ]) {
@@ -510,12 +518,18 @@ describe("electron-builder configuration", () => {
     const cmdLauncher = readFileSync(join(root, "resources/axi-bin/infinitary-load-axi.cmd"));
     for (const name of [
       "infinitary-browser-axi",
+      "infinitary-card-axi",
+      "infinitary-change-axi",
       "infinitary-feedback-axi",
       "infinitary-files-axi",
+      "infinitary-forge-axi",
       "infinitary-integrations-axi",
+      "infinitary-knowledge-axi",
       "infinitary-load-axi",
+      "infinitary-panel-axi",
       "infinitary-secrets-axi",
       "infinitary-stops-axi",
+      "infinitary-task-axi",
     ]) {
       const cmdPath = join(root, "resources/axi-bin", `${name}.cmd`);
       expect(lstatSync(cmdPath).isFile(), `${name}.cmd`).toBe(true);
@@ -1541,7 +1555,27 @@ describe("the Linux packages", () => {
     );
     expect(stable.pkgbuild).toMatch(/^replaces=\('firstmate-3000' 'firstmate-3000-bin'\)$/m);
     expect(stable.nix).toContain('pname = "infinitary";');
-    for (const rendered of [alpha.pkgbuild, alpha.nix, stable.pkgbuild, stable.nix]) {
+    const arm64 = renderRecipes({
+      version: "0.4.0",
+      debName: "infinitary-0.4.0-linux-arm64.deb",
+      sha256,
+      url: tapUrl("0.4.0", "infinitary-0.4.0-linux-arm64.deb"),
+    });
+    expect(arm64.pkgbuild).toMatch(/^arch=\('aarch64'\)$/m);
+    expect(arm64.pkgbuild).toContain("infinitary-0.4.0-linux-arm64.deb");
+    expect(arm64.nix).toContain('platforms = [ "aarch64-linux" ];');
+    expect(arm64.nix).toContain('autoPatchelfIgnoreMissingDeps = [ "libc.musl-aarch64.so.1" ];');
+    expect(arm64.nix).toContain(
+      buildDownloadUrl("0.4.0", "infinitary-0.4.0-linux-arm64.deb", PUBLIC_RELEASE_NAMES),
+    );
+    for (const rendered of [
+      alpha.pkgbuild,
+      alpha.nix,
+      stable.pkgbuild,
+      stable.nix,
+      arm64.pkgbuild,
+      arm64.nix,
+    ]) {
       expect(rendered).not.toMatch(/@[A-Z0-9]+@/);
     }
     expect(() =>
@@ -1564,5 +1598,158 @@ describe("the Linux packages", () => {
     expect((linuxConfig.extraMetadata as { homepage?: string }).homepage).toBe(HOMEPAGE);
     expect(/^url="([^"]*)"$/m.exec(recipes.pkgbuild)?.[1]).toBe(HOMEPAGE);
     expect(/^ {4}homepage = "([^"]*)";$/m.exec(recipes.nix)?.[1]).toBe(HOMEPAGE);
+  });
+
+  // INF-9050 part arm64-publish: every alpha and stable release publishes
+  // the arm64 deb, rpm and AppImage beside x64, keyed by chip in manifest.json
+  // and publishedAssetName, and release.yml fetches both artifacts.
+  it("publishes x64 and arm64 Linux packages keyed by chip in linux-recipes, publishedBuilds and release.yml", async () => {
+    const { writeRelease } = await import("../scripts/linux-recipes.ts");
+    const dir = scratchDir("infinitary-linux-release-chips-");
+    const packages = join(dir, "packages");
+    const out = join(dir, "out");
+    mkdirSync(packages);
+    const version = "0.8.15";
+    const x64Deb = `infinitary-${version}-linux-amd64.deb`;
+    const x64Rpm = `infinitary-${version}-linux-x86_64.rpm`;
+    const x64AppImage = `infinitary-${version}-linux-x86_64.AppImage`;
+    const arm64Deb = `infinitary-${version}-linux-arm64.deb`;
+    const arm64Rpm = `infinitary-${version}-linux-aarch64.rpm`;
+    const arm64AppImage = `infinitary-${version}-linux-arm64.AppImage`;
+    for (const name of [x64Deb, x64Rpm, x64AppImage, arm64Deb, arm64Rpm, arm64AppImage]) {
+      writeFileSync(join(packages, name), `bytes:${name}`);
+    }
+    const assets = writeRelease({ version, packages, out });
+    expect(assets).toEqual(
+      expect.arrayContaining([
+        x64Deb,
+        x64Rpm,
+        x64AppImage,
+        arm64Deb,
+        arm64Rpm,
+        arm64AppImage,
+        `infinitary-bin-${version}.PKGBUILD`,
+        `infinitary-${version}.nix`,
+        `infinitary-bin-${version}-arm64.PKGBUILD`,
+        `infinitary-${version}-arm64.nix`,
+        `infinitary-alpha-bin-${version}.PKGBUILD`,
+        `infinitary-alpha-${version}.nix`,
+        `infinitary-alpha-bin-${version}-arm64.PKGBUILD`,
+        `infinitary-alpha-${version}-arm64.nix`,
+        "SHA256SUMS",
+      ]),
+    );
+    const manifest = JSON.parse(readFileSync(join(out, "manifest.json"), "utf8")) as Record<
+      string,
+      Record<string, Record<string, { asset: string; sha256: string }>>
+    >;
+    const sums = readFileSync(join(out, "SHA256SUMS"), "utf8");
+    for (const channel of ["stable", "alpha"] as const) {
+      const archPkg = channel === "alpha" ? "infinitary-alpha-bin" : "infinitary-bin";
+      const nixPkg = channel === "alpha" ? "infinitary-alpha" : "infinitary";
+      expect(Object.keys(manifest[channel]?.x64 ?? {}).sort()).toEqual([
+        "appimage",
+        "arch",
+        "deb",
+        "nix",
+        "rpm",
+      ]);
+      expect(Object.keys(manifest[channel]?.arm64 ?? {}).sort()).toEqual([
+        "appimage",
+        "arch",
+        "deb",
+        "nix",
+        "rpm",
+      ]);
+      expect(manifest[channel]?.arm64?.deb?.asset).toBe(arm64Deb);
+      expect(manifest[channel]?.arm64?.rpm?.asset).toBe(arm64Rpm);
+      expect(manifest[channel]?.arm64?.appimage?.asset).toBe(arm64AppImage);
+      const arm64ArchAsset = `${archPkg}-${version}-arm64.PKGBUILD`;
+      const arm64NixAsset = `${nixPkg}-${version}-arm64.nix`;
+      expect(manifest[channel]?.arm64?.arch?.asset).toBe(arm64ArchAsset);
+      expect(manifest[channel]?.arm64?.nix?.asset).toBe(arm64NixAsset);
+      expect(sums).toContain(`${manifest[channel]?.arm64?.arch?.sha256}  ${arm64ArchAsset}\n`);
+      expect(sums).toContain(`${manifest[channel]?.arm64?.nix?.sha256}  ${arm64NixAsset}\n`);
+      const arm64Pkgbuild = readFileSync(join(out, arm64ArchAsset), "utf8");
+      expect(arm64Pkgbuild).toMatch(/^arch=\('aarch64'\)$/m);
+      expect(arm64Pkgbuild).toContain(arm64Deb);
+      expect(arm64Pkgbuild).toContain(`sha256sums=('${manifest[channel]?.arm64?.deb?.sha256}')`);
+      const arm64Nix = readFileSync(join(out, arm64NixAsset), "utf8");
+      expect(arm64Nix).toContain('platforms = [ "aarch64-linux" ];');
+      expect(arm64Nix).toContain('autoPatchelfIgnoreMissingDeps = [ "libc.musl-aarch64.so.1" ];');
+      expect(arm64Nix).toContain(arm64Deb);
+    }
+    // Missing an arm64 package is refused so a release never silently drops arm64.
+    rmSync(join(packages, arm64Deb));
+    expect(() => writeRelease({ version, packages, out: join(dir, "out-missing") })).toThrow(
+      /-arm64\.deb/,
+    );
+    expect(publishedAssetName(version, { system: "linux", chip: "x64", kind: "deb" })).toBe(x64Deb);
+    expect(publishedAssetName(version, { system: "linux", chip: "x64", kind: "appimage" })).toBe(
+      x64AppImage,
+    );
+    expect(publishedAssetName(version, { system: "linux", chip: "arm64", kind: "deb" })).toBe(
+      arm64Deb,
+    );
+    expect(publishedAssetName(version, { system: "linux", chip: "arm64", kind: "appimage" })).toBe(
+      arm64AppImage,
+    );
+    const linuxPackagesWorkflow = loadYamlFile(".github/workflows/linux-packages.yml") as {
+      on: { workflow_call: { outputs: Record<string, { value: string }> } };
+    };
+    expect(linuxPackagesWorkflow.on.workflow_call.outputs.sums_arm64?.value).toBe(
+      // biome-ignore lint/suspicious/noTemplateCurlyInString: GitHub Actions expression syntax in workflow YAML.
+      "${{ jobs.build-arm64.outputs.sums }}",
+    );
+    const releaseText = read(".github/workflows/release.yml");
+    expect(releaseText).toContain("artifact-name: linux-packages-arm64");
+    expect(releaseText).toContain("needs.linux.outputs.sums_arm64");
+  });
+
+  it("refuses an older source predating ARM64 Linux release publication early in resolve", () => {
+    const releaseWorkflow = loadYamlFile(".github/workflows/release.yml") as {
+      jobs: { resolve: { steps: Array<{ id?: string; if?: string; run?: string }> } };
+    };
+    const capStep = releaseWorkflow.jobs.resolve.steps.find(
+      (step) => step.id === "linux-release-capability",
+    );
+    expect(capStep?.if).toBe("steps.gate.outputs.skip != 'true'");
+    expect(capStep?.run).toBeTruthy();
+    const repoDir = scratchDir("infinitary-older-alpha-cap-");
+    const isolatedEnv: NodeJS.ProcessEnv = {
+      PATH: process.env.PATH,
+      HOME: repoDir,
+      GIT_CONFIG_GLOBAL: "/dev/null",
+      GIT_CONFIG_NOSYSTEM: "1",
+      GIT_AUTHOR_NAME: "Test",
+      GIT_AUTHOR_EMAIL: "test@example.com",
+      GIT_COMMITTER_NAME: "Test",
+      GIT_COMMITTER_EMAIL: "test@example.com",
+    };
+    const git = (...args: string[]) =>
+      execFileSync("git", args, { cwd: repoDir, encoding: "utf8", env: isolatedEnv }).trim();
+    git("init", "--quiet");
+    mkdirSync(join(repoDir, "scripts"), { recursive: true });
+    writeFileSync(join(repoDir, "scripts", "linux-recipes.ts"), "export const x64Only = true;\n");
+    git("add", "scripts/linux-recipes.ts");
+    git("commit", "--quiet", "-m", "old alpha");
+    const oldSha = git("rev-parse", "HEAD");
+    writeFileSync(join(repoDir, "scripts", "linux-recipes.ts"), read("scripts/linux-recipes.ts"));
+    git("add", "scripts/linux-recipes.ts");
+    git("commit", "--quiet", "-m", "arm64 publish");
+    const newSha = git("rev-parse", "HEAD");
+    const runCap = (sha: string) =>
+      spawnSync("bash", ["-euo", "pipefail", "-c", capStep?.run ?? ""], {
+        cwd: repoDir,
+        encoding: "utf8",
+        env: { ...isolatedEnv, SOURCE_COMMIT: sha },
+      });
+    const oldResult = runCap(oldSha);
+    expect(oldResult.status).not.toBe(0);
+    expect(oldResult.stderr).toContain(
+      "This source predates ARM64 Linux release publication; verify and publish a new alpha first.",
+    );
+    const newResult = runCap(newSha);
+    expect(newResult.status, newResult.stderr).toBe(0);
   });
 });

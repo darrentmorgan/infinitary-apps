@@ -78,6 +78,8 @@ export type CredentialHealth = {
   sentThrough?: string;
   /** Which login a Claude subscription uses: its own folder's, or the Terminal's (`AccountView.claudeLogin`). */
   claudeLogin?: "own-folder" | "terminal";
+  /** Which login an Antigravity account uses: its own folder's, or the Terminal's (`AccountView.antigravityLogin`). */
+  antigravityLogin?: "own-folder" | "terminal";
   /**
    * What the store and its client look like from outside, when the backend
    * can say: the stamp a cut-off is recorded under, so it clears only when

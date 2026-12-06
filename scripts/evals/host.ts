@@ -562,6 +562,7 @@ export async function approvalHost(
           "emit_card",
           "close_card",
           ...(test.programs ? ["start_program"] : []),
+          ...(test.followups ? ["file_followup"] : []),
         ];
   const refs = new Set([
     "task",
@@ -848,6 +849,8 @@ export async function approvalHost(
     firstmate: host.firstmate,
     /** The disposable project registry, for a module that writes history in its project's folder. */
     repos,
+    /** The disposable card store, for a module that reads the cards a turn showed. */
+    cards,
     close,
   };
 }

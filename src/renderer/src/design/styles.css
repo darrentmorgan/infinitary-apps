@@ -120,6 +120,14 @@ html[data-window-material="translucent"] body {
 [data-card-body]:focus-visible {
   box-shadow: var(--focus-ring-inset);
 }
+/* A scrolled card body, and a card's middle whose title has scrolled up
+   under the head, fade their top 12 px instead of cutting a line flush
+   under the chrome above (ResponseCard). The focused body drops the fade,
+   which would fade its ring's top edge too. */
+[data-card-body][data-card-scrolled]:not(:focus-visible),
+[data-card-middle][data-card-scrolled] {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12px);
+}
 /* A pill's or theme tile's radio is unseen, so the pill or tile draws the ring for it. */
 [data-grouped-pill]:has(> input:focus-visible),
 [data-theme-tile]:has(> input:focus-visible) {

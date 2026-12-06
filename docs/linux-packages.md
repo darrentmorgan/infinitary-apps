@@ -1,6 +1,6 @@
 # Linux packages
 
-Infinitary is packaged for Linux on x64 as one package for each supported system and an AppImage for every other Linux (captain's install answer on FI3-1432: "per-system packages plus AppImage").
+Infinitary is packaged for Linux on x64 and arm64 as one package for each supported system and an AppImage for every other Linux (captain's install answer on FI3-1432: "per-system packages plus AppImage"; widened to ARM64 on INF-9050).
 This page is how the packages are made and checked.
 Every alpha and stable publishes them at the configured public destination beside the Mac ZIP and disk image, with their checksums, and installed Linux apps update from them (`docs/alpha.md` "Builds by system and chip" and "Updates on Linux").
 
@@ -18,7 +18,7 @@ For x64, the packages are:
 | Any other Linux | `infinitary-<version>-linux-x86_64.AppImage` | electron-builder |
 
 For arm64, electron-builder builds `infinitary-<version>-linux-arm64.deb`, `infinitary-<version>-linux-aarch64.rpm` and `infinitary-<version>-linux-arm64.AppImage` (using electron-builder's static AppImage runtime `toolsets.appimage=1.0.3`, since its legacy FUSE 2 arm64 runtime links against unversioned `libz.so`), and `scripts/linux-recipes.ts` renders the Arch (`aarch64`) and Nix (`aarch64-linux`) recipes from the arm64 Ubuntu package.
-Only x64 packages are published by releases today; the arm64 packages are built and checked in `linux-packages.yml` and kept on the run's `linux-packages-arm64` artifact.
+Every alpha and stable release publishes the arm64 Ubuntu package, Fedora package, AppImage, Arch recipe and Nix package beside the x64 files and lists them under `linux` → `arm64` in the builds file, so installed arm64 copies update inside the app or from their update notice.
 
 The app installs to `/opt/infinitary` with the command `infinitary`.
 Every package names Infinitary's website, `https://getinfinitary.com/`, as its homepage: the Ubuntu package's `Homepage` and the Fedora package's `URL` come from `extraMetadata.homepage` in `electron-builder.linux.yml`, since electron-builder otherwise names the source repository instead of the website, and the Arch recipe's `url` and the Nix package's `meta.homepage` are in their templates.
@@ -54,7 +54,7 @@ Settings reads the `/usr/bin/infinitary-axi` link as linked; the Nix link is on 
 
 ## Arch, Omarchy and NixOS
 
-The Arch recipe and the Nix package install the release's Ubuntu package, so the two systems run the same bytes as Ubuntu.
+The Arch recipe and the Nix package install each chip's Ubuntu package (x64 or arm64), so the two systems run the same bytes as Ubuntu.
 `node scripts/linux-recipes.ts render --version <version> --deb <file> --out <dir>` fills their templates with the version, the Ubuntu package's name, its download address and its checksum.
 The address comes from `packaging/release-source.json` and the version's `releases/v<version>/` directory on `downloads.getinfinitary.com`, independently of Homebrew (`docs/alpha.md`).
 Before storage is configured, release publication selects `RECIPE_HOST=tap` so the recipes and newly installed copies still use the public tap's downloads.
@@ -175,13 +175,13 @@ No pull request starts it, so the package checks run once for a change rather th
 A task whose change edits how the packages are made requests it once, at its final version, as it requests its edited journeys (`docs/testing.md`, "What a task branch requests").
 These files make the packages: `electron-builder.yml`, `electron-builder.linux.yml`, `packaging/linux/`, `scripts/check-linux-package.sh`, `scripts/linux-store-case.sh`, `scripts/apt-next-mirror.sh`, `scripts/linux-package-sums.ts`, `.github/actions/linux-packages/`, `.github/actions/electron-download/zips.mjs`, `.github/actions/electron-builder-tools/`, `scripts/linux-recipes.ts`, `src/main/linuxStartup.ts`, `tests/installed/`, `playwright.installed.config.ts` and the workflow itself.
 The build job restores the tools electron-builder downloads from GitHub's release server - the AppImage tools, 7-Zip and fpm - from the Actions cache, and keeps them there after the build, even one that failed partway (`docs/testing.md`, "Downloads from GitHub's release server").
-It keeps the packages, the two rendered recipes and `SHA256SUMS` as the run's `linux-packages` artifact, for one day on request and three days in a release; the workflow itself uploads them nowhere else, and only a release's upload job, once every check passed, uploads the files it checked, which its publication job fetches back and checks before switching anything.
+It keeps the packages, the two rendered recipes and `SHA256SUMS` as the run's `linux-packages` (x64) and `linux-packages-arm64` (arm64) artifacts, for one day on request and three days in a release; the workflow itself uploads them nowhere else, and only a release's upload job, once every check passed, uploads the files it checked, which its publication job fetches back and checks before switching anything.
 `SHA256SUMS` lists the packages and both recipes, and the build job also passes that list on as its `sums` output.
 Each check job fetches the artifact through `.github/actions/linux-packages`, which compares its copy with the build's own list before anything is installed (`scripts/linux-package-sums.ts`).
 The action fetches an earlier run's artifact instead when a job names that run and a token that reads it, as the WSL computer below does.
 A copy with a missing or differing file is fetched once more, and a second damaged copy fails the job, naming each file and whether the download step stopped before it finished, rather than leaving apt or dnf to fail on a cut-short package.
 A fetch usually takes a minute or two, but one can run far slower than the same job's others, so each job gives the action ten minutes and runs it once more from the start after a try that ran out or failed.
-A release's upload job, and a rehearsal's publication job, fetch the artifact through the same action, against the list `linux-packages.yml` hands its caller as its own `sums` output, before they render or publish anything, so a cut-short download never publishes with a `SHA256SUMS` made from it.
+A release's upload job, and a rehearsal's publication job, fetch both artifacts through the same action, against the lists `linux-packages.yml` hands its caller as its `sums` and `sums_arm64` outputs, before they render or publish anything, so a cut-short download never publishes with a `SHA256SUMS` made from it.
 They take the action and its script from the workflow's own commit, as they take the launch gate (`docs/alpha.md`), since a stable checks out an older alpha's commit.
 `scripts/check-linux-package.sh` then installs each one the way a person would, one job a system:
 

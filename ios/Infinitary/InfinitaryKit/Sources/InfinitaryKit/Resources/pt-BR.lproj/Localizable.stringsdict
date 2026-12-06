@@ -237,24 +237,6 @@
       <string>Lote #%2$@ · %1$ld alterações</string>
     </dict>
   </dict>
-  <key>batchesPanelFailed</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld falhou: %2$@</string>
-      <key>many</key>
-      <string>%1$ld falharam, a primeira %2$@</string>
-      <key>other</key>
-      <string>%1$ld falharam, a primeira %2$@</string>
-    </dict>
-  </dict>
   <key>batchesPanelLeftOutCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -433,6 +415,24 @@
       <string>%1$ld esperando</string>
       <key>other</key>
       <string>%1$ld esperando</string>
+    </dict>
+  </dict>
+  <key>batchesPanelWhoPassedRunning</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>A verificação que falhou passou ao rodar de novo. Ele é mesclado sozinho assim que a outra %1$ld verificação terminar. Nada é necessário de você.</string>
+      <key>many</key>
+      <string>A verificação que falhou passou ao rodar de novo. Ele é mesclado sozinho assim que as outras %1$ld verificações terminarem. Nada é necessário de você.</string>
+      <key>other</key>
+      <string>A verificação que falhou passou ao rodar de novo. Ele é mesclado sozinho assim que as outras %1$ld verificações terminarem. Nada é necessário de você.</string>
     </dict>
   </dict>
   <key>cardAfterMergeWait</key>
@@ -3313,6 +3313,24 @@
       <string>Retido desde as %2$@: as verificações falharam, então %1$ld alterações aprovadas aguardam. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.</string>
       <key>other</key>
       <string>Retido desde as %2$@: as verificações falharam, então %1$ld alterações aprovadas aguardam. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsBatchHeldNotCarried</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Retido desde as %2$@: não foi possível incluir uma alteração, então uma alteração aprovada aguarda. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.</string>
+      <key>many</key>
+      <string>Retido desde as %2$@: não foi possível incluir uma alteração, então %1$ld alterações aprovadas aguardam. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.</string>
+      <key>other</key>
+      <string>Retido desde as %2$@: não foi possível incluir uma alteração, então %1$ld alterações aprovadas aguardam. As alterações que você aprovar enquanto isso aguardam na fila atrás dele.</string>
     </dict>
   </dict>
   <key>settingsProjectsBatchSentBack</key>

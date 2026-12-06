@@ -90,7 +90,7 @@ The selected Cloudflare snapshot serves `feeds/latest-mac.yml` for Stable and `f
 The same snapshot carries schema-1 `infinitary-updates.json`, `infinitary-builds.json`, and `versions/<version>.json` with immutable ZIP and disk-image identities.
 `releaseFeedFiles` reuses the existing forward-only target and builds producers and validates URLs against the configured destination.
 
-The builds file carries `macos` → `arm64` and `x64` → `zip` and `dmg`, `linux` → `x64` → `deb`, `rpm`, `appimage`, `arch` and `nix`, and `windows` → `x64` → `exe`, the unsigned installer the release's Windows check tested (`docs/windows.md`, "Published on every release").
+The builds file carries `macos` → `arm64` and `x64` → `zip` and `dmg`, `linux` → `x64` and `arm64` → `deb`, `rpm`, `appimage`, `arch` and `nix`, and `windows` → `x64` → `exe`, the unsigned installer the release's Windows check tested (`docs/windows.md`, "Published on every release").
 The feed writer runs the app's own builds reader on the next file and refuses one it would not accept, before the feed switches.
 Every build names a file on that version's release and its SHA-256.
 Both channels naming one version must agree on channel-neutral bytes; the Arch and Nix recipes may differ because their package names encode the channel.
@@ -308,8 +308,8 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   It then lays out the Linux files (`linux-files`) from that copy and uploads them beside the zip to every place, adopting any package a retry finds already published on one of them.
   The publication job fetches every Linux file back from each place like the zip - the public copies without a credential - and compares it and its sidecar with the upload job's list before the feed commit writes the builds file.
 - **Full alpha checks, inherited stable checks (FI3-482).**
-  Every alpha needs every Playwright journey passed on its exact files, on Linux in shards (`docs/testing.md`, "The Linux source desktop") and on the Mac where its sweep requires it, since main runs none of the old journey set (INF-2480, the captain: "old set at the release check only, from the first piece on").
-  An automatic alpha whose files a green swept batch checked with every journey reuses that run, including its Linux-only coverage of pure renderer journeys in a mixed Mac batch, and runs no lane itself (the captain on INF-2508: "Keep every journey in the batch, and let an alpha reuse them"; `docs/testing.md`, "The swept batch").
+  Every alpha needs every Playwright journey passed on its exact files, on Linux in shards (`docs/testing.md`, "The Linux source desktop") and on the Mac, since main runs none of the old journey set (INF-2480, the captain: "old set at the release check only, from the first piece on").
+  An automatic alpha whose files a green swept batch checked with every journey reuses that run and runs no lane itself (the captain on INF-2508: "Keep every journey in the batch, and let an alpha reuse them"; `docs/testing.md`, "The swept batch").
   Any other automatic alpha calls `verify.yml` with `part: journeys` for them, and reuses the rest of the completed rolling-main run's full check without running it again: its Linux checks, the `linux-checks` lane's typecheck, lint, adherence lint and build and every Linux test group's unit, integration, probe and browser tests, and its Mac lanes' macOS unit tests, tests tagged `MAC_ONLY_TAG`, installed Claude client check, replay gate, and development package with its signature, data-folder and bundled-git checks.
   Since INF-2779 the full check's Mac work is native tests, replay and package; parallel journeys; and, since INF-6249, desktop journeys in two groups (`docs/testing.md`, "E2E scheduling and launch diagnostics").
   The journeys part runs only the two journey jobs, each with only the install, the build, the recorder and the suite.
@@ -320,6 +320,7 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   The stable's source is the alpha tag's own commit, so nothing differs from what that run checked.
   The run must have succeeded with every lane's latest execution completed successfully, each Linux journey shard included.
   An alpha that ran only the journeys part, with no Linux checks job, needs complete Linux shard sets and also validated exact-source main proof for the rest.
+  An automatic alpha that ran only some journey lanes, after a partly covered main run, is promoted only when main's proof, read again, names no journey lane its run did not pass (`alphaLanes` in `scripts/main-alpha-proof.mjs`).
   An automatic alpha that ran no lane reused every one, so it is promoted only when the run it reused also holds complete Linux shard sets: its swept batch's, or a main run from before INF-2480, which carried every journey (`scripts/main-alpha-proof.mjs`).
   Reuse reads GitHub's run and latest per-job executions, requires a trusted main push, or the after-merge signal of the team queue this project merged through before, and the full-check owners, the Linux checks and the three Mac jobs (or, in a run from before INF-2779, the one `mac` job), and refuses skipped required owners, partial, cancelled, failed or other-source results.
   The Linux checks are the `linux-checks` lane and every Linux test group's complete set, or, in a run from before INF-2646 split them, the one `linux-checks` job that ran them all (`scripts/main-alpha-proof.mjs`).
@@ -357,7 +358,7 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   Only after every check passed does it switch the Homebrew casks, the old cask and the feeds; a rehearsal runs its tap and feed rehearsals on the handoff's own copies instead.
   The Apple signing material stays on the real Mac; the upload job holds the upload keys - the workflow token that writes, the storage keys and both tap tokens - and the virtual Mac holds only the tap tokens and storage keys its switch steps write with (`tests/release-workflows-resolve.test.ts`, "pins which machine holds which key").
   Rerunning only the upload or publication job reuses the signing job's handoff from whichever attempt produced it; rerunning the signing job hands off anew, and the record's immutable adoption still decides which bytes publish.
-  The handoff and upload code lives in the workflow itself, so an older alpha promoted to stable needs none of it in its source.
+  The handoff and upload code lives in the workflow itself, though promoting an alpha cut before ARM64 Linux release publication is refused early in `resolve` with a message asking for a new alpha first.
 - **Signing steps that overlap (INF-3193).**
   Most of the disk image's time is Apple's notarization wait, so the signing job starts the disk image in the background once the zip is built and the record read.
   Meanwhile it runs the zip's Gatekeeper and launch gates and uploads the zip's artifact; then it waits for the disk image, prints its log, fails on its exit status, and uploads the manifest and the disk image.
@@ -493,11 +494,14 @@ Upload credentials are passed only through the recipient's environment and signe
 
 `scripts/publish-downloads.ts`, the workflow's own copy as with the feed writer, uploads the finalized release-record bytes to `releases/v<version>/<asset>` and adds a SHA-256 sidecar for every asset.
 The S3-compatible uploader signs each payload's SHA-256 and uses `If-None-Match: *`; an existing object is accepted only after its digest agrees, never overwritten.
+Every asset goes at once (`publishDownloads` in `scripts/release-storage.mjs`): its upload, its sidecar and both public read-backs run beside every other asset's, so the step takes about as long as its largest file; the storage client keeps no state between requests, so concurrent calls share nothing.
+Every asset finishes whatever happens to another, so a rerun keeps everything that landed; once all have ended, the step lists each asset in publishing order with its size, upload seconds, read-back seconds and how many times the read-back resumed, names each asset that did not publish, and fails if any did not.
 An upload that R2 answers with a server error, timeout or request to slow down (HTTP 5xx, 408 or 429), or whose connection is lost, says nothing about the object, so it is tried again 30 seconds later, for up to 30 minutes a write, each wait named in the log by the object's key alone.
 The condition makes that safe: a later try either creates the object or is refused because an earlier try took it, and then the digest of the copy R2 holds still has to agree.
 The release verifies every asset and sidecar through unsigned HTTPS before the signed ZIP and disk-image gates and before advancing any direct channel.
 A read the network drops part way continues at once from the byte it reached with a range request (`publicDigest` in `scripts/release-storage.mjs`, which the snapshot check below shares).
 A connection lost before it brought another byte, or a server error, timeout or request to slow down (HTTP 5xx, 408 or 429), says nothing about the file, so it is tried again 30 seconds later, each wait named in the log, for up to 30 minutes since the last try that brought bytes, the same patience as the fetch-back's keyless downloads; then the read ends.
+The upload job's own 30-minute limit can end a wait first; since the assets go at once, a wait has most of that limit left rather than what one asset after another would leave.
 An answer about the file, such as a refusal or a range the site did not continue, fails at once, and the digest still has to agree.
 Every historical version remains downloadable.
 Release objects and snapshot objects carry `Cache-Control: public, max-age=31536000, immutable`; the download service caches Linux file types as well as ZIPs and disk images.
@@ -527,6 +531,7 @@ It starts the cut by dispatch, naming its own run, rather than by a completion t
 A check started by hand dispatches nothing.
 The dispatched release uses the checked source, not main's newer head, waits for that main run to end, since it starts during the run's last job, and runs only the journeys part of the full check, which main leaves to the release (INF-2480, the captain: "old set at the release check only, from the first piece on").
 A source the swept batch checked with every journey runs no part: the batch already ran them on its files (the captain on INF-2508: "Keep every journey in the batch, and let an alpha reuse them").
+A source a batch only partly covered, because it changed its own check and did not pass every lane on its first try, runs only the journey lanes that batch did not pass on its first try (`docs/testing.md`, "The swept batch").
 Main runs no phone check ("An alpha does not wait on the phone check", below).
 A failed, cancelled or incomplete main run cuts nothing; main's waiting-version coalescing and fix-forward process stay unchanged.
 A push that merged an outside contributor's pull request cuts no alpha of its own: its main run leaves it to the next batch and ends cancelled, and the next batch's alpha ships it (`docs/testing.md`, "Main's desktop release check").
@@ -535,6 +540,7 @@ A push that merged an outside contributor's pull request cuts no alpha of its ow
    The resolver reads the completed successful trusted main run, started by a push or, before this project merged in batches of the person's own, by its team queue's after-merge signal, and every latest per-job execution from GitHub.
    It requires the full-check owners, the Linux checks (the `linux-checks` lane and every Linux test group) and `mac`, at exactly the source being released.
    A covered main run, whose files a passed swept batch already checked, names that batch run instead; the resolver then reads the batch run's two owners and requires the tree its batch checks name to be the source's tree, and accepts a batch that passed on its confirm, whose failed jobs the confirm ran again (`docs/testing.md`, "The swept batch").
+   A partly covered main run names its batch run too; the resolver then requires that batch run's tree to be the source's, every job of main's run to have passed or skipped, and each lane main's full check runs to have passed in the batch run on its first try or in main's run, and it outputs the journey lanes the batch run did not pass on its first try (`verifyPartlyCoveredMain` in `scripts/main-alpha-proof.mjs`).
    The batch run is a batch pull request's own (`docs/testing.md`, "A batch pull request"), or, for a source merged before then, a run of the team queue.
    Each GitHub read in the resolve job's scripts (the gate's, this proof's and a stable's inherited verification) waits out a server error (HTTP 5xx, 408 or 429) or a lost connection, 30 seconds apart for up to 30 minutes, naming each wait in the job's log, as the phone job's reads do (`scripts/github-patience.mjs`), since GitHub answers server errors for many minutes during its own incidents.
    Any other answer, such as a 404, fails the read at once.
@@ -545,7 +551,8 @@ A push that merged an outside contributor's pull request cuts no alpha of its ow
 3. **Run release-only gates and publish.**
    Phone availability, Linux package installation, signing, notarization, actual signed update and public-download checks still run.
    Every journey runs on Linux and the Mac in `verify.yml`'s journeys part, and the update check and publication wait for it, unless the swept batch's run already holds every journey for these files.
-   Only the reused `verify.yml` coverage is skipped, and the summary names it inherited, not passed here.
+   After a partly covered main run, `verify.yml` runs only the journey lanes its proof left, through its `lanes` list, beside signing.
+   Only the reused `verify.yml` coverage is skipped, and the summary names it inherited, not passed here; the release record's lanes and omitted lines name the run each lane passed in: the batch run on its first try, main's run, or this one.
    A failed job stops the rest of the cut about two minutes later ("Failed alpha checks" above), so main's next check, which waits for a running cut, starts soon after.
    The source tag `v<version>` names the exact checked commit.
 
@@ -666,7 +673,7 @@ Read the named job's log on a failure wake; a release run outcome is not a pull 
    `gh workflow run release.yml --ref main -f channel=stable -f promote=<alpha version> -f highlights=<lead>,<second>,<third>` (for example `0.1.31-alpha.40`, and the picked changes' entry ids).
    The resolver refuses unless the alpha has a source tag `v<alpha>`, its numeric core is newer than the latest stable, and it carries a feat, fix or breaking change since that stable.
    It also refuses a live stable without highlights, and highlights that are not one to three different entry ids.
-   The resolve job then refuses unless the alpha's release run has every lane's latest execution passed, its journeys part passed beside validated exact-source main proof, or it ran no lane beside proof that carried every journey ("Full alpha checks, inherited stable checks").
+   The resolve job then refuses unless the alpha's release run has every lane's latest execution passed, its journeys part passed beside validated exact-source main proof, it ran only some journey lanes, each passed, and main's proof names no journey lane it did not pass, or it ran no lane beside proof that carried every journey ("Full alpha checks, inherited stable checks").
 3. **Release.**
    The run builds the alpha tag's own commit as the alpha's numeric core, `X.Y.Z`, signs and publishes it, and tags `vX.Y.Z` on that same commit.
    Its notes job writes the picks into the stable's catalog as its only highlights, in order, and clears every other rank (`docs/release-notes.md` "The release check").

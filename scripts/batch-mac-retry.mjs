@@ -3,7 +3,7 @@
  * cut each ask for once more in the same attempt (docs/testing.md, "A job
  * GitHub never placed"). Each caller reads its own attempt's jobs once its
  * desktop checks ended and writes the outputs `lanes`, the lanes to retry as
- * verify.yml's `batch_retry_lanes` takes them, and `replaced`, the job ids of
+ * verify.yml's `lanes` takes them, and `replaced`, the job ids of
  * the cancelled checks they stand for.
  */
 import { BATCH_PULL_CHECKS } from "./batch-pull.mjs";

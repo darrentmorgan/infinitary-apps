@@ -202,8 +202,8 @@ struct MessageComposer: View {
     /// older at half strength and only the newest while a card is up. A message round is the captain's words in a soft
     /// grey bubble on the right and the first mate's reply beside its mark on the left; while the first mate works, the
     /// newest round's mark turns ember and spins (INF-2483), beside its reply or Working…. A card round (INF-6337's plan)
-    /// is one row: a card glyph and the card's title, then the button's words in an outlined bubble or the typed words in
-    /// the filled one; every press on it opens the Conversation, whose tile opens the card (INF-6623's plan). After 15 seconds of a complete newest round on screen the older round
+    /// is one row: a card glyph and the card's title, then Chose “…” or the typed words in the filled bubble (INF-9586's
+    /// plan); every press on it opens the Conversation, whose tile opens the card (INF-6623's plan). After 15 seconds of a complete newest round on screen the older round
     /// dissolves and keeps its room, so the input never moves. INF-1846 chose "A quiet glance": 15-point rows, 12 points
     /// between rounds and 12 above the box, one line each. With the box at the top for Apple Pencil only the newest round
     /// shows, card or no card, so a card coming or going never moves the box. Pressing a round anywhere else opens the
@@ -293,20 +293,20 @@ struct MessageComposer: View {
         }
     }
 
-    /// The captain's words in the bubble: filled for words they wrote, outlined for a button's own words. INF-3462, the
-    /// captain's pick: the bubble is solid in the colour it always showed, so the crew scene passing behind it is hidden.
-    /// A message's bubble stays words with a tap, its reply line the round's button; a card round's bubble is its button.
+    /// The captain's words in the filled bubble: typed words, or Chose “…” for a press of a card's button (INF-9586's
+    /// plan). INF-3462, the captain's pick: the bubble is solid in the colour it always showed, so the crew scene passing
+    /// behind it is hidden. A message's bubble stays words with a tap, its reply line the round's button; a card round's
+    /// bubble is its button.
     @ViewBuilder
     private func bubble(_ round: PhoneConversationRound, id: String, open: @escaping () -> Void) -> some View {
         let shape = PhoneConversationBubble()
-        let choice = round.kind == .choice
         // A message taken back, as on the Mac: its words struck in the muted colour, its bubble faint.
         let struck = round.takenBack
-        let words = WholeWordsLine(words: round.cue)
+        let label = round.kind == .choice ? PhoneMessages.shellConversationChose(label: round.cue) : round.cue
+        let words = WholeWordsLine(words: label)
             .strikethrough(struck).foregroundStyle(struck ? PhoneTheme.muted : PhoneTheme.text)
             .padding(.vertical, 4).padding(.horizontal, 12)
-            .background(choice ? Color.clear : PhoneTheme.text.opacity(struck ? 0.04 : 0.1), in: shape)
-            .overlay { if choice { shape.stroke(PhoneTheme.text.opacity(0.3), lineWidth: 1) } }
+            .background(PhoneTheme.text.opacity(struck ? 0.04 : 0.1), in: shape)
             .background(PhoneTheme.background, in: shape)
             .contentShape(shape)
         if round.card == nil, let ask = revertible, ask == round.askId, id == "last-turn" {

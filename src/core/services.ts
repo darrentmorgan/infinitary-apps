@@ -57,6 +57,7 @@ import { startHomeChangeDelivery } from "./orchestrator/homeChangeDelivery";
 import { startHomeCrew } from "./orchestrator/homeCrew";
 import { startHomeFirstmate } from "./orchestrator/homeFirstmate";
 import { LocalOrchestratorService } from "./orchestrator/localOrchestrator";
+import { OfferAnswers } from "./orchestrator/offerAnswers";
 import { TICK_PERIOD_MS, Ticker, tickPeriodFor } from "./orchestrator/ticker";
 import type { TypedWake } from "./orchestrator/wakes";
 import { initOverflowDir } from "./overflow";
@@ -945,6 +946,7 @@ export async function createServices(
       secretBrings: () => secretBrings,
       fileRules: (repoId) => scheduler.fileRules(repoId),
       port: () => computerPort,
+      firstmate: () => firstmate,
     },
   });
   taskFacts.runsOn = (record) => supervisor.placement.runsOnFact(record);
@@ -1041,7 +1043,13 @@ export async function createServices(
   });
   // A sign-in where projects live, as the captain meets it (PR 1.2), and
   // the first read of every sign-in, below the UI.
-  forges.attachCrew({ supervisor, tasks, broadcastEvent, settings });
+  forges.attachCrew({
+    supervisor,
+    tasks,
+    broadcastEvent,
+    settings,
+    resumeProjectSetups: (host) => projectSetups.resumeAfterSignIn(host),
+  });
   // The quiet-crewmate watchdog (P4): a stalled turn surfaces instead of
   // spinning forever; escalation only, never an automatic interrupt.
   supervisor.watch.startWatchdog(ticker);
@@ -1128,6 +1136,11 @@ export async function createServices(
   // Persistent cron prompts (R3) wake the first mate through the inbox, late-bound as it is built
   // below; the scheduler follows each delivery's row, and runbooks bring the heartbeat's rule.
   let notifyFirstmate: (wake: TypedWake, origin: "scheduled") => number | null = () => null;
+  // One home record of declined app-raised offers, written only by SettingsStore (INF-9313 part 2).
+  const offerAnswers = new OfferAnswers(settings, ticker.now);
+  supervisor.hostOps.setDeclineOffer((arg) => {
+    offerAnswers.recordFromArg(arg);
+  });
   const { scheduleStore, eventScreenOffer, scheduler, projectFiles } = startHomeAutomation({
     db,
     decisions,
@@ -1143,6 +1156,7 @@ export async function createServices(
     repos,
     defaultBranchHead: async (repoDir, fetch) =>
       (await workspace.dispatchBase(repoDir, "origin", { fetch })).sha,
+    offerAnswers,
   });
   const decisionUses = { db, tasks, models: decisions, settings, ticker };
   const corrections = startCorrections({
@@ -1329,6 +1343,7 @@ export async function createServices(
     supervisor,
     ticker,
     broadcastEvent,
+    offerAnswers,
   });
   const syncClaudeCards = claudeCards.sync;
   // The sign-in-again card, only from proof, on every computer (needsReauth.ts).
@@ -1388,6 +1403,7 @@ export async function createServices(
     models: decisions,
     version: host.app.version,
     broadcastEvent,
+    offerAnswers,
   });
   const { creditsCards, autoSavedResets } = credits;
   setKeepGoingOnCredits = credits.setKeepGoingOnCredits;

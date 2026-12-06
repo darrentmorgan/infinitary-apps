@@ -20,6 +20,7 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import { localTimeZone } from "./calendar";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { heartbeatBeat } from "./heartbeat";
+import type { OfferAnswers } from "./offerAnswers";
 import { waitThroughAutomation } from "./putOffs";
 import { Scheduler, type SchedulerOptions } from "./scheduler";
 import { integrationEvents, withTaskEvents } from "./taskEvents";
@@ -44,6 +45,7 @@ export function startHomeAutomation({
   runbooks,
   repos,
   defaultBranchHead,
+  offerAnswers,
 }: {
   db: AppDatabase;
   decisions: DecisionModels;
@@ -68,6 +70,7 @@ export function startHomeAutomation({
   >;
   /** A repository folder's default-branch commit, fetched first when asked. */
   defaultBranchHead: (repoDir: string, fetch: boolean) => Promise<string>;
+  offerAnswers?: Pick<OfferAnswers, "isDeclined">;
 }) {
   const scheduleStore = new ScheduleStore(db);
   // A reader over the usage ledger, whose one writer is `homeUsage`'s store.
@@ -77,6 +80,7 @@ export function startHomeAutomation({
     decisions,
     cards: supervisor.cards.hostCards,
     note: (text) => broadcastEvent({ type: "firstmate_note", text }),
+    offerAnswers,
   });
   supervisor.hostOps.setEventScreen((arg) => eventScreenOffer.turnOn(arg));
   // Bound once the scheduler it writes through exists, below.

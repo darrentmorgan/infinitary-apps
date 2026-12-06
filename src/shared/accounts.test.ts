@@ -13,5 +13,8 @@ describe("asksOwnFolderSignIn", () => {
     expect(
       asksOwnFolderSignIn({ enabled: true, claudeLogin: "terminal", access: "organization" }),
     ).toBe(false);
+    expect(asksOwnFolderSignIn({ enabled: true, antigravityLogin: "terminal" })).toBe(true);
+    expect(asksOwnFolderSignIn({ enabled: false, antigravityLogin: "terminal" })).toBe(false);
+    expect(asksOwnFolderSignIn({ enabled: true, antigravityLogin: "own-folder" })).toBe(false);
   });
 });

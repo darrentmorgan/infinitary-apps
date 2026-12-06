@@ -36,6 +36,7 @@ import {
   nextTone,
   pausedFor,
   practiceSummary,
+  shortCheckName,
   showsAny,
   stateOf,
   stateShort,
@@ -71,10 +72,12 @@ import {
  * `project-batch-control` catalog line as the captain, through the panel's
  * `actions` grant: Start now and Pause or Resume under the waiting row, Stop
  * under a checking batch after an inline confirm, and Try again on a held
- * batch, which leads while no repair works on it and otherwise folds under
- * Answer it yourself, as Settings' held-batch box does. A refusal shows
- * under the control. Without `settings`, as on a view of another computer,
- * no control shows. Nothing here merges or sends back.
+ * batch only when a setting refuses the merge or no repair is working on it
+ * (with its effect line); otherwise by-hand overrides live in Settings under
+ * Step in yourself. While a repair waits on a card of the captain's, Review
+ * the fix or Open its card brings that card forward. A refusal shows under
+ * the control. Without `settings`, as on a view of another computer, no
+ * control shows. Nothing here merges or sends back.
  *
  * Its rows, chips and controls are one Tab stop with the arrows inside, the
  * Last day toggle a second, Enter acts, and F6 brings focus here
@@ -114,7 +117,6 @@ export default function BatchesPanel({
     text: string;
   } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [answerOpen, setAnswerOpen] = useState<string | null>(null);
   const focusStop = useRef<string | null>(null);
   // After a control worked or was refused, the stops that take the keyboard in turn, once the list
   // redraws past `before` (a refusal's is null, so its next draw) and `shows` what the control
@@ -342,14 +344,14 @@ export default function BatchesPanel({
     if (repo.open) {
       stops.push(`open:${id}`);
       const hold = holdOf(repo.open, rows);
+      const repairRow = repo.open.repair
+        ? rows?.find((task) => task.id === repo.open?.repair?.taskId)
+        : undefined;
+      const repairCardId =
+        hold === "approve" || hold === "card" ? (repairRow?.waitingCardId ?? null) : null;
       if (hold && repo.open.repair && namesRepair(hold)) stops.push(`repair:${id}`);
-      if (can.includes("try-again")) {
-        if (answerLeads(hold)) stops.push(`try-again:${id}`);
-        else {
-          stops.push(`answer-fold:${id}`);
-          if (answerOpen === id) stops.push(`try-again:${id}`);
-        }
-      }
+      if (repairCardId) stops.push(`card:${id}`);
+      if (can.includes("try-again") && answerLeads(hold)) stops.push(`try-again:${id}`);
       if (answersInSettings(hold)) stops.push(`answer:${id}`);
       if (can.includes("stop")) {
         if (confirming === id) stops.push(`confirm:${id}`, `keep:${id}`);
@@ -425,6 +427,12 @@ export default function BatchesPanel({
           {repo.open && (() => {
             const open = repo.open;
             const hold = holdOf(open, rows);
+            const repairRow = open.repair
+              ? rows?.find((task) => task.id === open.repair?.taskId)
+              : undefined;
+            const repairCardId =
+              hold === "approve" || hold === "card" ? (repairRow?.waitingCardId ?? null) : null;
+            const showsTryAgain = can.includes("try-again") && answerLeads(hold);
             const short = stateShort(open, now, hold);
             const title = batchTitle(open.number, open.members.length);
             return (
@@ -434,8 +442,12 @@ export default function BatchesPanel({
                   title={title}
                   tone={toneOf(open, hold)}
                   toneLabel={short}
-                  // A held row's line below says who has it, so the row keeps only how long, and its title room.
-                  trailing={hold ? took(now - (open.hold?.at ?? now)) : short}
+                  // A held row's line below says who has it, so the row keeps how long it has been held.
+                  trailing={
+                    hold
+                      ? m.batchesPanelHeld({ duration: took(now - (open.hold?.at ?? now)) })
+                      : short
+                  }
                   ariaLabel={`${title} · ${short}`}
                   onClick={details}
                   {...rowStop(`open:${repo.repoId}`)}
@@ -445,39 +457,35 @@ export default function BatchesPanel({
                 <HoldLine
                   open={open}
                   hold={hold}
-                  report={rows?.find((task) => task.id === open.repair?.taskId)?.outcomeSummary ?? null}
+                  report={repairRow?.outcomeSummary ?? null}
                   stop={stops.includes(`repair:${repo.repoId}`) ? stopProps(`repair:${repo.repoId}`) : null}
                   onOpen={openTask}
                 />
               )}
               <OpenDetail open={open} hold={hold} />
-              {(can.includes("try-again") || answersInSettings(hold)) && (
+              {(repairCardId || showsTryAgain || answersInSettings(hold)) && (
                 <div className="fm-batches-panel-controls" data-batches-hold-controls="">
-                  {can.includes("try-again") && !answerLeads(hold) && (
+                  {repairCardId && (
                     <button
                       type="button"
-                      className="fm-batches-panel-fold"
-                      aria-expanded={answerOpen === repo.repoId}
-                      data-batches-answer-fold=""
-                      {...stopProps(`answer-fold:${repo.repoId}`)}
-                      onClick={() =>
-                        setAnswerOpen(answerOpen === repo.repoId ? null : repo.repoId)
-                      }
+                      className="fm-batches-panel-control fm-batches-panel-control-lead"
+                      data-batches-card={repairCardId}
+                      {...stopProps(`card:${repo.repoId}`)}
+                      onClick={() => showCard(repairCardId)}
                     >
-                      {m.batchesPanelAnswerYourself()}
+                      {hold === "approve" ? m.batchesPanelReviewFix() : m.batchesPanelOpenCard()}
                     </button>
                   )}
-                  {can.includes("try-again") &&
-                    (answerLeads(hold) || answerOpen === repo.repoId) && (
-                      <ControlButton
-                        control="try-again"
-                        label={m.batchesPanelTryAgain()}
-                        lead={answerLeads(hold)}
-                        busy={busy === `try-again:${repo.repoId}`}
-                        stop={stopProps(`try-again:${repo.repoId}`)}
-                        onPress={() => void control(repo, "try-again")}
-                      />
-                    )}
+                  {showsTryAgain && (
+                    <ControlButton
+                      control="try-again"
+                      label={m.batchesPanelTryAgain()}
+                      lead
+                      busy={busy === `try-again:${repo.repoId}`}
+                      stop={stopProps(`try-again:${repo.repoId}`)}
+                      onPress={() => void control(repo, "try-again")}
+                    />
+                  )}
                   {answersInSettings(hold) && (
                     <button
                       type="button"
@@ -493,6 +501,11 @@ export default function BatchesPanel({
                     </button>
                   )}
                 </div>
+              )}
+              {showsTryAgain && (
+                <p className="fm-batches-panel-effect" data-batches-try-again-effect="">
+                  {m.batchesPanelTryAgainEffect()}
+                </p>
               )}
               {can.includes("stop") &&
                 (confirming === repo.repoId ? (
@@ -822,23 +835,22 @@ function HoldLine({
   );
 }
 
-/** A failed check's sentence around its name, which `{first}` puts anywhere in a language. */
-const NAME = "\u0000";
-
 /**
  * Under the open batch's row: its checks as last read, a hold's failed checks,
- * and a declared fix. A failed check's name takes one line and shows its end,
- * which names the job; resting on it shows the whole name. A fix the repair
- * declared is said by the hold's sentence, so its line is left out.
+ * and a declared fix. A failed check shows its job name (after the last " / "),
+ * with the whole name on rest. Red marks failures only when no one has the hold;
+ * while the crew or captain has the step the bar and line stay grey. A fix the
+ * repair declared is said by the hold's sentence, so its line is left out.
  */
 function OpenDetail({ open, hold }: { open: NonNullable<PanelBatchRepo["open"]>; hold: HoldState | null }) {
   const checks = open.checks;
   const total = checks ? checks.passed + checks.failed + checks.running : 0;
   const state = stateOf(open);
-  const count = open.hold?.checks.length ?? 0;
-  const first = open.hold?.checks[0] ?? "";
-  const failed = m.batchesPanelFailed({ count, first });
-  const [before = "", after = ""] = m.batchesPanelFailed({ count, first: NAME }).split(NAME);
+  const fullNames = open.hold?.checks.join(", ") ?? "";
+  const shortNames = open.hold?.checks.map(shortCheckName).join(", ") ?? "";
+  const failedDanger = !hold || hold === "none";
+  const failedText = m.batchesPanelFailed({ names: shortNames });
+  const failedFull = m.batchesPanelFailed({ names: fullNames });
   const fixKeys = hold ? open.fixKeys.filter((key) => key !== open.repair?.key) : open.fixKeys;
   return (
     <div className="fm-batches-panel-detail" data-batches-checks="">
@@ -852,7 +864,9 @@ function OpenDetail({ open, hold }: { open: NonNullable<PanelBatchRepo["open"]>;
             <span style={{ inlineSize: `${(checks.passed / total) * 100}%` }} />
             {checks.failed > 0 && (
               <span
-                className="fm-batches-panel-bar-failed"
+                className={
+                  failedDanger ? "fm-batches-panel-bar-failed" : "fm-batches-panel-bar-failed-quiet"
+                }
                 style={{ inlineSize: `${(checks.failed / total) * 100}%` }}
               />
             )}
@@ -863,13 +877,14 @@ function OpenDetail({ open, hold }: { open: NonNullable<PanelBatchRepo["open"]>;
         state === "checking" && <span>{m.batchesPanelChecksUnread()}</span>
       )}
       {open.hold?.reason === "checks" && open.hold.checks.length > 0 && (
-        <span className="fm-batches-panel-failed" data-batches-failed="" title={failed}>
-          <StatusDot tone="danger" label={failed} />
-          {before && <span className="fm-batches-panel-nowrap">{before.trimEnd()}</span>}
-          <span className="fm-batches-panel-cut">
-            <bdi dir="ltr">{first}</bdi>
-          </span>
-          {after && <span className="fm-batches-panel-nowrap">{after.trimStart()}</span>}
+        <span
+          className={`fm-batches-panel-failed${!failedDanger ? " fm-batches-panel-failed-quiet" : ""}`}
+          data-batches-failed=""
+          data-batches-failed-tone={failedDanger ? "danger" : "quiet"}
+          title={failedFull}
+        >
+          {failedDanger && <StatusDot tone="danger" label={failedFull} />}
+          <span>{failedText}</span>
         </span>
       )}
       {open.checkingFix && (
@@ -952,7 +967,7 @@ function showsResult(which: Control, now: PanelBatchRepo | undefined): boolean {
 
 /**
  * Whether a held batch's Try again leads, as Settings' held-batch box has it: while no repair
- * works on it or a setting refuses the merge. Otherwise it folds under Answer it yourself.
+ * works on it or a setting refuses the merge. Elsewhere Try again lives in Settings under Step in yourself.
  */
 function answerLeads(hold: HoldState | null): boolean {
   return hold === "setting" || hold === "none";

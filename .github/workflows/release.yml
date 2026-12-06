@@ -189,6 +189,9 @@ jobs:
       verify_required: ${{ steps.verification.outputs.required }}
       main_run: ${{ steps.main-proof.outputs.url }}
       main_journeys: ${{ steps.main-proof.outputs.journeys }}
+      journey_lanes: ${{ steps.main-proof.outputs.journey_lanes }}
+      record_lanes: ${{ steps.main-proof.outputs.record_lanes }}
+      record_omitted: ${{ steps.main-proof.outputs.record_omitted }}
       alpha_run: ${{ steps.verification.outputs.alpha_run }}
       release_repository: ${{ steps.destination.outputs.repository }}
       download_base: ${{ steps.destination.outputs.download_base }}
@@ -366,6 +369,18 @@ jobs:
             // them too, so the alpha runs no lane (the captain on INF-2508:
             // "Keep every journey in the batch, and let an alpha reuse them").
             core.setOutput('journeys', proof.journeys ? 'true' : 'false');
+            // A partly covered main run: each lane passed in the batch run on
+            // its first try or in main's run, and the alpha runs the journey
+            // lanes the batch did not pass on its first try, alone.
+            if (proof.lanes) {
+              const listed = (lanes) => lanes.length === 0 ? 'none' : lanes.join(', ');
+              core.setOutput('journey_lanes', proof.missing.length === 0 ? '' : JSON.stringify(proof.missing));
+              core.setOutput('record_lanes', proof.missing.length === 0 ? 'none' : `${listed(proof.missing)} (journey lanes batch run ${proof.batchUrl} did not pass on its first try)`);
+              core.setOutput('record_omitted', `${listed(proof.lanes.batch)} passed in batch run ${proof.batchUrl} on its first try; ${listed(proof.lanes.main)} passed in rolling main ${proof.url}; not repeated here`);
+              await core.summary.addHeading('Inherited rolling-main verification')
+                .addRaw(`Batch run ${proof.batchUrl} passed ${listed(proof.lanes.batch)} on the exact alpha source's files on its first try, and main's run ${proof.url} passed ${listed(proof.lanes.main)}: they are reused, not repeated. This release runs ${listed(proof.missing)} itself, and its release-specific gates.`).write();
+              return;
+            }
             await core.summary.addHeading('Inherited rolling-main verification')
               .addRaw(proof.journeys
                 ? `The full check passed on the exact alpha source's files in ${proof.url}, with every journey: every lane is reused, not repeated. This release runs its release-specific gates.`
@@ -413,6 +428,23 @@ jobs:
           const base = new URL(c.downloadBase);
           if (base.protocol !== 'https:' || base.username || base.password || base.pathname !== '/' || base.search || base.hash) throw new Error('Invalid download origin');
           appendFileSync(process.env.GITHUB_OUTPUT, `repository=${c.repository}\ndownload_base=${base.href}\n`);
+          JS
+
+      # A stable promoted from an alpha cut before ARM64 Linux release publication
+      # would otherwise run that alpha's single-chip scripts/linux-recipes.ts and
+      # fail an hour later after signing; refuse in seconds instead.
+      - name: Require an ARM64-capable Linux release script
+        id: linux-release-capability
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          SOURCE_COMMIT: ${{ steps.resolve.outputs.source_commit }}
+        run: |
+          node --input-type=module <<'JS'
+          import { execFileSync } from 'node:child_process';
+          const script = execFileSync('git', ['show', `${process.env.SOURCE_COMMIT}:scripts/linux-recipes.ts`], { encoding: 'utf8' });
+          if (!script.includes('"-aarch64.rpm"') || !script.includes('"-arm64.AppImage"')) {
+            throw new Error('This source predates ARM64 Linux release publication; verify and publish a new alpha first.');
+          }
           JS
 
       # The Apple team the source names signs it, with the secrets that hold
@@ -475,10 +507,10 @@ jobs:
             })).map(job => ({...job, name: legacyJobName(job.name)}));
             const green = job => job.status === 'completed' && job.conclusion === 'success';
             const passed = name => jobs.some(job => job.name === name && green(job));
-            const {alphaVerification, proveMain} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/main-alpha-proof.mjs`).href);
+            const {alphaLanes, alphaRanLanes, alphaVerification, proveMain} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/main-alpha-proof.mjs`).href);
             // Inheritance replaces an omitted broad check, never a failed,
             // pending or partial direct verification in the alpha release.
-            const own = alphaVerification(jobs);
+            const own = alphaVerification(jobs) ?? (alphaRanLanes(jobs) ? 'lanes' : null);
             if (!own) {
               core.setFailed(`Alpha ${alpha} cannot be promoted: its release run ${run.html_url} did not pass every check lane in its latest attempt.`);
               return;
@@ -505,6 +537,16 @@ jobs:
                 core.setFailed(`Alpha ${alpha} cannot be promoted: neither its release run ${run.html_url} nor the run it reused, ${proof.url}, ran every journey.`);
                 return;
               }
+              // An alpha that ran some journey lanes alone stands only for
+              // the ones a partly covered main run left to it.
+              if (own === 'lanes') {
+                const ran = alphaLanes(jobs);
+                const left = proof.missing ? proof.missing.filter((lane) => !ran.has(lane)) : ['every journey lane'];
+                if (left.length > 0) {
+                  core.setFailed(`Alpha ${alpha} cannot be promoted: neither its release run ${run.html_url} nor the runs it reused passed ${left.join(', ')}.`);
+                  return;
+                }
+              }
               mainUrl = proof.url;
             }
             // Its update check on Apple silicon (INF-1900; Intel is best effort), or,
@@ -519,6 +561,7 @@ jobs:
             core.setOutput('alpha_run', run.html_url);
             const where = own === 'all' ? `in alpha ${alpha}, ${run.html_url}`
               : own === 'journeys' ? `for alpha ${alpha}: every journey in its run ${run.html_url}, the rest in ${mainUrl}`
+              : own === 'lanes' ? `for alpha ${alpha}: the journey lanes its batch did not pass on its first try in its run ${run.html_url}, the rest in ${mainUrl} and the batch run it names`
               : `for alpha ${alpha} in ${mainUrl}, which its run ${run.html_url} reused`;
             await core.summary.addHeading('Inherited alpha verification')
               .addRaw(`Verification lanes omitted, not passed here: linux-checks, linux-e2e and mac passed ${where}. The signing job's gates and the download gates still run.`)
@@ -695,7 +738,9 @@ jobs:
   # the signing job runs beside it. One that reuses main's exact-source checks
   # runs the journeys part, every journey on Linux and the Mac, which main no
   # longer runs (INF-2480); one whose swept batch ran every journey on its
-  # files reuses every lane and omits this call (INF-2508); any other alpha
+  # files reuses every lane and omits this call (INF-2508); one a batch partly
+  # covered runs only the journey lanes that batch did not pass on its first
+  # try, which every other lane's proof leaves to it; any other alpha
   # runs every lane. A stable omits the reusable workflow, relying on its
   # alpha's run (no green skipped lanes).
   # It waits for the phone check, as the Linux packages do, so a failed phone
@@ -709,6 +754,7 @@ jobs:
       trigger: ${{ needs.resolve.outputs.trigger }}
       ref: ${{ needs.resolve.outputs.source_commit }}
       part: ${{ needs.resolve.outputs.main_run != '' && 'journeys' || 'all' }}
+      lanes: ${{ needs.resolve.outputs.journey_lanes }}
       # Publishing or dry run, its Linux jobs run on GitHub's hosted machines
       # (docs/testing.md, "A release's hosted machines").
       hosted: true
@@ -787,7 +833,7 @@ jobs:
       hosted: true
       profile: ${{ needs.resolve.outputs.channel }}
       mac_runner: ${{ needs.resolve.outputs.dry_run == 'false' && fromJSON(vars.MAC_QUEUES || '{}').release_split || '' }}
-      batch_retry_lanes: ${{ needs.read-mac-retry.outputs.lanes }}
+      lanes: ${{ needs.read-mac-retry.outputs.lanes }}
 
   # The Linux packages of this release (docs/linux-packages.md), for both
   # channels, a stable promotion included: built at the release's version
@@ -1794,7 +1840,8 @@ jobs:
     if: ${{ always() && !cancelled() && needs.resolve.result == 'success' && (needs.resolve.outputs.installer_source == '' || needs.signed-installer.result == 'success') && needs.notes.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && needs.phone.result == 'success' && needs.release.result == 'success' && ((needs.resolve.outputs.verify_required == 'true' && (needs.verify.result == 'success' || needs.mac-retry.result == 'success' || (needs.resolve.outputs.main_journeys == 'true' && needs.verify.result == 'skipped')) && needs.update.result == 'success') || (needs.resolve.outputs.verify_required == 'false' && needs.verify.result == 'skipped' && needs.update.result == 'skipped')) }}
     # A release's Linux jobs run on GitHub's hosted machines (docs/testing.md, "A release's hosted machines").
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Run 129's Cloudflare upload took ~22 min for ~1.8 GB; ARM64 adds ~700 MB.
+    timeout-minutes: 50
     concurrency:
       group: ${{ format('release-upload-{0}-{1}', needs.resolve.outputs.version, needs.resolve.outputs.dry_run) }}
       cancel-in-progress: false
@@ -1965,26 +2012,40 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: *upload-tooling
 
-      # The Linux packages the linux job built and checked, from this run;
-      # every check passed before this job started. This job's own copy is
-      # checked against the linux job's SHA256SUMS before anything renders or
-      # publishes it; a damaged copy is fetched once more, and a second fails
-      # the job naming each file (.github/actions/linux-packages). A fetch
-      # gets ten minutes and a slow or failed one is tried once more from the
-      # start, as a check job's is (linux-packages.yml).
+      # The Linux packages the linux job built and checked, from this run, for
+      # both x64 and arm64; every check passed before this job started. Each
+      # chip's copy is checked against the linux job's SHA256SUMS before
+      # anything renders or publishes it; a damaged copy is fetched once more,
+      # and a second fails the job naming each file (.github/actions/linux-packages).
+      # A fetch gets ten minutes and a slow or failed one is tried once more
+      # from the start, as a check job's is (linux-packages.yml).
       - id: packages
-        name: Fetch the Linux packages
+        name: Fetch the Linux x64 packages
         timeout-minutes: 10
         continue-on-error: true
         uses: ./.release-tooling/.github/actions/linux-packages
         with: &upload-packages
           sums: ${{ needs.linux.outputs.sums }}
-          path: ${{ runner.temp }}/linux-packages
-      - name: Fetch the Linux packages again
+          path: ${{ runner.temp }}/linux-packages-x64
+      - name: Fetch the Linux x64 packages again
         if: steps.packages.outcome == 'failure'
         timeout-minutes: 10
         uses: ./.release-tooling/.github/actions/linux-packages
         with: *upload-packages
+      - id: packages-arm64
+        name: Fetch the Linux arm64 packages
+        timeout-minutes: 10
+        continue-on-error: true
+        uses: ./.release-tooling/.github/actions/linux-packages
+        with: &upload-packages-arm64
+          artifact-name: linux-packages-arm64
+          sums: ${{ needs.linux.outputs.sums_arm64 }}
+          path: ${{ runner.temp }}/linux-packages-arm64
+      - name: Fetch the Linux arm64 packages again
+        if: steps.packages-arm64.outcome == 'failure'
+        timeout-minutes: 10
+        uses: ./.release-tooling/.github/actions/linux-packages
+        with: *upload-packages-arm64
 
       # The release's Windows installer, the one the windows job built and its
       # fresh Windows 11 check installed and ran (docs/windows.md): checked
@@ -2029,10 +2090,11 @@ jobs:
           JS
 
       # The release's Linux files as they publish (docs/alpha.md "Builds by
-      # system and chip"): the three packages, each channel's Arch recipe and
-      # Nix package rendered from the Ubuntu package, SHA256SUMS, and the
-      # manifest the tap writer reads. Rendering is repeatable, so the
-      # recipes are the ones the linux job checked.
+      # system and chip"): the x64 and arm64 Ubuntu packages, Fedora packages
+      # and AppImages, each channel's Arch recipe and Nix package rendered from
+      # each chip's Ubuntu package, SHA256SUMS, and the manifest the tap writer
+      # reads. Rendering is repeatable, so the recipes are the ones the linux
+      # job checked.
       - name: Prepare the Linux files
         id: linux-files
         env:
@@ -2041,7 +2103,9 @@ jobs:
           set -euo pipefail
           rm -rf "$RUNNER_TEMP/linux-release"
           node scripts/linux-recipes.ts release --version "$VERSION" \
-            --packages "$RUNNER_TEMP/linux-packages" --out "$RUNNER_TEMP/linux-release"
+            --packages "$RUNNER_TEMP/linux-packages-x64" \
+            --packages "$RUNNER_TEMP/linux-packages-arm64" \
+            --out "$RUNNER_TEMP/linux-release"
           cat "$RUNNER_TEMP/linux-release/SHA256SUMS"
 
       # Every place read before any write, the record's zip included, each
@@ -2084,8 +2148,7 @@ jobs:
           [[ "$DIRECT" != true ]] || cp "$DMG" "$CHOSEN/"
           [[ -z "$WINDOWS_NAME" ]] || cp "$WINDOWS" "$CHOSEN/"
           for ENDING in .deb .rpm .AppImage; do
-            FILE="$(find "$LINUX" -maxdepth 1 -name "*$ENDING" | head -n 1)"
-            cp "$FILE" "$CHOSEN/"
+            cp "$LINUX"/*"$ENDING" "$CHOSEN/"
           done
           NAMES="$(ls "$CHOSEN")"
           # One set of bytes for each name: a copy a place holds wins over
@@ -2282,7 +2345,7 @@ jobs:
               printf '\nInstall or upgrade with Homebrew:\n\n    brew install --cask infinitary-labs/tap/%s\n    brew upgrade --cask %s\n\nsha256 of the universal zip: %s\nBuilt from source commit %s.\n' \
                 "$CASK_TOKEN" "$CASK_TOKEN" "$ZIP_SHA256" "$SOURCE_COMMIT"
               [[ -z "$PROMOTED_FROM" ]] || printf 'Promoted from alpha %s: the same code, rebuilt as stable.\n' "$PROMOTED_FROM"
-              printf '\nOn Linux (x64), download the file for your system below and check it against SHA256SUMS: the .deb for Ubuntu, the .rpm for Fedora, the .AppImage for any other Linux, the .PKGBUILD for Arch and Omarchy (makepkg -si beside it) and the .nix package for NixOS. Infinitary then updates itself from its update notice.\n'
+              printf '\nOn Linux (x64 and ARM64), download the file for your system and processor below and check it against SHA256SUMS: the .deb for Ubuntu, the .rpm for Fedora, the .AppImage for any other Linux, the .PKGBUILD for Arch and Omarchy (makepkg -si beside it) and the .nix package for NixOS. Infinitary then updates itself from its update notice.\n'
             } > "$NOTES_FILE"
             put tap "$TAP_REPO" "$PUBLIC_TAG" "$ZIP"
             while IFS= read -r NAME; do put tap "$TAP_REPO" "$PUBLIC_TAG" "$LINUX/$NAME"; done < "$LINUX/assets.txt"
@@ -2641,19 +2704,34 @@ jobs:
           merge-multiple: true
 
       - id: packages
-        name: Fetch the Linux packages
+        name: Fetch the Linux x64 packages
         if: ${{ needs.resolve.outputs.dry_run == 'true' }}
         timeout-minutes: 10
         continue-on-error: true
         uses: ./.release-tooling/.github/actions/linux-packages
         with: &rehearsal-packages
           sums: ${{ needs.linux.outputs.sums }}
-          path: ${{ runner.temp }}/linux-packages
-      - name: Fetch the Linux packages again
+          path: ${{ runner.temp }}/linux-packages-x64
+      - name: Fetch the Linux x64 packages again
         if: ${{ needs.resolve.outputs.dry_run == 'true' && steps.packages.outcome == 'failure' }}
         timeout-minutes: 10
         uses: ./.release-tooling/.github/actions/linux-packages
         with: *rehearsal-packages
+      - id: packages-arm64
+        name: Fetch the Linux arm64 packages
+        if: ${{ needs.resolve.outputs.dry_run == 'true' }}
+        timeout-minutes: 10
+        continue-on-error: true
+        uses: ./.release-tooling/.github/actions/linux-packages
+        with: &rehearsal-packages-arm64
+          artifact-name: linux-packages-arm64
+          sums: ${{ needs.linux.outputs.sums_arm64 }}
+          path: ${{ runner.temp }}/linux-packages-arm64
+      - name: Fetch the Linux arm64 packages again
+        if: ${{ needs.resolve.outputs.dry_run == 'true' && steps.packages-arm64.outcome == 'failure' }}
+        timeout-minutes: 10
+        uses: ./.release-tooling/.github/actions/linux-packages
+        with: *rehearsal-packages-arm64
 
       - name: Fetch the Windows installer
         if: ${{ needs.resolve.outputs.dry_run == 'true' }}
@@ -2676,7 +2754,9 @@ jobs:
           LINUX="$RUNNER_TEMP/linux-release"
           rm -rf "$LINUX"
           node scripts/linux-recipes.ts release --version "$VERSION" \
-            --packages "$RUNNER_TEMP/linux-packages" --out "$LINUX" >/dev/null
+            --packages "$RUNNER_TEMP/linux-packages-x64" \
+            --packages "$RUNNER_TEMP/linux-packages-arm64" \
+            --out "$LINUX" >/dev/null
           diff "$LINUX/assets.txt" "$RUNNER_TEMP/expected/linux.txt"
           while IFS= read -r NAME; do cp "$LINUX/$NAME" "$DIR/"; done < "$LINUX/assets.txt"
           (cd "$DIR" && shasum -a 256 -c "$RUNNER_TEMP/expected/files.sha256")
@@ -2755,8 +2835,8 @@ jobs:
         if: always()
         continue-on-error: true
         env:
-          LANES: ${{ (needs.resolve.outputs.verify_required != 'true' || needs.resolve.outputs.main_journeys == 'true') && 'none' || needs.resolve.outputs.main_run != '' && 'linux-e2e, parallel and desktop (every journey)' || 'linux-checks, linux-e2e, mac, parallel and desktop' }}
-          OMITTED: ${{ needs.resolve.outputs.main_journeys == 'true' && format('linux-checks, linux-e2e, mac, parallel and desktop; inherited from {0}, not repeated here', needs.resolve.outputs.main_run) || needs.resolve.outputs.main_run != '' && format('linux-checks and mac; inherited from rolling main {0}, not repeated here', needs.resolve.outputs.main_run) || needs.resolve.outputs.verify_required == 'true' && 'none' || 'linux-checks, linux-e2e, mac, parallel and desktop; inherited from the published alpha, not passed in this run' }}
+          LANES: ${{ needs.resolve.outputs.record_lanes != '' && needs.resolve.outputs.record_lanes || (needs.resolve.outputs.verify_required != 'true' || needs.resolve.outputs.main_journeys == 'true') && 'none' || needs.resolve.outputs.main_run != '' && 'linux-e2e, parallel and desktop (every journey)' || 'linux-checks, linux-e2e, mac, parallel and desktop' }}
+          OMITTED: ${{ needs.resolve.outputs.record_omitted != '' && needs.resolve.outputs.record_omitted || needs.resolve.outputs.main_journeys == 'true' && format('linux-checks, linux-e2e, mac, parallel and desktop; inherited from {0}, not repeated here', needs.resolve.outputs.main_run) || needs.resolve.outputs.main_run != '' && format('linux-checks and mac; inherited from rolling main {0}, not repeated here', needs.resolve.outputs.main_run) || needs.resolve.outputs.verify_required == 'true' && 'none' || 'linux-checks, linux-e2e, mac, parallel and desktop; inherited from the published alpha, not passed in this run' }}
           SHA256: ${{ needs.release.outputs.sha256 }}
           HANDOFF: artifacts ${{ needs.release.outputs.handoff_id || 'none' }}, manifest sha256 ${{ needs.release.outputs.handoff_manifest || 'none' }}, from attempt ${{ needs.upload.outputs.attempt || 'unread' }}
           GATES: >-

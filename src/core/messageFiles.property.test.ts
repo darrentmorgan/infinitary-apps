@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileSizeWords, safeDisplayName } from "@shared/attachments";
+import { fileSizeWords, REFERENCED_FILE_MAX_BYTES, safeDisplayName } from "@shared/attachments";
 import {
   MESSAGE_FILES_MAX_BYTES,
   messageFilesBytes,
@@ -11,8 +11,10 @@ import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { initAttachmentsDir, keepFiles } from "./attachments";
 import { prepareComposerTurn } from "./composerTurn";
+import { referencedFilesLines } from "./orchestrator/handedPictures";
 import { handOverFiles } from "./orchestrator/pictureHandover";
-import { ATTACHED_FILE_FIRSTMATE_HINT } from "./overflow";
+import { ATTACHED_FILE_FIRSTMATE_HINT, REFERENCED_FILE_FIRSTMATE_HINT } from "./overflow";
+import { LOCAL_MACHINE_ID } from "./session/session";
 
 /** Deterministic PRNG (Mulberry32) so property checks are reproducible. */
 function rng(seed: number): () => number {
@@ -196,6 +198,85 @@ describe("formal verification: message attached files", () => {
       expect(turn.text).not.toContain(dir);
       expect(turn.receipt).toBe(`Check file ${c}`);
       expect(turn.receipt).not.toContain(kept.path);
+    }
+  });
+
+  it("rule 4 (big-file references): reference files copy zero bytes at send, take zero kept-file budget, and emit unified home/work brief instructions", () => {
+    const dir = scratchDir("infinitary-fv-refs-");
+    const attachDir = join(dir, "attachments");
+    initAttachmentsDir(attachDir);
+    const next = rng(SEED + 3);
+    const computers = [
+      { computer: "home", computerId: LOCAL_MACHINE_ID },
+      { computer: "MacBook Pro", computerId: "dev-mbp" },
+      { computer: "BuildBox", computerId: "dev-build" },
+    ];
+    const targetMachines = [LOCAL_MACHINE_ID, "dev-mbp", "dev-build"];
+    const CASES = 200;
+
+    for (let c = 0; c < CASES; c++) {
+      const source = computers[Math.floor(next() * computers.length)] ?? computers[0];
+      if (!source) throw new Error("missing source");
+      const taskMachine =
+        targetMachines[Math.floor(next() * targetMachines.length)] ?? LOCAL_MACHINE_ID;
+      const bytes =
+        MESSAGE_FILES_MAX_BYTES +
+        1 +
+        Math.floor(next() * (REFERENCED_FILE_MAX_BYTES - MESSAGE_FILES_MAX_BYTES));
+      const sha256 = createHash("sha256").update(`ref-${c}-${bytes}`).digest("hex");
+      const name = `dataset-${c}.bin`;
+      const path = `/Users/alice/files/my data/${name}`;
+
+      // Reference files consume 0 bytes of the 25 MB kept-file budget and are always taken.
+      const heldKept = [{ id: "h", data: syntheticBase64(MESSAGE_FILES_MAX_BYTES) }];
+      const refChip = { id: "r", data: "", reference: true as const };
+      const budget = takeFilesWithinBudget(heldKept, [refChip]);
+      expect(budget.taken).toEqual([refChip]);
+      expect(budget.leftOver).toEqual([]);
+      expect(messageFilesBytes([...heldKept, ...budget.taken])).toBe(MESSAGE_FILES_MAX_BYTES);
+
+      // prepareComposerTurn writes zero files for references and stamps the authenticated computer.
+      const turn = prepareComposerTurn(
+        {
+          text: `Inspect ${name}`,
+          attachedFiles: [{ kind: "reference", name, path, bytes, sha256 }],
+        },
+        source,
+      );
+      expect(existsSync(attachDir)).toBe(false);
+      expect(turn.messageFiles).toEqual([
+        {
+          kind: "reference",
+          name,
+          path,
+          bytes,
+          sha256,
+          computer: source.computer,
+          computerId: source.computerId,
+        },
+      ]);
+      expect(turn.text).toContain(
+        `[attached file: ${name}, ${fileSizeWords(bytes)}, stays on ${source.computer}: ${path}]`,
+      );
+      expect(turn.text).toContain(REFERENCED_FILE_FIRSTMATE_HINT);
+
+      // Unified brief/steer formatter handles both home and work computers.
+      const brief = referencedFilesLines(
+        turn.messageFiles.filter((f) => f.kind === "reference"),
+        taskMachine,
+      );
+      expect(brief).toContain(name);
+      expect(brief).toContain(path);
+      expect(brief).toContain(sha256);
+      expect(brief).toContain("infinitary-files-axi get");
+      if (source.computerId === taskMachine) {
+        expect(brief).toContain("stays on this computer");
+        expect(brief).toContain("Read it there directly");
+      } else {
+        expect(brief).toContain(`stays on ${source.computer}`);
+        expect(brief).toContain("Copy it into your hand-over folder with");
+        expect(brief).toContain("out of reach");
+      }
     }
   });
 });

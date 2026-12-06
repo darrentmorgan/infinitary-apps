@@ -3,9 +3,9 @@ source:
   start:
     "989446edf4bba757"
   "#what-you-need":
-    "2e2285e2ad1b8840"
+    "d78ccea7d31cbdb1"
   "#1-install-infinitary":
-    "de7d5e706eee195a"
+    "a8986359157edc55"
   "#2-start-it":
     "06c78753821318b5"
   "#3-let-your-other-computer-in":
@@ -43,7 +43,7 @@ description: 在 Linux 伺服器或其他沒人坐在前面的電腦上用指令
 
 ## 你需要什麼 {#what-you-need}
 
-- **一台有 x64 處理器和 systemd 的 Linux 電腦**，例如 Ubuntu 或 Fedora。
+- **一台有 x64 或 ARM64 處理器和 systemd 的 Linux 電腦**，例如 Ubuntu 或 Fedora。
   在 Ubuntu 24.04 或 26.04 以及 Fedora 上，套件會帶來 Infinitary 在那裡需要的其他所有東西。
 - **那裡的一個一般帳號，不是 root。**
   下面的每個步驟都要透過 SSH 登入那個帳號來做。
@@ -70,7 +70,7 @@ sudo apt install ./infinitary-*.deb
 在 Fedora 上，用同樣的方式安裝 .rpm：`sudo dnf install ./infinitary-*.rpm`。
 套件也會安裝 git 和 Xvfb，Infinitary 在那裡執行需要它們。
 
-在其他 x64 Linux 系統上，下載 AppImage，並用 `chmod +x` 讓它可以執行。
+在其他 x64 或 ARM64 Linux 系統上，下載 AppImage，並用 `chmod +x` 讓它可以執行。
 它需要安裝 git、Xvfb 和 FUSE 2，還需要桌上型電腦有、伺服器卻常常缺少的程式庫，例如 GTK 3。
 這一頁寫著 `infinitary` 的地方，都改為輸入 AppImage 檔案的路徑。
 

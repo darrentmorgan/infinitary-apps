@@ -3,7 +3,7 @@ source:
   start:
     "0f902e32a5ab69d0"
   "#how-a-move-works":
-    "5475238e63f55479"
+    "62a27c54262907d7"
   "#what-comes-over":
     "0829cfda17c5cae8"
   "#what-stays-behind":
@@ -19,7 +19,7 @@ Tu carpeta de `kunchenguid/firstmate` nunca se modifica, así que sigue funciona
 
 ## Cómo funciona una migración {#how-a-move-works}
 
-1. Presiona **Traer mis proyectos** en la tarjeta de bienvenida, presiona **Migrar una configuración de kunchenguid/firstmate** en Configuración → **Proyectos** (o ejecuta el comando con el mismo nombre), o pídeselo directamente al primer oficial indicando la ruta de tu carpeta de `kunchenguid/firstmate`.
+1. Presiona **Traer mis proyectos** debajo de las sugerencias del primer inicio, presiona **Migrar una configuración de kunchenguid/firstmate** en Configuración → **Proyectos** (o ejecuta el comando con el mismo nombre), o pídeselo directamente al primer oficial indicando la ruta de tu carpeta de `kunchenguid/firstmate`.
    En la computadora de tu primer oficial, los botones y el comando abren el selector de carpetas y redactan el pedido con la ruta de esa carpeta en el cuadro de mensaje sin enviarlo.
 2. Un tripulante lee esa carpeta y cualquier hogar local de segundos oficiales sin cambiar ningún archivo, y luego informa de los proyectos encontrados.
 3. Tu primer oficial propone esos proyectos en la tarjeta de configuración de proyectos de Infinitary.

@@ -10,7 +10,7 @@ import { rowsForHome } from "../helper/signIns";
 import type { CrewMachines } from "../placed/crewMachines";
 import { PlacedAccounts } from "../placed/placedAccounts";
 
-it("allows a placed Antigravity binding only with two compatible peers and a serving local account (approved Antigravity work-computer plan)", async () => {
+it("allows a placed Antigravity binding only with two compatible peers and a serving active local account (approved Antigravity work-computer and one-active plans)", async () => {
   const seed = 0xa672f19d;
   let random = seed;
   const pick = (n: number) => {
@@ -51,6 +51,7 @@ it("allows a placed Antigravity binding only with two compatible peers and a ser
     const computerLists = pick(2) === 1;
     const enabled = pick(2) === 1;
     const signedOut = pick(2) === 1;
+    const active = pick(2) === 1;
     const provider = pick(2) ? model.provider : "openai-codex";
     const accountId = `acct_${(random >>> 0).toString(16)}`;
     const row: AccountView = {
@@ -61,13 +62,20 @@ it("allows a placed Antigravity binding only with two compatible peers and a ser
       createdAt: now - 86_400_000,
       enabled,
       connected: true,
-      pinned: false,
+      pinned: active,
       ...(signedOut ? { cutOff: { class: "signed_out", since: now } } : {}),
     };
     rows = rowsForHome([row], homeLists ? [ANTIGRAVITY_ON_COMPUTERS] : []);
     there = computerLists ? [ANTIGRAVITY_ON_COMPUTERS] : [];
     const binding = supervisor.placement.placedBinding(computer, model.provider, accountId, model);
-    if (homeLists && computerLists && enabled && !signedOut && provider === model.provider) {
+    if (
+      homeLists &&
+      computerLists &&
+      enabled &&
+      !signedOut &&
+      active &&
+      provider === model.provider
+    ) {
       await expect(binding, `seed ${seed}, sample ${sample}`).resolves.toEqual({
         backend: "antigravity",
         accountId,

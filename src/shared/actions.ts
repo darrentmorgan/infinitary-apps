@@ -46,6 +46,7 @@ import { type CoreInvokeChannel, invokeContract } from "./ipc";
 import { keptFilesLines } from "./keptFilesActions";
 import type { KeptJobsView } from "./keptJobs";
 import {
+  type KnowledgeDirectionChanged,
   type KnowledgeDirectionHeard,
   type KnowledgeDirections,
   knowledgeDirectionChangeSchema,
@@ -1113,9 +1114,37 @@ const actionLines = {
           }
         : { unavailable: read.reason };
     },
+    answers: (result) => {
+      const { op, direction, wasHeard } = result as KnowledgeDirectionChanged;
+      const id = `d:${direction.id}`;
+      if (op === "retire") return { id, revision: direction.revision, retired: true };
+      if (direction.heard) return { id, revision: direction.revision, heard: direction.heard };
+      const note =
+        op === "add"
+          ? // i18n-exempt: tool answer served to the first mate, never shown to a person
+            `Saved ${id} (revision ${direction.revision}) without a citation: it is not heard from the captain, so it guides work as an instruction, is no yes, and passes no hold. To mark it heard, revise it citing from.`
+          : wasHeard
+            ? // i18n-exempt: tool answer served to the first mate, never shown to a person
+              `Revised ${id} to revision ${direction.revision} without a citation: it dropped heard from the earlier revision, so this revision is not heard from the captain, is no yes, and passes no hold. To mark it heard, revise it citing from.`
+            : // i18n-exempt: tool answer served to the first mate, never shown to a person
+              `Revised ${id} to revision ${direction.revision} without a citation: it is not heard from the captain, so it is no yes and passes no hold. To mark it heard, revise it citing from.`;
+      return { id, revision: direction.revision, heard: false, note };
+    },
     done: (v) => {
       const text = String(v.text);
-      return `${DIRECTION_DONE[v.op as keyof typeof DIRECTION_DONE]} the standing direction "${text.length > 120 ? `${cutText(text, 119)}…` : text}"`;
+      const shown = text.length > 120 ? `${cutText(text, 119)}…` : text;
+      const base = `${DIRECTION_DONE[v.op as keyof typeof DIRECTION_DONE]} the standing direction "${shown}"`;
+      if (v.op === "add" && v.heard === false)
+        return `${base} (${englishOf(said("knowledgeDirectionActivityNotHeard"))})`;
+      if (v.op === "revise") {
+        if (v.wasHeard === true && v.heard === false)
+          return `${base} (${englishOf(said("knowledgeDirectionActivityNoLongerHeard"))})`;
+        if (v.wasHeard === false && v.heard === true)
+          return `${base} (${englishOf(said("knowledgeDirectionActivityNowHeard"))})`;
+        if (v.heard === false)
+          return `${base} (${englishOf(said("knowledgeDirectionActivityNotHeard"))})`;
+      }
+      return base;
     },
   },
   "start-at-login": presence("startAtLogin", "start at login"),

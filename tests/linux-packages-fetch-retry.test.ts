@@ -23,13 +23,22 @@ const linuxPackages = loadYamlFile(".github/workflows/linux-packages.yml") as Wo
 const release = loadYamlFile(".github/workflows/release.yml") as Workflow;
 
 const FETCHERS = [
-  { name: "linux-packages.yml's check job", steps: linuxPackages.jobs.check?.steps ?? [] },
+  {
+    name: "linux-packages.yml's check job",
+    steps: linuxPackages.jobs.check?.steps ?? [],
+    chips: 1,
+  },
   {
     name: "linux-packages.yml's check-arm64 job",
     steps: linuxPackages.jobs["check-arm64"]?.steps ?? [],
+    chips: 1,
   },
-  { name: "release.yml's upload job", steps: release.jobs.upload?.steps ?? [] },
-  { name: "release.yml's rehearsal publication job", steps: release.jobs.publish?.steps ?? [] },
+  { name: "release.yml's upload job", steps: release.jobs.upload?.steps ?? [], chips: 2 },
+  {
+    name: "release.yml's rehearsal publication job",
+    steps: release.jobs.publish?.steps ?? [],
+    chips: 2,
+  },
 ];
 
 const usesTheAction = (step: Step) =>
@@ -66,30 +75,40 @@ function fetchesThatRun(steps: Step[], outcomes: Array<"success" | "failure">): 
 }
 
 describe("a fetch of the Linux packages that runs long", () => {
-  for (const { name, steps } of FETCHERS) {
+  for (const { name, steps, chips } of FETCHERS) {
     it(`is limited in time in ${name}, each try`, () => {
       const fetches = steps.filter(usesTheAction);
-      expect(fetches).toHaveLength(2);
+      expect(fetches).toHaveLength(chips * 2);
       for (const step of fetches) expect(step["timeout-minutes"]).toBeGreaterThan(0);
-      // Both tries fetch the same packages into the same folder.
-      expect(fetches[1]?.with).toEqual(fetches[0]?.with);
+      // Each chip's retry fetches the same packages into the same folder as its first try.
+      for (let i = 0; i < chips; i++) {
+        expect(fetches[i * 2 + 1]?.with).toEqual(fetches[i * 2]?.with);
+      }
     });
 
     it(`is fetched once more in ${name} after the first try ran out or failed`, () => {
-      expect(fetchesThatRun(steps, ["failure"])).toEqual([0, 1]);
+      const expected = Array.from({ length: chips * 2 }, (_, i) => i);
+      const outcomes = Array.from({ length: chips }, () => ["failure", "success"] as const).flat();
+      expect(fetchesThatRun(steps, outcomes)).toEqual(expected);
     });
 
     it(`is fetched once in ${name} when the first try finishes`, () => {
-      expect(fetchesThatRun(steps, ["success"])).toEqual([0]);
+      const expected = Array.from({ length: chips }, (_, i) => i * 2);
+      const outcomes = Array.from({ length: chips }, () => "success" as const);
+      expect(fetchesThatRun(steps, outcomes)).toEqual(expected);
     });
   }
 
   it("fetches nothing in a publishing release's publication job, which reads the published copies", () => {
     const fetches = (release.jobs.publish?.steps ?? []).filter(usesTheAction);
+    expect(fetches).toHaveLength(4);
     for (const step of fetches)
       expect(
         workflowValue(String(step.if), {
-          steps: { packages: { outcome: "failure" } },
+          steps: {
+            packages: { outcome: "failure" },
+            "packages-arm64": { outcome: "failure" },
+          },
           needs: { resolve: { outputs: { dry_run: "false" } } },
         }),
       ).toBe(false);

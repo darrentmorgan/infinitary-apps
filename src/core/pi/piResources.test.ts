@@ -166,7 +166,7 @@ describe("the tradeoff chart's rules reach every card author (INF-6293)", () => 
   // for plan, decision and review cards alike, the first mate's included.
   it("serves the one text to the first mate and every crewmate runtime", () => {
     const facts = [
-      "A question whose options differ under two or more whole-product qualities carries a <table data-inf-tradeoff> under its options",
+      "A question whose options differ under two or more whole-product qualities carries a <table data-inf-tradeoff> inside its <fieldset>, after its options",
       "Headings are qualities wanted more of, named positively so high is better (save cost, never cost",
       "in one or two words that fit any change",
       // The captain: headings are open, "the agent should have the freedom to
@@ -811,9 +811,10 @@ it("keeps the full authoring and handoff sources word for word", () => {
   // INF-9058's approved plan writes a tradeoff row as <tr data-inf-option="value">, naming its own input's value.
   // INF-8777's approved plan makes a named control a question on every card: no preview exemption from the Something else row,
   // and a preview's own settings stay unnamed, in a hidden field or inf.stage.
+  // INF-9666's answer puts a tradeoff table inside its question's fieldset, after its options.
   const hash = (text: string) => createHash("sha256").update(text).digest("hex");
   expect(hash(CARD_AUTHORING)).toBe(
-    "e61b0e5cdb85263c669498f5a6a4c5f757bde6f434ea024436b853ceb81fce65",
+    "d84ef5168c95ffa0c553fd26a6dcd8093744c6874dfd608023568cc82f032556",
   );
   // INF-416 piece H drops HANDOFF's restatement of reading the saved plan by key; the core still says it.
   // INF-976 widens the first mate's check before a start to filing, read off the built-on work.

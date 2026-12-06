@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { CardStore } from "../../src/core/storage/cardStore";
+import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
 import {
   type CostSelection,
@@ -23,6 +25,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { askFirstmate } from "./lastTurn";
 import { launchApp } from "./launch";
 import { promptInput } from "./prompt";
+import { shownCard } from "./stack";
 import {
   focusOnModel,
   focusOnTask,
@@ -602,6 +605,145 @@ test("Wrapped draws the crew's numbers, swaps them on the picture and saves the 
         shownNumbers("orbit", WRAPPED_DEFAULTS.order, recent).join(","),
       );
     });
+  } finally {
+    await launched.close();
+  }
+});
+
+const WRAPPED_CARD_TITLE = "Your Wrapped is ready";
+
+/**
+ * Wrapped's doors by keys (docs/usage.md, "The December door"; INF-9541's
+ * plan, part 1, answer "In December only"): in December, with work finished,
+ * the top bar shows "Wrapped {year}"; Enter on it opens Wrapped, and Escape
+ * comes back to it, now an icon that stays one after a reload. Usage carries
+ * its Wrapped button in its header, not on the milestone strip. The first
+ * mate's Open Wrapped button opens the view too. In November the door is gone.
+ */
+test("the top bar's Wrapped door opens Wrapped in December and quiets once used, by keys", async () => {
+  const userDataDir = scratchDir("infinitary-usage-wrapped-door-");
+  seedCostPerTaskLedger(userDataDir);
+  const db = openDatabase(userDataDir);
+  try {
+    new CardStore(db).upsert({
+      id: "card-open-wrapped",
+      author: "firstmate",
+      priority: 40,
+      title: WRAPPED_CARD_TITLE,
+      meta: "now",
+      body: "<p>Your year in work is ready to look at.</p>",
+      status: "ready",
+      createdAt: Date.now(),
+      actions: [
+        {
+          id: "open-wrapped",
+          label: m.commandUsageWrapped(),
+          default: true,
+          effect: { kind: "open", target: "wrapped" },
+        },
+      ],
+    });
+  } finally {
+    db.close();
+  }
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { app, page } = launched;
+    const wrapped = wrappedView(page);
+    const door = page.locator("[data-topbar] [data-wrapped-door]");
+    // A December other than the runner's own, so the label's year proves the window's clock.
+    await page.clock.install({ time: new Date(2027, 11, 3, 10, 0, 0) });
+    await page.reload();
+    await expect(promptInput(page)).toBeVisible();
+
+    await test.step("in December the top bar offers Wrapped 2027, and Enter opens it", async () => {
+      await expect(door).toHaveAttribute("data-wrapped-door", "label");
+      await expect(door).toHaveText(m.shellTopBarWrapped({ year: "2027" }));
+      // Tab from the project pill, the top bar's stop before the door.
+      await focusOn(page.locator("[data-topbar] [data-project-focus-pill]"));
+      await page.keyboard.press("Tab");
+      await expect(door).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(wrapped.picture).toBeVisible();
+    });
+
+    await test.step("Escape comes back to the door, now an icon, and it stays one after a reload", async () => {
+      await page.keyboard.press("Escape");
+      await expect(wrapped.view).toHaveCount(0);
+      await expect(door).toHaveAttribute("data-wrapped-door", "icon");
+      await expect(door).toBeFocused();
+      await expect(door).toHaveAccessibleName(m.commandUsageWrapped());
+      await page.reload();
+      await expect(promptInput(page)).toBeVisible();
+      await expect(door).toHaveAttribute("data-wrapped-door", "icon");
+    });
+
+    await test.step("Back to Usage on a view the door opened stays in Usage", async () => {
+      await pressKey(door, "Enter");
+      await expect(wrapped.picture).toBeVisible();
+      await pressKey(page.locator("[data-wrapped-back]"), "Enter");
+      await expect(wrapped.view).toHaveCount(0);
+      await expect(wrapped.open).toBeFocused();
+      await expect(door).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(promptInput(page)).toBeVisible();
+    });
+
+    await test.step("Usage's Wrapped button sits in its header, and the milestone strip has none", async () => {
+      await runFromSearch(app, page, "settings.usage");
+      const usage = page.locator('[data-settings-section="usage"]');
+      await expect(usage.locator("[data-usage-milestone]")).toBeVisible();
+      await expect(usage.locator("[data-usage-milestone] [data-usage-wrapped-open]")).toHaveCount(
+        0,
+      );
+      await expect(usage.locator("[data-usage-header] [data-usage-wrapped-open]")).toBeVisible();
+      await pressKey(wrapped.open, "Enter");
+      await expect(wrapped.picture).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(wrapped.open).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(promptInput(page)).toBeVisible();
+    });
+
+    await test.step("the first mate's Open Wrapped button opens the view", async () => {
+      const card = shownCard(page, WRAPPED_CARD_TITLE);
+      await expect(card).toBeVisible();
+      await pressKey(
+        card.getByRole("button", { name: m.commandUsageWrapped(), exact: true }),
+        "Enter",
+      );
+      await expect(wrapped.picture).toBeVisible();
+      await page.keyboard.press("Escape");
+    });
+
+    await test.step("in November the top bar shows no door", async () => {
+      await page.clock.setSystemTime(new Date(2027, 10, 20, 10, 0, 0));
+      await page.reload();
+      await expect(promptInput(page)).toBeVisible();
+      await expect(page.locator("[data-topbar]")).toBeVisible();
+      // The door could draw only after a summary read; wait for one so a door shown in November is seen.
+      expect(
+        (await usageSummary(page, { period: "7d", scope: "task" })).finishedEver,
+      ).toBeGreaterThan(0);
+      await expect(door).toHaveCount(0);
+    });
+  } finally {
+    await launched.close();
+  }
+});
+
+// A home where nothing has finished yet has no Wrapped to show, so December brings no door.
+test("a home with nothing finished shows no Wrapped door in December", async () => {
+  const userDataDir = scratchDir("infinitary-usage-wrapped-none-");
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { page } = launched;
+    await page.clock.install({ time: new Date(2027, 11, 3, 10, 0, 0) });
+    await page.reload();
+    await expect(promptInput(page)).toBeVisible();
+    await expect(page.locator("[data-topbar]")).toBeVisible();
+    expect((await usageSummary(page, { period: "7d", scope: "task" })).finishedEver).toBe(0);
+    await expect(page.locator("[data-wrapped-door]")).toHaveCount(0);
   } finally {
     await launched.close();
   }

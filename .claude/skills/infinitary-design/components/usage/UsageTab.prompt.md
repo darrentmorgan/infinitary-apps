@@ -17,6 +17,7 @@ From its first send that does not get through until one does, that line in `--wa
 
 **Filters.**
 Under the header, a row of two labeled selects in `--text-sm` on `--bg-2` with a `--line-1` hairline and `--radius-m`: Period (Last 7 days, Last 30 days, All recorded time) and Work (All work, Task work, First mate, Other work), then the dates in `--fg-3`: "Sep 6–Oct 5 · Local dates", or "Since Sep 6 · Local dates" for all time.
+From the first finished task the row ends, on the right, with a secondary small "Wrapped" button led by Wrapped's mark, which opens the Wrapped view (`Wrapped.prompt.md`); the milestone strip holds no button.
 They open at Last 30 days and All work every time.
 
 **Readouts.**

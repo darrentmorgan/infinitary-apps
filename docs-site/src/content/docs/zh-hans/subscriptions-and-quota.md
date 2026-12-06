@@ -5,11 +5,11 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "0bbdd5b2064b8f9c"
+    "56bca856585f99c8"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
-    "db110b4126b9a6a7"
+    "929b90bc58499424"
   "#read-your-plans-allowance":
     "768b25fe184bdda6"
   "#claude-code-access-through-a-hub":
@@ -37,7 +37,7 @@ source:
   "#on-your-other-computers":
     "4687a2d45ad0cb59"
   "#usage":
-    "445abfc2212cd1b5"
+    "b5ee4ecde9b11381"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: 订阅和额度
@@ -77,6 +77,7 @@ Claude 账户有所不同。
 
 当某个 Claude 账户的额度用完时，它上面的任务会在两轮之间自动移到其项目可以使用、剩余额度最多的 Claude 账户，每段对话都会在那里继续。
 大副也会这样移动，但只会移到设为 **所有项目** 的账户，每次动态里都会说明；第一个账户重置后不会移回去。
+当你从暂停卡片把大副移到另一个提供方后，原账户恢复可用时会出现一张询问是否移回的卡片；点 **留在** 即可保持当前提供方，之后的恢复不会再询问。
 如果项目可以使用的账户都没有额度，工作会等待重置。
 
 ## 多个 Claude 订阅 {#more-than-one-claude-subscription}
@@ -107,15 +108,15 @@ Anthropic 的条款不允许共享登录，其套餐限额也以普通的个人�
 
 配对的工作电脑也可以使用自己安装的 Antigravity 和自己的 Google 登录。
 更新两台电脑后，在该电脑的添加账户选项中选择 **Antigravity**。
-Infinitary 会尽可能使用已有的登录；否则，请打开 Google 链接并将代码粘贴回设置。
+在主电脑上打开 Google 链接并将代码粘贴回设置，即可在工作电脑上将该账户登录到它自己的文件夹。
 你的大副也可以用它工作：在 **大副模型** 里选一个 Gemini 模型。
 大副在 Antigravity 上运行时，不会自己读取 Gmail、日历或其他 Google 内容，因为 Antigravity 会保留自己的一份对话副本，**删除 Google 内容** 无法触及；你的船员仍然可以读取。
 登录之前，Infinitary 会显示 Google 条款的内容：条款允许其他应用不加修改地运行 Antigravity；如果 Google 认定某种用法违反条款，可以暂停你的 Antigravity 访问权限，你可以提出申诉。
-登录由 Antigravity 自己的 Google 登录完成，所以 Infinitary 永远看不到你的密码或令牌，你可以连接一个 Antigravity 账户。
-如果你电脑上的 Antigravity 已经登录，**使用 Google 登录** 会直接使用这次登录，不打开 Google 的页面，账户会显示你的套餐，例如 Antigravity Starter Quota。
+Antigravity 自己的 Google 登录会将每个账户登录到 Infinitary 内各自的专用文件夹，与终端中的 Antigravity 登录分开，因此 Infinitary 永远看不到你的密码或令牌。
+已有的 Antigravity 账户会继续使用终端的登录，直到你在 Infinitary 显示的卡片上再登录一次。
 Infinitary 会在启动时、每隔几小时以及你在设置中打开 **智能** 时询问 Antigravity 你的套餐提供哪些 Gemini 模型，不发送任何消息，所以 Google 为你的套餐新增的模型会自动出现。
 Antigravity 的 Orchestrator 模型只能在 Antigravity 内使用，因此不包含在内。
-要使用其他 Google 账户，请在账户菜单中选择 **使用其他 Google 账户登录**；这也会切换终端中 Antigravity 使用的账户。
+要使用其他 Google 账户，请在账户菜单中选择 **使用其他 Google 账户登录**；它会登录到该行自己的文件夹，不影响终端中的 Antigravity。
 船员或大副用它工作时，它的额度每五分钟读取一次；你打开 **智能** 时也会读取。
 
 ## 查看你的套餐额度 {#read-your-plans-allowance}
@@ -311,7 +312,8 @@ Infinitary 只读取这个文件：它从不修改文件，也从不使用写在
 **最近的任务** 列出每个任务的用量。
 使用 **排序** 可按最新或预估费用最高排列；**查看更多** 每次增加十个任务。
 
-里程碑旁边的 **Wrapped** 会绘制一张记录船员们工作成果的图片，供你发布。
+用量页右上角的 **Wrapped** 会绘制一张记录船员们工作成果的图片，供你发布。
+12 月里，顶栏的 **Wrapped** 按钮也能打开它；你想看时，大副也可以给你一个打开它的按钮。
 选择 **样式**、**配色** 和 **时间范围**，愿意的话再加上你的名字。
 在图片上按下一个数字，就能把另一个数字换到它的位置；**重置数字** 会恢复原样。
 **保存图片…** 会询问保存位置，默认在“下载”中，**复制图片** 会把它放到剪贴板。

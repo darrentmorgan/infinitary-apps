@@ -3,6 +3,7 @@ import {
   RISK_DIMENSIONS,
   type RiskDeclaration,
   SETTLE_FACT_VALUE_CLASS,
+  splitSettleFacts,
   type TaskFactsPart,
 } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
@@ -18,7 +19,7 @@ import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import { wordSaidBody } from "@shared/i18n/said";
 import type { ProjectSettingChange } from "@shared/projectFiles";
-import { BATCH_CHECK_WORDS, REVIEW_WORDS, RUN_WATCH_WORDS } from "@shared/vocabulary";
+import { BATCH_CHECK_WORDS, CHECK_WORDS, REVIEW_WORDS, RUN_WATCH_WORDS } from "@shared/vocabulary";
 import { describe, expect, it } from "vitest";
 import {
   SHORT_VALIDATION_MANIFEST,
@@ -29,9 +30,12 @@ import {
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { WorkflowJobLine } from "../forge";
 import { readCardSections } from "../runbooks/cardSections";
+import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { seedProject } from "../workspace/seedProject";
+import { CardService } from "./cardService";
 import { CHECK_VERDICT_WORDS } from "./checkVerdicts";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { RUN_WATCH_TICK_MS, type RunReading, RunWatcher } from "./runWatch";
@@ -41,6 +45,7 @@ import {
   type MergeBehind,
   SettleFacts,
   settleCardFacts,
+  settleFactsTargetOf,
 } from "./settleCardFacts";
 import { filledSections } from "./storySections";
 
@@ -968,5 +973,362 @@ describe("a merge card's project files line", () => {
     expect(
       strip([{ path: ".infinitary/rules/outside-intake.md", change: "edit" }], EARLIER),
     ).toBeUndefined();
+  });
+});
+
+// Issue #619: each merge card's fact strip draws from its own offer target
+// (PR number, destination branch, head, or merge review id), reading link,
+// checks, and review from that PR's ChangeRecord when non-current and omitting
+// line counts rather than showing another PR's.
+describe("SettleFacts.strip per-target facts (issue #619)", () => {
+  const HEAD_7 = "1111111111111111111111111111111111111117";
+  const HEAD_8 = "2222222222222222222222222222222222222228";
+  const NOW = Date.parse("2026-12-06T04:00:00Z");
+
+  function setupRepoAndTasks() {
+    const db = openInMemoryDatabase();
+    seedProject(db, {
+      id: "repo-pr",
+      path: "/tmp/meter",
+      name: "meter-app",
+      setupKind: "clone",
+      origin: "https://github.com/o/r.git",
+      runsOn: null,
+      delivery: "direct-pr",
+    });
+    const repo = { id: "repo-pr", name: "meter-app", origin: "https://github.com/o/r.git" };
+    const tasks = new TaskService({ db, strict: true, now: () => NOW });
+    const facts = new SettleFacts(
+      {
+        tasks,
+        repos: { get: (id: string) => (id === "repo-pr" ? repo : undefined) },
+      } as unknown as CrewSupervisorOptions,
+      { now: () => NOW, taskDelivery: () => "direct-pr", reviewOpen: () => false },
+    );
+    return { db, tasks, facts };
+  }
+
+  function snapshotFor(prNumber: number, headSha: string, ci: "green" | "red" | "pending") {
+    const state = ci === "green" ? "success" : ci === "red" ? "failure" : "pending";
+    return {
+      headSha,
+      prNumber,
+      items: [{ name: `check-pr-${prNumber}`, state: state as "success" | "failure" | "pending" }],
+      complete: true,
+      absenceDeclared: false,
+    };
+  }
+
+  it("reads link, checks, and review from a non-current PR's ChangeRecord and omits line counts", () => {
+    const { tasks, facts } = setupRepoAndTasks();
+    seedTask(tasks, {
+      id: "t1",
+      title: "Fix meter and label",
+      status: "idle",
+      repoId: "repo-pr",
+      branch: "inf/meter-7",
+    });
+    // Record PR #7 while current so ChangeStore keeps its ChangeRecord.
+    seedDelivery(tasks, "t1", {
+      mode: "direct-pr",
+      prNumber: 7,
+      prUrl: "https://github.com/o/r/pull/7",
+      changeLabel: "#7",
+      headSha: HEAD_7,
+      ci: "green",
+      ciAt: NOW,
+      checks: snapshotFor(7, HEAD_7, "green"),
+      reviewVerdict: "pass",
+      reviewSha: HEAD_7,
+      changeLines: { base: EARLIER, head: HEAD_7, added: 12, deleted: 3, at: NOW },
+    });
+    // PR #8 becomes current with red checks, findings review, and different line counts.
+    const rev8 = {
+      id: "rev-8",
+      kind: "github" as const,
+      host: "github.com",
+      owner: "o",
+      name: "r",
+      number: 8,
+      headSha: HEAD_8,
+      base: "main",
+      branch: "inf/label-8",
+      method: "squash" as const,
+      title: "fix: label",
+      at: NOW,
+    };
+    seedDelivery(tasks, "t1", {
+      mode: "direct-pr",
+      prNumber: 8,
+      prUrl: "https://github.com/o/r/pull/8",
+      changeLabel: "#8",
+      headSha: HEAD_8,
+      ci: "red",
+      ciAt: NOW,
+      checks: snapshotFor(8, HEAD_8, "red"),
+      reviewVerdict: "findings",
+      reviewSha: HEAD_8,
+      changeLines: { base: EARLIER, head: HEAD_8, added: 240, deleted: 98, at: NOW },
+      checkTarget: rev8,
+      mergeReviews: [rev8],
+    });
+
+    const strip7 =
+      facts.strip("t1", "whole", {
+        prNumber: 7,
+        repoId: "repo-pr",
+        branch: "inf/meter-7",
+        headSha: HEAD_7,
+      }) ?? "";
+    expect(strip7).toContain('href="https://github.com/o/r/pull/7"');
+    expect(strip7).toContain(CHECK_WORDS.green);
+    expect(strip7).toContain(REVIEW_WORDS.pass);
+    expect(strip7).not.toContain("pull/8");
+    expect(strip7).not.toContain('data-fact="lines"');
+    expect(strip7).not.toContain("+240");
+
+    // Extract target from a card whose merge action names only a review id.
+    const reviewTarget = settleFactsTargetOf(
+      {
+        actions: [
+          {
+            id: "merge",
+            label: "Merge",
+            default: true,
+            effect: { kind: "merge", review: "rev-8", after: "continue" },
+          },
+        ],
+      },
+      tasks.get("t1"),
+    );
+    expect(reviewTarget).toEqual({
+      prNumber: 8,
+      branch: "inf/label-8",
+      headSha: HEAD_8,
+      reviewId: "rev-8",
+      prUrl: "https://github.com/o/r/pull/8",
+    });
+
+    const strip8 = facts.strip("t1", "whole", reviewTarget) ?? "";
+    expect(strip8).toContain('href="https://github.com/o/r/pull/8"');
+    expect(strip8).toContain(CHECK_WORDS.red);
+    expect(strip8).toContain(REVIEW_WORDS.findings);
+    expect(strip8).toContain('data-fact="lines"');
+    expect(strip8).toContain("+240");
+  });
+
+  // Bounded formal verification check (method: bounded):
+  // Rule: For any task holding two pull requests and open merge cards targeting
+  // different pull requests, each merge card's fact strip displays only its own
+  // target pull request's link, checks, and review and never another pull
+  // request's link, checks, review, or line counts, regardless of which pull
+  // request is current or what order cards are refreshed.
+  it("bounded check: every combination of current PR, checks, review verdicts, and refresh order keeps each card's strip isolated", () => {
+    const { db, tasks, facts } = setupRepoAndTasks();
+    const cardStore = new CardStore(db);
+    const cards = new CardService({
+      now: () => NOW,
+      tasks,
+      cardStore,
+      syncCaptainGate: () => {},
+      closeAnsweredTask: () => false,
+      settleFacts: (taskId, part, target) => facts.strip(taskId, part, target),
+      followupNotice: () => undefined,
+      broadcastCrewCounts: () => {},
+      broadcastEvent: () => {},
+      broadcastCards: () => {},
+      broadcastThread: () => {},
+    });
+
+    const ciStates = ["green", "red", "pending"] as const;
+    const reviewVerdicts = ["pass", "findings", "blocked", undefined] as const;
+    const currentChoices = [7, 8] as const;
+    const orders = ["7-then-8", "8-then-7"] as const;
+
+    let cases = 0;
+    for (const currentPr of currentChoices) {
+      for (const ci7 of ciStates) {
+        for (const ci8 of ciStates) {
+          for (const rev7 of reviewVerdicts) {
+            for (const rev8 of reviewVerdicts) {
+              for (const order of orders) {
+                cases++;
+                const taskId = `fv-${cases}`;
+                const rev8Obj = {
+                  id: `rev-8-${cases}`,
+                  kind: "github" as const,
+                  host: "github.com",
+                  owner: "o",
+                  name: "r",
+                  number: 8,
+                  headSha: HEAD_8,
+                  base: "main",
+                  branch: "inf/label-8",
+                  method: "squash" as const,
+                  title: "fix: label",
+                  at: NOW,
+                };
+                seedTask(tasks, {
+                  id: taskId,
+                  title: "Bounded check",
+                  status: "idle",
+                  repoId: "repo-pr",
+                  branch: "inf/meter-7",
+                });
+                const seed7 = () =>
+                  seedDelivery(tasks, taskId, {
+                    mode: "direct-pr",
+                    prNumber: 7,
+                    prUrl: "https://github.com/o/r/pull/7",
+                    changeLabel: "#7",
+                    headSha: HEAD_7,
+                    ci: ci7,
+                    ciAt: NOW,
+                    checks: snapshotFor(7, HEAD_7, ci7),
+                    reviewVerdict: rev7,
+                    reviewSha: rev7 ? HEAD_7 : undefined,
+                    changeLines: { base: EARLIER, head: HEAD_7, added: 12, deleted: 3, at: NOW },
+                    checkTarget: undefined,
+                    mergeReviews: [rev8Obj],
+                  });
+                const seed8 = () =>
+                  seedDelivery(tasks, taskId, {
+                    mode: "direct-pr",
+                    prNumber: 8,
+                    prUrl: "https://github.com/o/r/pull/8",
+                    changeLabel: "#8",
+                    headSha: HEAD_8,
+                    ci: ci8,
+                    ciAt: NOW,
+                    checks: snapshotFor(8, HEAD_8, ci8),
+                    reviewVerdict: rev8,
+                    reviewSha: rev8 ? HEAD_8 : undefined,
+                    changeLines: { base: EARLIER, head: HEAD_8, added: 240, deleted: 98, at: NOW },
+                    checkTarget: rev8Obj,
+                    mergeReviews: [rev8Obj],
+                  });
+
+                // Seed the non-current PR first so its ChangeRecord is saved, then the current PR.
+                if (currentPr === 8) {
+                  seed7();
+                  seed8();
+                } else {
+                  seed8();
+                  seed7();
+                }
+
+                const emit7 = () =>
+                  cards.emitCrewmateCard(
+                    taskId,
+                    {
+                      id: `pr7-${cases}`,
+                      title: "PR 7",
+                      body: "<p>PR 7</p>",
+                      actions: [
+                        {
+                          id: "merge",
+                          label: "Merge",
+                          default: true,
+                          effect: { kind: "merge", after: "continue" },
+                        },
+                      ],
+                    },
+                    "Bounded check",
+                    "model",
+                  );
+                const emit8 = () =>
+                  cards.emitCrewmateCard(
+                    taskId,
+                    {
+                      id: `pr8-${cases}`,
+                      title: "PR 8",
+                      body: "<p>PR 8</p>",
+                      actions: [
+                        {
+                          id: "merge",
+                          label: "Merge",
+                          default: true,
+                          effect: { kind: "merge", review: rev8Obj.id, after: "continue" },
+                        },
+                      ],
+                    },
+                    "Bounded check",
+                    "model",
+                  );
+                const [id7, id8] =
+                  order === "7-then-8" ? [emit7(), emit8()] : [emit8(), emit7()].reverse();
+                cards.closeOut({ kind: "crewmate", taskId }, "report");
+                const offer7 = cards.get(id7 as string)?.offerId ?? "";
+                const offer8 = cards.get(id8 as string)?.offerId ?? "";
+                seedDelivery(tasks, taskId, {
+                  completionOffers: [
+                    {
+                      cardId: id7 as string,
+                      offerId: offer7,
+                      headSha: HEAD_7,
+                      shownFor: 7,
+                      prNumber: 7,
+                      at: NOW,
+                      destination: {
+                        repoId: "repo-pr",
+                        origin: "https://github.com/o/r.git",
+                        branch: "inf/meter-7",
+                      },
+                    },
+                    {
+                      cardId: id8 as string,
+                      offerId: offer8,
+                      headSha: HEAD_8,
+                      shownFor: 8,
+                      prNumber: 8,
+                      at: NOW,
+                      destination: {
+                        repoId: "repo-pr",
+                        origin: "https://github.com/o/r.git",
+                        branch: "inf/label-8",
+                      },
+                    },
+                  ],
+                });
+                cards.refreshSettleFacts([taskId]);
+
+                const strip7 = splitSettleFacts(cards.get(id7 as string)?.body ?? "")?.facts ?? "";
+                const strip8 = splitSettleFacts(cards.get(id8 as string)?.body ?? "")?.facts ?? "";
+
+                expect(strip7).toContain('href="https://github.com/o/r/pull/7"');
+                expect(strip7).not.toContain("pull/8");
+                expect(strip7).toContain(CHECK_WORDS[ci7]);
+                if (rev7) expect(strip7).toContain(`data-fact="review"`);
+                else expect(strip7).not.toContain(`data-fact="review"`);
+                if (rev7) expect(strip7).toContain(REVIEW_WORDS[rev7]);
+                if (currentPr === 7) expect(strip7).toContain("+12");
+                else {
+                  expect(strip7).not.toContain('data-fact="lines"');
+                  expect(strip7).not.toContain("+240");
+                }
+
+                expect(strip8).toContain('href="https://github.com/o/r/pull/8"');
+                expect(strip8).not.toContain("pull/7");
+                expect(strip8).toContain(CHECK_WORDS[ci8]);
+                if (rev8) expect(strip8).toContain(`data-fact="review"`);
+                else expect(strip8).not.toContain(`data-fact="review"`);
+                if (rev8) expect(strip8).toContain(REVIEW_WORDS[rev8]);
+                if (currentPr === 8) expect(strip8).toContain("+240");
+                else {
+                  expect(strip8).not.toContain('data-fact="lines"');
+                  expect(strip8).not.toContain("+12");
+                }
+
+                // Close cards so the stack stays O(1) across the 576 bounded cases.
+                cards.close(id7 as string, { kind: "crewmate", taskId }, "superseded");
+                cards.close(id8 as string, { kind: "crewmate", taskId }, "superseded");
+              }
+            }
+          }
+        }
+      }
+    }
+    expect(cases).toBe(576);
+    cards.dispose();
   });
 });

@@ -171,7 +171,8 @@ On a project with batched pull requests, the **Batches** panel lets you run its 
 **Pause** holds new batches, even past that wait and after a restart, until you press **Resume**.
 **Stop** closes the batch being checked after asking: its changes go back to the front of the line, keep their approval, and wait paused until you start them.
 Its checks still running where the project lives are cancelled, except on Bitbucket Data Center, whose checks another service runs.
-**Try again** runs a held batch's checks again.
+**Try again** appears first on a held batch when a setting blocks the merge or no repair is working on it, combining the batch again and running every check over.
+While a repair is working or a fix waits for your approval, the **Batches** panel shows status only (with **Review the fix** or **Open its card** when a card waits on you), and by-hand overrides stay in **Settings → Projects** under **Step in yourself**.
 While changes wait for the next batch, the **Batches** panel also shows how many fit and which ones are already rebuilding for a conflict, including when checked against a held batch's snapshot without mixing waiting work into its repair.
 
 **Ask before merging** decides who merges.

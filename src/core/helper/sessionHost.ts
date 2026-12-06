@@ -33,6 +33,7 @@ import {
   checkAntigravitySave,
   eventsForHome,
 } from "../antigravity/placedContract";
+import { isBridgedAppTool } from "../axi/appToolRegistry";
 import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import {
@@ -89,7 +90,12 @@ import {
   type TaskShell,
 } from "../session/session";
 import { APP_TOOL_REQUESTS } from "../session/toolCrossing";
-import { bindTools, type CrewmateTool, OutcomeUnknownError } from "../session/tools";
+import {
+  type BoundTool,
+  bindTools,
+  type CrewmateTool,
+  OutcomeUnknownError,
+} from "../session/tools";
 import { changeRecoveryCheck, sameNames } from "../session/workRecovery";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { type CommitName, withCommitName } from "../workspace/commitName";
@@ -238,6 +244,7 @@ export type SessionHostOptions = {
         stops?: boolean;
       },
     ) => { browser?: CrewmateBrowser; shell: TaskShell };
+    grantAppTools?: (task: string, appTools: readonly BoundTool[]) => TaskShell;
     close: (task: string) => void;
   };
   /**
@@ -897,6 +904,12 @@ export class SessionHost {
         ),
         folders.temp,
       );
+      // Grant the forwarded bound app tools to this computer's AxiChannel so
+      // the bridged task commands work here too (panel tools stay home-only).
+      const bridged = tools.filter((tool) => isBridgedAppTool(tool.name));
+      const appShell =
+        bridged.length > 0 ? this.options.commands?.grantAppTools?.(held.task, bridged) : undefined;
+      const baseShell = appShell ?? granted?.shell;
       const sessionSpec: SessionSpec = {
         machine: LOCAL_MACHINE_ID,
         owner: held.task,
@@ -937,9 +950,9 @@ export class SessionHost {
         builtins: "coding",
         tools,
         ...(this.options.commitName
-          ? { shell: withCommitName(granted?.shell, await this.options.commitName(folders.work)) }
-          : granted
-            ? { shell: granted.shell }
+          ? { shell: withCommitName(baseShell, await this.options.commitName(folders.work)) }
+          : baseShell
+            ? { shell: baseShell }
             : {}),
         shape: {
           turns: "rolling",

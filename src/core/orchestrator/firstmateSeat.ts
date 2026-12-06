@@ -1003,21 +1003,26 @@ export class FirstmateSeat {
     if (back && !movedFrom.offered) {
       const label = flagship.labelOf(movedFrom.accountId) ?? movedFrom.accountId;
       const providerName = flagship.providerNameOf(movedFrom.providerId);
-      const current = this.boundSeat ? this.providerNameOf(this.boundSeat.provider) : undefined;
+      const boundCurrent = this.boundSeat
+        ? this.providerNameOf(this.boundSeat.provider)
+        : undefined;
+      const currentProviderId = this.currentProviderId();
+      const current = currentProviderId ? this.providerNameOf(currentProviderId) : undefined;
       this.options.settings.setFirstmateMovedFrom({ ...movedFrom, offered: true });
       flagship.record("move-back-offered", movedFrom.accountId, [
         `${label}: no longer ${movedFrom.class}`,
       ]);
       this.options.broadcastEvent({
         type: "firstmate_note",
-        text: `${label} can serve your first mate again.`,
+        text: m.cardMoveBackReady({ account: label }),
       });
       this.options.supervisor.cards.hostCards.addFirstmateMoveBackCard({
         providerId: movedFrom.providerId,
         providerName,
-        body: `${label} can serve your first mate again.${
-          current ? ` Your first mate stays on ${current} until you choose.` : ""
-        }`,
+        ...(current ? { currentProviderName: current } : {}),
+        body: boundCurrent
+          ? m.cardMoveBackBody({ account: label, current: boundCurrent })
+          : m.cardMoveBackBodyNoCurrent({ account: label }),
       });
     } else if (!back && movedFrom.offered) {
       // It stopped serving again before the captain chose: the offer is stale.
@@ -1031,6 +1036,42 @@ export class FirstmateSeat {
 
   private seatAccount(): string | undefined {
     return this.boundAccountId ?? this.options.settings.getFirstmateAccount() ?? undefined;
+  }
+
+  private currentProviderId(): string | undefined {
+    const account = this.seatAccount();
+    return (
+      this.boundSeat?.provider ??
+      this.options.settings.getFirstmateModel()?.provider ??
+      (account ? this.options.flagship?.providerOf(account) : undefined)
+    );
+  }
+
+  /**
+   * The move-back card's "Stay on <current provider>" (INF-9313): clears
+   * `firstmate-moved-from` and withdraws the card, exactly as a Settings pick
+   * does, so later recoveries raise nothing until a new move off a paused
+   * account writes `firstmate-moved-from` again.
+   */
+  declineMoveBack(): void {
+    const movedFrom = this.options.settings.getFirstmateMovedFrom();
+    this.options.supervisor.cards.hostCards.withdrawHostCard(
+      FIRSTMATE_MOVE_BACK_CARD_ID,
+      "stay chosen",
+    );
+    if (!movedFrom) return;
+    this.options.settings.setFirstmateMovedFrom(null);
+    const currentProviderId = this.currentProviderId();
+    const current = currentProviderId ? this.providerNameOf(currentProviderId) : undefined;
+    this.options.flagship?.record("move-back-declined", movedFrom.accountId, [
+      `the captain chose to stay${current ? ` on ${current}` : ""}`,
+    ]);
+    this.options.broadcastEvent({
+      type: "firstmate_note",
+      text: current
+        ? m.cardMoveBackDeclinedNote({ provider: current })
+        : m.cardMoveBackDeclinedNoteNoCurrent(),
+    });
   }
 
   /**

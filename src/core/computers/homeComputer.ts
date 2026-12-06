@@ -1,4 +1,5 @@
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { isCustomApiProvider } from "@shared/customApi";
 import type {
   ForgeBrowserSignIn,
@@ -9,7 +10,7 @@ import type {
   ForgesView,
 } from "@shared/forges";
 import type { ProviderView } from "@shared/providers";
-import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
 import type { QuotaSnapshotView, RoutingSettings } from "@shared/quota";
 import type { AccountVault } from "../pi/accountVault";
 import type { AccountChange, Computer, SignInBridge, SignInsNow } from "./computers";
@@ -141,13 +142,16 @@ function nowHere(options: HomeComputerOptions): SignInsNow {
   return {
     accounts: vault.list().map((account) => {
       const claude = account.providerId === CLAUDE_PROVIDER_ID;
+      const antigravity = account.providerId === ANTIGRAVITY_PROVIDER_ID;
       const organization = claude ? vault.organizationSync(account.id) : undefined;
       return {
         id: account.id,
         providerId: account.providerId,
         label: account.label,
         enabled: account.enabled,
-        onTerminalLogin: claude && vault.binding(account.id).via === "default-login",
+        onTerminalLogin:
+          (claude && vault.binding(account.id).via === "default-login") ||
+          (antigravity && vault.binding(account.id).via === "antigravity-login"),
         onAccess: claude && vault.accessSync(account.id) !== undefined,
         spent: vault.heldSpent(account.id),
         ...(organization ? { organization } : {}),
@@ -258,6 +262,7 @@ async function setHere(options: HomeComputerOptions, change: AccountChange): Pro
     }
     case "pin":
       vault.setPin(change.providerId, change.accountId);
+      if (isOneActiveProvider(change.providerId)) modelsChanged(upkeep);
       return;
     case "keep-going":
       options.homeQuota.setKeepGoingOnCredits(change.accountId, change.on);

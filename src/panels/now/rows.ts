@@ -495,7 +495,7 @@ export type ProjectChip = { id: string | null; key: string };
 
 /**
  * The project chips: the project key as the filter handle, only for
- * projects with rows, and only when more than one has any.
+ * non-archived projects with rows, and only when more than one has any.
  */
 export function projectChipsOf(board: PanelTaskBoard): ProjectChip[] {
   const groups = groupsOf(board);
@@ -504,7 +504,9 @@ export function projectChipsOf(board: PanelTaskBoard): ProjectChip[] {
       .filter((task) => groups.get(task.id) != null || isPinned(task))
       .map((task) => task.projectId),
   );
-  const projects = board.projects.filter((project) => withRows.has(project.id));
+  const projects = board.projects.filter(
+    (project) => !project.archived && withRows.has(project.id),
+  );
   if (projects.length < 2) return [];
   return [
     { id: null, key: m.nowPanelBoardAllProjects() },

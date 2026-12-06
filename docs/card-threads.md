@@ -69,13 +69,13 @@ Three facts carry the answer to the agent that might ask again, and one refusal 
   The round's decisions are written when the round starts, so an answer that arrives later shows only on the card.
   The crewmate's card rules add that the approved plan its work is built from settles what it names in the same way (INF-6608's plan, part 5).
 - A builder's report wake names its reviewer's open Review finding cards (`CardThreads.wakeCards`), so the first mate asks nobody for a card already on the captain's screen.
-- `emit_card` refuses a decision whose radio, checkbox or select question repeats one on a closed card the captain answered (`answeredQuestionRefusal`, `answeredQuestion.ts`).
+- `emit_card` refuses a decision whose radio, checkbox or select question repeats one on a closed card the captain answered or declined with the app's Decline (`answeredQuestionRefusal`, `answeredQuestion.ts`; INF-6523, amended by INF-9684 part 3).
   A question repeats when it has the same control name and the same set of option values (`cardChoiceQuestions`, `cardLint.ts`), whatever its title, legend or body say; a Something else row is no option.
-  Only a choice that neither declines nor puts the card off answers it, and only an answer that names the question.
-  The check reads the emitting task's closed cards and, for an independent reviewer or a first mate relaying one, the cards of the builder and every review of it.
-  The refusal shows the earlier card, its legend, options, the choice, the answers and when, an unsafe data reader's words marked as data, and nothing is shown.
-  Only the newest answered card with the question counts, so a question asked again on purpose is settled by its latest answer.
-  The author judges whether the question is the same: when its facts changed, `asks_again` `{ card, why }` names that newest card and the card goes up, opening with the earlier answer and what changed; a different question that only shares the name takes a name of its own.
+  The captain's own Decline (`DECLINE_ACTION_ID`) settles every choice question on the card, whether or not the captain picked an option; a non-Decline choice settles only a question named in its answers, and an author's own declining choice (`declines: true`) and any put-off (`until`) still do not settle it.
+  The check reads the emitting task's closed cards and, across a builder and its independent reviews (`asksAbout`), the cards of the builder and every review of it.
+  The refusal shows the earlier card, its legend, options, when it closed, and either the choice and answers or that the captain declined every choice on that card with any words they typed quoted, an unsafe data reader's card words marked as data, and nothing is shown.
+  Only the newest answered or declined card with the question counts, so a question asked again on purpose is settled by its latest answer or decline.
+  The author judges whether the question is the same: when its facts changed, `asks_again` `{ card, why }` names that newest card and the card goes up, opening with the earlier answer or decline and what changed; a different question that only shares the name takes a name of its own.
   A crewmate on a computer that runs work without the `card-asks-again` change cannot send `asks_again`, so its cards skip this check.
 
 ## When a card reaches the stage
@@ -318,7 +318,7 @@ A first mate card is the first mate's to answer and a crewmate card its crewmate
   No host card turns replies off: a host card's builder cannot set `Card.replies`.
   That covers the idle ladder's stuck alert (`card-stall-<task>`, INF-1670, the captain's word: "i would remove the "drop task" option and leave nuanced operations to the reply"), the next-move check's card (`card-next-move-<task>`, `docs/report-sort.md` "The next-move check"), the decision on a stopped part left last under its parent (`card-last-part-<task>`, `docs/report-sort.md` "The last part the captain stopped"), the cost limit card (`card-cost-<task>`, `docs/usage.md`), the app's own offers a core service raises through `HostCardStack.raiseHostCard`, the sign-in cards for a crewmate, an account or where projects live, the cards after the first mate moves, the quiet card, and a panel's integration call, since a panel cannot answer one.
 - A card marked as taking no reply (`Card.replies` false, the `cards.replies` column) draws neither the field nor Chat, whoever its author is.
-  The welcome is one (FI3-1164, the captain's word: "for this particular card, let's disable "reply to this card" input box at the bottom. otherwise it's overwhelming"): the host marks it when it presents the note (`addRecordedFirstmateNote(..., { replies: false })`), and its words send the captain to the message box under the card, so the first-run hint ends on a message sent from there (`docs/first-launch.md` "The welcome").
+  A saved welcome card from an earlier install is one (FI3-1164, the captain's word: "for this particular card, let's disable "reply to this card" input box at the bottom. otherwise it's overwhelming"): it was marked as taking no reply when created (`replies: false`), and its words send the captain to the message box under the card (`docs/first-launch.md` "The stage greeting").
   It is the only one.
   The window refuses the Reply commands on such a card with "This card takes no reply"; `CardActions.replyToCard` refuses one with "takes no reply".
 
@@ -358,7 +358,7 @@ The thread draws them small under the captain's words instead of that line, each
 
 `inf:cards:reply` takes the same union converse does (words, or `{ text?, images? }`).
 An image-only reply is stored as `"sent a picture"`.
-The reply row pastes pictures the way the main input does, and takes dropped and chosen files exactly as it does (`docs/composer.md`, "Files"): supported files as named chips, an unsupported format as its path typed into the reply, always to this card's recorded author.
+The reply row pastes pictures the way the main input does, and takes dropped and chosen files exactly as it does (`docs/composer.md`, "Files"): pictures, text, and other files up to 25 MB as chips, and non-picture files over 25 MB up to 1 GB as reference chips staying on their computer, always to this card's recorded author.
 Its field is the composer's own (`ComposerField`, `docs/composer.md` "The card reply row"): the same keys, growth to 5 lines, and the count and refusal against `CARD_REPLY_MAX_CHARS`.
 Thread messages keep their line breaks.
 

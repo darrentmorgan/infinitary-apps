@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, posix } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -897,8 +897,18 @@ describe("main's check sorting a push that merged a batch pull request", () => {
     id: rehearsal.run,
     jobs: jobsOf(confirmedRun, [`${BATCH_PULL_CHECKS}${FAILED_JOB}`]),
   };
+  // Its one lane that failed first, Integration tests (Linux; group 2/2),
+  // is the one main reruns; every journey lane passed on the first try.
+  const confirmedPartly = {
+    kind: "partial",
+    run: rehearsal.run,
+    lanes: ["integration-2"],
+    journeys: [],
+  };
 
-  it("never reuses a run that leaned on its confirm when the batch changed a file its own check is made of", () => {
+  // The plan the captain approved on INF-9670: "Main reruns only the
+  // non-journey lanes the batch did not pass on the first try."
+  it("reruns on main only the lanes a run that leaned on its confirm did not pass on its first try, when the batch changed a file its own check is made of", () => {
     for (const changed of [
       { filename: ".github/workflows/batch-checks.yml" },
       { filename: ".github/workflows/verify.yml" },
@@ -916,11 +926,9 @@ describe("main's check sorting a push that merged a batch pull request", () => {
       expect(
         sorted({ runs: [confirmed], files: [...files, changed], total: 3 }),
         changed.filename,
-      ).toEqual({
-        kind: "full",
-      });
+      ).toEqual(confirmedPartly);
     // A list GitHub cut short may hide one.
-    expect(sorted({ runs: [confirmed], total: 3001 })).toEqual({ kind: "full" });
+    expect(sorted({ runs: [confirmed], total: 3001 })).toEqual(confirmedPartly);
   });
 
   // INF-8458's fix, the captain's pick "Both: rerun less often, and confirm
@@ -935,7 +943,10 @@ describe("main's check sorting a push that merged a batch pull request", () => {
     ];
     expect(sorted({ files: changed, total: 4 })).toEqual({ kind: "covered", run: rehearsal.run });
     // Each job main's full check runs, read from main.yml itself, is needed:
-    // a batch run without it, or with it failed, is no cover.
+    // a batch run without it, or with it failed, covers the push only
+    // partly, and its lane is the one left to rerun: main's for a lane that
+    // is no journey lane, the alpha's for a Mac journey lane, and none for
+    // the request, which every call of verify.yml runs again.
     const mainChecks = runJobNames("main.yml", {
       github: { event_name: "push", sha: rehearsal.head },
       needs: {
@@ -944,19 +955,80 @@ describe("main's check sorting a push that merged a batch pull request", () => {
       },
     }).filter((name) => /^Main push · (Desktop checks|Linux startup) \/ /.test(name));
     expect(mainChecks).toContain("Main push · Desktop checks / Main push · Browser tests (Linux)");
+    const left: Record<string, { lanes?: string[]; journeys?: string[] }> = {
+      "Check verification request": {},
+      "Code checks and build (Linux)": { lanes: ["linux-checks"] },
+      "Native tests, replay and package (Mac)": { lanes: ["mac"] },
+      "Parallel journeys (Mac; group 1/4)": { journeys: ["parallel"] },
+      "Parallel journeys (Mac; group 2/4)": { journeys: ["parallel"] },
+      "Parallel journeys (Mac; group 3/4)": { journeys: ["parallel"] },
+      "Parallel journeys (Mac; group 4/4)": { journeys: ["parallel"] },
+      "Desktop journeys (Mac; group 1/2)": { journeys: ["desktop-1"] },
+      "Desktop journeys (Mac; group 2/2)": { journeys: ["desktop-2"] },
+      "Unit tests (Linux; group 1/3)": { lanes: ["unit-1"] },
+      "Unit tests (Linux; group 2/3)": { lanes: ["unit-2"] },
+      "Unit tests (Linux; group 3/3)": { lanes: ["unit-3"] },
+      "Integration tests (Linux; group 1/2)": { lanes: ["integration-1"] },
+      "Integration tests (Linux; group 2/2)": { lanes: ["integration-2"] },
+      "Environment checks (Linux; group 1/2)": { lanes: ["environment-1"] },
+      "Environment checks (Linux; group 2/2)": { lanes: ["environment-2"] },
+      "Browser tests (Linux)": { lanes: ["browser"] },
+      "Automatic startup checks (Linux)": { lanes: ["startup"] },
+    };
+    expect(mainChecks.map((name) => name.slice(name.lastIndexOf(" · ") + 3)).sort()).toEqual(
+      Object.keys(left).sort(),
+    );
     for (const name of mainChecks) {
+      const lane = left[name.slice(name.lastIndexOf(" · ") + 3)]!;
+      const partly = {
+        kind: "partial",
+        run: rehearsal.run,
+        lanes: lane.lanes ?? [],
+        journeys: lane.journeys ?? [],
+      };
       const own = `${BATCH_PULL_CHECKS}${name.replaceAll("Main push · ", "Merge batch · ")}`;
       expect(passed.jobs.map((job) => job.name)).toContain(own);
       const without = { id: rehearsal.run, jobs: passed.jobs.filter((job) => job.name !== own) };
-      expect(sorted({ runs: [without], files: changed, total: 4 }), name).toEqual({ kind: "full" });
+      expect(sorted({ runs: [without], files: changed, total: 4 }), name).toEqual(partly);
       const failed = {
         id: rehearsal.run,
         jobs: passed.jobs.map((job) =>
           job.name === own ? { ...job, conclusion: "failure" } : job,
         ),
       };
-      expect(sorted({ runs: [failed], files: changed, total: 4 }), name).toEqual({ kind: "full" });
+      expect(sorted({ runs: [failed], files: changed, total: 4 }), name).toEqual(partly);
     }
+  });
+
+  // Batch run 47594742496, as GitHub listed its jobs and its pull request's
+  // files: it changed batch-checks.yml, and two lanes passed only on its
+  // confirm, so main check 130 ran its whole full check and alpha.130 every
+  // journey (the plan the captain approved on INF-9670).
+  it("names the lanes batch run 47594742496 did not pass on its first try: one for main, one journey lane for the alpha", () => {
+    const recorded = JSON.parse(
+      readFileSync("tests/fixtures/batch-runs/run-47594742496.json", "utf8"),
+    ) as {
+      run: { id: number };
+      tree: string;
+      jobs: Parameters<typeof batchPullTree>[0];
+      pull: { changed_files: number; files: { filename: string }[] };
+    };
+    expect(
+      verdictOf(
+        sortBatchPull({
+          tree: recorded.tree,
+          runs: [{ id: recorded.run.id, jobs: recorded.jobs }],
+          files: recorded.pull.files,
+          total: recorded.pull.changed_files,
+          checkFiles,
+        }),
+      ),
+    ).toEqual({
+      kind: "partial",
+      run: 47594742496,
+      lanes: ["browser"],
+      journeys: ["linux-serial-2"],
+    });
   });
 
   it("says why it sorted the push, naming the changed check files", () => {
@@ -976,10 +1048,10 @@ describe("main's check sorting a push that merged a batch pull request", () => {
       `Batch run ${rehearsal.run} passed on exactly these files and passed every job main's full check runs outright; it changed .github/workflows/verify.yml, which its own run reads.`,
     );
     expect(reason({ runs: [confirmed], files: changed, total: 3 })).toBe(
-      `Batch run ${rehearsal.run} passed on exactly these files, but it changed .github/workflows/verify.yml, which its own run reads, and that run did not pass every job main's full check runs outright, so main's full check runs.`,
+      `Batch run ${rehearsal.run} passed on exactly these files, but it changed .github/workflows/verify.yml, which its own run reads, and that run did not pass every job main's full check runs outright, so main reruns only the lanes it did not pass on its first try: integration-2; the alpha reruns the journey lanes it did not pass on its first try: none.`,
     );
     expect(reason({ runs: [confirmed], total: 3001 })).toBe(
-      `Batch run ${rehearsal.run} passed on exactly these files, but GitHub listed only part of its files, so it may have changed a check file its own run reads, and that run did not pass every job main's full check runs outright, so main's full check runs.`,
+      `Batch run ${rehearsal.run} passed on exactly these files, but GitHub listed only part of its files, so it may have changed a check file its own run reads, and that run did not pass every job main's full check runs outright, so main reruns only the lanes it did not pass on its first try: integration-2; the alpha reruns the journey lanes it did not pass on its first try: none.`,
     );
     expect(reason({ tree: "d".repeat(40) })).toBe(
       `No run of batch pull request #${rehearsal.number} passed on exactly these files, so main's full check runs.`,
@@ -1018,14 +1090,14 @@ describe("main's check sorting a push that merged a batch pull request", () => {
       run: rehearsal.run,
     });
     // The same batch that also changes a check file other checks read, and
-    // passed only on its confirm, gets the full check.
+    // passed only on its confirm, gets main's rerun of the lane it confirmed.
     expect(
       sorted({
         runs: [confirmed],
         files: [...files, changed, { filename: ".github/workflows/verify.yml" }],
         total: 4,
       }),
-    ).toEqual({ kind: "full" });
+    ).toEqual(confirmedPartly);
     // A workflow that names a Windows-only action keeps it Windows-only; a shared one is not.
     const named = new Map(checkFiles);
     named.set(".github/actions/win-only/action.yml", "name: only windows\n");

@@ -1,4 +1,6 @@
 {
+  "crewmateAccountSwitchFailed": "{task} could not switch accounts: {detail}",
+  "crewmateAccountSwitchedNewConversation": "You moved this task to {account}; it starts a new conversation there.",
   "crewmateApp": "From the app",
   "crewmateBrief": "The brief",
   "crewmateCard": "Card",
@@ -62,6 +64,7 @@
   "crewmateStoppedCaptain": "You stopped its turn.",
   "crewmateStoppedFirstmate": "Your first mate stopped its turn.",
   "crewmateStopping": "Stopping…",
+  "crewmateSwitchAfterTurn": "{task} will move once its turn ends.",
   "crewmateSwitchAlreadyThere": "{task} already runs on that account.",
   "crewmateSwitchBusy": "{task} is working, so it stays on its account until its turn ends.",
   "crewmateSwitchDone": "{task} moved to {account}; it keeps its conversation.",
@@ -70,6 +73,7 @@
   "crewmateSwitchNoModel": "{task} has no model to reopen on.",
   "crewmateSwitchNotForProject": "{task} stays on its account: that account's Use on leaves out its project.",
   "crewmateSwitchNotRunning": "That task is not running.",
+  "crewmateSwitchOtherProvider": "{task} runs on another provider, so it stays on its account.",
   "crewmateUndelivered": "never delivered",
   "crewmateUnreadable": "This crewmate's session could not be read.",
   "crewmateWaiting": "Waiting on you",

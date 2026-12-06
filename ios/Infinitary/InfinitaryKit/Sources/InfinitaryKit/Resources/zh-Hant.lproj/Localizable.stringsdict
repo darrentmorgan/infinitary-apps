@@ -185,20 +185,6 @@
       <string>批次 #%2$@ · %1$ld 項變更</string>
     </dict>
   </dict>
-  <key>batchesPanelFailed</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%1$ld 項未通過，第一項：%2$@</string>
-    </dict>
-  </dict>
   <key>batchesPanelLeftOutCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -337,6 +323,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld 項等待中</string>
+    </dict>
+  </dict>
+  <key>batchesPanelWhoPassedRunning</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>未通過的檢查重跑後已通過。其餘 %1$ld 項檢查結束後會自動合併。不需要你做什麼。</string>
     </dict>
   </dict>
   <key>cardAfterMergeWait</key>
@@ -2577,6 +2577,20 @@
       <string>ld</string>
       <key>other</key>
       <string>從 %2$@ 起暫緩：檢查未通過，所以有 %1$ld 項已核准的變更在等待。這段期間你核准的變更會排在它後面。</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsBatchHeldNotCarried</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>從 %2$@ 起暫緩：有變更無法納入，所以有 %1$ld 項已核准的變更在等待。這段期間你核准的變更會排在它後面。</string>
     </dict>
   </dict>
   <key>settingsProjectsBatchSentBack</key>

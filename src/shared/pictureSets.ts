@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type AttachedFile, hasControlChars, REFERENCED_FILE_MAX_BYTES } from "./attachments.ts";
 import { TURN_IMAGES_MAX, turnImageSchema } from "./cards.ts";
 
 /**
@@ -27,20 +28,67 @@ export const MESSAGE_PICTURES_MAX_BYTES = 25 * 1024 * 1024;
 export const MESSAGE_FILES_MAX_BYTES = 25 * 1024 * 1024;
 
 /** One non-text or oversized-text file carried on a message turn (base64 without data: prefix). */
-export const turnFileSchema = z.object({
+export const turnKeptFileSchema = z.object({
   name: z.string().min(1).max(120),
   /** Base64 without the data: prefix; at most 25 MB binary (~33.4 MB base64). */
   data: z.string().max(36_000_000),
 });
+export type TurnKeptFile = z.infer<typeof turnKeptFileSchema>;
+
+/** One file over 25 MB (up to 1 GB) or over the 25 MB kept budget, referenced on its computer with nothing copied at send. */
+export const turnReferencedFileSchema = z.object({
+  kind: z.literal("reference"),
+  name: z.string().min(1).max(120),
+  path: z
+    .string()
+    .min(1)
+    .max(4096)
+    .refine((value) => !hasControlChars(value), {
+      // i18n-exempt: schema refusal, never shown directly to a person
+      message: "A referenced file path cannot contain control characters.",
+    }),
+  bytes: z.number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+});
+export type TurnReferencedFile = z.infer<typeof turnReferencedFileSchema>;
+
+/** One attached file carried on a message turn: either a kept copy's bytes or a reference staying on its computer. */
+export const turnFileSchema = z.union([turnReferencedFileSchema, turnKeptFileSchema]);
 export type TurnFile = z.infer<typeof turnFileSchema>;
 
-/** What a message's attached files weigh together, before base64. */
-export function messageFilesBytes(files: readonly { data: string }[]): number {
-  return files.reduce((sum, file) => sum + base64Bytes(file.data), 0);
+/** Whether a turn file stays on its computer by reference rather than copying bytes at send. */
+export function isTurnReferencedFile(file: TurnFile): file is TurnReferencedFile {
+  return "kind" in file && file.kind === "reference";
 }
 
-/** Whether a message's attached files fit what one message takes. */
-export function messageFilesFit(files: readonly { data: string }[]): boolean {
+/** Converts a composer chip into its wire representation: reference metadata or kept base64 bytes. */
+export function toTurnFile(file: AttachedFile): TurnFile {
+  if (file.reference && file.path && file.sha256) {
+    return {
+      kind: "reference",
+      name: file.name,
+      path: file.path,
+      bytes: file.bytes,
+      sha256: file.sha256,
+    };
+  }
+  return { name: file.name, data: file.data };
+}
+
+/** What a message's kept attached files weigh together, before base64; reference files copy nothing at send. */
+export function messageFilesBytes(
+  files: readonly { data?: string; reference?: true; kind?: string }[],
+): number {
+  return files.reduce((sum, file) => {
+    if (file.reference || file.kind === "reference" || !file.data) return sum;
+    return sum + base64Bytes(file.data);
+  }, 0);
+}
+
+/** Whether a message's kept attached files fit what one message takes. */
+export function messageFilesFit(
+  files: readonly { data?: string; reference?: true; kind?: string }[],
+): boolean {
   return messageFilesBytes(files) <= MESSAGE_FILES_MAX_BYTES;
 }
 
@@ -48,23 +96,28 @@ export function messageFilesFit(files: readonly { data: string }[]): boolean {
 // i18n-exempt: a schema's refusal, which a window never shows; its own notice says the bound
 export const MESSAGE_FILES_REFUSAL = `A message takes attached files up to ${MESSAGE_FILES_MAX_BYTES / (1024 * 1024)} MB together.`;
 
-/** The attached files one message takes: non-text or >5 MB text files fitting the 25 MB budget. */
+/** The attached files one message takes: kept copies fitting the 25 MB budget plus reference files up to 1 GB each. */
 export const messageFilesSchema = z
   .array(turnFileSchema)
   .refine(messageFilesFit, { message: MESSAGE_FILES_REFUSAL });
 
 /**
  * The attached files a message's box takes from `items`, in order, after the ones it
- * `held`. Each that still fits `MESSAGE_FILES_MAX_BYTES` is taken; `leftOver` holds the rest.
+ * `held`. Reference files copy nothing at send and are always taken; each kept file that
+ * still fits `MESSAGE_FILES_MAX_BYTES` is taken and `leftOver` holds the rest.
  */
-export function takeFilesWithinBudget<T extends { data: string }>(
-  held: readonly { data: string }[],
+export function takeFilesWithinBudget<T extends { data: string; reference?: true; kind?: string }>(
+  held: readonly { data: string; reference?: true; kind?: string }[],
   items: readonly T[],
 ): { taken: T[]; leftOver: T[] } {
   let room = MESSAGE_FILES_MAX_BYTES - messageFilesBytes(held);
   const taken: T[] = [];
   const leftOver: T[] = [];
   for (const item of items) {
+    if (item.reference || item.kind === "reference") {
+      taken.push(item);
+      continue;
+    }
     const bytes = base64Bytes(item.data);
     if (bytes > room) {
       leftOver.push(item);

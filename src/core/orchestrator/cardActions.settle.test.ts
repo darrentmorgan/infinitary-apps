@@ -1027,6 +1027,7 @@ describe("CrewSupervisor: the card thread", () => {
     expect(heard).toContain(DECLINED_STEP_WORDS);
     expect(heard).toContain(words);
     expect(heard).toContain(`${waiting?.key} "Restart the setup"`);
+    expect(heard).toContain("move each waiting step's wait onto that task");
     await tick();
   });
   // INF-7234's review: Decline drops a step, so a click from an offer the

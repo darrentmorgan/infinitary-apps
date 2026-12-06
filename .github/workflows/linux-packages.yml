@@ -55,6 +55,12 @@ on:
           check their own download of the linux-packages artifact against
           (.github/actions/linux-packages)
         value: ${{ jobs.build.outputs.sums }}
+      sums_arm64:
+        description: >-
+          The arm64 build's SHA256SUMS, which a release's upload job and rehearsal
+          check their own download of the linux-packages-arm64 artifact against
+          (.github/actions/linux-packages)
+        value: ${{ jobs.build-arm64.outputs.sums }}
 
 # Inside a release the packages belong to that run and are never cancelled
 # from outside it; otherwise a newer run of the same ref replaces an older.

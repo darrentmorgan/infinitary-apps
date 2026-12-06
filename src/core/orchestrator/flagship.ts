@@ -3,10 +3,12 @@ import { CLAUDE_ACCESS_PAUSED_SENTENCE, type ClaudeAccessSource } from "@shared/
 import { isClientIssueReason } from "@shared/claudeClient";
 import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import {
   type BackendId,
   backendForProvider,
   isOfferedProvider,
+  isOneActiveProvider,
   PROVIDER_CATALOG,
   providerServesRole,
 } from "@shared/providers";
@@ -45,8 +47,9 @@ import {
  * role, its backend must have a seat (`SEAT_BINDINGS`), and the vault
  * binding it produces must be one that seat stands on - `pi-runtime`
  * for Pi, an account's `own-folder` or the terminal's `default-login` for
- * Claude (W1, 2026-09-26; docs/claude-client.md), the installed program's
- * `antigravity-login` for Antigravity. A
+ * Claude (W1, 2026-09-26; docs/claude-client.md), and an account's
+ * `antigravity-folder` or the installed program's `antigravity-login` for
+ * Antigravity. A
  * single vendor cutting the seat off is a designed path, not a reason to
  * refuse it: a typed cut-off pauses the seat and asks (`pause`, and the
  * agent's ladder).
@@ -60,7 +63,7 @@ import {
 export const SEAT_BINDINGS: Readonly<Partial<Record<BackendId, readonly string[]>>> = {
   pi: ["pi-runtime"],
   claude: ["own-folder", "default-login"],
-  antigravity: ["antigravity-login"],
+  antigravity: ["antigravity-folder", "antigravity-login"],
 };
 
 export type FlagshipVaultView = {
@@ -73,6 +76,8 @@ export type FlagshipVaultView = {
   get(
     accountId: string,
   ): { id: string; providerId: string; label: string; enabled: boolean } | undefined;
+  /** The provider's active account (pin) for one-active providers (`AccountVault.pinnedAccount`). */
+  pinnedAccount?(providerId: string): string | undefined;
   connectedSync(accountId: string): boolean | undefined;
   /** The one serveability predicate, from the last read (undefined = unread). */
   servesSync(accountId: string): boolean | undefined;
@@ -114,6 +119,7 @@ export type SeatDecision =
   | "paused"
   | "moved"
   | "move-back-offered"
+  | "move-back-declined"
   | "serves-again"
   | "try-again"
   | "keep-going-on-credits"
@@ -253,6 +259,14 @@ export class Flagship {
    * the same predicate the routing pool reads.
    */
   isEligible(accountId: string): boolean {
+    const account = this.options.vault.get(accountId);
+    if (
+      account &&
+      isOneActiveProvider(account.providerId) &&
+      this.options.vault.pinnedAccount?.(account.providerId) !== accountId
+    ) {
+      return false;
+    }
     return this.seatable(accountId) && this.options.vault.servesSync(accountId) !== false;
   }
 
@@ -305,7 +319,13 @@ export class Flagship {
   standsOnCutOff(): boolean {
     return this.options.vault
       .list()
-      .some((account) => this.seatable(account.id) && this.options.vault.cutOff(account.id));
+      .some(
+        (account) =>
+          (!isOneActiveProvider(account.providerId) ||
+            this.options.vault.pinnedAccount?.(account.providerId) === account.id) &&
+          this.seatable(account.id) &&
+          this.options.vault.cutOff(account.id),
+      );
   }
 
   /**
@@ -320,6 +340,15 @@ export class Flagship {
       return `${this.providerNameOf(account.providerId)} accounts cannot run your first mate.`;
     }
     if (!account.enabled) return `${account.label} is paused.`;
+    if (
+      isOneActiveProvider(account.providerId) &&
+      this.options.vault.pinnedAccount?.(account.providerId) !== accountId
+    ) {
+      return m.settingsSubscriptionsAccountNotActive({
+        label: account.label,
+        provider: this.providerNameOf(account.providerId),
+      });
+    }
     const pause = this.pause(accountId);
     if (pause && pause.class !== "no_headroom" && pause.class !== "unavailable") {
       return this.pauseSentence(accountId, pause);
@@ -339,6 +368,12 @@ export class Flagship {
     const vault = this.options.vault;
     const account = vault.get(accountId);
     if (!account?.enabled) return { class: "unavailable" };
+    if (
+      isOneActiveProvider(account.providerId) &&
+      vault.pinnedAccount?.(account.providerId) !== accountId
+    ) {
+      return { class: "unavailable" };
+    }
     // A standing refusal outlives a lapsed sign-in: signing in again does not
     // clear it, so it is never read as a sign-in to ask for.
     if (vault.cutOff(accountId)?.class === "refused") return { class: "refused" };
@@ -559,6 +594,7 @@ export class Flagship {
   sibling(accountId: string, only?: "measured"): { id: string; label: string } | undefined {
     const account = this.options.vault.get(accountId);
     if (!account) return undefined;
+    if (isOneActiveProvider(account.providerId)) return undefined;
     const siblings = this.options.vault.list(account.providerId).filter(
       (entry) =>
         entry.id !== accountId &&

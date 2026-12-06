@@ -174,6 +174,11 @@ export class CrewSupervisor {
   private disposed = false;
   private readonly now: () => number;
   private hooks: FirstmateHooks = { notifyOp: () => {}, retryConverse: () => {} };
+  /** The account a started task is bound to on its computer. */
+  boundAccount(taskId: string): string | undefined {
+    return this.ladder.accountOf(taskId);
+  }
+
   /** The idle ladder and the holds: the witnesses, the gate, the caps and the ready sweep. */
   private readonly ladder: IdleLadder;
   /** Each task's posture, and the wait facts read from the same snapshot. */
@@ -381,7 +386,7 @@ export class CrewSupervisor {
       },
       closeAnsweredTask: (card, action, by, carried) =>
         this.settling.declared.closeAnsweredTask(card, action, by, carried),
-      settleFacts: (taskId, part) => this.settleFacts.strip(taskId, part),
+      settleFacts: (taskId, part, target) => this.settleFacts.strip(taskId, part, target),
       mergeLabel: (card) => this.cardActions.merges.mergeLabel(card),
       mergeAnyway: (card) => this.cardActions.merges.mergeAnyway(card),
       mergeBehind: (card) => this.cardActions.merges.mergeBehind(card),
@@ -1466,6 +1471,15 @@ export class CrewSupervisor {
       );
       await this.starts.dispatchQueuedTask(record.id);
     }
+  }
+
+  /** Wake the first mate once if a first-mate card's open-effect sign-in for `host` completed. */
+  finishCardForgeSignIn(
+    host: string,
+    name?: string,
+    options?: { suppressWake?: boolean },
+  ): boolean {
+    return this.cardActions.finishForgeSignIn(host, name, options);
   }
 
   /**

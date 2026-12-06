@@ -127,10 +127,22 @@ function rowsOf(table: Node): Node[] {
   return rows;
 }
 
-/** The question a table weighs: its nearest fieldset, or the whole body. */
+/**
+ * The question a table weighs: the fieldset holding it, else the nearest
+ * fieldset that ends before it, else the whole body. Authors often put the
+ * table just after its question, and the whole body would let two questions
+ * offering one value (such as as-built) draw one question's chart in another
+ * (INF-9666).
+ */
 function questionOf(table: Node, root: Node): Node {
   for (let at = table.parent; at; at = at.parent) if (tagOf(at) === "fieldset") return at;
-  return root;
+  const starts = table.startIndex ?? 0;
+  let nearest: Node | undefined;
+  for (const each of descendants(root, (node) => tagOf(node) === "fieldset")) {
+    const ends = each.endIndex ?? Number.POSITIVE_INFINITY;
+    if (ends < starts && ends > (nearest?.endIndex ?? -1)) nearest = each;
+  }
+  return nearest ?? root;
 }
 
 function choicesIn(question: Node): Node[] {

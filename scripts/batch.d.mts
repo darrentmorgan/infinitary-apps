@@ -3,6 +3,7 @@ import type { BatchPullJob, ChangedFile } from "./batch-pull.mjs";
 export type MainPushSort =
   | { kind: "full"; reason: string }
   | { kind: "covered"; run: number; reason: string }
+  | { kind: "partial"; run: number; lanes: string[]; journeys: string[]; reason: string }
   | { kind: "outside"; pull: number; reason: string };
 /** How main's check treats a push that merged a batch pull request. */
 export function sortBatchPull(input: {
@@ -16,7 +17,7 @@ export function sortBatchPull(input: {
   total: number;
   /** Every file under .github/ in the pushed version, path to text. */
   checkFiles: ReadonlyMap<string, string>;
-}): Extract<MainPushSort, { kind: "full" | "covered" }>;
+}): Extract<MainPushSort, { kind: "full" | "covered" | "partial" }>;
 /** Every file under .github/ in the checkout at `root`, path to text. */
 export function readCheckFiles(root: string): Promise<Map<string, string>>;
 /** What the job of a main run that left its push to the next batch starts with, after its trigger. */

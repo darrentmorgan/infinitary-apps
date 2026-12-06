@@ -259,13 +259,15 @@ Focus the captain's own click had put there goes back through the frame's window
 ### A frame's links
 
 A link in a frame opens only through the host: the bridge turns a click or Enter on an `a[href]` into the one-way `link` message, and a card frame's host opens it in the browser (`openFrameLink` in `src/renderer/src/plugins/frames/frameLink.ts`).
-Every step that can stop it leaves one quiet line on the console, `[infinitary] link <address>: <what happened>`, and nothing on a surface.
+Every step that stops it leaves one quiet line on the console, `[infinitary] link <address>: <what happened>`.
+When the captain's own press on the shown card (or a past card or task record) hits an address the card gate (`isSafeCardHref`) or the main-process gate (`inf:app:open-external`) refuses, the card also shows a short notice in its attachment strip (`CardRefusedLink`) naming the refused address in mono with Copy and Dismiss, rather than failing silently to the console; an unadmitted or unfocused frame never raises that notice, and opening an allowed link or switching cards clears it.
 The window says it heard the frame (`FrameController.receive`), or why it dropped the message first: outside the envelope, from a document the frame no longer shows, or after the frame was gone.
-A card frame's host then says why it did not open it - not an address a card may open (`isSafeCardHref`), its card not the one on screen, or its frame not holding the window's focus, naming what held it (`whenFrameHoldsFocus`) - or that it is opening it, and why the system could not.
-The main process says when `inf:app:open-external` refuses an address or the system fails to open it.
+A card frame's host then says why it did not open it - not an address a card may open (`isSafeCardHref`), its card not the one on screen, or its frame not holding the window's focus, naming what held it (`whenFrameHoldsFocus`) - or that it is opening it, and why the main process refused or the system could not.
+The main process says when `inf:app:open-external` refuses an address (answering `{ ok: false, refused: true }`) or the system fails to open it.
 A click that leaves no line at all never became a `link` message in its frame.
 The window's lines are on its developer console, and on the Terminal for an app started from it with `ELECTRON_ENABLE_LOGGING=1`; the main process's are on the Terminal it was started from.
-`frameLink.test.ts` and `frameController.test.ts` pin each line, and `tests/e2e/card-facts-link.spec.ts` presses a fact strip's pull request link while the host refreshes the strip.
+`frameLink.test.ts` and `frameController.test.ts` pin each line and refusal callback, `tests/browser/card-refused-link.test.tsx` proves the card notice and Copy/Dismiss in the window, and `tests/e2e/card-facts-link.spec.ts` presses a fact strip's pull request link while the host refreshes the strip.
+On the phone, a body's link still checks `isSafeCardHref` before leaving the frame (`docs/ios.md`, "Cards on the phone"); surfacing a refused-link notice there waits for a follow-up.
 
 ### Frame scripts are their own compilation
 

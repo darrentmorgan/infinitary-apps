@@ -22,6 +22,7 @@ export type ComposerNotice =
   | "files-max"
   | "files-budget"
   | "file-too-big"
+  | "file-over-1gb"
   | "file-unreadable"
   | "file-folder"
   | "folder-project"
@@ -42,6 +43,9 @@ export const COMPOSER_NOTICE_WORDS: Record<ComposerNotice, string> = {
     });
   },
   "file-too-big": "That text is over 5 MB.",
+  get "file-over-1gb"() {
+    return m.composerFileOver1gb();
+  },
   "file-unreadable": "That file could not be read, so it was not added.",
   "file-folder": "Folders cannot be added. Drop the files inside it instead.",
   // A folder dropped on the main message box offers itself as a project
@@ -225,6 +229,9 @@ export const FILE_WORDS = {
   },
   get ready() {
     return m.fileReady();
+  },
+  get staysOnComputer() {
+    return m.fileStaysOnComputer();
   },
   cancel: (name: string) => m.fileCancel({ name }),
   readyAnnounce: (name: string) => m.fileReadyAnnounce({ name }),

@@ -315,30 +315,6 @@
       <string>الدفعة #%2$@ · التغييرات: %1$ld</string>
     </dict>
   </dict>
-  <key>batchesPanelFailed</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>zero</key>
-      <string>فشل %1$ld، أولها %2$@</string>
-      <key>one</key>
-      <string>فشل %1$ld: %2$@</string>
-      <key>two</key>
-      <string>فشل %1$ld، أولها %2$@</string>
-      <key>few</key>
-      <string>فشل %1$ld، أولها %2$@</string>
-      <key>many</key>
-      <string>فشل %1$ld، أولها %2$@</string>
-      <key>other</key>
-      <string>فشل %1$ld، أولها %2$@</string>
-    </dict>
-  </dict>
   <key>batchesPanelLeftOutCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -577,6 +553,30 @@
       <string>المنتظرة: %1$ld</string>
       <key>other</key>
       <string>المنتظرة: %1$ld</string>
+    </dict>
+  </dict>
+  <key>batchesPanelWhoPassedRunning</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>نجح الفحص الفاشل عند إعادة تشغيله. ستُدمج تلقائيًا فور انتهاء الفحوصات الأخرى (%1$ld). لا يلزمك فعل شيء.</string>
+      <key>one</key>
+      <string>نجح الفحص الفاشل عند إعادة تشغيله. ستُدمج تلقائيًا فور انتهاء الفحص الآخر (%1$ld). لا يلزمك فعل شيء.</string>
+      <key>two</key>
+      <string>نجح الفحص الفاشل عند إعادة تشغيله. ستُدمج تلقائيًا فور انتهاء الفحصين الآخرين (%1$ld). لا يلزمك فعل شيء.</string>
+      <key>few</key>
+      <string>نجح الفحص الفاشل عند إعادة تشغيله. ستُدمج تلقائيًا فور انتهاء الـ %1$ld فحوصات الأخرى. لا يلزمك فعل شيء.</string>
+      <key>many</key>
+      <string>نجح الفحص الفاشل عند إعادة تشغيله. ستُدمج تلقائيًا فور انتهاء الـ %1$ld فحصًا الآخر. لا يلزمك فعل شيء.</string>
+      <key>other</key>
+      <string>نجح الفحص الفاشل عند إعادة تشغيله. ستُدمج تلقائيًا فور انتهاء الـ %1$ld فحص الأخرى. لا يلزمك فعل شيء.</string>
     </dict>
   </dict>
   <key>cardAfterMergeWait</key>
@@ -4417,6 +4417,30 @@
       <string>معلّقة منذ %2$@: فشلت فحوصاتها، لذا ينتظر %1$ld تغييرًا موافقًا عليه. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.</string>
       <key>other</key>
       <string>معلّقة منذ %2$@: فشلت فحوصاتها، لذا ينتظر %1$ld تغيير موافق عليه. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsBatchHeldNotCarried</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>معلّقة منذ %2$@: تعذّر تضمين أحد التغييرات، لذا ينتظر %1$ld تغيير موافق عليه. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.</string>
+      <key>one</key>
+      <string>معلّقة منذ %2$@: تعذّر تضمين أحد التغييرات، لذا ينتظر تغيير واحد موافق عليه. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.</string>
+      <key>two</key>
+      <string>معلّقة منذ %2$@: تعذّر تضمين أحد التغييرات، لذا ينتظر تغييران موافق عليهما. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.</string>
+      <key>few</key>
+      <string>معلّقة منذ %2$@: تعذّر تضمين أحد التغييرات، لذا تنتظر %1$ld تغييرات موافق عليها. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.</string>
+      <key>many</key>
+      <string>معلّقة منذ %2$@: تعذّر تضمين أحد التغييرات، لذا ينتظر %1$ld تغييرًا موافقًا عليه. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.</string>
+      <key>other</key>
+      <string>معلّقة منذ %2$@: تعذّر تضمين أحد التغييرات، لذا ينتظر %1$ld تغيير موافق عليه. التغييرات التي توافق عليها في هذه الأثناء تنتظر في الصف خلفها.</string>
     </dict>
   </dict>
   <key>settingsProjectsBatchSentBack</key>

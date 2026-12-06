@@ -3,6 +3,7 @@ import { chmodSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "
 import { availableParallelism } from "node:os";
 import { basename, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { selectLanes } from "../scripts/check-lanes.mjs";
 import { sharesOneApp } from "../scripts/e2e-alone.ts";
 import { budget, linuxParts } from "../scripts/journey-budget.ts";
 import {
@@ -12,7 +13,7 @@ import {
   laneFiles,
   readJourneyTimings,
 } from "../scripts/journey-groups.ts";
-import { FAR_LINUX_JOURNEYS, RENDERER_SUITES } from "./e2e/lanes.ts";
+import { FAR_LINUX_JOURNEYS } from "./e2e/lanes.ts";
 import {
   journeysRun,
   loadYamlFile,
@@ -316,32 +317,34 @@ describe("each Mac job's kind", () => {
     );
   });
 
-  // The batch speedup moves one more group to split Macs and leaves only pure renderer coverage to Linux.
-  it("runs every application file once across three hosted and two split Mac jobs, also on allocation retry", () => {
-    const vars = {
-      MAC_QUEUES: JSON.stringify({
-        native: "macos-15",
-        release_split: "mini-mac-release-split",
-        split: "mini-mac-split",
-      }),
-    };
+  // INF-9239's approved choice: every batch Mac lane runs on the compute Macs'
+  // release_split queue (falling back to split) even while MAC_QUEUES.native
+  // stays on GitHub's macos-15 for crew requests and releases.
+  it("runs every batch Mac lane on release_split while keeping MAC_QUEUES.native on GitHub's Macs", () => {
     const batch = loadYamlFile(".github/workflows/batch-checks.yml") as {
       jobs: Record<string, { with: Record<string, string> }>;
     };
     const verify = jobs("verify.yml").lane!;
-    const groups = new Map<string, string[]>();
-    for (const retry of [undefined, "parallel-1", "parallel-2", "parallel-3"]) {
+    const placeBatch = (
+      named: Record<string, string>,
+      retry?: string,
+    ): { lanes: string[]; placed: Record<string, unknown> } => {
+      const vars = { MAC_QUEUES: JSON.stringify(named) };
       const passed = batch.jobs[retry ? "mac-retry" : "sweep"]!.with;
       const needs = { "read-mac-retry": { outputs: { lanes: JSON.stringify([retry]) } } };
       const inputs = {
         mac_runner: workflowValue(passed.mac_runner!, { vars }),
-        hosted_group_runner: workflowValue(passed.hosted_group_runner!, { vars }),
-        batch_retry_lanes:
-          passed.batch_retry_lanes && workflowValue(passed.batch_retry_lanes, { needs }),
+        native_runner: workflowValue(passed.native_runner!, { vars }),
+        lanes: passed.lanes ? (workflowValue(passed.lanes, { needs }) as string) : "",
       };
+      // verify.yml's request job selects the named lanes (scripts/check-lanes.mjs).
+      const request = inputs.lanes
+        ? { outputs: { lanes: JSON.stringify(selectLanes(JSON.parse(inputs.lanes)).lanes) } }
+        : {};
       const lanes = workflowValue(String(verify.strategy?.matrix?.lane), {
         inputs,
         vars,
+        needs: { request },
       }) as string[];
       const placed = Object.fromEntries(
         lanes.map((lane) => [
@@ -349,34 +352,58 @@ describe("each Mac job's kind", () => {
           workflowValue(verify["runs-on"]!, { inputs, vars, matrix: { lane } }),
         ]),
       );
-      const hosted = lanes.filter((lane) => placed[lane] === "macos-15");
-      expect(hosted).toEqual(retry ? [retry] : ["parallel-1", "parallel-2", "parallel-3"]);
-      if (!retry) {
-        expect(placed["parallel-4"]).toBe("mini-mac-release-split");
-        expect(placed.mac).toBe("mini-mac-release-split");
-      } else expect(lanes).toEqual([retry]);
-      const step = verify.steps?.find((step) => step.id === "e2e");
-      const hostedGroupRunner = workflowString(step?.env?.HOSTED_GROUP_RUNNER ?? "", { inputs });
-      for (const lane of lanes.filter((lane) => lane === "mac" || lane.startsWith("parallel-"))) {
-        const args = journeysRun(lane, {
-          cores: "4",
-          hosted: hosted.includes(lane),
-          hostedGroupRunner,
-        }).split(" ");
-        const files = args.filter((word) => word.startsWith("/tests/"));
-        if (files.length)
-          expect(args.filter((word) => word.startsWith("--project="))).toEqual([
-            "--project=application",
-          ]);
-        if (retry) expect(files).toEqual(groups.get(lane));
-        else groups.set(lane, files);
-      }
-    }
-    const renderer = RENDERER_SUITES.map((name) => name.replace("**/", "tests/e2e/"));
-    const application = laneFiles("parallel")
-      .filter((file) => !file.startsWith("tests/renderer/") && !renderer.includes(file))
-      .map(fileArgument);
-    expect([...groups.values()].flat().toSorted()).toEqual(application.toSorted());
+      return { lanes, placed };
+    };
+
+    const { lanes, placed } = placeBatch({
+      native: "macos-15",
+      release_split: "mini-mac-release-split",
+      split: "mini-mac-split",
+    });
+    expect(lanes).toEqual(["linux-checks", "mac", "parallel", "desktop-1", "desktop-2"]);
+    expect(placed).toEqual({
+      "linux-checks": "ubuntu-24.04",
+      mac: "mini-mac-release-split",
+      parallel: "mini-mac-release-split",
+      "desktop-1": "mini-mac-release-split",
+      "desktop-2": "mini-mac-release-split",
+    });
+    const parallelFiles = (["parallel", "mac"] as const).flatMap((lane) => {
+      const args = journeysRun(lane, { cores: "4", hosted: false }).split(" ");
+      expect(args.filter((word) => word.startsWith("--project="))).toEqual([
+        "--project=styles",
+        "--project=renderer",
+        "--project=application",
+      ]);
+      return args.filter((word) => word.startsWith("/tests/"));
+    });
+    expect(parallelFiles.toSorted()).toEqual(laneFiles("parallel").map(fileArgument).toSorted());
+
+    expect(placeBatch({ native: "macos-15", split: "mini-mac-split" }).placed).toEqual({
+      "linux-checks": "ubuntu-24.04",
+      mac: "mini-mac-split",
+      parallel: "mini-mac-split",
+      "desktop-1": "mini-mac-split",
+      "desktop-2": "mini-mac-split",
+    });
+
+    // Without either split queue, the batch falls back to MAC_QUEUES.native
+    // and its allocation retry keeps the same routing.
+    const fallback = placeBatch({ native: "macos-15" });
+    expect(fallback.lanes).toEqual([
+      "linux-checks",
+      "mac",
+      "parallel-1",
+      "parallel-2",
+      "parallel-3",
+      "parallel-4",
+      "desktop-1",
+      "desktop-2",
+    ]);
+    expect(fallback.placed["parallel-1"]).toBe("macos-15");
+    expect(placeBatch({ native: "macos-15" }, "parallel-1").placed).toEqual({
+      "parallel-1": "macos-15",
+    });
   });
 
   // INF-5571's approved plan, part 5: a publishing release's signed installer
@@ -561,6 +588,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The swept batch and main's sort of each push (INF-2430's plan, piece 3).
     "main.yml:sort",
     "main.yml:covered",
+    // Main's mark of a push a batch partly covered.
+    "main.yml:partial",
     // Main's stop on a push that merged an outside pull request (INF-6982).
     "main.yml:outside",
     // Main's last job, which dispatches its alpha cut (INF-3738).

@@ -185,20 +185,6 @@
       <string>일괄 끌어오기 요청 #%2$@ · 변경 %1$ld개</string>
     </dict>
   </dict>
-  <key>batchesPanelFailed</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%1$ld개 실패, 첫 번째: %2$@</string>
-    </dict>
-  </dict>
   <key>batchesPanelLeftOutCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -337,6 +323,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld개 대기 중</string>
+    </dict>
+  </dict>
+  <key>batchesPanelWhoPassedRunning</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>실패한 검사가 다시 실행되어 통과했습니다. 나머지 검사 %1$ld개가 끝나면 자동으로 병합됩니다. 따로 할 일은 없습니다.</string>
     </dict>
   </dict>
   <key>cardAfterMergeWait</key>
@@ -2549,6 +2549,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%2$@부터 보류 중: 검사가 실패해서 승인된 변경 %1$ld개가 기다려요. 그동안 승인한 변경은 그 뒤에 줄을 서요.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsBatchHeldNotCarried</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@부터 보류 중: 변경을 함께 담지 못해서 승인된 변경 %1$ld개가 기다려요. 그동안 승인한 변경은 그 뒤에 줄을 서요.</string>
     </dict>
   </dict>
   <key>settingsProjectsBatchSentBack</key>

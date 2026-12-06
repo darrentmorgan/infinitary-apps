@@ -221,7 +221,8 @@ The captain's panels and their data reach it too (`inf:plugins:personal`, `inf:p
 The other Mac's look and voice are its own; of its look the view hears only the panels switch.
 
 A file given to the input, a reply or a task's Crewmate tab goes to the other Mac inside the message (`docs/composer.md`, "Files"): pictures and strict UTF-8 text files up to 5 MB always become chips, and once the home's welcome lists `message-any-files` (`thisMac.anyFiles`), any other file (including text over 5 MB or non-UTF-8) up to 25 MB together becomes a chip too, its bytes riding the message as staged strings (`docs/connection.md`, "A request longer than a frame").
-Paths on this Mac still mean nothing there (`takesPaths` stays false), so a file over 25 MB or past the 25 MB budget is refused with `files-budget` ("A message takes up to 25 MB of files together.").
+On a computer that runs work whose home lists `message-file-references`, a non-picture file over 25 MB up to 1 GB (or one past the 25 MB budget) becomes a reference chip that stays on this computer.
+Paths on this Mac still mean nothing there (`takesPaths` stays false), so on a view-only computer a file over 25 MB or past the 25 MB budget is refused with `files-budget` ("A message takes up to 25 MB of files together.").
 Against an older home that does not list `message-any-files`, non-text and >5 MB files are not added and the input's line names that Mac: "Only pictures and text files can go to MacBook Pro.
 Other files were not added."
 
@@ -618,7 +619,7 @@ The first-launch gate stays derived (`docs/first-launch.md`); the line only says
   What it asks of that Mac, its sign-in's steps shown, a page it sends opened here once and a replayed one not.
 - `src/core/core.connection.test.ts`, "the connection serves the core to paired devices": every read a view may ask, the first mate's devices listed, linked and removed from a view, a card picture by its name from the real core, a demo recording's pieces with its size, a project font by its name, and Leave named in the feed.
 - `src/renderer/src/devices/viewWords.test.tsx`: the words, the top line, the join aside's steps and Leave's question, the card buttons it sends, its browser's words and where its Settings say it lives.
-- `src/renderer/src/attachments/intake.test.ts`: on a view, a dropped or chosen picture or text file is applied and any other file is refused by one notice, never a path.
+- `src/renderer/src/attachments/intake.test.ts`: on a view, a dropped or chosen picture or text file is applied, a >25 MB file up to 1 GB becomes a reference chip when the computer runs work and its home supports it, and unsupported files are refused by one notice, never a path.
 - `src/shared/cards.test.ts` and `src/core/orchestrator/cardActions.merge.test.ts`: which buttons open Settings, and that the core's answer to each click agrees.
 - `src/renderer/src/app/cardActions.test.ts`, "card action receipts": on a view, a button that opens Devices is sent and opens Devices here, and sends nothing on a first mate too old to answer it, while its other buttons, those that open other Settings sections included, are sent; a request card's take-over is sent and opens the browser view, and on a view of an older first mate sends nothing and says so, while its saved sign-in is sent.
 - `src/main/shell.test.ts`, "shows a task's browser from the other Mac": two windows watch one task through one watch there, only a watching window sizes the page, a drop watches again with its room, and the last window's end stops the pictures; an older first mate is told apart and asked nothing.

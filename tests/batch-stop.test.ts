@@ -396,22 +396,28 @@ const jobsOf = (file: string) =>
 const github = { run_id: "43188445742", run_attempt: "1" };
 const lead = `batch-stop-${github.run_id}-${github.run_attempt}-`;
 
-// verify.yml's parallel journeys are one job on the project's Macs and four
-// on GitHub's, which MAC_QUEUES's native kind chooses: a stop covers both.
+// verify.yml's parallel journeys are one job on the project's Macs (the
+// batch's release_split queue) and four on GitHub's (when split queues are
+// unset and MAC_QUEUES.native chooses macos-15): a stop covers both.
 const placements: Record<string, string>[] = [
-  {},
+  { MAC_QUEUES: JSON.stringify({ native: "macos-15", release_split: "mini-mac-release-split" }) },
   { MAC_QUEUES: JSON.stringify({ native: "macos-15" }) },
 ];
 
 function groups(job: Job, inputs: Record<string, unknown>): string[] {
   const matrix = job.strategy!.matrix;
-  const value = (raw: unknown, vars: Record<string, string>) =>
-    typeof raw === "string" && raw.includes("${{") ? workflowValue(raw, { inputs, vars }) : raw;
-  const entries = placements.flatMap((vars) =>
-    matrix.include
-      ? (value(matrix.include, vars) as Record<string, unknown>[])
-      : (value(matrix.lane, vars) as string[]).map((lane) => ({ lane })),
-  );
+  const value = (raw: unknown, vars: Record<string, string>, currentInputs = inputs) =>
+    typeof raw === "string" && raw.includes("${{")
+      ? workflowValue(raw, { github, inputs: currentInputs, vars })
+      : raw;
+  const entries = placements.flatMap((vars) => {
+    const resolved = Object.fromEntries(
+      Object.entries(inputs).map(([key, raw]) => [key, value(raw, vars)]),
+    );
+    return matrix.include
+      ? (value(matrix.include, vars, resolved) as Record<string, unknown>[])
+      : (value(matrix.lane, vars, resolved) as string[]).map((lane) => ({ lane }));
+  });
   return [
     ...new Set(
       entries.map((entry) =>

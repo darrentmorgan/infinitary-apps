@@ -363,6 +363,36 @@ export function createOwnBatches(owners: {
           facts: { ...facts, fix: tasks.get(trial.task)?.key || trial.task },
         });
     },
+    repairRefused: ({ repo, open, kind, taskId, head, reason, cause, base, trial }) => {
+      const label =
+        open.number === undefined
+          ? undefined
+          : forgeFor(repo).label({
+              number: open.number,
+              branch: open.branch,
+              headSha: open.head,
+              url: null,
+            });
+      const facts = {
+        kind: "batch-repair-refused" as const,
+        role: kind,
+        head,
+        held: open.head,
+        ...(base ? { base } : {}),
+        reason,
+        ...(cause ? { cause } : {}),
+        ...(label ? { change: label } : {}),
+        ...(open.url ? { url: open.url } : {}),
+        ...(trial ? { trial } : {}),
+      };
+      const target = tasks.get(taskId);
+      if (target && !TaskService.isClosed(target)) owners.inbox.enqueue(taskId, { facts });
+      const repair = open.repair ? tasks.get(open.repair) : undefined;
+      if (repair && repair.id !== taskId && !TaskService.isClosed(repair))
+        owners.inbox.enqueue(repair.id, {
+          facts: { ...facts, other: target?.key || taskId },
+        });
+    },
     held: ({ repo, batch, sentBack }) =>
       owners.firstmate()?.notifyOp(
         {

@@ -610,14 +610,19 @@ export class ClaudeAuthBackend implements AccountBackend {
               const link = pasteCodeLink(output);
               if (!link) return;
               asked = true;
-              if (fromAView) bridge.openExternal(link).catch(() => {});
-              bridge.notify({
+              const notice = {
                 providerId: request.providerId,
                 accountId: request.accountId,
-                kind: "auth_url",
+                kind: "auth_url" as const,
                 message: "Finish signing in with your browser, then come back here.",
                 url: link,
-              });
+              };
+              bridge.notify(notice);
+              if (fromAView) {
+                void bridge.openExternal(link).catch(() => {
+                  bridge.notify({ ...notice, openFailed: true });
+                });
+              }
               bridge
                 .prompt({
                   promptId: randomUUID(),

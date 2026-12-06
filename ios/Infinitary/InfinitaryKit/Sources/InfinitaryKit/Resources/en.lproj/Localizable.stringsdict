@@ -211,22 +211,6 @@
       <string>Batch #%2$@ · %1$ld changes</string>
     </dict>
   </dict>
-  <key>batchesPanelFailed</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld failed: %2$@</string>
-      <key>other</key>
-      <string>%1$ld failed, first %2$@</string>
-    </dict>
-  </dict>
   <key>batchesPanelLeftOutCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -385,6 +369,22 @@
       <string>%1$ld waiting</string>
       <key>other</key>
       <string>%1$ld waiting</string>
+    </dict>
+  </dict>
+  <key>batchesPanelWhoPassedRunning</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>The failed check passed when run again. It merges on its own once the other %1$ld check finishes. Nothing is needed from you.</string>
+      <key>other</key>
+      <string>The failed check passed when run again. It merges on its own once the other %1$ld checks finish. Nothing is needed from you.</string>
     </dict>
   </dict>
   <key>cardAfterMergeWait</key>
@@ -2945,6 +2945,22 @@
       <string>Held since %2$@: its checks failed, so one approved change waits. Changes you approve meanwhile wait in line behind it.</string>
       <key>other</key>
       <string>Held since %2$@: its checks failed, so %1$ld approved changes wait. Changes you approve meanwhile wait in line behind it.</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsBatchHeldNotCarried</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Held since %2$@: a change could not be carried, so one approved change waits. Changes you approve meanwhile wait in line behind it.</string>
+      <key>other</key>
+      <string>Held since %2$@: a change could not be carried, so %1$ld approved changes wait. Changes you approve meanwhile wait in line behind it.</string>
     </dict>
   </dict>
   <key>settingsProjectsBatchSentBack</key>

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   ATTACHMENT_MAX_BYTES,
   type AttachedFile,
@@ -6,7 +7,7 @@ import {
 } from "@shared/attachments";
 import type { ComposerNotice } from "@shared/composer";
 import { MESSAGE_FILES_MAX_BYTES } from "@shared/pictureSets";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ImageAttachment } from "../design/core/ComposerField";
 import {
   cancelPending,
@@ -143,11 +144,17 @@ describe("a dropped file, by what it is", () => {
     });
   });
 
-  it("turns text over 5 MB (up to 25 MB) into a file chip, refuses pictures over 5 MB, and returns the path of files over 25 MB", async () => {
+  it("turns text over 5 MB (up to 25 MB) into a file chip, refuses pictures over 5 MB, and turns files over 25 MB up to 1 GB into reference chips", async () => {
+    const sha256 = "b".repeat(64);
     const host = hostOf({
       "big.txt": { kind: "regular", path: "/tmp/big.txt" },
       "big.png": { kind: "regular", path: "/tmp/big.png" },
-      "huge.bin": { kind: "regular", path: "/tmp/huge.bin" },
+      "huge.bin": {
+        kind: "regular",
+        path: "/tmp/huge.bin",
+        bytes: MESSAGE_FILES_MAX_BYTES + 1,
+        sha256,
+      },
     });
     const text = new Uint8Array(ATTACHMENT_MAX_BYTES + 1).fill(0x61);
     expect(await readDroppedFile(file("big.txt", text), host)).toMatchObject({
@@ -161,9 +168,37 @@ describe("a dropped file, by what it is", () => {
       notice: "picture-too-big",
     });
     const huge = new Uint8Array(MESSAGE_FILES_MAX_BYTES + 1);
-    expect(await readDroppedFile(file("huge.bin", huge), host)).toEqual({
+    expect(await readDroppedFile(file("huge.bin", huge), host)).toMatchObject({
+      kind: "reference",
+      item: {
+        name: "huge.bin",
+        bytes: MESSAGE_FILES_MAX_BYTES + 1,
+        data: "",
+        path: "/tmp/huge.bin",
+        reference: true,
+        sha256,
+      },
+    });
+    // A generated >25 MB file with no place on disk returns unsupported with path null
+    // (which run() maps to file-not-local on home, files-budget on a view, file-other-mac on an older home).
+    expect(await readDroppedFile(file("virtual.bin", huge), hostOf({}))).toEqual({
       kind: "unsupported",
-      path: "/tmp/huge.bin",
+      path: null,
+    });
+    // A file over 1 GB is refused with file-over-1gb.
+    const over1gb = {
+      name: "giant.bin",
+      size: 1024 * 1024 * 1024 + 1,
+      slice: () => new Blob([new Uint8Array([0, 1, 2, 3])]),
+    } as unknown as File;
+    expect(
+      await readDroppedFile(
+        over1gb,
+        hostOf({ "giant.bin": { kind: "regular", path: "/tmp/giant.bin" } }),
+      ),
+    ).toEqual({
+      kind: "notice",
+      notice: "file-over-1gb",
     });
   });
 
@@ -245,18 +280,21 @@ describe("giving a batch to an input", () => {
         return items;
       },
     });
+    const hugeBytes = new Uint8Array(MESSAGE_FILES_MAX_BYTES + 1);
+    const hugeSha = createHash("sha256").update(hugeBytes).digest("hex");
     const host = hostOf({
       "a.pdf": { kind: "regular", path: "/Users/me/a.pdf" },
       "b.pdf": { kind: "regular", path: "/Users/me/b.pdf" },
-      "huge.bin": { kind: "regular", path: "/Users/me/huge.bin" },
+      "huge.bin": {
+        kind: "regular",
+        path: "/Users/me/huge.bin",
+        bytes: hugeBytes.length,
+        sha256: hugeSha,
+      },
     });
     await giveFiles(
       dest,
-      [
-        file("a.pdf", pdfBytes()),
-        file("b.pdf", pdfBytes()),
-        file("huge.bin", new Uint8Array(MESSAGE_FILES_MAX_BYTES + 1)),
-      ],
+      [file("a.pdf", pdfBytes()), file("b.pdf", pdfBytes()), file("huge.bin", hugeBytes)],
       host,
     );
     expect(log.files.map((f) => f.name)).toEqual(["a.pdf"]);
@@ -372,17 +410,189 @@ describe("choosing files in the picker", () => {
     expect(log.notices).toEqual(["file-folder"]);
   });
 
-  it("types the path of a file that does not fit what is left of the 25 MB budget", async () => {
+  it("turns a file that does not fit what is left of the 25 MB budget into a reference chip when it has a local path", async () => {
+    const kept: AttachedFile[] = [];
     const { dest, log } = destination({
-      applyFiles: (items) => items,
+      applyFiles: (items) => {
+        const refs = items.filter((item) => item.reference);
+        kept.push(...refs);
+        return items.filter((item) => !item.reference);
+      },
     });
     const host = hostOf({
       "second.pdf": { kind: "regular", path: "/Users/me/second.pdf" },
     });
     await giveFiles(dest, [file("second.pdf", pdfBytes())], host);
-    expect(log.files).toEqual([]);
-    expect(log.paths).toEqual([["/Users/me/second.pdf"]]);
+    expect(kept).toHaveLength(1);
+    expect(kept[0]).toMatchObject({
+      name: "second.pdf",
+      data: "",
+      path: "/Users/me/second.pdf",
+      reference: true,
+    });
+    expect(kept[0]?.sha256).toBe(createHash("sha256").update(pdfBytes()).digest("hex"));
+    expect(log.paths).toEqual([]);
     expect(log.notices).toEqual([]);
+  });
+
+  it("keeps pending live across the overflow digest and drops the reference if accepts() flips or pending is cancelled", async () => {
+    const digestBytes = createHash("sha256").update(pdfBytes()).digest();
+    const host = hostOf({
+      "second.pdf": { kind: "regular", path: "/Users/me/second.pdf" },
+    });
+
+    // Case 1: dest.accepts() flips false while the overflow digest is in flight.
+    let resolveDigest1!: (value: ArrayBuffer) => void;
+    const digestSpy1 = vi.spyOn(globalThis.crypto.subtle, "digest").mockImplementationOnce(
+      () =>
+        new Promise<ArrayBuffer>((resolve) => {
+          resolveDigest1 = resolve;
+        }),
+    );
+    let accepting = true;
+    const kept1: AttachedFile[] = [];
+    const d1 = destination({
+      accepts: () => accepting,
+      applyFiles: (items) => {
+        const refs = items.filter((item) => item.reference);
+        kept1.push(...refs);
+        return items.filter((item) => !item.reference);
+      },
+    });
+    const run1 = giveFiles(d1.dest, [file("second.pdf", pdfBytes())], host);
+    await vi.waitFor(() => expect(digestSpy1).toHaveBeenCalledTimes(1));
+    expect(isPreparing(d1.dest.key)).toBe(true);
+    accepting = false;
+    resolveDigest1(
+      digestBytes.buffer.slice(
+        digestBytes.byteOffset,
+        digestBytes.byteOffset + digestBytes.byteLength,
+      ),
+    );
+    await run1;
+    expect(kept1).toEqual([]);
+    expect(isPreparing(d1.dest.key)).toBe(false);
+    digestSpy1.mockRestore();
+
+    // Case 2: pending entry is cancelled while the overflow digest is in flight.
+    let resolveDigest2!: (value: ArrayBuffer) => void;
+    const digestSpy2 = vi.spyOn(globalThis.crypto.subtle, "digest").mockImplementationOnce(
+      () =>
+        new Promise<ArrayBuffer>((resolve) => {
+          resolveDigest2 = resolve;
+        }),
+    );
+    const kept2: AttachedFile[] = [];
+    const d2 = destination({
+      applyFiles: (items) => {
+        const refs = items.filter((item) => item.reference);
+        kept2.push(...refs);
+        return items.filter((item) => !item.reference);
+      },
+    });
+    const run2 = giveFiles(d2.dest, [file("second.pdf", pdfBytes())], host);
+    await vi.waitFor(() => expect(digestSpy2).toHaveBeenCalledTimes(1));
+    expect(isPreparing(d2.dest.key)).toBe(true);
+    const pendingId = useIntakeStore.getState().pending[d2.dest.key]?.[0]?.id;
+    expect(pendingId).toBeTruthy();
+    cancelPending(d2.dest.key, pendingId as string);
+    resolveDigest2(
+      digestBytes.buffer.slice(
+        digestBytes.byteOffset,
+        digestBytes.byteOffset + digestBytes.byteLength,
+      ),
+    );
+    await run2;
+    expect(kept2).toEqual([]);
+    expect(isPreparing(d2.dest.key)).toBe(false);
+    digestSpy2.mockRestore();
+  });
+
+  it("refuses a reference chip with file-unreadable when the path contains a control character", async () => {
+    const kept: AttachedFile[] = [];
+    const { dest, log } = destination({
+      applyFiles: (items) => {
+        const refs = items.filter((item) => item.reference);
+        kept.push(...refs);
+        return items.filter((item) => !item.reference);
+      },
+    });
+    // Overflow branch with control-char path
+    await giveFiles(
+      dest,
+      [file("second.pdf", pdfBytes())],
+      hostOf({ "second.pdf": { kind: "regular", path: "/Users/me/bad\nline.pdf" } }),
+    );
+    expect(kept).toEqual([]);
+    expect(log.paths).toEqual([]);
+    expect(log.notices).toEqual(["file-unreadable"]);
+
+    // Chosen >25 MB reference with control-char path
+    const d2 = destination();
+    await pickFiles(d2.dest, {
+      choose: async () => [
+        {
+          kind: "reference",
+          name: "bad.bin",
+          path: "/Users/me/bad\nline.bin",
+          bytes: 30 * 1024 * 1024,
+          sha256: "a".repeat(64),
+        },
+      ],
+    });
+    expect(d2.log.files).toEqual([]);
+    expect(d2.log.notices).toEqual(["file-unreadable"]);
+  });
+
+  it("allows >25 MB reference chips on a view that runs work when its home supports them, and refuses on view-only", async () => {
+    const sha256 = "c".repeat(64);
+    const workView = destination({
+      takesPaths: () => false,
+      takesFiles: () => false,
+      takesReferences: () => true,
+    });
+    await pickFiles(workView.dest, {
+      choose: async () => [
+        {
+          kind: "reference",
+          name: "export.tar",
+          path: "/Users/work/export.tar",
+          bytes: 40 * 1024 * 1024,
+          sha256,
+        },
+        { kind: "over-limit", name: "too-big.iso" },
+      ],
+    });
+    expect(workView.log.files).toMatchObject([
+      {
+        name: "export.tar",
+        bytes: 40 * 1024 * 1024,
+        data: "",
+        path: "/Users/work/export.tar",
+        reference: true,
+        sha256,
+      },
+    ]);
+    expect(workView.log.notices).toEqual(["file-over-1gb"]);
+
+    const viewOnly = destination({
+      takesPaths: () => false,
+      takesFiles: () => false,
+      takesReferences: () => false,
+    });
+    await pickFiles(viewOnly.dest, {
+      choose: async () => [
+        {
+          kind: "reference",
+          name: "export.tar",
+          path: "/Users/view/export.tar",
+          bytes: 40 * 1024 * 1024,
+          sha256,
+        },
+      ],
+    });
+    expect(viewOnly.log.files).toEqual([]);
+    expect(viewOnly.log.notices).toEqual(["file-other-mac"]);
   });
 
   it("on an app controlling another Mac, refuses a chosen file that is neither a picture nor text", async () => {

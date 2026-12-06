@@ -11,7 +11,6 @@
   "batchesControlStopUnconfirmed": "{label} のマージはすでに送信済みのため、もう停止できません。",
   "batchesControlStopUnread": "{label} を閉じるよう依頼しましたが、プロジェクトの置き場所で読み返せなかったため、閉じたかどうかわかりません。新しい一括プルリクエストは一時停止中で、次の確認時にもう一度読み取ります。",
   "batchesPanelAfter": "#{number} の後",
-  "batchesPanelAnswerYourself": "自分で回答する",
   "batchesPanelBatchTitle": {
     "plural": "count",
     "other": "一括プルリクエスト #{number} · 変更{count}件"
@@ -32,10 +31,7 @@
   "batchesPanelCombining": "まとめ中",
   "batchesPanelEmpty": "このプロジェクトに一括プルリクエストはありません",
   "batchesPanelEndedTook": "{time} · 所要時間 {took}",
-  "batchesPanelFailed": {
-    "plural": "count",
-    "other": "{count}件失敗（最初：{first}）"
-  },
+  "batchesPanelFailed": "失敗: {names}",
   "batchesPanelFailedNames": "失敗したチェック：{names}",
   "batchesPanelFix": "修正：{keys}",
   "batchesPanelHeld": "保留中 {duration}",
@@ -93,6 +89,7 @@
   "batchesPanelNextReviewSentence": "{key} が新しいバージョンをレビューしています。",
   "batchesPanelNoneWaiting": "待機中の変更はありません",
   "batchesPanelNothingToControl": "今ここにはそれを適用できるものがありません。",
+  "batchesPanelOpenCard": "カードを開く",
   "batchesPanelOpenSettings": "設定で開く",
   "batchesPanelOpenTask": "{key} を開く",
   "batchesPanelOpening": "作成中",
@@ -117,6 +114,7 @@
   "batchesPanelRepairing": "修復中 {duration}",
   "batchesPanelRerunPassed": "再実行で合格",
   "batchesPanelResume": "再開",
+  "batchesPanelReviewFix": "修正を確認",
   "batchesPanelStartNow": "今すぐ開始",
   "batchesPanelStateChecking": "{time} からチェック中",
   "batchesPanelStateCombining": "最新のメインブランチで変更をまとめ直しています",
@@ -134,6 +132,7 @@
   "batchesPanelStoppedNumber": "#{number} あなたが停止",
   "batchesPanelTitle": "一括プルリクエスト",
   "batchesPanelTryAgain": "再試行",
+  "batchesPanelTryAgainEffect": "再試行するとバッチを組み直し、すべてのチェックをやり直します。",
   "batchesPanelWaiting": {
     "plural": "count",
     "other": "{count}件の変更が待機中"
@@ -156,16 +155,20 @@
   "batchesPanelWaitsRebuildingAhead": "次のバッチに向けて再構築中（{key} と競合）",
   "batchesPanelWaitsRepair": "再構築の前に先行の修復を待機中",
   "batchesPanelWaitsRepairAhead": "再構築の前に {key} の修復を待機中",
-  "batchesPanelWhoApprove": "{key} が修正を作りました。あなたの承認を待っています。",
-  "batchesPanelWhoCard": "{key} がカードであなたの回答を待っています。",
-  "batchesPanelWhoFixing": "{key} が修正しています。修正はこの一括プルリクエストに加わり、チェックがもう一度実行されます。",
+  "batchesPanelWhoApprove": "{key} が修正しました。承認するとこのバッチがマージされます。",
+  "batchesPanelWhoCard": "{key} が続行するため、あなたの返答が必要です。",
+  "batchesPanelWhoFixing": "{key} が修正しました。このバッチに加わり、チェックが再実行されます。",
   "batchesPanelWhoNoWay": "プロジェクトのマージ設定で、このマージ方法が許可されていません。",
-  "batchesPanelWhoNone": "まだ修復は行われていません。保留になったときに一等航海士へ知らせました。",
-  "batchesPanelWhoOwn": "{key} が自分の変更を修復しています",
-  "batchesPanelWhoPassed": "失敗したチェックは再実行で合格しました。ほかのチェックが合格するとマージされます。",
+  "batchesPanelWhoNone": "このバッチを修正している人はいません。保留時に一等航海士へ伝えました。",
+  "batchesPanelWhoOwn": "{key} が自身の変更を修正しています。あなたの操作は不要です。",
+  "batchesPanelWhoPassed": "失敗したチェックは再実行で通過しました。アプリの次回確認でマージされます。あなたの操作は不要です。",
+  "batchesPanelWhoPassedRunning": {
+    "plural": "count",
+    "other": "失敗したチェックは再実行で通過しました。残り {count} 件のチェックが終わると自動でマージされます。あなたの操作は不要です。"
+  },
   "batchesPanelWhoRefused": "プロジェクトの保管先でマージが拒否されました。",
-  "batchesPanelWhoRepairing": "{key} が修復しています",
+  "batchesPanelWhoRepairing": "{key} が失敗したチェックを修正しています。あなたの操作は不要です。",
   "batchesPanelWhoRule": "プロジェクトの保管先のルール（必須のレビューなど）により保留されています。",
-  "batchesPanelWhoSentBack": "{key} が変更を差し戻し、残りを修正しています。一括プルリクエストはその修正を待っています。",
+  "batchesPanelWhoSentBack": "{key} が失敗した変更を外し、残りを修正しています。",
   "batchesReadWords": "承認済みの変更をまとめた一括プルリクエスト"
 }

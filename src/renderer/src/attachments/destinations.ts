@@ -24,6 +24,15 @@ const takesPaths = () => !isView(useShellStore.getState().thisMac);
  */
 const takesFiles = () => takesAnyFiles(useShellStore.getState());
 
+/**
+ * Whether this computer can send >25 MB file references up to 1 GB (home always,
+ * or a view that runs work when its home lists `message-file-references`).
+ */
+const takesReferences = () => {
+  const mac = useShellStore.getState().thisMac;
+  return !isView(mac) || (mac.runsWork === true && mac.fileReferences === true);
+};
+
 /** The main input: Firstmate's. Refused while it is held (`mainInputHeld`). */
 export function mainDestination(
   field: () => HTMLTextAreaElement | null,
@@ -35,6 +44,7 @@ export function mainDestination(
     accepts: () => !gated(),
     takesPaths,
     takesFiles,
+    takesReferences,
     applyImages: (items) => store().attachImages(items),
     applyText: (text, name) => store().attachPastedText(text, name),
     applyFiles: (items) => store().attachFiles(items),
@@ -63,6 +73,7 @@ export function replyDestination(
       store().cards.some((card) => card.id === cardId) && !store().sendingReplies[cardId],
     takesPaths,
     takesFiles,
+    takesReferences,
     applyImages: (items) => store().attachReplyImages(cardId, items),
     applyText: (text, name) => store().attachReplyPaste(cardId, text, name),
     applyFiles: (items) => store().attachReplyFiles(cardId, items),
@@ -94,6 +105,7 @@ export function crewmateDestination(
     accepts: () => !store().sendingReplies[key],
     takesPaths,
     takesFiles,
+    takesReferences,
     applyImages: (items) => store().attachReplyImages(key, items),
     applyText: (text, name) => store().attachReplyPaste(key, text, name),
     applyFiles: (items) => store().attachReplyFiles(key, items),
