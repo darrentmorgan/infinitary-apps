@@ -101,16 +101,18 @@ extension ReadOnlySession {
 }
 
 /// The word index's limits (docs/composer.md, "OpenAI dictation and the word index"), checked before a save so the
-/// person is told which line to fix; the computer refuses the same texts.
+/// person is told which line to fix; the computer refuses the same texts, so the limits come from its owner and
+/// lengths count UTF-16 units as it does.
 public enum PhoneWordIndex {
-    public static let maxWords = 100, maxForms = 8, maxEntryCharacters = 50
+    public static let maxWords = PhoneLimits.indexWords, maxForms = PhoneLimits.indexForms
+    public static let maxEntryCharacters = PhoneLimits.indexEntryChars
 
     public enum Break: Equatable, Sendable { case count, line(Int) }
 
     /// The first limit the text breaks, or nil.
     public static func limitBreak(_ text: String) -> Break? {
         var seen = Set<String>(), words = 0
-        for (at, line) in text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).enumerated() {
+        for (at, line) in text.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "\n" || $0 == "\r\n" }).enumerated() {
             let parts = line.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
             let word = parts[0].trimmingCharacters(in: .whitespaces)
             if word.isEmpty { continue }
@@ -119,7 +121,7 @@ public enum PhoneWordIndex {
             let forms = parts.count > 1
                 ? parts[1].split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } : []
             if !seen.insert(word.lowercased()).inserted || forms.count > maxForms
-                || ([word] + forms).contains(where: { $0.count > maxEntryCharacters }) { return .line(at + 1) }
+                || ([word] + forms).contains(where: { $0.utf16.count > maxEntryCharacters }) { return .line(at + 1) }
         }
         return nil
     }

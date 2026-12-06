@@ -72,7 +72,7 @@ const requestEnum = `\npublic enum PhoneRequest: String, Sendable {\n${requestCa
 const imageSchema = contract.requests[requests.converse].request.prefixItems[0].anyOf[1].properties;
 // `images` is the riding count, what a box takes from a home that does not list `message-picture-sets`;
 // `messagePictures` is what one message takes in pictures together from a home that does (`PhonePictureBudget`).
-const phoneLimits = (images: number, messagePictures: number) => `\npublic enum PhoneLimits {\n    public static let images = ${images}\n    public static let messagePictures = ${messagePictures}\n    public static let imageBase64 = ${imageSchema.images.items.properties.data.maxLength}\n    public static let text = ${imageSchema.text.maxLength}\n    public static let steer = ${contract.requests[requests.steer].request.prefixItems[1].maxLength}\n    public static let reply = ${contract.requests["inf:cards:reply"].request.prefixItems[1].anyOf.find((part: { type: string }) => part.type === "object").properties.text.maxLength}\n}\n`;
+const phoneLimits = (images: number, messagePictures: number, index: { words: number; forms: number; entryChars: number }) => `\npublic enum PhoneLimits {\n    public static let images = ${images}\n    public static let messagePictures = ${messagePictures}\n    public static let imageBase64 = ${imageSchema.images.items.properties.data.maxLength}\n    public static let text = ${imageSchema.text.maxLength}\n    public static let steer = ${contract.requests[requests.steer].request.prefixItems[1].maxLength}\n    public static let indexWords = ${index.words}\n    public static let indexForms = ${index.forms}\n    public static let indexEntryChars = ${index.entryChars}\n    public static let reply = ${contract.requests["inf:cards:reply"].request.prefixItems[1].anyOf.find((part: { type: string }) => part.type === "object").properties.text.maxLength}\n}\n`;
 const cardRequests = {
   act: "inf:cards:act", close: "inf:cards:close", seen: "inf:cards:seen", seenUpdate: "inf:cards:seen-update",
   thread: "inf:cards:thread", past: "inf:cards:past", reply: "inf:cards:reply",
@@ -113,7 +113,10 @@ const diagnosticsEnum = `\npublic enum PhoneDiagnosticEvent: String, Sendable, C
 const runner = await openMarkingRunner();
 const { TURN_IMAGES_MAX } = await runner.import<typeof import("../src/shared/cards.ts")>(join(REPO_ROOT, "src/shared/cards.ts"));
 const { MESSAGE_PICTURES_MAX_BYTES } = await runner.import<typeof import("../src/shared/pictureSets.ts")>(join(REPO_ROOT, "src/shared/pictureSets.ts"));
-const limits = phoneLimits(TURN_IMAGES_MAX, MESSAGE_PICTURES_MAX_BYTES);
+const { WORD_INDEX_MAX_WORDS, WORD_INDEX_MAX_FORMS, WORD_INDEX_MAX_ENTRY_CHARS } = await runner.import<typeof import("../src/shared/wordIndex.ts")>(join(REPO_ROOT, "src/shared/wordIndex.ts"));
+const limits = phoneLimits(TURN_IMAGES_MAX, MESSAGE_PICTURES_MAX_BYTES, {
+  words: WORD_INDEX_MAX_WORDS, forms: WORD_INDEX_MAX_FORMS, entryChars: WORD_INDEX_MAX_ENTRY_CHARS,
+});
 /** Words a heading leads with a capital, as the Mac's lowercase group names read on the phone. */
 const capitalized = (words: string) =>
   isMarked(words) ? `PhoneWords.sentence(${swiftWords(words)})` : JSON.stringify(words.charAt(0).toUpperCase() + words.slice(1));

@@ -57,7 +57,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 - **Diktat** lässt dich eine Taste drücken oder halten, um zu sprechen statt zu tippen, auf deinem Computer in Text umgewandelt.
   Aus lässt die Taste und das Mikrofon anderen Apps.
   Siehe [Der erste Offizier](/de/the-first-mate/#talk-instead-of-typing).
-- **OpenAI-Schlüssel**, **Diktierwörter** und **Anweisungen zum Aufräumen** bestimmen, wie das Diktat auf deinem iPhone arbeitet. Der Schlüssel bleibt auf diesem Computer. Jedes Wort steht in einer Zeile, etwa `Word: misheard, misheard`, und die Anweisungen sagen dem Modell, wie es das Gesagte aufräumt. Dieselben Zeilen steuern auch das Diktat auf diesem Computer.
+- **OpenAI-Schlüssel**, **Diktierwörter** und **Anweisungen zum Aufräumen** bestimmen, wie das Diktat auf deinem iPhone arbeitet. Der Schlüssel bleibt auf diesem Computer. Jedes Wort steht in einer Zeile, etwa `Word: misheard, misheard`, und die Anweisungen sagen dem Modell, wie es das Gesagte aufräumt. Die Wörter und die Anweisungen steuern auch das Diktat auf diesem Computer; der Schlüssel wird nur vom iPhone genutzt.
 - **Deine Panels** nimmt jedes Panel weg, das dein erster Offizier für dich gebaut hat, und die, die du hinzugefügt hast, bis du es wieder einschaltest.
 - **Arbeitsdateien abgeschlossener Aufgaben behalten** legt fest, wie lange die Belege, der temporäre Ordner und die Entwürfe eines Crewmitglieds nach dem Abschluss seiner Aufgabe bleiben: **Eine Woche**, **30 Tage**, **90 Tage**, **Ein Jahr** oder **Bis ich sie entferne**.
   Eine längere Zeit verschiebt sie in einen Ordner für behaltene Arbeitsdateien, getrennt vom Verlauf der Aufgabe, und löscht sie, wenn die Zeit abläuft.

@@ -218,11 +218,14 @@ struct PhoneDictationWordsView: View {
 
     private var wordsBreak: PhoneWordIndex.Break? { PhoneWordIndex.limitBreak(words) }
 
+    /// A draft takes the computer's text only while it still equals what it was filled from, so typing made while
+    /// the reading was in flight is kept; what the computer holds is always the new baseline for what is sent.
     private func fill() {
-        savedWords = session.cloudVoice?.words ?? ""
-        savedCleanup = session.cloudVoice?.cleanup ?? ""
-        words = savedWords
-        cleanup = savedCleanup
+        let heldWords = session.cloudVoice?.words ?? "", heldCleanup = session.cloudVoice?.cleanup ?? ""
+        if words == savedWords { words = heldWords }
+        if cleanup == savedCleanup { cleanup = heldCleanup }
+        savedWords = heldWords
+        savedCleanup = heldCleanup
     }
 
     var body: some View {

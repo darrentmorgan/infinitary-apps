@@ -118,7 +118,7 @@ describe("replaceWords, every short text", () => {
   const INDEXES = [
     "Infinitary: in finitary\nA Thing: a",
     "In finitary: ab\nInfinitary: in finitary, in",
-    "Ab: a ab\nIn: in\nFinitary: finitary",
+    "Ab: a, a ab\nIn: in\nFinitary: finitary",
   ];
 
   function expected(text: string, index: string): string {

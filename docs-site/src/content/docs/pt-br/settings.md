@@ -57,7 +57,7 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 - **Ditado** permite pressionar ou segurar uma tecla para falar em vez de digitar, e a fala vira texto no seu computador.
   Desligado, ele deixa a tecla e o microfone para outros apps.
   Veja [O imediato](/pt-br/the-first-mate/#talk-instead-of-typing).
-- **Chave da OpenAI**, **Palavras do ditado** e **Instruções de limpeza** definem como o ditado do iPhone funciona. A chave fica neste computador. Cada palavra ocupa uma linha, como `Word: misheard, misheard`, e as instruções dizem ao modelo como arrumar o que você disse. As mesmas linhas também conduzem o ditado neste computador.
+- **Chave da OpenAI**, **Palavras do ditado** e **Instruções de limpeza** definem como o ditado do iPhone funciona. A chave fica neste computador. Cada palavra ocupa uma linha, como `Word: misheard, misheard`, e as instruções dizem ao modelo como arrumar o que você disse. As palavras e as instruções também conduzem o ditado neste computador; a chave só é usada pelo iPhone.
 - **Seus painéis** tira do ar todos os painéis que seu imediato criou para você, e os que você adicionou, até você ligá-lo de novo.
 - **Manter os arquivos de trabalho de uma tarefa fechada** define por quanto tempo as evidências, a pasta temporária e os rascunhos de um tripulante ficam depois que a tarefa fecha: **Uma semana**, **30 dias**, **90 dias**, **Um ano** ou **Até eu removê-los**.
   Um tempo maior os move para uma pasta de arquivos de trabalho mantidos, separada do registro da tarefa, e os exclui quando o tempo acaba.

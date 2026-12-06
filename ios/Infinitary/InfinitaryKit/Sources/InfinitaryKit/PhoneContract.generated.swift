@@ -176,6 +176,9 @@ public enum PhoneLimits {
     public static let imageBase64 = 7500000
     public static let text = 20000
     public static let steer = 4000
+    public static let indexWords = 100
+    public static let indexForms = 8
+    public static let indexEntryChars = 50
     public static let reply = 4000
 }
 

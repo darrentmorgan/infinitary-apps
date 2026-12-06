@@ -101,7 +101,7 @@ Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/).
 
 La dictée transforme votre voix en mots sur votre ordinateur.
 La première fois que vous l’utilisez, elle demande avant de télécharger une fois son modèle vocal.
-Sur tous les ordinateurs, les mots, jamais l’audio, vont ensuite au modèle que votre second utilise pour les questions rapides, qui les met au propre d’après votre liste ; s’il ne peut pas, ils restent tels que vous les avez dits.
+Sur tous les ordinateurs, les mots, jamais l’audio, vont ensuite au modèle que votre second utilise pour les questions rapides, qui les met au propre d’après votre liste ; s’il ne peut pas, ils restent tels que vous les avez dits, avec seulement les graphies de votre liste mises en place.
 La dictée sur l’iPhone est différente : l’enregistrement va à votre ordinateur, qui l’envoie à OpenAI pour le transformer en mots, avec la clé enregistrée dans les réglages. Votre ordinateur corrige ensuite les mots avec votre propre liste. L’iPhone ne garde rien.
 
 ## Diagnostics, le seul interrupteur qui nous envoie quelque chose {#diagnostics-the-one-switch-that-sends-to-us}
