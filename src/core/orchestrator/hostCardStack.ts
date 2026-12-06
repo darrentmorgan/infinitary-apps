@@ -72,6 +72,7 @@ export class HostCardStack {
   addFirstmateMoveBackCard(input: {
     providerId: string;
     providerName: string;
+    currentProviderName?: string;
     body: string;
   }): void {
     if (this.cards.has(FIRSTMATE_MOVE_BACK_CARD_ID)) return;

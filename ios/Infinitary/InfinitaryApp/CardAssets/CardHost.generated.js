@@ -25200,6 +25200,257 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your messages are kept, and your first mate picks them up once that model can run.`;
   }
+  function cardMoveBackBody(input2) {
+    const account = input2.account;
+    const current = input2.current;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لحساب ${account} خدمة نائب القبطان مجددًا. يبقى نائب القبطان على ${current} حتى تختار.`;
+      case "de":
+        return `${account} kann deinen ersten Offizier wieder bedienen. Dein erster Offizier bleibt bei ${current}, bis du dich entscheidest.`;
+      case "es":
+        return `${account} puede volver a atender a tu primer oficial. Tu primer oficial sigue en ${current} hasta que elijas.`;
+      case "fr":
+        return `${account} peut à nouveau servir votre second. Votre second reste sur ${current} jusqu’à votre choix.`;
+      case "ja":
+        return `${account} が一等航海士を再び担当できるようになりました。選ぶまで一等航海士は ${current} のままです。`;
+      case "ko":
+        return `${account} 계정이 일등항해사를 다시 맡을 수 있습니다. 선택할 때까지 일등항해사는 ${current}에 머뭅니다.`;
+      case "pt-BR":
+        return `${account} já pode atender o seu imediato de novo. Seu imediato continua em ${current} até você escolher.`;
+      case "zh-Hans":
+        return `${account} 又可以为你的大副服务了。在你选择之前，大副会继续留在 ${current}。`;
+      case "zh-Hant":
+        return `${account} 又可以為你的大副服務了。在你選擇之前，大副會繼續留在 ${current}。`;
+      case "en-XA":
+        return `[${account} çáñ šéŕṽé ýöûŕ ƒîŕšţ ɱáţé áĝáîñ. Ýöûŕ ƒîŕšţ ɱáţé šţáýš öñ ${current} ûñţîļ ýöû çĥööšé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${account}‮ can serve your first mate again. Your first mate stays on ‬${current}‮ until you choose.‬`;
+    }
+    return `${account} can serve your first mate again. Your first mate stays on ${current} until you choose.`;
+  }
+  function cardMoveBackBodyNoCurrent(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لحساب ${account} خدمة نائب القبطان مجددًا.`;
+      case "de":
+        return `${account} kann deinen ersten Offizier wieder bedienen.`;
+      case "es":
+        return `${account} puede volver a atender a tu primer oficial.`;
+      case "fr":
+        return `${account} peut à nouveau servir votre second.`;
+      case "ja":
+        return `${account} が一等航海士を再び担当できるようになりました。`;
+      case "ko":
+        return `${account} 계정이 일등항해사를 다시 맡을 수 있습니다.`;
+      case "pt-BR":
+        return `${account} já pode atender o seu imediato de novo.`;
+      case "zh-Hans":
+        return `${account} 又可以为你的大副服务了。`;
+      case "zh-Hant":
+        return `${account} 又可以為你的大副服務了。`;
+      case "en-XA":
+        return `[${account} çáñ šéŕṽé ýöûŕ ƒîŕšţ ɱáţé áĝáîñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${account}‮ can serve your first mate again.‬`;
+    }
+    return `${account} can serve your first mate again.`;
+  }
+  function cardMoveBackDeclinedNote(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى نائب القبطان على ${provider}. يمكنك تغييره في أي وقت من الإعدادات ← الذكاء.`;
+      case "de":
+        return `Dein erster Offizier bleibt bei ${provider}. Du kannst das jederzeit unter Einstellungen → Intelligenz ändern.`;
+      case "es":
+        return `Tu primer oficial sigue en ${provider}. Puedes cambiarlo cuando quieras en Configuración → Inteligencia.`;
+      case "fr":
+        return `Votre second reste sur ${provider}. Modifiez-le à tout moment dans Réglages → Intelligence.`;
+      case "ja":
+        return `一等航海士は ${provider} のままにします。いつでも 設定 → インテリジェンス から変更できます。`;
+      case "ko":
+        return `일등항해사가 ${provider}에 머뭅니다. 설정 → 지능에서 언제든 바꿀 수 있습니다.`;
+      case "pt-BR":
+        return `Seu imediato continua em ${provider}. Mude quando quiser em Ajustes → Inteligência.`;
+      case "zh-Hans":
+        return `你的大副会继续留在 ${provider}。你随时可以在 设置 → 智能 中更改。`;
+      case "zh-Hant":
+        return `你的大副會繼續留在 ${provider}。你隨時可以在 設定 → 智慧等級 中變更。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáýš öñ ${provider}. Çĥáñĝé îţ áñý ţîɱé îñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate stays on ‬${provider}‮. Change it any time in Settings → Intelligence.‬`;
+    }
+    return `Your first mate stays on ${provider}. Change it any time in Settings → Intelligence.`;
+  }
+  function cardMoveBackDeclinedNoteNoCurrent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يبقى نائب القبطان كما هو. يمكنك تغييره في أي وقت من الإعدادات ← الذكاء.`;
+      case "de":
+        return `Dein erster Offizier bleibt beim aktuellen Anbieter. Du kannst das jederzeit unter Einstellungen → Intelligenz ändern.`;
+      case "es":
+        return `Tu primer oficial sigue donde está. Puedes cambiarlo cuando quieras en Configuración → Inteligencia.`;
+      case "fr":
+        return `Votre second reste où il est. Modifiez-le à tout moment dans Réglages → Intelligence.`;
+      case "ja":
+        return `一等航海士は現在のままにします。いつでも 設定 → インテリジェンス から変更できます。`;
+      case "ko":
+        return `일등항해사가 현재 자리에 머뭅니다. 설정 → 지능에서 언제든 바꿀 수 있습니다.`;
+      case "pt-BR":
+        return `Seu imediato continua onde está. Mude quando quiser em Ajustes → Inteligência.`;
+      case "zh-Hans":
+        return `你的大副会继续留在当前提供方。你随时可以在 设置 → 智能 中更改。`;
+      case "zh-Hant":
+        return `你的大副會繼續留在目前提供方。你隨時可以在 設定 → 智慧等級 中變更。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šţáýš ŵĥéŕé îţ îš. Çĥáñĝé îţ áñý ţîɱé îñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate stays where it is. Change it any time in Settings → Intelligence.‬`;
+    }
+    return `Your first mate stays where it is. Change it any time in Settings → Intelligence.`;
+  }
+  function cardMoveBackMove(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `العودة إلى ${provider}`;
+      case "de":
+        return `Zurück zu ${provider}`;
+      case "es":
+        return `Volver a ${provider}`;
+      case "fr":
+        return `Revenir sur ${provider}`;
+      case "ja":
+        return `${provider} に戻す`;
+      case "ko":
+        return `${provider}(으)로 돌아가기`;
+      case "pt-BR":
+        return `Voltar para ${provider}`;
+      case "zh-Hans":
+        return `移回 ${provider}`;
+      case "zh-Hant":
+        return `移回 ${provider}`;
+      case "en-XA":
+        return `[Ṁöṽé ƀáçķ ţö ${provider} ~~~~~]`;
+      case "ar-XB":
+        return `‮Move back to ‬${provider}`;
+    }
+    return `Move back to ${provider}`;
+  }
+  function cardMoveBackReady(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لحساب ${account} خدمة نائب القبطان مجددًا.`;
+      case "de":
+        return `${account} kann deinen ersten Offizier wieder bedienen.`;
+      case "es":
+        return `${account} puede volver a atender a tu primer oficial.`;
+      case "fr":
+        return `${account} peut à nouveau servir votre second.`;
+      case "ja":
+        return `${account} が一等航海士を再び担当できるようになりました。`;
+      case "ko":
+        return `${account} 계정이 일등항해사를 다시 맡을 수 있습니다.`;
+      case "pt-BR":
+        return `${account} já pode atender o seu imediato de novo.`;
+      case "zh-Hans":
+        return `${account} 又可以为你的大副服务了。`;
+      case "zh-Hant":
+        return `${account} 又可以為你的大副服務了。`;
+      case "en-XA":
+        return `[${account} çáñ šéŕṽé ýöûŕ ƒîŕšţ ɱáţé áĝáîñ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${account}‮ can serve your first mate again.‬`;
+    }
+    return `${account} can serve your first mate again.`;
+  }
+  function cardMoveBackStay(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `البقاء على ${provider}`;
+      case "de":
+        return `Bei ${provider} bleiben`;
+      case "es":
+        return `Seguir en ${provider}`;
+      case "fr":
+        return `Rester sur ${provider}`;
+      case "ja":
+        return `${provider} のままにする`;
+      case "ko":
+        return `${provider}에 머물기`;
+      case "pt-BR":
+        return `Ficar em ${provider}`;
+      case "zh-Hans":
+        return `留在 ${provider}`;
+      case "zh-Hant":
+        return `留在 ${provider}`;
+      case "en-XA":
+        return `[Šţáý öñ ${provider} ~~~]`;
+      case "ar-XB":
+        return `‮Stay on ‬${provider}`;
+    }
+    return `Stay on ${provider}`;
+  }
+  function cardMoveBackStayHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البقاء على المزوّد الحالي`;
+      case "de":
+        return `Beim aktuellen Anbieter bleiben`;
+      case "es":
+        return `Seguir en el proveedor actual`;
+      case "fr":
+        return `Rester sur le fournisseur actuel`;
+      case "ja":
+        return `現在のプロバイダのままにする`;
+      case "ko":
+        return `현재 제공자에 머물기`;
+      case "pt-BR":
+        return `Ficar no provedor atual`;
+      case "zh-Hans":
+        return `留在当前提供方`;
+      case "zh-Hant":
+        return `留在目前提供方`;
+      case "en-XA":
+        return `[Šţáý öñ çûŕŕéñţ þŕöṽîðéŕ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stay on current provider‬`;
+    }
+    return `Stay on current provider`;
+  }
+  function cardMoveBackTitle(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تعيد نائب القبطان إلى ${provider}؟`;
+      case "de":
+        return `Deinen ersten Offizier zurück zu ${provider} verschieben?`;
+      case "es":
+        return `¿Devolver a tu primer oficial a ${provider}?`;
+      case "fr":
+        return `Ramener votre second sur ${provider} ?`;
+      case "ja":
+        return `一等航海士を ${provider} に戻しますか？`;
+      case "ko":
+        return `일등항해사를 ${provider}(으)로 되돌릴까요?`;
+      case "pt-BR":
+        return `Trazer seu imediato de volta para ${provider}?`;
+      case "zh-Hans":
+        return `把你的大副移回 ${provider}？`;
+      case "zh-Hant":
+        return `把你的大副移回 ${provider}？`;
+      case "en-XA":
+        return `[Ṁöṽé ýöûŕ ƒîŕšţ ɱáţé ƀáçķ ţö ${provider}? ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move your first mate back to ‬${provider}‮?‬`;
+    }
+    return `Move your first mate back to ${provider}?`;
+  }
   function cardNoteAnnotate() {
     switch (currentLanguage()) {
       case "ar":
@@ -152317,6 +152568,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardModelCreditsSpent,
     cardModelCreditsTitle,
     cardModelCreditsWaits,
+    cardMoveBackBody,
+    cardMoveBackBodyNoCurrent,
+    cardMoveBackDeclinedNote,
+    cardMoveBackDeclinedNoteNoCurrent,
+    cardMoveBackMove,
+    cardMoveBackReady,
+    cardMoveBackStay,
+    cardMoveBackStayHere,
+    cardMoveBackTitle,
     cardNoteAnnotate,
     cardNoteCancel,
     cardNoteCommentLabel,
@@ -157258,6 +157518,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardModelCreditsSpent": ["account", "model"],
     "cardModelCreditsTitle": [],
     "cardModelCreditsWaits": [],
+    "cardMoveBackBody": ["account", "current"],
+    "cardMoveBackBodyNoCurrent": ["account"],
+    "cardMoveBackDeclinedNote": ["provider"],
+    "cardMoveBackDeclinedNoteNoCurrent": [],
+    "cardMoveBackMove": ["provider"],
+    "cardMoveBackReady": ["account"],
+    "cardMoveBackStay": ["provider"],
+    "cardMoveBackStayHere": [],
+    "cardMoveBackTitle": ["provider"],
     "cardNoteAnnotate": [],
     "cardNoteCancel": [],
     "cardNoteCommentLabel": [],
@@ -161779,6 +162048,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     FSEVENTSD_AUTO_OFF_OP,
     "restore-account",
     "move-flagship",
+    "decline-move-back",
     "retry-firstmate",
     "try-again",
     "keep-going-on-credits",

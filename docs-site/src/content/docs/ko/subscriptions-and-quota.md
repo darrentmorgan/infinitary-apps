@@ -5,7 +5,7 @@ source:
   "#add-a-subscription":
     "94df10e72b4de4bf"
   "#name-your-accounts":
-    "0bbdd5b2064b8f9c"
+    "56bca856585f99c8"
   "#more-than-one-claude-subscription":
     "4d8701f23ec98b6f"
   "#your-google-ai-plan-through-antigravity":
@@ -77,6 +77,7 @@ Claude 계정은 달라요.
 
 Claude 계정의 할당량이 떨어지면, 그 계정의 작업은 턴 사이에 그 프로젝트가 쓸 수 있는 Claude 계정 가운데 할당량이 가장 많이 남은 계정으로 저절로 옮겨지고, 각 대화는 거기서 이어져요.
 일등항해사도 같은 방식으로 옮겨지지만 **모든 프로젝트**로 설정된 계정으로만 옮겨지고, 그때마다 활동에 표시돼요. 처음 계정이 재설정돼도 다시 돌아가지 않아요.
+일시 중지 카드에서 일등항해사를 다른 제공자로 옮겼다면, 원래 계정이 다시 일할 수 있을 때 돌아갈지 묻는 카드가 떠요. 현재 제공자에 계속 머물려면 **머물기**를 누르세요. 그러면 이후에 회복되어도 다시 묻지 않아요.
 그 프로젝트가 쓸 수 있는 계정에 할당량이 없으면, 작업은 재설정을 기다려요.
 
 ## Claude 구독 여러 개 {#more-than-one-claude-subscription}

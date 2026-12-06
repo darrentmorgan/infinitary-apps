@@ -706,6 +706,15 @@
 "cardModelCreditsSpent" = "%2$@ braucht zusätzliche Nutzung, und %1$@ hat sie aufgebraucht";
 "cardModelCreditsTitle" = "Das Modell deines ersten Offiziers braucht zusätzliche Nutzung";
 "cardModelCreditsWaits" = "Deine Nachrichten bleiben gespeichert, und dein erster Offizier nimmt sie auf, sobald dieses Modell laufen kann.";
+"cardMoveBackBody" = "%1$@ kann deinen ersten Offizier wieder bedienen. Dein erster Offizier bleibt bei %2$@, bis du dich entscheidest.";
+"cardMoveBackBodyNoCurrent" = "%1$@ kann deinen ersten Offizier wieder bedienen.";
+"cardMoveBackDeclinedNote" = "Dein erster Offizier bleibt bei %1$@. Du kannst das jederzeit unter Einstellungen → Intelligenz ändern.";
+"cardMoveBackDeclinedNoteNoCurrent" = "Dein erster Offizier bleibt beim aktuellen Anbieter. Du kannst das jederzeit unter Einstellungen → Intelligenz ändern.";
+"cardMoveBackMove" = "Zurück zu %1$@";
+"cardMoveBackReady" = "%1$@ kann deinen ersten Offizier wieder bedienen.";
+"cardMoveBackStay" = "Bei %1$@ bleiben";
+"cardMoveBackStayHere" = "Beim aktuellen Anbieter bleiben";
+"cardMoveBackTitle" = "Deinen ersten Offizier zurück zu %1$@ verschieben?";
 "cardNoteAnnotate" = "Anmerken";
 "cardNoteCancel" = "Abbrechen";
 "cardNoteCommentLabel" = "Diesen Teil kommentieren";

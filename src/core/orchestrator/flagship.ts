@@ -119,6 +119,7 @@ export type SeatDecision =
   | "paused"
   | "moved"
   | "move-back-offered"
+  | "move-back-declined"
   | "serves-again"
   | "try-again"
   | "keep-going-on-credits"

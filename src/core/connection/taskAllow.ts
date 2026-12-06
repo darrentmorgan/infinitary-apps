@@ -22,6 +22,9 @@ const RUN_CARD = contractChange("run-card");
 /** A card's Open Wrapped, an open effect on the Wrapped view (`card-open-wrapped.md`). */
 const CARD_OPEN_WRAPPED = contractChange("card-open-wrapped");
 
+/** The move-back offer's Stay button (`move-back-stay.md`). */
+const MOVE_BACK_STAY = contractChange("move-back-stay");
+
 /** Major 15 includes this button; older read-only views still need its historical name. */
 export function readsTaskAllow(version: string, changes?: readonly string[]): boolean {
   return speaksSince(version, "15.0.0") || (changes?.includes("integration-task-allow") ?? false);
@@ -106,6 +109,15 @@ export function readsOpenWrapped(changes?: readonly string[]): boolean {
   return listsChange(changes, CARD_OPEN_WRAPPED);
 }
 
+/**
+ * Whether a view reads the move-back offer's Stay button (`move-back-stay.md`):
+ * a desktop view that lists the change; the phone reads a host effect's
+ * operation as text. One without it gets the card with Move back alone.
+ */
+export function readsMoveBackStay(changes?: readonly string[], system?: string): boolean {
+  return system === "ios" || listsChange(changes, MOVE_BACK_STAY);
+}
+
 /** Which card buttons an older view reads strictly, and so must not be sent. */
 export interface ActionReads {
   /** Allow for the rest of this task (`readsTaskAllow`). */
@@ -126,6 +138,8 @@ export interface ActionReads {
   runCard?: boolean;
   /** Open Wrapped, an open effect on the Wrapped view (`readsOpenWrapped`); absent reads as true. */
   openWrapped?: boolean;
+  /** Stay on the move-back offer (`readsMoveBackStay`); absent reads as true. */
+  moveBackStay?: boolean;
 }
 
 /** Which buttons a view reads, from what its hello says. */
@@ -144,6 +158,7 @@ export function actionReadsFor(hello: {
     autoSavedResets: readsAutoSavedResets(hello.changes),
     runCard: readsRunCard(hello.changes, hello.system),
     openWrapped: readsOpenWrapped(hello.changes),
+    moveBackStay: readsMoveBackStay(hello.changes, hello.system),
   };
 }
 
@@ -157,6 +172,7 @@ const SAVED_RESET_MARK = '"op":"use-saved-reset"';
 const AUTO_SAVED_RESETS_MARK = '"op":"use-saved-resets"';
 const RUN_CARD_MARK = '"op":"answer-run-card"';
 const OPEN_WRAPPED_MARK = '"target":"wrapped"';
+const MOVE_BACK_STAY_MARK = '"op":"decline-move-back"';
 
 function effectOf(action: unknown): {
   kind?: unknown;
@@ -185,6 +201,8 @@ function unread(action: unknown, reads: ActionReads): boolean {
     return true;
   if (reads.openWrapped === false && effect.kind === "open" && effect.target === "wrapped")
     return true;
+  if (reads.moveBackStay === false && effect.kind === "host" && effect.op === "decline-move-back")
+    return true;
   return !reads.keepGoing && effect.kind === "host" && effect.op === "keep-going-on-credits";
 }
 
@@ -198,7 +216,8 @@ export function withoutUnreadActions(value: unknown, reads: ActionReads): unknow
     reads.savedReset !== false &&
     reads.autoSavedResets !== false &&
     reads.runCard !== false &&
-    reads.openWrapped !== false
+    reads.openWrapped !== false &&
+    reads.moveBackStay !== false
   )
     return value;
   if (Array.isArray(value)) return value.map((entry) => withoutUnreadActions(entry, reads));
@@ -235,7 +254,8 @@ export function frameWithoutUnreadActions(text: string, reads: ActionReads): str
     (reads.savedReset === false && text.includes(SAVED_RESET_MARK)) ||
     (reads.autoSavedResets === false && text.includes(AUTO_SAVED_RESETS_MARK)) ||
     (reads.runCard === false && text.includes(RUN_CARD_MARK)) ||
-    (reads.openWrapped === false && text.includes(OPEN_WRAPPED_MARK));
+    (reads.openWrapped === false && text.includes(OPEN_WRAPPED_MARK)) ||
+    (reads.moveBackStay === false && text.includes(MOVE_BACK_STAY_MARK));
   return carries ? JSON.stringify(withoutUnreadActions(JSON.parse(text), reads)) : text;
 }
 

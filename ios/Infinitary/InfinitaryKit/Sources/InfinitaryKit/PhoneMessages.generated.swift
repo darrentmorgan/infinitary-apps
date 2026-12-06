@@ -752,6 +752,15 @@ public enum PhoneMessages {
     public static func `cardModelCreditsSpent`(`account`: String, `model`: String) -> String { PhoneWords.format("cardModelCreditsSpent", [`account`, `model`]) }
     public static func `cardModelCreditsTitle`() -> String { PhoneWords.format("cardModelCreditsTitle", []) }
     public static func `cardModelCreditsWaits`() -> String { PhoneWords.format("cardModelCreditsWaits", []) }
+    public static func `cardMoveBackBody`(`account`: String, `current`: String) -> String { PhoneWords.format("cardMoveBackBody", [`account`, `current`]) }
+    public static func `cardMoveBackBodyNoCurrent`(`account`: String) -> String { PhoneWords.format("cardMoveBackBodyNoCurrent", [`account`]) }
+    public static func `cardMoveBackDeclinedNote`(`provider`: String) -> String { PhoneWords.format("cardMoveBackDeclinedNote", [`provider`]) }
+    public static func `cardMoveBackDeclinedNoteNoCurrent`() -> String { PhoneWords.format("cardMoveBackDeclinedNoteNoCurrent", []) }
+    public static func `cardMoveBackMove`(`provider`: String) -> String { PhoneWords.format("cardMoveBackMove", [`provider`]) }
+    public static func `cardMoveBackReady`(`account`: String) -> String { PhoneWords.format("cardMoveBackReady", [`account`]) }
+    public static func `cardMoveBackStay`(`provider`: String) -> String { PhoneWords.format("cardMoveBackStay", [`provider`]) }
+    public static func `cardMoveBackStayHere`() -> String { PhoneWords.format("cardMoveBackStayHere", []) }
+    public static func `cardMoveBackTitle`(`provider`: String) -> String { PhoneWords.format("cardMoveBackTitle", [`provider`]) }
     public static func `cardNoteAnnotate`() -> String { PhoneWords.format("cardNoteAnnotate", []) }
     public static func `cardNoteCancel`() -> String { PhoneWords.format("cardNoteCancel", []) }
     public static func `cardNoteCommentLabel`() -> String { PhoneWords.format("cardNoteCommentLabel", []) }
@@ -6927,6 +6936,15 @@ extension PhoneWords {
         "cardModelCreditsSpent": ["account", "model"],
         "cardModelCreditsTitle": [],
         "cardModelCreditsWaits": [],
+        "cardMoveBackBody": ["account", "current"],
+        "cardMoveBackBodyNoCurrent": ["account"],
+        "cardMoveBackDeclinedNote": ["provider"],
+        "cardMoveBackDeclinedNoteNoCurrent": [],
+        "cardMoveBackMove": ["provider"],
+        "cardMoveBackReady": ["account"],
+        "cardMoveBackStay": ["provider"],
+        "cardMoveBackStayHere": [],
+        "cardMoveBackTitle": ["provider"],
         "cardNoteAnnotate": [],
         "cardNoteCancel": [],
         "cardNoteCommentLabel": [],

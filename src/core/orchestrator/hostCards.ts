@@ -507,25 +507,37 @@ export function creditsOfferCard(input: {
 
 /**
  * The way back for a seat the captain moved (W1 S9): the account it left
- * serves again, so ask - never move on its own. The action reuses the
- * move, pointed back at the provider the seat left.
+ * serves again, so ask - never move on its own. Move back reuses the move,
+ * pointed back at the provider the seat left; Stay clears the pending way
+ * back as a Settings pick does (INF-9313).
  */
 export function firstmateMoveBackCard(input: {
   providerId: string;
   providerName: string;
+  currentProviderName?: string;
   body: string;
 }): HostCard {
   return hostCard({
     id: FIRSTMATE_MOVE_BACK_CARD_ID,
-    title: `Move your first mate back to ${input.providerName}?`,
+    title: m.cardMoveBackTitle({ provider: input.providerName }),
     meta: FIRSTMATE_CARD_META,
     body: input.body,
     actions: [
       {
         id: "move-flagship",
-        label: `Move back to ${input.providerName}`,
+        label: m.cardMoveBackMove({ provider: input.providerName }),
         variant: "primary",
+        default: true,
         effect: { kind: "host", op: "move-flagship", arg: input.providerId },
+      },
+      {
+        id: "decline-move-back",
+        label: input.currentProviderName
+          ? m.cardMoveBackStay({ provider: input.currentProviderName })
+          : m.cardMoveBackStayHere(),
+        variant: "secondary",
+        declines: true,
+        effect: { kind: "host", op: "decline-move-back" },
       },
     ],
   });

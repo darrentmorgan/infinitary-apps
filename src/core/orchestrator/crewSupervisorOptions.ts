@@ -156,6 +156,8 @@ export type FirstmateHooks = {
    * one model of it given as `provider/model` (the pictures card).
    */
   moveFlagship?: (target: string) => void;
+  /** The move-back card's "Stay on <current provider>": clears the pending way back. */
+  declineMoveBack?: () => void;
   /**
    * A pause card's "Try again": a refusal clears and the lane drains once;
    * on a spent allowance it rechecks, or attempts once when its argument

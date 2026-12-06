@@ -706,6 +706,15 @@
 "cardModelCreditsSpent" = "%2$@ 需要額外用量，而 %1$@ 的額外用量已用完";
 "cardModelCreditsTitle" = "你的大副所用的模型需要額外用量";
 "cardModelCreditsWaits" = "你的訊息已儲存，等那個模型可以執行時，你的大副會接著處理。";
+"cardMoveBackBody" = "%1$@ 又可以為你的大副服務了。在你選擇之前，大副會繼續留在 %2$@。";
+"cardMoveBackBodyNoCurrent" = "%1$@ 又可以為你的大副服務了。";
+"cardMoveBackDeclinedNote" = "你的大副會繼續留在 %1$@。你隨時可以在 設定 → 智慧等級 中變更。";
+"cardMoveBackDeclinedNoteNoCurrent" = "你的大副會繼續留在目前提供方。你隨時可以在 設定 → 智慧等級 中變更。";
+"cardMoveBackMove" = "移回 %1$@";
+"cardMoveBackReady" = "%1$@ 又可以為你的大副服務了。";
+"cardMoveBackStay" = "留在 %1$@";
+"cardMoveBackStayHere" = "留在目前提供方";
+"cardMoveBackTitle" = "把你的大副移回 %1$@？";
 "cardNoteAnnotate" = "加註";
 "cardNoteCancel" = "取消";
 "cardNoteCommentLabel" = "對這個部分留言";

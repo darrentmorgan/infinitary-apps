@@ -706,6 +706,15 @@
 "cardModelCreditsSpent" = "%2$@ a besoin d’utilisation supplémentaire, et %1$@ l’a épuisée";
 "cardModelCreditsTitle" = "Le modèle de votre second a besoin d’utilisation supplémentaire";
 "cardModelCreditsWaits" = "Vos messages sont conservés, et votre second les reprend dès que ce modèle peut fonctionner.";
+"cardMoveBackBody" = "%1$@ peut à nouveau servir votre second. Votre second reste sur %2$@ jusqu’à votre choix.";
+"cardMoveBackBodyNoCurrent" = "%1$@ peut à nouveau servir votre second.";
+"cardMoveBackDeclinedNote" = "Votre second reste sur %1$@. Modifiez-le à tout moment dans Réglages → Intelligence.";
+"cardMoveBackDeclinedNoteNoCurrent" = "Votre second reste où il est. Modifiez-le à tout moment dans Réglages → Intelligence.";
+"cardMoveBackMove" = "Revenir sur %1$@";
+"cardMoveBackReady" = "%1$@ peut à nouveau servir votre second.";
+"cardMoveBackStay" = "Rester sur %1$@";
+"cardMoveBackStayHere" = "Rester sur le fournisseur actuel";
+"cardMoveBackTitle" = "Ramener votre second sur %1$@ ?";
 "cardNoteAnnotate" = "Annoter";
 "cardNoteCancel" = "Annuler";
 "cardNoteCommentLabel" = "Commentaire sur cette partie";

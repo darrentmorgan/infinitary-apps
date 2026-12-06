@@ -706,6 +706,15 @@
 "cardModelCreditsSpent" = "%2$@ には追加使用量が必要ですが、%1$@ はそれを使い切りました";
 "cardModelCreditsTitle" = "一等航海士のモデルには追加使用量が必要です";
 "cardModelCreditsWaits" = "メッセージは保存されており、そのモデルが動けるようになると一等航海士が受け取ります。";
+"cardMoveBackBody" = "%1$@ が一等航海士を再び担当できるようになりました。選ぶまで一等航海士は %2$@ のままです。";
+"cardMoveBackBodyNoCurrent" = "%1$@ が一等航海士を再び担当できるようになりました。";
+"cardMoveBackDeclinedNote" = "一等航海士は %1$@ のままにします。いつでも 設定 → インテリジェンス から変更できます。";
+"cardMoveBackDeclinedNoteNoCurrent" = "一等航海士は現在のままにします。いつでも 設定 → インテリジェンス から変更できます。";
+"cardMoveBackMove" = "%1$@ に戻す";
+"cardMoveBackReady" = "%1$@ が一等航海士を再び担当できるようになりました。";
+"cardMoveBackStay" = "%1$@ のままにする";
+"cardMoveBackStayHere" = "現在のプロバイダのままにする";
+"cardMoveBackTitle" = "一等航海士を %1$@ に戻しますか？";
 "cardNoteAnnotate" = "注釈を付ける";
 "cardNoteCancel" = "キャンセル";
 "cardNoteCommentLabel" = "この部分へのコメント";

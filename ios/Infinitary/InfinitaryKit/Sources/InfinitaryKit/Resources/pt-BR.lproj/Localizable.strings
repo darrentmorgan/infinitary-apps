@@ -706,6 +706,15 @@
 "cardModelCreditsSpent" = "%2$@ precisa de uso extra, e %1$@ o esgotou";
 "cardModelCreditsTitle" = "O modelo do seu imediato precisa de uso extra";
 "cardModelCreditsWaits" = "Suas mensagens ficam guardadas, e seu imediato as retoma assim que esse modelo puder rodar.";
+"cardMoveBackBody" = "%1$@ já pode atender o seu imediato de novo. Seu imediato continua em %2$@ até você escolher.";
+"cardMoveBackBodyNoCurrent" = "%1$@ já pode atender o seu imediato de novo.";
+"cardMoveBackDeclinedNote" = "Seu imediato continua em %1$@. Mude quando quiser em Ajustes → Inteligência.";
+"cardMoveBackDeclinedNoteNoCurrent" = "Seu imediato continua onde está. Mude quando quiser em Ajustes → Inteligência.";
+"cardMoveBackMove" = "Voltar para %1$@";
+"cardMoveBackReady" = "%1$@ já pode atender o seu imediato de novo.";
+"cardMoveBackStay" = "Ficar em %1$@";
+"cardMoveBackStayHere" = "Ficar no provedor atual";
+"cardMoveBackTitle" = "Trazer seu imediato de volta para %1$@?";
 "cardNoteAnnotate" = "Anotar";
 "cardNoteCancel" = "Cancelar";
 "cardNoteCommentLabel" = "Comentar esta parte";

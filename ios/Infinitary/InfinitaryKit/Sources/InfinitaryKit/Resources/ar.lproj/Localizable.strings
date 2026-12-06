@@ -706,6 +706,15 @@
 "cardModelCreditsSpent" = "يحتاج %2$@ إلى استخدام إضافي، وقد استنفده %1$@";
 "cardModelCreditsTitle" = "يحتاج نموذج نائب القبطان إلى استخدام إضافي";
 "cardModelCreditsWaits" = "رسائلك محفوظة، وسيتابعها نائب القبطان حين يتمكن ذلك النموذج من العمل.";
+"cardMoveBackBody" = "يمكن لحساب %1$@ خدمة نائب القبطان مجددًا. يبقى نائب القبطان على %2$@ حتى تختار.";
+"cardMoveBackBodyNoCurrent" = "يمكن لحساب %1$@ خدمة نائب القبطان مجددًا.";
+"cardMoveBackDeclinedNote" = "يبقى نائب القبطان على %1$@. يمكنك تغييره في أي وقت من الإعدادات ← الذكاء.";
+"cardMoveBackDeclinedNoteNoCurrent" = "يبقى نائب القبطان كما هو. يمكنك تغييره في أي وقت من الإعدادات ← الذكاء.";
+"cardMoveBackMove" = "العودة إلى %1$@";
+"cardMoveBackReady" = "يمكن لحساب %1$@ خدمة نائب القبطان مجددًا.";
+"cardMoveBackStay" = "البقاء على %1$@";
+"cardMoveBackStayHere" = "البقاء على المزوّد الحالي";
+"cardMoveBackTitle" = "هل تعيد نائب القبطان إلى %1$@؟";
 "cardNoteAnnotate" = "إضافة ملاحظة";
 "cardNoteCancel" = "إلغاء";
 "cardNoteCommentLabel" = "تعليق على هذا الجزء";

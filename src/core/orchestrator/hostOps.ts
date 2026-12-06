@@ -223,6 +223,9 @@ export class HostOps {
       case "move-flagship":
         if (effect.arg) this.core.hooks().moveFlagship?.(effect.arg);
         return {};
+      case "decline-move-back":
+        this.core.hooks().declineMoveBack?.();
+        return {};
       case "try-again":
         if (effect.arg) this.core.hooks().tryAgain?.(effect.arg);
         return {};

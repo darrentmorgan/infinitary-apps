@@ -36,6 +36,7 @@ Your own Claude Code setup, such as your instructions, skills and plugins, still
 
 When a Claude account runs out of allowance, the tasks on it move by themselves, between turns, to the Claude account with the most allowance left that their project may use, and each conversation carries on there.
 Your first mate moves the same way, only to an account set to **All projects**, and Activity says so each time; nothing moves back when the first account resets.
+When you move your first mate to another provider from a pause card, a card offers to move back once the original account can serve again; press **Stay on** to keep your current provider so later recoveries stop asking.
 If no account the project may use has allowance, the work waits for the reset.
 
 ## More than one Claude subscription

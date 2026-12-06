@@ -706,6 +706,15 @@
 "cardModelCreditsSpent" = "%2$@ 需要额外用量，而 %1$@ 的额外用量已用完";
 "cardModelCreditsTitle" = "你的大副所用的模型需要额外用量";
 "cardModelCreditsWaits" = "你的消息已保存，等那个模型可以运行时，你的大副会接着处理。";
+"cardMoveBackBody" = "%1$@ 又可以为你的大副服务了。在你选择之前，大副会继续留在 %2$@。";
+"cardMoveBackBodyNoCurrent" = "%1$@ 又可以为你的大副服务了。";
+"cardMoveBackDeclinedNote" = "你的大副会继续留在 %1$@。你随时可以在 设置 → 智能 中更改。";
+"cardMoveBackDeclinedNoteNoCurrent" = "你的大副会继续留在当前提供方。你随时可以在 设置 → 智能 中更改。";
+"cardMoveBackMove" = "移回 %1$@";
+"cardMoveBackReady" = "%1$@ 又可以为你的大副服务了。";
+"cardMoveBackStay" = "留在 %1$@";
+"cardMoveBackStayHere" = "留在当前提供方";
+"cardMoveBackTitle" = "把你的大副移回 %1$@？";
 "cardNoteAnnotate" = "批注";
 "cardNoteCancel" = "取消";
 "cardNoteCommentLabel" = "对这个部分的评论";

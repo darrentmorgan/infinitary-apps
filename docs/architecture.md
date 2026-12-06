@@ -873,6 +873,7 @@ Every class reaches the seat through the one admission ladder, the same for a Pi
   A pause card the captain replied under stays until the first mate answers there (`docs/card-threads.md`, "A reply while the first mate is down").
   A cut-off recorded or cleared on any account is heard at once, as the crew lanes hear it (`AccountVault.onCutOffChange` → `FirstmateAgent.onCutOffChanged`), rather than at the next tick.
   A seat the captain moved off a paused account remembers where it was (`firstmate-moved-from`), and when that account serves again it is offered "Move your first mate back to <provider>?" once (`card-fm-move-back`), which does nothing until clicked.
+  Its `Stay on <current provider>` (`decline-move-back`, `declines`) clears `firstmate-moved-from` as a Settings pick does, withdraws the card, records a `move-back-declined` row and writes one feed line naming Settings → Intelligence, so later recoveries raise nothing until a new move off a paused account writes `firstmate-moved-from` again.
   The refused card's "Try again" clears the refusal (S7's `tryAgain`) and drains once: that drain is the attempt.
   The spent-allowance card's "Recheck allowance" reads the account's login and its allowance again (`FirstmateAgent.recheckAllowance`), then reads the way back and drains once; a switched login clears the old login's spent allowance, so the kept words go through once.
   Its attempt, offered once a recheck from the card leaves the seat paused (whether or not its reading was taken), ends the hold and its refused reading on the captain's word (`Flagship.tryPastSpent`) and drains once: that drain is the attempt, and the provider's answer to it decides, as for a refusal (`docs/quota.md`, "Clearing, only when a fact changes").
@@ -882,7 +883,7 @@ Every class reaches the seat through the one admission ladder, the same for a Pi
   The context block stays the host's truth.
   A move makes the rows held for the account it left due at once.
 - **The ledger.**
-  Every seat-binding decision - derived, pinned, rebound, move offered, paused, moved, move back offered, serves again, try again - is an `account` row with `taskId: "firstmate"` (`Flagship.record`).
+  Every seat-binding decision - derived, pinned, rebound, move offered, paused, moved, move back offered, move back declined, serves again, try again - is an `account` row with `taskId: "firstmate"` (`Flagship.record`).
 - **While paused the idle ladder waits too** (the owner's Q2 a, `docs/report-sort.md`): a wake still waiting on the first mate's lane is not ignored, so the captain sees the one seat card, never a stall card per idle crewmate.
 
 ## 17. The core/host split (daemon study D0 + D1, 2026-09-01)

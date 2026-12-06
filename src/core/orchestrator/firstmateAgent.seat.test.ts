@@ -445,6 +445,11 @@ describe("the paused seat: each cut-off class through the ladder (W1 S9)", () =>
     );
     expect(back.actions.map((action) => action.effect)).toEqual([
       { kind: "host", op: "move-flagship", arg: "anthropic-claude" },
+      { kind: "host", op: "decline-move-back" },
+    ]);
+    expect(back.actions.map((action) => action.label)).toEqual([
+      "Move back to Claude",
+      "Stay on Codex",
     ]);
     await ticksPass(t.agent, 3);
     expect(t.specs).toHaveLength(2);
@@ -1021,6 +1026,152 @@ describe("the seat's other ways: Settings, the way back, holds and moves (INF-26
     await tick();
     expect(back()).toBeDefined();
     expect(t.ledger.filter((row) => row.reasons[0] === "seat move-back-offered")).toHaveLength(2);
+  });
+
+  // Intent: INF-9313 part 1 — pressing Stay clears firstmate-moved-from,
+  // withdraws the card, logs move-back-declined and one feed line naming
+  // Settings → Intelligence, and stops later recoveries from re-offering.
+  it("pressing Stay on the move-back card clears the way back so later recoveries raise no card", async () => {
+    const { t, back } = await movedOffClaude();
+    expect(back()?.actions.map((action) => [action.id, action.label, action.declines])).toEqual([
+      ["move-flagship", "Move back to Claude", undefined],
+      ["decline-move-back", "Stay on Codex", true],
+    ]);
+
+    t.supervisor.cardActions.act("card-fm-move-back", "decline-move-back");
+    await tick();
+    expect(back()).toBeUndefined();
+    expect(t.settings.getFirstmateMovedFrom()).toBeNull();
+    expect(t.ledger.filter((row) => row.reasons[0] === "seat move-back-declined")).toHaveLength(1);
+    expect(notes(t.events)).toContain(
+      "Your first mate stays on Codex. Change it any time in Settings → Intelligence.",
+    );
+
+    t.account(CLAUDE_ACCOUNT).cutOff = { class: "refused" };
+    t.agent.onCutOffChanged();
+    await tick();
+    t.account(CLAUDE_ACCOUNT).cutOff = undefined;
+    t.agent.onCutOffChanged();
+    await tick();
+    expect(back()).toBeUndefined();
+    expect(t.ledger.filter((row) => row.reasons[0] === "seat move-back-offered")).toHaveLength(1);
+  });
+
+  // Formal verification (bounded check, INF-9313 part 1):
+  // Rule: After Stay, no move-back offer is raised until the person moves the
+  // first mate off a paused account again.
+  it("bounded check: after Stay, no move-back offer is raised until a new move off a paused account", async () => {
+    type Op = "pause" | "serve" | "stay" | "moveOffPaused" | "settingsPick" | "restart";
+    const ops: readonly Op[] = [
+      "pause",
+      "serve",
+      "stay",
+      "moveOffPaused",
+      "settingsPick",
+      "restart",
+    ];
+    const sequences: Op[][] = [];
+    const build = (prefix: Op[], depth: number) => {
+      if (prefix.length > 0) sequences.push(prefix);
+      if (depth === 0) return;
+      for (const op of ops) build([...prefix, op], depth - 1);
+    };
+    build([], 3);
+
+    for (const seq of sequences) {
+      let cur = await movedOffClaude();
+      let currentAccount = "acct_codex";
+      let otherAccount = CLAUDE_ACCOUNT;
+      let currentModel = CODEX_MODEL;
+      let suppressed = false;
+      let offeredAfterSuppress = 0;
+
+      const offeredCount = () =>
+        cur.t.ledger.filter((row) => row.reasons[0] === "seat move-back-offered").length;
+
+      for (const op of seq) {
+        if (op === "pause") {
+          cur.t.account(otherAccount).cutOff = { class: "refused" };
+          cur.t.agent.onCutOffChanged();
+          await tick();
+        } else if (op === "serve") {
+          cur.t.account(otherAccount).cutOff = undefined;
+          cur.t.agent.onCutOffChanged();
+          await tick();
+        } else if (op === "stay") {
+          if (cur.back()) {
+            cur.t.supervisor.cardActions.act("card-fm-move-back", "decline-move-back");
+            await tick();
+            suppressed = true;
+            offeredAfterSuppress = offeredCount();
+          }
+        } else if (op === "settingsPick") {
+          await cur.t.agent.applyModelSetting(currentModel);
+          await tick();
+          suppressed = true;
+          offeredAfterSuppress = offeredCount();
+        } else if (op === "restart") {
+          cur.t.agent.dispose();
+          const restarted = setupWithFlagship({
+            claudeSeat: true,
+            accounts: cur.t.accounts,
+            availableModels: [CODEX_MODEL, CLAUDE_MODEL],
+            db: cur.t.db,
+          });
+          restarted.setHeadroom("acct_codex", 60);
+          restarted.setHeadroom(CLAUDE_ACCOUNT, 80);
+          restarted.agent.onQuotaRefreshed();
+          await tick();
+          cur = {
+            t: restarted,
+            back: () => restarted.cards().find((card) => card.id === "card-fm-move-back"),
+          };
+          if (suppressed) offeredAfterSuppress = offeredCount();
+        } else if (op === "moveOffPaused") {
+          // Attach the current seat if idle, then pause it and click Move on the real pause card.
+          cur.t.account(currentAccount).cutOff = undefined;
+          cur.t.account(otherAccount).cutOff = undefined;
+          const beforeSessions = cur.t.sessions.length;
+          await cur.t.agent.converse("ping");
+          await tick();
+          const live = cur.t.sessions[beforeSessions] as FakeSession | undefined;
+          if (live) {
+            live.emitTurnEnd("ok");
+            live.resolveNextPrompt();
+            await tick();
+          }
+          cur.t.account(currentAccount).cutOff = { class: "refused" };
+          cur.t.agent.onCutOffChanged();
+          await tick();
+          await cur.t.agent.converse("after-pause");
+          await tick();
+          if (cur.t.cards().some((card) => card.id === "card-fm-flagship-move")) {
+            cur.t.supervisor.cardActions.act("card-fm-flagship-move", "move-flagship");
+            await tick();
+            const moved = cur.t.sessions[cur.t.sessions.length - 1] as FakeSession | undefined;
+            if (moved && cur.t.sessions.length > beforeSessions + (live ? 1 : 0)) {
+              moved.emitTurnEnd("moved");
+              moved.resolveNextPrompt();
+              await tick();
+            }
+            const prevAccount = currentAccount;
+            currentAccount = otherAccount;
+            otherAccount = prevAccount;
+            currentModel = currentAccount === "acct_codex" ? CODEX_MODEL : CLAUDE_MODEL;
+            if (cur.t.settings.getFirstmateMovedFrom()) {
+              suppressed = false;
+            }
+          }
+        }
+
+        if (suppressed) {
+          expect(cur.back(), `sequence ${seq.join(" -> ")} at ${op}`).toBeUndefined();
+          expect(offeredCount(), `ledger for ${seq.join(" -> ")} at ${op}`).toBe(
+            offeredAfterSuppress,
+          );
+        }
+      }
+    }
   });
 
   it("the way back clicked mid-turn is saved at once and opens its seat at the next idle boundary", async () => {
