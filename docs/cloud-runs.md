@@ -71,4 +71,7 @@ The card's checks cell reads the run as a watched wait (`TaskWait.url`, set from
 
 `src/core/cloud/claudeCloudApi.ts` reads Claude's code-session routes on `api.anthropic.com` with the account's own sign-in: it lists the account's environments, lists, makes and updates routines, fires one, lists sessions and reads a session's events.
 The environment list is asked for the organization the account's own client saved beside its login, as that client asks it.
+The routine list is read five routines a page, following the vendor's cursor and leaving out one-shot routines bound to a session as the vendor's client does, because one routine a person makes on the vendor's site can pass half a megabyte.
+A page past 8 MiB, or a search past 100 pages, is refused in words and makes nothing.
+An answer that cannot be read (a timeout, the network, or one past its bound) is a transient failure: a start is refused in words, and the watch reads again on the next tick.
 Those routes are not published, so every parser is one function over a vendor answer and the wire format lives in that file alone.

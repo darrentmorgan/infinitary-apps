@@ -550,6 +550,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the account is asked again after a day; a person's Refresh asks at once",
     },
   },
+  "src/core/cloud/claudeCloudApi.ts": {
+    ROUTINE_PAGE_MAX_BYTES: physical("the start is refused in words, nothing made; the crewmate codes at home"),
+    ROUTINE_MAX_PAGES: physical("refused in words, nothing made; deleting unused routines lets the search end"),
+  },
   "src/core/quota/http.ts": {
     BODY_LIMIT_BYTES: physical("refused unread as oversized; the meter reads unavailable, reason named"),
   },

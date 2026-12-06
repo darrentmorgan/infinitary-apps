@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { QuotaRequest, QuotaResponse } from "../quota/http";
+import { createQuotaHttp, type QuotaRequest, type QuotaResponse } from "../quota/http";
 import {
   CLAUDE_ROUTINE_PROMPT,
   ClaudeCloudApi,
@@ -169,7 +169,7 @@ describe("ClaudeCloudApi over the account's own sign-in", () => {
     });
     expect(routine).toEqual({ id: "trig_01Fx3nQpLmKjHgFdSaPoIuYt", name: "Infinitary: apps" });
     expect(seen.map((call) => `${call.request.method} ${call.url}`)).toEqual([
-      "GET https://api.anthropic.com/v1/code/triggers",
+      "GET https://api.anthropic.com/v1/code/triggers?limit=5&exclude_session_bound_one_shots=true",
       "GET https://api.anthropic.com/v1/environment_providers?limit=100",
       "POST https://api.anthropic.com/v1/code/triggers",
     ]);
@@ -204,7 +204,7 @@ describe("ClaudeCloudApi over the account's own sign-in", () => {
       await client.routine("a", { name: "Infinitary: apps", repository: "https://github.com/o/r" }),
     ).toEqual({ id: "trig_01Old", name: "Infinitary: apps" });
     expect(seen.map((call) => `${call.request.method} ${call.url}`)).toEqual([
-      "GET https://api.anthropic.com/v1/code/triggers",
+      "GET https://api.anthropic.com/v1/code/triggers?limit=5&exclude_session_bound_one_shots=true",
       "GET https://api.anthropic.com/v1/environment_providers?limit=100",
       "POST https://api.anthropic.com/v1/code/triggers/trig_01Old",
     ]);
@@ -267,5 +267,98 @@ describe("ClaudeCloudApi over the account's own sign-in", () => {
     });
     await expect(client.log("a", "s")).rejects.toMatchObject({ failure: "access" });
     expect(called).toBe(false);
+  });
+});
+
+describe("ClaudeCloudApi's routine search, read through the bounded reader", () => {
+  const auth = { apiKey: "sk-ant-oat01-not-a-real-token" };
+  const LIST =
+    "https://api.anthropic.com/v1/code/triggers?limit=5&exclude_session_bound_one_shots=true";
+
+  /**
+   * A routine a person made on the vendor's site, in the fields a live
+   * account's list showed, with a prompt the size that list measured: 530 KB
+   * for one routine. Its words stand in for theirs.
+   */
+  function personRoutine(id: string, promptCharacters: number) {
+    const prompt = {
+      type: "user",
+      message: { role: "user", content: "x".repeat(promptCharacters) },
+    };
+    return {
+      id,
+      name: "Morning digest",
+      enabled: true,
+      cron_expression: "0 7 * * *",
+      job_config: {
+        ccr: { environment_id: "env_01FxCloudDefault0000001", events: [{ data: prompt }] },
+      },
+      session_request: { events: [{ data: prompt }] },
+    };
+  }
+
+  /** The vendor over the real bounded reader: routine list pages by cursor, the environments, and a create or update. */
+  function vendor(pages: Record<string, unknown>) {
+    const seen: string[] = [];
+    const fetchImpl = async (input: string | URL | Request, init?: RequestInit) => {
+      const url = String(input);
+      seen.push(`${init?.method ?? "GET"} ${url}`);
+      if (url.includes("/v1/environment_providers")) return Response.json(ENVIRONMENTS);
+      if (init?.method === "POST") return Response.json(CREATE_ANSWER);
+      return Response.json(pages[new URL(url).searchParams.get("cursor") ?? ""]);
+    };
+    const client = new ClaudeCloudApi({
+      http: createQuotaHttp(fetchImpl as typeof fetch),
+      credential: async () => auth as never,
+      organization: async () => "org-1",
+    });
+    return { client, seen };
+  }
+
+  it("finds the project's routine on a later page, past a page of a person's half-megabyte routines", async () => {
+    const { client, seen } = vendor({
+      "": {
+        data: [
+          personRoutine("trig_01FxMorning000000001", 265_000),
+          personRoutine("trig_01FxMorning000000002", 265_000),
+        ],
+        has_more: true,
+        next_cursor: "c1",
+      },
+      c1: {
+        data: [{ id: "trig_01Old", name: "Infinitary: apps", enabled: true }],
+        has_more: false,
+      },
+    });
+    expect(
+      await client.routine("a", { name: "Infinitary: apps", repository: "https://github.com/o/r" }),
+    ).toEqual({ id: "trig_01Old", name: "Infinitary: apps" });
+    expect(seen).toEqual([
+      `GET ${LIST}`,
+      `GET ${LIST}&cursor=c1`,
+      "GET https://api.anthropic.com/v1/environment_providers?limit=100",
+      "POST https://api.anthropic.com/v1/code/triggers/trig_01Old",
+    ]);
+  });
+
+  it("refuses in words, making nothing, when a page is too large to read", async () => {
+    const { client, seen } = vendor({
+      "": {
+        data: Array.from({ length: 5 }, (_, index) =>
+          personRoutine(`trig_01FxHuge${index}`, 900_000),
+        ),
+        has_more: false,
+      },
+    });
+    await expect(
+      client.routine("a", { name: "Infinitary: apps", repository: "https://github.com/o/r" }),
+    ).rejects.toSatisfy(
+      (caught) =>
+        caught instanceof CloudReadError &&
+        caught.failure === "transient" &&
+        caught.message ===
+          "Claude cloud's answer to GET /v1/code/triggers could not be read (oversized).",
+    );
+    expect(seen.some((call) => call.startsWith("POST"))).toBe(false);
   });
 });

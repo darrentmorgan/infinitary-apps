@@ -6,6 +6,8 @@ import {
   isRateLimited,
   isSuccess,
   type QuotaHttp,
+  type QuotaResponse,
+  QuotaTransportError,
   requestHeaders,
 } from "../quota/http";
 import { asRecord, asString } from "../quota/json";
@@ -26,6 +28,19 @@ const BETA = "oauth-2025-04-20,ccr-triggers-2026-01-30";
 
 /** A log is read for its newest events only; this much of one answer is kept. */
 const LOG_READ_BYTES = 512 * 1024;
+
+/**
+ * The account's routine list is read this many at a time. A routine a
+ * person made on the vendor's site measured over half a megabyte, past the
+ * bound of any other answer here, so a few are read per page.
+ */
+const ROUTINE_PAGE_SIZE = 5;
+
+/** One page of the routine list is held at most this much. */
+const ROUTINE_PAGE_MAX_BYTES = 8 * 1024 * 1024;
+
+/** Pages of the routine list read before the name search stops. */
+const ROUTINE_MAX_PAGES = 100;
 
 export type ClaudeCloudTransport = {
   http: QuotaHttp;
@@ -194,6 +209,14 @@ export function claudeRoutinesOf(body: unknown): ClaudeRoutine[] {
   });
 }
 
+/** One page of the routine list, with the next page's cursor when the vendor says there is more. */
+export function claudeRoutinePageOf(body: unknown): { routines: ClaudeRoutine[]; next?: string } {
+  const routines = claudeRoutinesOf(body);
+  const root = asRecord(body);
+  const next = root?.has_more === true ? asString(root.next_cursor) : undefined;
+  return next ? { routines, next } : { routines };
+}
+
 /** The session a fire answer names, with the page a person follows it on. */
 export function claudeFiredRun(body: unknown): ClaudeRun | undefined {
   const root = asRecord(body);
@@ -258,7 +281,7 @@ export class ClaudeCloudApi {
     method: "GET" | "POST",
     path: string,
     body?: unknown,
-    extraHeaders: Record<string, string> = {},
+    options: { headers?: Record<string, string>; limitBytes?: number } = {},
   ): Promise<unknown> {
     const auth = await this.transport.credential(accountId);
     if (!auth?.apiKey)
@@ -267,21 +290,28 @@ export class ClaudeCloudApi {
         "This Claude account is not signed in here, so its cloud cannot be reached.",
       );
     const encoded = body === undefined ? undefined : new TextEncoder().encode(JSON.stringify(body));
-    const answer = await this.transport.http(
-      `${this.transport.baseUrl ?? CLAUDE_CLOUD_URL}${path}`,
-      {
+    let answer: QuotaResponse;
+    try {
+      answer = await this.transport.http(`${this.transport.baseUrl ?? CLAUDE_CLOUD_URL}${path}`, {
         method,
         headers: requestHeaders(auth, {
           "anthropic-beta": BETA,
           "anthropic-version": "2023-06-01",
           Accept: "application/json",
-          ...extraHeaders,
+          ...options.headers,
           ...(encoded ? { "Content-Type": "application/json" } : {}),
         }),
         ...(encoded ? { body: new Uint8Array(encoded) } : {}),
-        limitBytes: LOG_READ_BYTES,
-      },
-    );
+        limitBytes: options.limitBytes ?? LOG_READ_BYTES,
+      });
+    } catch (caught) {
+      if (!(caught instanceof QuotaTransportError)) throw caught;
+      throw new CloudReadError(
+        "transient",
+        // i18n-exempt: served to the crewmate as a tool refusal, stays English
+        `Claude cloud's answer to ${method} ${path.split("?")[0]} could not be read (${caught.failure}).`,
+      );
+    }
     if (isSuccess(answer.status)) return answer.json;
     if (answer.status === 404) throw new CloudReadError("gone", `Claude cloud has no ${path}.`);
     if (isAuthFailure(answer.status))
@@ -314,7 +344,7 @@ export class ClaudeCloudApi {
       "GET",
       "/v1/environment_providers?limit=100",
       undefined,
-      organization ? { "x-organization-uuid": organization } : {},
+      organization ? { headers: { "x-organization-uuid": organization } } : {},
     );
     const id = claudeCloudEnvironmentOf(answer);
     if (!id)
@@ -335,8 +365,7 @@ export class ClaudeCloudApi {
     accountId: string,
     input: { name: string; repository: string },
   ): Promise<ClaudeRoutine> {
-    const listed = claudeRoutinesOf(await this.request(accountId, "GET", "/v1/code/triggers"));
-    const found = listed.find((routine) => routine.name === input.name);
+    const found = await this.findRoutine(accountId, input.name);
     const body = claudeRoutineBody({
       ...input,
       environmentId: await this.environment(accountId),
@@ -356,6 +385,36 @@ export class ClaudeCloudApi {
     const id = asString(trigger?.id) ?? asString(trigger?.trigger_id);
     if (!id) throw new CloudReadError("transient", "Claude cloud made no routine id.");
     return { id, name: input.name };
+  }
+
+  /**
+   * The routine named `name`, searched a page at a time. Like the vendor's
+   * own client, the search leaves out one-shot routines bound to a session,
+   * which the app never makes.
+   */
+  private async findRoutine(accountId: string, name: string): Promise<ClaudeRoutine | undefined> {
+    let cursor: string | undefined;
+    for (let page = 0; page < ROUTINE_MAX_PAGES; page++) {
+      const query = new URLSearchParams({
+        limit: String(ROUTINE_PAGE_SIZE),
+        exclude_session_bound_one_shots: "true",
+        ...(cursor ? { cursor } : {}),
+      });
+      const { routines, next } = claudeRoutinePageOf(
+        await this.request(accountId, "GET", `/v1/code/triggers?${query}`, undefined, {
+          limitBytes: ROUTINE_PAGE_MAX_BYTES,
+        }),
+      );
+      const found = routines.find((routine) => routine.name === name);
+      if (found) return found;
+      if (!next) return undefined;
+      cursor = next;
+    }
+    throw new CloudReadError(
+      "access",
+      // i18n-exempt: served to the crewmate as a tool refusal, stays English
+      "This Claude account has more routines than the app reads, so it cannot tell whether the project's routine is among them. The captain deletes unused ones at claude.ai/code/routines; do the coding here meanwhile.",
+    );
   }
 
   /** Fires the routine with the brief; the answer names the run's session and page. */
