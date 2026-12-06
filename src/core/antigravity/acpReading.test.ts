@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { ComputerSignIns } from "@shared/signIns";
 import { describe, expect, it } from "vitest";
@@ -333,5 +334,29 @@ describe("the level picked from a model's offered levels", () => {
       }
     }
     expect(cases).toBe(160);
+  });
+});
+
+/**
+ * Intent: issue #634 - the levels a model offers come with the answer to the
+ * switch to it. The fixture is agy 1.5.25's own answers, recorded with no
+ * prompt.
+ */
+describe("the thinking levels in agy 1.5.25's real answers", () => {
+  const answers = JSON.parse(
+    readFileSync("tests/fixtures/antigravity/model-switch-answers.json", "utf8"),
+  ).answers as Record<string, unknown[]>;
+  const levelsOf = (model: string) => {
+    const choice = thinkingChoiceOf({ configOptions: answers[model] });
+    return choice ? [...choice.levels.keys()] : undefined;
+  };
+
+  it("lists Low to High for Gemini 4 Carbon and Low to Extra high for Neon", () => {
+    expect(levelsOf("gemini-4-carbon")).toEqual(["low", "medium", "high"]);
+    expect(levelsOf("gemini-4-neon")).toEqual(["low", "medium", "high", "xhigh"]);
+  });
+
+  it("lists no level for an Orchestrator model", () => {
+    expect(levelsOf("gemini-pro-orchestrator-neon")).toBeUndefined();
   });
 });
