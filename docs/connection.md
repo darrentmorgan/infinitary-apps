@@ -260,7 +260,7 @@ A frame may be up to `CONNECTION_MAX_FRAME_BYTES` (64 MiB); a request longer tha
 
 ### A request longer than a frame
 
-A message's whole set of pictures and its four pasted files can together run past one frame: 25 MB of pictures are about 33 MB as base64, and four 5 MB files of quotes and backslashes about 40 MB once JSON escapes them.
+A message's whole set of pictures, its attached files, and its four pasted files can together run past one frame: 25 MB of pictures are about 33 MB as base64, 25 MB of attached files are about 33 MB as base64, and four 5 MB files of quotes and backslashes about 40 MB once JSON escapes them, staying under the 128 MiB staged limit together.
 A view whose home lists `message-picture-sets` sends such a request behind one Send as several frames (`src/core/connection/stagedText.ts`).
 Only a request that carries a message goes this way (`STAGED_CHANNELS`: `inf:converse`, `inf:cards:reply`, `inf:cards:act`, `inf:cards:note-done` and `inf:task:steer`).
 When the request's frame would pass `STAGE_ABOVE_BYTES` (half a frame), it first sends each string of at least 1 MiB in a `stage` frame of its own naming the request's id, `{"t":"stage","id":…,"key":…,"text":…}`, then the request marked `"staged":true` with `{"$staged": key}` in each one's place.
@@ -268,7 +268,7 @@ The home keeps only a view's staged strings, for one request at a time and at mo
 The request with that id takes them whatever its outcome; only when it is marked and carries a message does the home put them back before reading it, each read once.
 A marked request naming a string that never arrived is refused, so nothing is sent; an unmarked request is read as it came, whatever its arguments hold.
 What a connection kept goes when it closes.
-A view refuses a request whose frame would still pass the limit itself, before sending anything, in words naming what to send less of, so the connection and every other request on it stay up; an older home gets that refusal.
+A view refuses a request whose frame would still pass the limit itself, or whose staged strings would exceed `STAGED_MAX` (64) or `STAGED_MAX_BYTES` (128 MiB) (`stagedFitsLimits`), before sending anything, in words naming what to send less of, so the connection and every other request on it stay up; an older home gets that refusal.
 
 ### Holding for a move
 

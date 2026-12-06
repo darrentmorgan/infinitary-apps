@@ -229,6 +229,41 @@ describe("giving a batch to an input", () => {
     expect(odd.log.notices).toEqual(["file-folder"]);
   });
 
+  // INF-8893 part 2: on a view whose home lists `message-any-files`, files up to 25 MB become
+  // chips as on the home computer, while files over 25 MB or past the 25 MB budget are refused
+  // with `files-budget` (naming 25 MB) and never typed as paths.
+  it("on a view whose home lists message-any-files, attaches files up to 25 MB and refuses larger or over-budget ones with files-budget", async () => {
+    const { dest, log } = destination({
+      takesPaths: () => false,
+      takesFiles: () => true,
+      applyFiles: (items) => {
+        // Keep the first file; overflow any later file to simulate a full 25 MB budget.
+        if (log.files.length === 0) {
+          log.files.push(...items);
+          return [];
+        }
+        return items;
+      },
+    });
+    const host = hostOf({
+      "a.pdf": { kind: "regular", path: "/Users/me/a.pdf" },
+      "b.pdf": { kind: "regular", path: "/Users/me/b.pdf" },
+      "huge.bin": { kind: "regular", path: "/Users/me/huge.bin" },
+    });
+    await giveFiles(
+      dest,
+      [
+        file("a.pdf", pdfBytes()),
+        file("b.pdf", pdfBytes()),
+        file("huge.bin", new Uint8Array(MESSAGE_FILES_MAX_BYTES + 1)),
+      ],
+      host,
+    );
+    expect(log.files.map((f) => f.name)).toEqual(["a.pdf"]);
+    expect(log.notices).toEqual(["files-budget", "files-budget"]);
+    expect(log.paths).toEqual([]);
+  });
+
   // docs/composer.md, "Files": a folder dropped on the main input of the
   // first mate's own computer offers itself as a project; anywhere else it
   // keeps its notice.

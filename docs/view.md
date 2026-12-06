@@ -220,8 +220,9 @@ Streamed reply pieces and tool starts and ends arrive as `live` frames, outside 
 The captain's panels and their data reach it too (`inf:plugins:personal`, `inf:plugins:db`).
 The other Mac's look and voice are its own; of its look the view hears only the panels switch.
 
-A file given to the input or a reply goes to the other Mac only inside the message: a picture or text file as its chip, any other file not at all, because a path on this Mac means nothing there (`docs/composer.md`, "Files").
-The input's line names that Mac: "Only pictures and text files can go to MacBook Pro.
+A file given to the input, a reply or a task's Crewmate tab goes to the other Mac inside the message (`docs/composer.md`, "Files"): pictures and strict UTF-8 text files up to 5 MB always become chips, and once the home's welcome lists `message-any-files` (`thisMac.anyFiles`), any other file (including text over 5 MB or non-UTF-8) up to 25 MB together becomes a chip too, its bytes riding the message as staged strings (`docs/connection.md`, "A request longer than a frame").
+Paths on this Mac still mean nothing there (`takesPaths` stays false), so a file over 25 MB or past the 25 MB budget is refused with `files-budget` ("A message takes up to 25 MB of files together.").
+Against an older home that does not list `message-any-files`, non-text and >5 MB files are not added and the input's line names that Mac: "Only pictures and text files can go to MacBook Pro.
 Other files were not added."
 
 Frames are built by this app, as on the Mac where the first mate lives; a card picture's name is asked of the other Mac (`inf:cards:picture`, a `views` read that answers the home's own copy as base64), and the frame scheme serves the answer (`src/main/frames/frameProtocol.ts`).

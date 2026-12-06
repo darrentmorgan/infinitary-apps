@@ -17,7 +17,7 @@ import type { TaskDetail } from "@shared/tasks";
 import type React from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ComposerNoticeView } from "../app/ComposerNotice";
-import { picturesRefusal, takesPictureSets } from "../app/composer";
+import { picturesRefusal, takesAnyFiles, takesPictureSets } from "../app/composer";
 import { useDictationField } from "../app/dictationField";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
@@ -324,7 +324,9 @@ function Composer({
             sets,
           )
         ? picturesRefusal(sets)
-        : undefined;
+        : keptFiles.length > 0 && !takesAnyFiles(held)
+          ? ("file-other-mac" as const)
+          : undefined;
     if (holdNotice) {
       held.showReplyNotice(pageNotes, holdNotice);
       return;
