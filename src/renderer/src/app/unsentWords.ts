@@ -4,8 +4,8 @@ import { notesTaken, wordsTaken } from "./takenDrafts";
 
 /**
  * Whether this window holds words not yet sent: the message box's words,
- * pictures or pastes, or a reply under a card with its words, notes,
- * pastes or pictures typed here, while the card is still in this window's
+ * pictures, pastes or files, or a reply under a card with its words, notes,
+ * pastes, files or pictures typed here, while the card is still in this window's
  * stack: a card's words and notes this window took
  * from another window were typed there and are kept at the first mate's
  * computer (./takenDrafts.ts). An app following its home's version waits to start
@@ -17,13 +17,13 @@ export function holdsUnsentWords(state: ShellState): boolean {
   // here shows in no field; a page's own queue of notes has no card.
   const open = new Set(state.cards.map((card) => card.id));
   const page = pageQueue("");
-  const shown = <T>(held: Record<string, T> | undefined) =>
-    Object.entries(held ?? {}).filter(([owner]) => open.has(owner) || owner.startsWith(page));
+  const shown = <T>(held: Record<string, T>) =>
+    Object.entries(held).filter(([owner]) => open.has(owner) || owner.startsWith(page));
   return (
     state.inputText.trim() !== "" ||
     state.attachments.length > 0 ||
     state.pastes.length > 0 ||
-    (state.attachedFiles?.length ?? 0) > 0 ||
+    state.attachedFiles.length > 0 ||
     shown(state.replyDrafts).some(
       ([cardId, draft]) => draft.trim() !== "" && !wordsTaken(cardId, draft),
     ) ||
