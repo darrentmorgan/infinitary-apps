@@ -17,9 +17,9 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "abce4929684ec4df"
+    "76d6ae7557b6188a"
   "#settings-from-a-projects-files":
-    "db63456d6390a9f5"
+    "3fa2081ce847ec3d"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -216,6 +216,10 @@ Si el servicio del proyecto rechaza los borradores, la solicitud no se abre hast
 Fusionar, secretos, gastos, inicios de sesión y otros consentimientos siempre te los pregunta.
 Para fijarlo en una sola tarea, pídeselo a tu primer oficial.
 
+**Ejecuciones en la nube** decide si un tripulante puede pasar la programación de una tarea a un servicio en la nube en lugar de programar en tus ordenadores.
+**Desactivado**, el valor por defecto, mantiene la programación de cada tarea en tus propios ordenadores.
+**Claude cloud**, **Codex Cloud** o **Ambas** permiten que un tripulante use esos servicios en las tareas de este proyecto.
+
 **Cuidado** define con qué minuciosidad se comprueba el trabajo: **Rápido**, **Predeterminado** o **Cuidadoso**.
 La descripción de una solicitud de incorporación de cambios contiene la historia del cambio sin líneas ocultas.
 En GitHub, un cambio **Cuidadoso** la termina con un registro de revisión, oculto en la página, solo cuando las comprobaciones del proyecto leen uno.
@@ -244,7 +248,7 @@ Un repositorio puede fijar su propio **Alcance**, **Cuidado** y **Exigir comprob
 - En un proyecto de varios repositorios, cada archivo fija solo su propio repositorio.
 - Un cambio que fusionaste tú surte efecto enseguida.
   Cualquier otro cambio espera en la página del repositorio con **Antes**, **Después** y **Aplicar**.
-- Las etiquetas, **Adónde van los cambios**, **Preguntar antes de fusionar**, **Tarjetas de decisión** y el límite de coste se quedan en Configuración.
+- Las etiquetas, **Adónde van los cambios**, **Preguntar antes de fusionar**, **Tarjetas de decisión**, **Ejecuciones en la nube** y el límite de coste se quedan en Configuración.
 
 ## Las cuentas de un proyecto {#the-accounts-a-project-uses}
 

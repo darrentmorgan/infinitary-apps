@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CLOUD_RUNS, CLOUD_RUNS_WORDS, cloudRunsAllow, cloudRunsOf } from "./cloudRuns";
 
-// The captain's words on INA-17: Off by default; Claude cloud, Codex Cloud, both.
+// The approved plan's spec for the setting: Off by default; Claude cloud, Codex Cloud, both.
 describe("the Cloud runs setting", () => {
   it("offers Off, Claude cloud, Codex Cloud and both, in that order", () => {
     expect(CLOUD_RUNS.map((value) => CLOUD_RUNS_WORDS.label(value))).toEqual([

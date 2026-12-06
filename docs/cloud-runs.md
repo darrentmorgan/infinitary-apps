@@ -1,7 +1,7 @@
 # Cloud runs
 
 A project's Cloud runs setting decides which cloud services a crewmate may hand a task's coding to.
-This page owns the setting; the runner that reads it is added by later changes to this page.
+This page owns the setting. Nothing reads it yet: a crewmate's tool for starting a run, and the runner behind it, are separate pieces of work.
 
 ## The setting
 

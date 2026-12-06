@@ -17,9 +17,9 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "abce4929684ec4df"
+    "76d6ae7557b6188a"
   "#settings-from-a-projects-files":
-    "db63456d6390a9f5"
+    "3fa2081ce847ec3d"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -216,6 +216,10 @@ Wo der Host des Projekts Entwürfe ablehnt, öffnet sich der Pull Request erst, 
 Zusammenführen, Geheimnisse, Ausgaben, Anmeldungen und andere Zustimmungen fragen immer dich.
 Um es nur für eine Aufgabe festzulegen, bitte deinen ersten Offizier.
 
+**Cloud-Läufe** legt fest, ob ein Crewmitglied das Programmieren einer Aufgabe an einen Cloud-Dienst übergeben darf, statt auf Ihren Computern zu programmieren.
+**Aus**, die Voreinstellung, lässt das Programmieren jeder Aufgabe auf Ihren eigenen Computern.
+**Claude cloud**, **Codex Cloud** oder **Beide** erlauben einem Crewmitglied, diese Dienste für die Aufgaben dieses Projekts zu nutzen.
+
 **Sorgfalt** legt fest, wie gründlich Arbeit geprüft wird: **Schnell**, **Standard** oder **Sorgfältig**.
 Die Beschreibung eines Pull Requests enthält die Geschichte der Änderung ohne versteckte Zeilen.
 Auf GitHub endet sie bei einer **Sorgfältig** geprüften Änderung nur dann mit einem Prüfnachweis, der auf der Seite nicht zu sehen ist, wenn die Überprüfungen des Projekts einen lesen.
@@ -244,7 +248,7 @@ Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt** und **Überpr�
 - In einem Projekt mit mehreren Repositorys legt jede Datei nur ihr eigenes Repository fest.
 - Eine Änderung, die du selbst zusammengeführt hast, gilt sofort.
   Jede andere Änderung wartet auf der Seite des Repositorys mit **Vorher**, **Nachher** und **Übernehmen**.
-- Tags, **Wohin Änderungen gehen**, **Vor dem Zusammenführen fragen**, **Entscheidungskarten** und das Kostenlimit bleiben in den Einstellungen.
+- Tags, **Wohin Änderungen gehen**, **Vor dem Zusammenführen fragen**, **Entscheidungskarten**, **Cloud-Läufe** und das Kostenlimit bleiben in den Einstellungen.
 
 ## Die Konten eines Projekts {#the-accounts-a-project-uses}
 

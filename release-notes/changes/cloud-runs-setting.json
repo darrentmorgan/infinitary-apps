@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "cloud-runs",
+      "kind": "feature",
+      "title": "Choose whether a project may use cloud services for coding",
+      "body": "Each project now has a Cloud runs setting in Settings, Projects. Off, the default, keeps every task's coding on your own computers. Claude cloud, Codex Cloud or Both say which cloud services a crewmate may hand a task's coding to in that project. The row works from the keyboard, and your first mate can set it when you ask.",
+      "area": "projects",
+      "picture": {
+        "dark": "cloud-runs-dark.webp",
+        "light": "cloud-runs-light.webp",
+        "alt": "A project's page in Settings with the Cloud runs row between Decision cards and Rigor, set to Claude cloud"
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

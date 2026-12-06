@@ -1156,8 +1156,8 @@ describe("a project of several repositories", () => {
   });
 });
 
-// The captain's words on INA-17: "Settings, Projects has a Cloud runs setting
-// (Off by default; Claude cloud, Codex Cloud, both)".
+// The approved plan's spec for the setting: Cloud runs, Off by default;
+// Claude cloud, Codex Cloud, both.
 describe("RepoRegistry's Cloud runs setting", () => {
   const project = () => {
     const fleet = scratchDir("infinitary-fleet-");

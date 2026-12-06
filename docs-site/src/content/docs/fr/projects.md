@@ -17,9 +17,9 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "abce4929684ec4df"
+    "76d6ae7557b6188a"
   "#settings-from-a-projects-files":
-    "db63456d6390a9f5"
+    "3fa2081ce847ec3d"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -216,6 +216,10 @@ Si l’hébergeur du projet refuse les brouillons, la demande de tirage ne s’o
 La fusion, les secrets, les dépenses, les connexions et les autres consentements vous sont toujours demandés.
 Pour le régler sur une seule tâche, demandez à votre second.
 
+**Exécutions dans le cloud** décide si un équipier peut confier le code d'une tâche à un service cloud plutôt que de coder sur vos ordinateurs.
+**Désactivé**, la valeur par défaut, garde le code de chaque tâche sur vos propres ordinateurs.
+**Claude cloud**, **Codex Cloud** ou **Les deux** permettent à un équipier d'utiliser ces services pour les tâches de ce projet.
+
 **Soin** règle le degré de vérification du travail : **Rapide**, **Par défaut** ou **Minutieux**.
 La description d’une demande de tirage contient l’histoire du changement, sans lignes cachées.
 Sur GitHub, un changement **Minutieux** la termine par une fiche de revue, masquée sur la page, seulement quand les vérifications du projet en lisent une.
@@ -244,7 +248,7 @@ Un dépôt peut définir son propre **Périmètre**, son **Soin** et **Exiger le
 - Dans un projet de plusieurs dépôts, chaque fichier ne règle que son propre dépôt.
 - Une modification que tu as fusionnée toi-même s’applique tout de suite.
   Toute autre modification attend sur la page du dépôt avec **Avant**, **Après** et **Appliquer**.
-- Les étiquettes, **Où vont les modifications**, **Demander avant de fusionner**, **Cartes de décision** et la limite de coût restent dans les Réglages.
+- Les étiquettes, **Où vont les modifications**, **Demander avant de fusionner**, **Cartes de décision**, **Exécutions dans le cloud** et la limite de coût restent dans les Réglages.
 
 ## Les comptes d’un projet {#the-accounts-a-project-uses}
 

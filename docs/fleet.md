@@ -96,7 +96,7 @@ A project already on the list is answered as it is, with the key it has.
 ## Changing a project
 
 Settings and the first mate use the same action catalog and dispatcher for every project change.
-`project-settings` changes scope, delivery, autonomy, Decision cards, rigor, display name, folder and approved hosting address; `project-runs-on` changes where its next task runs.
+`project-settings` changes scope, delivery, autonomy, Decision cards, Cloud runs, rigor, display name, folder and approved hosting address; `project-runs-on` changes where its next task runs.
 It refuses a change to a value the repository's own settings file sets, naming the file; that value changes only in the file, and a change to it the captain did not merge applies on their Apply (`project-file-apply`).
 The global `projects-folder` setting still changes where new projects go on typed captain words.
 The first mate applies an exact change the captain named in the captain's words, quoting them as evidence, wherever they reach it: the captain's message, one the captain sends while a turn runs, the captain's reply a crewmate relays, or a schedule the captain set (INF-751).
