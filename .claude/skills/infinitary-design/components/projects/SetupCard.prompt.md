@@ -24,10 +24,21 @@ Its title asks "Add harbor-ledger-api to Harbor Ledger?", its facts name the Pro
 Its settings are the repository's own, as on any setup card.
 
 **What it says.**
-The title asks "Add dotfiles-private as a project?", with the name the project will get.
-The first sentence: "Your first mate asks to add **dotfiles-private** to your projects.
-Nothing changes until you click Add project."
-When the first mate named waiting work, the next one: "Once it is added, your first mate starts this work: open the pull request for the runner fixes."
+When the first mate's single-project proposal carries `work` (INF-9573 part 2, changing FI3-1532's open-settings layout), the card leads with the work:
+- The title names the work: "{work} in a new project?" for a new project, "{work} in {name}?" for a folder (or a removed project's left folder, or joining an existing project), and "{work} in a clone of {name}?" for a clone.
+- The first sentence says "Start adds {name} to your projects, and a crewmate begins the work.
+  Nothing changes until you click Start."
+  (or names the repository, project and key when joining an existing project).
+- The fact strip follows as below.
+- The five setting rows fold under one disclosure, "Suggested settings · {delivery} · {asks first or merges on its own} · {care}", which opens to the same rows.
+- The primary button reads "Start" beside ghost "Not now".
+
+When a single-project proposal carries no `work` (or comes from a dropped folder), the card keeps its open layout:
+- The title asks "Add dotfiles-private as a project?", with the name the project will get.
+- The first sentence: "Your first mate asks to add **dotfiles-private** to your projects.
+  Nothing changes until you click Add project."
+- The five setting rows show open below the facts, and the primary button reads "Add project" ("Add repository" when joining an existing project).
+
 A fact strip follows (`.inf-facts`): "From" with the clone's address in mono and "On this computer" saying "Cloned into your projects folder"; for a new project "From: A new project" and "Started in your projects folder"; for a folder, "Folder" with its path in mono, "From" with its remote when it has one, and "Linked where it is" when there is nothing to choose.
 When the first mate named the project's task key, the strip ends with "Task key" and the key in mono, such as `INF`; with none it says nothing of keys, and the app derives one from the name.
 A plain folder adds one sentence: "It has no git yet, so adding it starts git in that folder with an empty first commit."

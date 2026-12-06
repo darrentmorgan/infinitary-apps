@@ -3227,7 +3227,17 @@
 "projectsSetupBatchListLegend" = "Projects to add";
 "projectsSetupBatchSuggested" = "Suggested";
 "projectsSetupBatchWork" = "Once they are added, your first mate starts this work: %1$@";
+"projectsSetupDeliveryDirectPr" = "Pull requests";
+"projectsSetupDeliveryLocalOnly" = "Local merge";
+"projectsSetupDeliveryQueuePr" = "Batched pull requests";
 "projectsSetupLeftFolder" = "Its folder is still in your projects folder, so adding it links that folder instead of cloning a second copy.";
+"projectsSetupWorkLead" = "Start adds %1$@ to your projects, and a crewmate begins the work. Nothing changes until you click Start.";
+"projectsSetupWorkLeadInto" = "Start adds the repository %2$@ to %3$@ (key %1$@), and a crewmate begins the work. Nothing changes until you click Start.";
+"projectsSetupWorkStart" = "Start";
+"projectsSetupWorkSuggested" = "Suggested settings · %3$@ · %1$@ · %2$@";
+"projectsSetupWorkTitleClone" = "%2$@ in a clone of %1$@?";
+"projectsSetupWorkTitleFolder" = "%2$@ in %1$@?";
+"projectsSetupWorkTitleNew" = "%1$@ in a new project?";
 "recordAgeJustNow" = "just now";
 "recordAgeShortDays" = "%1$@d";
 "recordAgeShortHours" = "%1$@h";

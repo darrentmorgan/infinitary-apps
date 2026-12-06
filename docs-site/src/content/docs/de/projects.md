@@ -3,7 +3,7 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "3fcd99fdee5c949d"
+    "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
     "b100558eb59d9466"
   "#several-repositories-in-one-project":
@@ -40,9 +40,9 @@ Deine Projekte stehen unter **Einstellungen → Projekte**, und wenn du auf die 
 Du kannst ein Projekt auf zwei Wegen hinzufügen.
 
 - **Bitte deinen ersten Offizier.**
-  Sag, an welchem Projekt gearbeitet werden soll, zum Beispiel „Klone das Projekt unter“ und dann seinen Link.
-  Dein erster Offizier bringt dir eine Karte, die das Projekt und seine Einstellungen nennt.
-  Es wird nichts hinzugefügt, bis du auf dieser Karte **Projekt hinzufügen** drückst.
+  Sag, an welchem Projekt gearbeitet werden soll, zum Beispiel „Klone das Projekt unter“ und dann seinen Link, oder bitte um Arbeit in einem neuen Projekt.
+  Wenn deine Bitte konkrete Arbeit nennt, stellt die Einrichtungskarte diese Arbeit voran, klappt die vorgeschlagenen Einstellungen in einer Zeile ein und startet, sobald du **Starten** drückst.
+  Wenn noch keine Arbeit ansteht, nennt die Karte das Projekt und seine Einstellungen, und es wird nichts hinzugefügt, bis du **Projekt hinzufügen** drückst.
 - **Füg es selbst hinzu.**
   Öffne **Einstellungen → Projekte** und nutze die Zeile **Projekt hinzufügen** am Ende der Liste.
 

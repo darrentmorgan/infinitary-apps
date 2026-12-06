@@ -3227,7 +3227,17 @@
 "projectsSetupBatchListLegend" = "المشاريع المراد إضافتها";
 "projectsSetupBatchSuggested" = "المقترح";
 "projectsSetupBatchWork" = "بمجرد إضافتها، يبدأ نائب القبطان هذا العمل: %1$@";
+"projectsSetupDeliveryDirectPr" = "طلبات السحب";
+"projectsSetupDeliveryLocalOnly" = "دمج محلي";
+"projectsSetupDeliveryQueuePr" = "طلبات سحب مجمّعة";
 "projectsSetupLeftFolder" = "مجلده لا يزال في مجلد مشاريعك، لذا تربط إضافتُه ذلك المجلد بدل استنساخ المشروع مرة أخرى.";
+"projectsSetupWorkLead" = "يضيف «ابدأ» %1$@ إلى مشاريعك، ويبدأ أحد أفراد الطاقم العمل. لن يتغير شيء حتى تنقر على «ابدأ».";
+"projectsSetupWorkLeadInto" = "يضيف «ابدأ» المستودع %2$@ إلى %3$@ (المفتاح %1$@)، ويبدأ أحد أفراد الطاقم العمل. لن يتغير شيء حتى تنقر على «ابدأ».";
+"projectsSetupWorkStart" = "ابدأ";
+"projectsSetupWorkSuggested" = "الإعدادات المقترحة · %3$@ · %1$@ · %2$@";
+"projectsSetupWorkTitleClone" = "%2$@ في نسخة مستنسخة من %1$@؟";
+"projectsSetupWorkTitleFolder" = "%2$@ في %1$@؟";
+"projectsSetupWorkTitleNew" = "%1$@ في مشروع جديد؟";
 "recordAgeJustNow" = "قبل لحظات";
 "recordAgeShortDays" = "%1$@ ي";
 "recordAgeShortHours" = "%1$@ س";

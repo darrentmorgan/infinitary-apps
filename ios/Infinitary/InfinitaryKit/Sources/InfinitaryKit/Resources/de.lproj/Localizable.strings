@@ -3227,7 +3227,17 @@
 "projectsSetupBatchListLegend" = "Hinzuzufügende Projekte";
 "projectsSetupBatchSuggested" = "Vorgeschlagen";
 "projectsSetupBatchWork" = "Sobald sie hinzugefügt sind, beginnt dein erster Offizier mit dieser Arbeit: %1$@";
+"projectsSetupDeliveryDirectPr" = "Pull Requests";
+"projectsSetupDeliveryLocalOnly" = "Lokal zusammengeführt";
+"projectsSetupDeliveryQueuePr" = "Gebündelte Pull Requests";
 "projectsSetupLeftFolder" = "Sein Ordner liegt noch in deinem Projektordner, daher verknüpft das Hinzufügen diesen Ordner, statt das Projekt ein zweites Mal zu klonen.";
+"projectsSetupWorkLead" = "„Starten“ fügt %1$@ zu deinen Projekten hinzu und ein Crewmitglied beginnt mit der Arbeit. Nichts ändert sich, bis du auf „Starten“ klickst.";
+"projectsSetupWorkLeadInto" = "„Starten“ fügt das Repository %2$@ zu %3$@ (Kürzel %1$@) hinzu und ein Crewmitglied beginnt mit der Arbeit. Nichts ändert sich, bis du auf „Starten“ klickst.";
+"projectsSetupWorkStart" = "Starten";
+"projectsSetupWorkSuggested" = "Vorgeschlagene Einstellungen · %3$@ · %1$@ · %2$@";
+"projectsSetupWorkTitleClone" = "%2$@ in einem Klon von %1$@?";
+"projectsSetupWorkTitleFolder" = "%2$@ in %1$@?";
+"projectsSetupWorkTitleNew" = "%1$@ in einem neuen Projekt?";
 "recordAgeJustNow" = "gerade eben";
 "recordAgeShortDays" = "%1$@ Tg.";
 "recordAgeShortHours" = "%1$@ Std.";

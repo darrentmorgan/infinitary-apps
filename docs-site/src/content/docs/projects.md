@@ -13,9 +13,9 @@ Your projects are listed in **Settings → Projects**, and pressing a project's 
 You can add a project in two ways.
 
 - **Ask your first mate.**
-  Say which project to work on, for example "Clone the project at" followed by its link.
-  Your first mate brings you a card that names the project and its settings.
-  Nothing is added until you press **Add project** on that card.
+  Say which project to work on, for example "Clone the project at" followed by its link, or ask for work to start in a new project.
+  When your ask names work to do, the setup card leads with that work, folds the suggested settings into one line, and starts when you press **Start**.
+  When there is no work to start yet, the card names the project and its settings, and nothing is added until you press **Add project**.
 - **Add it yourself.**
   Open **Settings → Projects** and use the **Add project** row at the foot of the list.
 

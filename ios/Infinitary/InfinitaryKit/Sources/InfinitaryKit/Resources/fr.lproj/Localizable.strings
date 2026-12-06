@@ -3227,7 +3227,17 @@
 "projectsSetupBatchListLegend" = "Projets à ajouter";
 "projectsSetupBatchSuggested" = "Suggéré";
 "projectsSetupBatchWork" = "Une fois ajoutés, votre second lance ce travail : %1$@";
+"projectsSetupDeliveryDirectPr" = "Demandes de tirage";
+"projectsSetupDeliveryLocalOnly" = "Fusion locale";
+"projectsSetupDeliveryQueuePr" = "Demandes de tirage groupées";
 "projectsSetupLeftFolder" = "Son dossier est encore dans votre dossier de projets, donc l’ajouter lie ce dossier au lieu de cloner le projet une deuxième fois.";
+"projectsSetupWorkLead" = "« Démarrer » ajoute %1$@ à vos projets et un équipier commence le travail. Rien ne change tant que vous n’avez pas cliqué sur « Démarrer ».";
+"projectsSetupWorkLeadInto" = "« Démarrer » ajoute le dépôt %2$@ à %3$@ (clé %1$@) et un équipier commence le travail. Rien ne change tant que vous n’avez pas cliqué sur « Démarrer ».";
+"projectsSetupWorkStart" = "Démarrer";
+"projectsSetupWorkSuggested" = "Réglages suggérés · %3$@ · %1$@ · %2$@";
+"projectsSetupWorkTitleClone" = "%2$@ dans un clone de %1$@ ?";
+"projectsSetupWorkTitleFolder" = "%2$@ dans %1$@ ?";
+"projectsSetupWorkTitleNew" = "%1$@ dans un nouveau projet ?";
 "recordAgeJustNow" = "à l’instant";
 "recordAgeShortDays" = "%1$@ j";
 "recordAgeShortHours" = "%1$@ h";

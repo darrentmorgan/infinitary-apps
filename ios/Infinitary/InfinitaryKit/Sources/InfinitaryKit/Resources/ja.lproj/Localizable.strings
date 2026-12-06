@@ -3227,7 +3227,17 @@
 "projectsSetupBatchListLegend" = "追加するプロジェクト";
 "projectsSetupBatchSuggested" = "提案";
 "projectsSetupBatchWork" = "追加されると、一等航海士は次の作業を開始します: %1$@";
+"projectsSetupDeliveryDirectPr" = "プルリクエスト";
+"projectsSetupDeliveryLocalOnly" = "ローカルマージ";
+"projectsSetupDeliveryQueuePr" = "一括プルリクエスト";
 "projectsSetupLeftFolder" = "フォルダがまだプロジェクトのフォルダに残っているので、追加するともう一度クローンせずにそのフォルダをリンクします。";
+"projectsSetupWorkLead" = "「開始」をクリックすると %1$@ がプロジェクトに追加され、乗組員が作業を始めます。「開始」をクリックするまで、何も変更されません。";
+"projectsSetupWorkLeadInto" = "「開始」をクリックするとリポジトリ %2$@ が %3$@（キー %1$@）に追加され、乗組員が作業を始めます。「開始」をクリックするまで、何も変更されません。";
+"projectsSetupWorkStart" = "開始";
+"projectsSetupWorkSuggested" = "提案された設定 · %3$@ · %1$@ · %2$@";
+"projectsSetupWorkTitleClone" = "%1$@ のクローンで「%2$@」を始めますか？";
+"projectsSetupWorkTitleFolder" = "%1$@ で「%2$@」を始めますか？";
+"projectsSetupWorkTitleNew" = "新しいプロジェクトで「%1$@」を始めますか？";
 "recordAgeJustNow" = "たった今";
 "recordAgeShortDays" = "%1$@日";
 "recordAgeShortHours" = "%1$@時間";

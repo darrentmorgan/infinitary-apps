@@ -3227,7 +3227,17 @@
 "projectsSetupBatchListLegend" = "要添加的项目";
 "projectsSetupBatchSuggested" = "建议";
 "projectsSetupBatchWork" = "添加完成后，你的大副会开始这项工作：%1$@";
+"projectsSetupDeliveryDirectPr" = "拉取请求";
+"projectsSetupDeliveryLocalOnly" = "本地合并";
+"projectsSetupDeliveryQueuePr" = "批量拉取请求";
 "projectsSetupLeftFolder" = "它的文件夹还在你的项目文件夹中，所以添加时会关联这个文件夹，而不是再克隆一份。";
+"projectsSetupWorkLead" = "点击“开始”会将 %1$@ 添加到你的项目，并由一名船员开始这项工作。在你点击“开始”之前，不会更改任何内容。";
+"projectsSetupWorkLeadInto" = "点击“开始”会将仓库 %2$@ 添加到 %3$@（编号前缀 %1$@），并由一名船员开始这项工作。在你点击“开始”之前，不会更改任何内容。";
+"projectsSetupWorkStart" = "开始";
+"projectsSetupWorkSuggested" = "建议设置 · %3$@ · %1$@ · %2$@";
+"projectsSetupWorkTitleClone" = "在 %1$@ 的克隆中%2$@？";
+"projectsSetupWorkTitleFolder" = "在 %1$@ 中%2$@？";
+"projectsSetupWorkTitleNew" = "在新项目中%1$@？";
 "recordAgeJustNow" = "刚刚";
 "recordAgeShortDays" = "%1$@ 天";
 "recordAgeShortHours" = "%1$@ 小时";

@@ -69898,6 +69898,87 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Once they are added, your first mate starts this work: ${work}`;
   }
+  function projectsSetupDeliveryDirectPr() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبات السحب`;
+      case "de":
+        return `Pull Requests`;
+      case "es":
+        return `Solicitudes de incorporación de cambios`;
+      case "fr":
+        return `Demandes de tirage`;
+      case "ja":
+        return `プルリクエスト`;
+      case "ko":
+        return `끌어오기 요청`;
+      case "pt-BR":
+        return `Solicitações de pull`;
+      case "zh-Hans":
+        return `拉取请求`;
+      case "zh-Hant":
+        return `Pull request`;
+      case "en-XA":
+        return `[Þûļļ ŕéǫûéšţš ~~~~~]`;
+      case "ar-XB":
+        return `‮Pull requests‬`;
+    }
+    return `Pull requests`;
+  }
+  function projectsSetupDeliveryLocalOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `دمج محلي`;
+      case "de":
+        return `Lokal zusammengeführt`;
+      case "es":
+        return `Fusión local`;
+      case "fr":
+        return `Fusion locale`;
+      case "ja":
+        return `ローカルマージ`;
+      case "ko":
+        return `로컬 병합`;
+      case "pt-BR":
+        return `Mesclagem local`;
+      case "zh-Hans":
+        return `本地合并`;
+      case "zh-Hant":
+        return `本機合併`;
+      case "en-XA":
+        return `[Ļöçáļ ɱéŕĝé ~~~~]`;
+      case "ar-XB":
+        return `‮Local merge‬`;
+    }
+    return `Local merge`;
+  }
+  function projectsSetupDeliveryQueuePr() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبات سحب مجمّعة`;
+      case "de":
+        return `Gebündelte Pull Requests`;
+      case "es":
+        return `Solicitudes de incorporación de cambios por lotes`;
+      case "fr":
+        return `Demandes de tirage groupées`;
+      case "ja":
+        return `一括プルリクエスト`;
+      case "ko":
+        return `일괄 끌어오기 요청`;
+      case "pt-BR":
+        return `Solicitações de pull em lote`;
+      case "zh-Hans":
+        return `批量拉取请求`;
+      case "zh-Hant":
+        return `批次 pull request`;
+      case "en-XA":
+        return `[Ɓáţçĥéð þûļļ ŕéǫûéšţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Batched pull requests‬`;
+    }
+    return `Batched pull requests`;
+  }
   function projectsSetupLeftFolder() {
     switch (currentLanguage()) {
       case "ar":
@@ -69924,6 +70005,207 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Its folder is still in your projects folder, so adding it links that folder instead of cloning a second copy.‬`;
     }
     return `Its folder is still in your projects folder, so adding it links that folder instead of cloning a second copy.`;
+  }
+  function projectsSetupWorkLead(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يضيف «ابدأ» ${name} إلى مشاريعك، ويبدأ أحد أفراد الطاقم العمل. لن يتغير شيء حتى تنقر على «ابدأ».`;
+      case "de":
+        return `„Starten“ fügt ${name} zu deinen Projekten hinzu und ein Crewmitglied beginnt mit der Arbeit. Nichts ändert sich, bis du auf „Starten“ klickst.`;
+      case "es":
+        return `«Empezar» añade ${name} a tus proyectos y un tripulante comienza el trabajo. Nada cambia hasta que hagas clic en «Empezar».`;
+      case "fr":
+        return `« Démarrer » ajoute ${name} à vos projets et un équipier commence le travail. Rien ne change tant que vous n’avez pas cliqué sur « Démarrer ».`;
+      case "ja":
+        return `「開始」をクリックすると ${name} がプロジェクトに追加され、乗組員が作業を始めます。「開始」をクリックするまで、何も変更されません。`;
+      case "ko":
+        return `"시작"을 누르면 ${name}을(를) 프로젝트에 추가하고 선원이 작업을 시작해요. "시작"을 누르기 전에는 아무것도 바뀌지 않아요.`;
+      case "pt-BR":
+        return `“Iniciar” adiciona ${name} aos seus projetos e um tripulante começa o trabalho. Nada muda até você clicar em “Iniciar”.`;
+      case "zh-Hans":
+        return `点击“开始”会将 ${name} 添加到你的项目，并由一名船员开始这项工作。在你点击“开始”之前，不会更改任何内容。`;
+      case "zh-Hant":
+        return `按下「開始」會將 ${name} 新增到你的專案，並由船員開始這項工作。在你按下「開始」之前，不會變更任何內容。`;
+      case "en-XA":
+        return `[Šţáŕţ áððš ${name} ţö ýöûŕ þŕöĵéçţš, áñð á çŕéŵɱáţé ƀéĝîñš ţĥé ŵöŕķ. Ñöţĥîñĝ çĥáñĝéš ûñţîļ ýöû çļîçķ Šţáŕţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Start adds ‬${name}‮ to your projects, and a crewmate begins the work. Nothing changes until you click Start.‬`;
+    }
+    return `Start adds ${name} to your projects, and a crewmate begins the work. Nothing changes until you click Start.`;
+  }
+  function projectsSetupWorkLeadInto(input2) {
+    const key = input2.key;
+    const name = input2.name;
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يضيف «ابدأ» المستودع ${name} إلى ${project} (المفتاح ${key})، ويبدأ أحد أفراد الطاقم العمل. لن يتغير شيء حتى تنقر على «ابدأ».`;
+      case "de":
+        return `„Starten“ fügt das Repository ${name} zu ${project} (Kürzel ${key}) hinzu und ein Crewmitglied beginnt mit der Arbeit. Nichts ändert sich, bis du auf „Starten“ klickst.`;
+      case "es":
+        return `«Empezar» añade el repositorio ${name} a ${project} (clave ${key}) y un tripulante comienza el trabajo. Nada cambia hasta que hagas clic en «Empezar».`;
+      case "fr":
+        return `« Démarrer » ajoute le dépôt ${name} à ${project} (clé ${key}) et un équipier commence le travail. Rien ne change tant que vous n’avez pas cliqué sur « Démarrer ».`;
+      case "ja":
+        return `「開始」をクリックするとリポジトリ ${name} が ${project}（キー ${key}）に追加され、乗組員が作業を始めます。「開始」をクリックするまで、何も変更されません。`;
+      case "ko":
+        return `"시작"을 누르면 저장소 ${name}을(를) ${project}(키 ${key})에 추가하고 선원이 작업을 시작해요. "시작"을 누르기 전에는 아무것도 바뀌지 않아요.`;
+      case "pt-BR":
+        return `“Iniciar” adiciona o repositório ${name} a ${project} (chave ${key}) e um tripulante começa o trabalho. Nada muda até você clicar em “Iniciar”.`;
+      case "zh-Hans":
+        return `点击“开始”会将仓库 ${name} 添加到 ${project}（编号前缀 ${key}），并由一名船员开始这项工作。在你点击“开始”之前，不会更改任何内容。`;
+      case "zh-Hant":
+        return `按下「開始」會將存放庫 ${name} 新增到 ${project}（代號 ${key}），並由船員開始這項工作。在你按下「開始」之前，不會變更任何內容。`;
+      case "en-XA":
+        return `[Šţáŕţ áððš ţĥé ŕéþöšîţöŕý ${name} ţö ${project} (ķéý ${key}), áñð á çŕéŵɱáţé ƀéĝîñš ţĥé ŵöŕķ. Ñöţĥîñĝ çĥáñĝéš ûñţîļ ýöû çļîçķ Šţáŕţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Start adds the repository ‬${name}‮ to ‬${project}‮ (key ‬${key}‮), and a crewmate begins the work. Nothing changes until you click Start.‬`;
+    }
+    return `Start adds the repository ${name} to ${project} (key ${key}), and a crewmate begins the work. Nothing changes until you click Start.`;
+  }
+  function projectsSetupWorkStart() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ابدأ`;
+      case "de":
+        return `Starten`;
+      case "es":
+        return `Empezar`;
+      case "fr":
+        return `Démarrer`;
+      case "ja":
+        return `開始`;
+      case "ko":
+        return `시작`;
+      case "pt-BR":
+        return `Iniciar`;
+      case "zh-Hans":
+        return `开始`;
+      case "zh-Hant":
+        return `開始`;
+      case "en-XA":
+        return `[Šţáŕţ ~~]`;
+      case "ar-XB":
+        return `‮Start‬`;
+    }
+    return `Start`;
+  }
+  function projectsSetupWorkSuggested(input2) {
+    const autonomy = input2.autonomy;
+    const care = input2.care;
+    const delivery = input2.delivery;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإعدادات المقترحة · ${delivery} · ${autonomy} · ${care}`;
+      case "de":
+        return `Vorgeschlagene Einstellungen · ${delivery} · ${autonomy} · ${care}`;
+      case "es":
+        return `Ajustes sugeridos · ${delivery} · ${autonomy} · ${care}`;
+      case "fr":
+        return `Réglages suggérés · ${delivery} · ${autonomy} · ${care}`;
+      case "ja":
+        return `提案された設定 · ${delivery} · ${autonomy} · ${care}`;
+      case "ko":
+        return `추천 설정 · ${delivery} · ${autonomy} · ${care}`;
+      case "pt-BR":
+        return `Configurações sugeridas · ${delivery} · ${autonomy} · ${care}`;
+      case "zh-Hans":
+        return `建议设置 · ${delivery} · ${autonomy} · ${care}`;
+      case "zh-Hant":
+        return `建議設定 · ${delivery} · ${autonomy} · ${care}`;
+      case "en-XA":
+        return `[Šûĝĝéšţéð šéţţîñĝš · ${delivery} · ${autonomy} · ${care} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Suggested settings · ‬${delivery}‮ · ‬${autonomy}‮ · ‬${care}`;
+    }
+    return `Suggested settings · ${delivery} · ${autonomy} · ${care}`;
+  }
+  function projectsSetupWorkTitleClone(input2) {
+    const name = input2.name;
+    const work = input2.work;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${work} في نسخة مستنسخة من ${name}؟`;
+      case "de":
+        return `${work} in einem Klon von ${name}?`;
+      case "es":
+        return `¿${work} en un clon de ${name}?`;
+      case "fr":
+        return `${work} dans un clone de ${name} ?`;
+      case "ja":
+        return `${name} のクローンで「${work}」を始めますか？`;
+      case "ko":
+        return `${name} 복제본에서 ${work} 작업을 시작할까요?`;
+      case "pt-BR":
+        return `${work} em um clone de ${name}?`;
+      case "zh-Hans":
+        return `在 ${name} 的克隆中${work}？`;
+      case "zh-Hant":
+        return `在 ${name} 的複製本中${work}？`;
+      case "en-XA":
+        return `[${work} îñ á çļöñé öƒ ${name}? ~~~~~~]`;
+      case "ar-XB":
+        return `${work}‮ in a clone of ‬${name}‮?‬`;
+    }
+    return `${work} in a clone of ${name}?`;
+  }
+  function projectsSetupWorkTitleFolder(input2) {
+    const name = input2.name;
+    const work = input2.work;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${work} في ${name}؟`;
+      case "de":
+        return `${work} in ${name}?`;
+      case "es":
+        return `¿${work} en ${name}?`;
+      case "fr":
+        return `${work} dans ${name} ?`;
+      case "ja":
+        return `${name} で「${work}」を始めますか？`;
+      case "ko":
+        return `${name}에서 ${work} 작업을 시작할까요?`;
+      case "pt-BR":
+        return `${work} em ${name}?`;
+      case "zh-Hans":
+        return `在 ${name} 中${work}？`;
+      case "zh-Hant":
+        return `在 ${name} 中${work}？`;
+      case "en-XA":
+        return `[${work} îñ ${name}? ~~]`;
+      case "ar-XB":
+        return `${work}‮ in ‬${name}‮?‬`;
+    }
+    return `${work} in ${name}?`;
+  }
+  function projectsSetupWorkTitleNew(input2) {
+    const work = input2.work;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${work} في مشروع جديد؟`;
+      case "de":
+        return `${work} in einem neuen Projekt?`;
+      case "es":
+        return `¿${work} en un proyecto nuevo?`;
+      case "fr":
+        return `${work} dans un nouveau projet ?`;
+      case "ja":
+        return `新しいプロジェクトで「${work}」を始めますか？`;
+      case "ko":
+        return `새 프로젝트에서 ${work} 작업을 시작할까요?`;
+      case "pt-BR":
+        return `${work} em um novo projeto?`;
+      case "zh-Hans":
+        return `在新项目中${work}？`;
+      case "zh-Hant":
+        return `在新專案中${work}？`;
+      case "en-XA":
+        return `[${work} îñ á ñéŵ þŕöĵéçţ? ~~~~~~]`;
+      case "ar-XB":
+        return `${work}‮ in a new project?‬`;
+    }
+    return `${work} in a new project?`;
   }
   function recordAgeDays(input2) {
     const count = formatNumber(input2.count);
@@ -153745,7 +154027,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectsSetupBatchSuggested,
     projectsSetupBatchTitle,
     projectsSetupBatchWork,
+    projectsSetupDeliveryDirectPr,
+    projectsSetupDeliveryLocalOnly,
+    projectsSetupDeliveryQueuePr,
     projectsSetupLeftFolder,
+    projectsSetupWorkLead,
+    projectsSetupWorkLeadInto,
+    projectsSetupWorkStart,
+    projectsSetupWorkSuggested,
+    projectsSetupWorkTitleClone,
+    projectsSetupWorkTitleFolder,
+    projectsSetupWorkTitleNew,
     recordAgeDays,
     recordAgeHours,
     recordAgeJustNow,
@@ -158675,7 +158967,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectsSetupBatchSuggested": [],
     "projectsSetupBatchTitle": ["count"],
     "projectsSetupBatchWork": ["work"],
+    "projectsSetupDeliveryDirectPr": [],
+    "projectsSetupDeliveryLocalOnly": [],
+    "projectsSetupDeliveryQueuePr": [],
     "projectsSetupLeftFolder": [],
+    "projectsSetupWorkLead": ["name"],
+    "projectsSetupWorkLeadInto": ["key", "name", "project"],
+    "projectsSetupWorkStart": [],
+    "projectsSetupWorkSuggested": ["autonomy", "care", "delivery"],
+    "projectsSetupWorkTitleClone": ["name", "work"],
+    "projectsSetupWorkTitleFolder": ["name", "work"],
+    "projectsSetupWorkTitleNew": ["work"],
     "recordAgeDays": ["count"],
     "recordAgeHours": ["count"],
     "recordAgeJustNow": [],

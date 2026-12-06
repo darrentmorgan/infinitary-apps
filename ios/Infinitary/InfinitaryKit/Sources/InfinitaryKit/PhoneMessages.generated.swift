@@ -3369,7 +3369,17 @@ public enum PhoneMessages {
     public static func `projectsSetupBatchSuggested`() -> String { PhoneWords.format("projectsSetupBatchSuggested", []) }
     public static func `projectsSetupBatchTitle`(`count`: Int) -> String { PhoneWords.format("projectsSetupBatchTitle", [`count`]) }
     public static func `projectsSetupBatchWork`(`work`: String) -> String { PhoneWords.format("projectsSetupBatchWork", [`work`]) }
+    public static func `projectsSetupDeliveryDirectPr`() -> String { PhoneWords.format("projectsSetupDeliveryDirectPr", []) }
+    public static func `projectsSetupDeliveryLocalOnly`() -> String { PhoneWords.format("projectsSetupDeliveryLocalOnly", []) }
+    public static func `projectsSetupDeliveryQueuePr`() -> String { PhoneWords.format("projectsSetupDeliveryQueuePr", []) }
     public static func `projectsSetupLeftFolder`() -> String { PhoneWords.format("projectsSetupLeftFolder", []) }
+    public static func `projectsSetupWorkLead`(`name`: String) -> String { PhoneWords.format("projectsSetupWorkLead", [`name`]) }
+    public static func `projectsSetupWorkLeadInto`(`key`: String, `name`: String, `project`: String) -> String { PhoneWords.format("projectsSetupWorkLeadInto", [`key`, `name`, `project`]) }
+    public static func `projectsSetupWorkStart`() -> String { PhoneWords.format("projectsSetupWorkStart", []) }
+    public static func `projectsSetupWorkSuggested`(`autonomy`: String, `care`: String, `delivery`: String) -> String { PhoneWords.format("projectsSetupWorkSuggested", [`autonomy`, `care`, `delivery`]) }
+    public static func `projectsSetupWorkTitleClone`(`name`: String, `work`: String) -> String { PhoneWords.format("projectsSetupWorkTitleClone", [`name`, `work`]) }
+    public static func `projectsSetupWorkTitleFolder`(`name`: String, `work`: String) -> String { PhoneWords.format("projectsSetupWorkTitleFolder", [`name`, `work`]) }
+    public static func `projectsSetupWorkTitleNew`(`work`: String) -> String { PhoneWords.format("projectsSetupWorkTitleNew", [`work`]) }
     public static func `recordAgeDays`(`count`: Int) -> String { PhoneWords.format("recordAgeDays", [`count`]) }
     public static func `recordAgeHours`(`count`: Int) -> String { PhoneWords.format("recordAgeHours", [`count`]) }
     public static func `recordAgeJustNow`() -> String { PhoneWords.format("recordAgeJustNow", []) }
@@ -9533,7 +9543,17 @@ extension PhoneWords {
         "projectsSetupBatchSuggested": [],
         "projectsSetupBatchTitle": ["count"],
         "projectsSetupBatchWork": ["work"],
+        "projectsSetupDeliveryDirectPr": [],
+        "projectsSetupDeliveryLocalOnly": [],
+        "projectsSetupDeliveryQueuePr": [],
         "projectsSetupLeftFolder": [],
+        "projectsSetupWorkLead": ["name"],
+        "projectsSetupWorkLeadInto": ["key", "name", "project"],
+        "projectsSetupWorkStart": [],
+        "projectsSetupWorkSuggested": ["autonomy", "care", "delivery"],
+        "projectsSetupWorkTitleClone": ["name", "work"],
+        "projectsSetupWorkTitleFolder": ["name", "work"],
+        "projectsSetupWorkTitleNew": ["work"],
         "recordAgeDays": ["count"],
         "recordAgeHours": ["count"],
         "recordAgeJustNow": [],

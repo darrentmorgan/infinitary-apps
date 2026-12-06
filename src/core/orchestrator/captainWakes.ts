@@ -520,7 +520,7 @@ export const BROWSER_GONE_OPENING = "The captain chose to open your browser from
  * what the click could not do, and how to ask anew. It never names the
  * action, so a saved sign-in the host offered on the card stays unnamed.
  */
-/** What the Firstmate hears when the captain's Add project could not add the project. */
+/** What the Firstmate hears when the captain's setup-card confirmation could not add the project. */
 export const SETUP_CARD_FAILED_WORDS = "it could not be added";
 
 function renderProjectSetupRow(row: ProjectSetupRowOutcome): string {
@@ -560,14 +560,14 @@ function renderProjectSetup(facts: Extract<WakeFacts, { kind: "project-setup" }>
     case "added":
       return `[fm-op] the captain added ${facts.name} (repo_id ${facts.repoId ?? "unknown"}) on its setup card${facts.settings ? `: ${facts.settings}` : ""}.${facts.reason ? ` ${facts.reason}` : ""}${work ? `${work}. Start it now.` : ""}`;
     case "already":
-      return `[fm-op] ${facts.name} (repo_id ${facts.repoId ?? "unknown"}) was already on the captain's list when they clicked Add project on its setup card, so nothing changed.${work ? `${work}. Start it now.` : ""}`;
+      return `[fm-op] ${facts.name} (repo_id ${facts.repoId ?? "unknown"}) was already on the captain's list when they confirmed its setup card, so nothing changed.${work ? `${work}. Start it now.` : ""}`;
     case "not-now":
       return facts.names && facts.names.length > 1
         ? // i18n-exempt: wake served to the first mate, not shown to a person
           `[fm-op] the captain did not add ${facts.names.join(", ")}: they chose Not now on the batch setup card, or closed it. Nothing was added, so do not start work that needs them; ask again only if they do.`
         : `[fm-op] the captain did not add ${facts.name}: they chose Not now on its setup card, or closed it. Nothing was added, so do not start work that needs it; ask again only if they do.`;
     case "failed":
-      return `[fm-op] the captain clicked Add project on the setup card for ${facts.name}, and ${SETUP_CARD_FAILED_WORDS}: ${facts.reason ?? "no reason was given"}. Nothing was added.`;
+      return `[fm-op] the captain confirmed the setup card for ${facts.name}, and ${SETUP_CARD_FAILED_WORDS}: ${facts.reason ?? "no reason was given"}. Nothing was added.`;
   }
 }
 
