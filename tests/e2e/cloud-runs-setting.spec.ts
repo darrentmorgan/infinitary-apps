@@ -79,6 +79,19 @@ test("a project's Cloud runs setting reads Off, and keys alone change it", async
       });
     if (process.env.INF_CLOUD_RUNS_SHOT)
       await row.screenshot({ path: process.env.INF_CLOUD_RUNS_SHOT });
+    // A relaunch on the same saved data keeps the value.
+    await launched.close();
+    const again = await launchApp({ withMockProvider: true, userDataDir });
+    launched.close = again.close;
+    await again.page.getByRole("button", { name: "Settings", exact: true }).click();
+    await again.page.getByRole("tab", { name: "Projects", exact: true }).click();
+    await pressKey(projectLine(again.page, "repo-meterlab").getByRole("button"), "Enter");
+    await expect(
+      projectSettings(again.page, "repo-meterlab").getByRole("radio", {
+        name: CLOUD_RUNS_WORDS.label("claude"),
+        exact: true,
+      }),
+    ).toBeChecked();
   } finally {
     await launched.close();
   }
