@@ -36,6 +36,39 @@ export function stagedFitsLimits(staged: readonly StageFrame[]): boolean {
 }
 
 /**
+ * Packs one `invoke` request into the JSON frames to write on the wire, staging strings of at
+ * least `STAGED_TEXT_MIN_BYTES` when the request exceeds `STAGE_ABOVE_BYTES` and `canStage` holds.
+ * Returns `null` when staged counts/bytes exceed `STAGED_MAX` / `STAGED_MAX_BYTES` or any frame
+ * exceeds `CONNECTION_MAX_FRAME_BYTES`, so the caller refuses before writing anything.
+ */
+export function packInvokeFrames(
+  id: number | string,
+  wireChannel: string,
+  args: unknown,
+  canStage: boolean,
+): { frames: string[]; staged: StageFrame[]; compact: unknown; wasStaged: boolean } | null {
+  const asked = { t: "invoke", id, channel: wireChannel };
+  let text = JSON.stringify({ ...asked, args });
+  let ahead: StageFrame[] = [];
+  let compact: unknown = args;
+  let wasStaged = false;
+  if (Buffer.byteLength(text, "utf8") > STAGE_ABOVE_BYTES && canStage) {
+    const split = stagedArgs(id, args);
+    ahead = split.staged;
+    compact = split.args;
+    wasStaged = true;
+    text = JSON.stringify({ ...asked, args: split.args, staged: true });
+  }
+  const frames = [...ahead.map((frame) => JSON.stringify(frame)), text];
+  if (
+    !stagedFitsLimits(ahead) ||
+    frames.some((frame) => Buffer.byteLength(frame, "utf8") > CONNECTION_MAX_FRAME_BYTES)
+  )
+    return null;
+  return { frames, staged: ahead, compact, wasStaged };
+}
+
+/**
  * The requests a view may send in parts: those that carry a message's pictures and pasted
  * files. Any other request is read as it came, whatever its arguments hold.
  */
