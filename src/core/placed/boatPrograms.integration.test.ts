@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { copyFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
 import { BoatWatch, boatPidsFromPs, isBoatProgram, readBoatPids } from "./boatPrograms";
@@ -10,6 +10,8 @@ import { processRoots } from "./processRoots";
 import { ResourceSampler } from "./resourceSampler";
 
 // INA-110 part boat-fact: a program named boat under a task shows as a fact; no name leaves the reader.
+// Each stand-in is a fresh copy of node whose first launch the host scans: 3.2 s measured, five times rounded to 5 s.
+vi.setConfig({ testTimeout: 20_000 });
 const children: ChildProcess[] = [];
 afterEach(async () => {
   const ended = children.splice(0).map(
