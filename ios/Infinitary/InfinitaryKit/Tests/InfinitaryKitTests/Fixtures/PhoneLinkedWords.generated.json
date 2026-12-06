@@ -159,11 +159,40 @@
     ]
   },
   {
-    "text": "openrouter.ai/keys has no scheme, and javascript:alert(1) or file:///etc/hosts open nothing.",
+    "text": "openrouter.ai/keys links without a scheme, and javascript:alert(1) or file:///etc/hosts open nothing.",
+    "parts": [
+      {
+        "type": "url",
+        "value": "openrouter.ai/keys"
+      },
+      {
+        "type": "text",
+        "value": " links without a scheme, and javascript:alert(1) or file:///etc/hosts open nothing."
+      }
+    ]
+  },
+  {
+    "text": "Open appstoreconnect.apple.com or Cal.com, not AGENTS.md or ops@openrouter.ai.",
     "parts": [
       {
         "type": "text",
-        "value": "openrouter.ai/keys has no scheme, and javascript:alert(1) or file:///etc/hosts open nothing."
+        "value": "Open "
+      },
+      {
+        "type": "url",
+        "value": "appstoreconnect.apple.com"
+      },
+      {
+        "type": "text",
+        "value": " or "
+      },
+      {
+        "type": "url",
+        "value": "Cal.com"
+      },
+      {
+        "type": "text",
+        "value": ", not AGENTS.md or ops@openrouter.ai."
       }
     ]
   },

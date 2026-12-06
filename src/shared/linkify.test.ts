@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSafeCardHref, splitCardBodyUrls, trimTrailingUrlPunctuation } from "./linkify";
+import { addressHref, isSafeCardHref, splitCardBodyUrls, trimTrailingUrlPunctuation } from "./linkify";
 
 describe("trimTrailingUrlPunctuation", () => {
   it("strips sentence punctuation", () => {
@@ -81,10 +81,42 @@ describe("splitCardBodyUrls", () => {
     expect(splitCardBodyUrls(body)).toEqual([{ type: "text", value: body }]);
   });
 
-  it("does not treat a bare host as a url", () => {
-    expect(splitCardBodyUrls("visit example.com later")).toEqual([
-      { type: "text", value: "visit example.com later" },
+  // INA-7: the captain saw appstoreconnect.apple.com stay words while an https address linked.
+  it("links a bare domain on a common ending to https, words as written", () => {
+    expect(
+      splitCardBodyUrls("Open appstoreconnect.apple.com, Cal.com and github.com/acme/repo. Then help.solidworks.com/makers."),
+    ).toEqual([
+      { type: "text", value: "Open " },
+      { type: "url", value: "appstoreconnect.apple.com" },
+      { type: "text", value: ", " },
+      { type: "url", value: "Cal.com" },
+      { type: "text", value: " and " },
+      { type: "url", value: "github.com/acme/repo" },
+      { type: "text", value: ". Then " },
+      { type: "url", value: "help.solidworks.com/makers" },
+      { type: "text", value: "." },
     ]);
+  });
+
+  it("keeps file names, emails, bundle ids, paths, bare localhost and unlisted endings as words", () => {
+    const body =
+      "AGENTS.md measure.sh 1Password.app run.py main.rs ops@openrouter.ai com.apple.Foo src/app.com localhost:3000 notes.txt a.b.zip user.name e.g. v1.2.3 http://example.com/plain";
+    expect(splitCardBodyUrls(body)).toEqual([{ type: "text", value: body }]);
+  });
+
+  it("takes a country ending, a port and a second-level ending", () => {
+    expect(splitCardBodyUrls("a.co:8080/x and shop.example.com.au")).toEqual([
+      { type: "url", value: "a.co:8080/x" },
+      { type: "text", value: " and " },
+      { type: "url", value: "shop.example.com.au" },
+    ]);
+  });
+});
+
+describe("addressHref", () => {
+  it("reads a bare domain as https and leaves a scheme address as written", () => {
+    expect(addressHref("openrouter.ai/bare")).toBe("https://openrouter.ai/bare");
+    expect(addressHref("HTTP://localhost:5173/")).toBe("HTTP://localhost:5173/");
   });
 });
 

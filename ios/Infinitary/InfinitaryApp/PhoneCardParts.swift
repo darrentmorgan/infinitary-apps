@@ -469,7 +469,7 @@ private struct PhoneThreadMessage: View {
                 words += AttributedString(value)
             case .address(let value):
                 var link = AttributedString(value)
-                link.link = URL(string: value)
+                link.link = URL(string: PhoneLinkedWords.href(value))
                 link.foregroundColor = PhoneTheme.accent
                 link.underlineStyle = .single
                 words += link

@@ -1,4 +1,4 @@
-import { splitCardBodyUrls } from "@shared/linkify";
+import { addressHref, splitCardBodyUrls } from "@shared/linkify";
 import { KeyedText } from "./TaskKey";
 
 /**
@@ -20,12 +20,12 @@ export function LinkedText({ text }: { text: string }) {
         return (
           <a
             key={at}
-            href={part.value}
+            href={addressHref(part.value)}
             data-thread-address=""
             onClick={(event) => {
               event.preventDefault();
               if (!event.nativeEvent.isTrusted) return;
-              void window.infinitary.app.openExternal(part.value).catch(() => {});
+              void window.infinitary.app.openExternal(addressHref(part.value)).catch(() => {});
             }}
             style={{
               color: "var(--accent)",

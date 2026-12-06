@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "card-bare-domain-links",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Web addresses in cards link without https://",
+      "body": "A card that writes appstoreconnect.apple.com or github.com/your/repo as plain words now shows it as a link, the same as one written with https://. File names such as AGENTS.md and email addresses stay as words.",
+      "noPicture": "This changes which words in a card become links, not a view or control.",
+      "noDocsSite": "No docs site page describes which words in a card become links.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

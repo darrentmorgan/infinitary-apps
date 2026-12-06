@@ -37,10 +37,11 @@
  * click or Enter. A reference only opens: it has no rest.
  *
  * Its ADDRESSES written as words are linked on a card's mount alone, once the
- * host's `keys` message says `addresses` (INF-7045): each https address, and
- * each http one to this computer, that src/shared/linkify.ts counts and the
- * safe opener takes, becomes `<a href data-inf-address>` with the address as
- * written for its words, its trailing punctuation left outside. Addresses
+ * host's `keys` message says `addresses` (INF-7045): each https address, each
+ * http one to this computer, and each bare domain on a common web ending
+ * (appstoreconnect.apple.com, read as https) that src/shared/linkify.ts counts
+ * and the safe opener takes, becomes `<a href data-inf-address>` with the
+ * address as written for its words, its trailing punctuation left outside. Addresses
  * link first, so a key inside an address stays part of it, and where keys do
  * (the same skip list, a choice's label included), at load and again whenever
  * the document changes. A press on one is any link's: the bridge's click
@@ -92,11 +93,13 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     ADDRESS_IN_TEXT.lastIndex = 0;
     while ((match = ADDRESS_IN_TEXT.exec(text))) {
       var address = addressIn(match[0]);
-      if (!address || !opens(address)) continue;
+      if (!address) continue;
+      var href = /^https?:\\/\\//i.test(address) ? address : "https://" + address;
+      if (!opens(href)) continue;
       parts = parts || document.createDocumentFragment();
       if (match.index > at) rest.push(parts.appendChild(document.createTextNode(text.slice(at, match.index))));
       var link = document.createElement("a");
-      link.setAttribute("href", address);
+      link.setAttribute("href", href);
       link.setAttribute("data-inf-address", "");
       link.textContent = address;
       parts.appendChild(link);
@@ -178,7 +181,7 @@ export const FRAME_LINK_SCRIPT = `  function keyLink(target) {
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (var node = walker.nextNode(); node; node = walker.nextNode()) {
       var words = node.nodeValue;
-      if (!(named && words.indexOf("-") >= 0) && !(addresses.on && words.indexOf("://") >= 0)) continue;
+      if (!(named && words.indexOf("-") >= 0) && !(addresses.on && words.indexOf(".") >= 0)) continue;
       if (!node.parentElement || node.parentElement.closest(UNLINKED)) continue;
       found.push(node);
     }

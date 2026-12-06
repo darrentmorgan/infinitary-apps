@@ -162014,7 +162014,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }),
     unavailableSchema
   ]);
-  const URL_IN_TEXT = "https?:\\/\\/[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+";
+  const ADDRESS_CHARS = "[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]";
+  const GENERIC_ENDINGS = [
+    "com",
+    "net",
+    "org",
+    "dev",
+    "edu",
+    "gov",
+    "info",
+    "biz",
+    "xyz",
+    "cloud",
+    "tech",
+    "online",
+    "site",
+    "store",
+    "shop",
+    "news",
+    "blog",
+    "live",
+    "press",
+    "media",
+    "agency",
+    "studio",
+    "digital"
+  ];
+  const COUNTRY_ENDINGS = "ad ae af ag ai al ao aq ar at au aw ax az ba bb bd be bf bg bh bi bj bm bn bo br bs bt bv bw by bz ca cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg er es et eu fi fj fk fm fo fr ga gb ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im io iq ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc me mg mh mk mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pn pr pt pw qa re ro ru rw sa sb sd se sg si sk sl sm sn sr ss sv sx sy sz tc td tg th tj tl tm tn to tr tt tv tw tz ua ug uk us uy uz va vc ve vg vi vn vu wf ws ye yt za zm zw".split(" ");
+  const URL_IN_TEXT = `https?:\\/\\/${ADDRESS_CHARS}+|(?<![\\w@./:\\\\-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+(?:${[...GENERIC_ENDINGS, ...COUNTRY_ENDINGS].join("|")})(?::\\d{1,5})?(?![\\w@-]|\\.\\w)(?:[/?#]${ADDRESS_CHARS}*)?`;
+  function addressHref(address) {
+    return /^https?:\/\//i.test(address) ? address : `https://${address}`;
+  }
   const URL_RE = new RegExp(URL_IN_TEXT, "gi");
   const URL_TRAILING_PUNCTUATION = ".,;:!?'";
   const URL_CLOSERS = { ")": "(", "]": "[", "}": "{" };
@@ -162061,7 +162091,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     for (const match of body.matchAll(URL_RE)) {
       const start = match.index ?? 0;
       const { url } = trimTrailingUrlPunctuation(match[0]);
-      if (!url || !isSafeCardHref(url)) continue;
+      if (!url || !isSafeCardHref(addressHref(url))) continue;
       if (start > cursor) {
         parts.push({ type: "text", value: body.slice(cursor, start) });
       }
@@ -164042,11 +164072,13 @@ ${FRAME_TAG_SCRIPT}
     ADDRESS_IN_TEXT.lastIndex = 0;
     while ((match = ADDRESS_IN_TEXT.exec(text))) {
       var address = addressIn(match[0]);
-      if (!address || !opens(address)) continue;
+      if (!address) continue;
+      var href = /^https?:\\/\\//i.test(address) ? address : "https://" + address;
+      if (!opens(href)) continue;
       parts = parts || document.createDocumentFragment();
       if (match.index > at) rest.push(parts.appendChild(document.createTextNode(text.slice(at, match.index))));
       var link = document.createElement("a");
-      link.setAttribute("href", address);
+      link.setAttribute("href", href);
       link.setAttribute("data-inf-address", "");
       link.textContent = address;
       parts.appendChild(link);
@@ -164128,7 +164160,7 @@ ${FRAME_TAG_SCRIPT}
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (var node = walker.nextNode(); node; node = walker.nextNode()) {
       var words = node.nodeValue;
-      if (!(named && words.indexOf("-") >= 0) && !(addresses.on && words.indexOf("://") >= 0)) continue;
+      if (!(named && words.indexOf("-") >= 0) && !(addresses.on && words.indexOf(".") >= 0)) continue;
       if (!node.parentElement || node.parentElement.closest(UNLINKED)) continue;
       found.push(node);
     }
@@ -165729,7 +165761,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-TqmQbnDAY3Q5aZgvVGKlXR/VPE96u6miL3ui7rrmUwI=";
+  const FRAME_BRIDGE_SHA256 = "sha256-7pG/XDcghTM1cnVwa+saHXq4Bt0KXVUNxdHKtP9tGtg=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -171249,7 +171281,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   function plainTextBody(text) {
     const linked2 = splitCardBodyUrls(text).map((part) => {
       const escaped = escapeHtml$1(part.value);
-      return part.type === "url" ? `<a href="${escaped}">${escaped}</a>` : escaped;
+      return part.type === "url" ? `<a href="${escapeHtml$1(addressHref(part.value))}">${escaped}</a>` : escaped;
     }).join("");
     return linked2.split(/\n{2,}/).map((paragraph) => `<p>${paragraph.replaceAll("\n", "<br>")}</p>`).join("");
   }

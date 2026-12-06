@@ -29,7 +29,7 @@ const BODY = `
     <button type="button">https://openrouter.ai/button</button>
     <details><summary>https://openrouter.ai/summary</summary>Folded</details>
     <svg viewBox="0 0 10 10"><text>https://openrouter.ai/drawing</text></svg>
-    Public http://openrouter.ai/plain and openrouter.ai/bare stay words; http://localhost:5173/ opens here.
+    Public http://openrouter.ai/plain stays words; <code>appstoreconnect.apple.com</code> and openrouter.ai/bare open as https; AGENTS.md, measure.sh, 1Password.app and ops@openrouter.ai stay words; http://localhost:5173/ opens here.
   </p>
   <p id="late"></p>`;
 
@@ -113,6 +113,8 @@ test("a card body's addresses written as words become links whose press posts th
       address("https://openrouter.ai/api/v1/models"),
       address("https://en.wikipedia.org/wiki/API_(disambiguation)"),
       address("https://openrouter.ai/neon"),
+      { href: "https://appstoreconnect.apple.com", words: "appstoreconnect.apple.com" },
+      { href: "https://openrouter.ai/bare", words: "openrouter.ai/bare" },
       address("http://localhost:5173/"),
       address("https://openrouter.ai/activity"),
     ]);

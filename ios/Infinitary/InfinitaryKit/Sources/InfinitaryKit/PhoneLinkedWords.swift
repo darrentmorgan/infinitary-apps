@@ -20,7 +20,7 @@ public enum PhoneLinkedWords {
         var cursor = 0
         for match in expression.matches(in: text, range: NSRange(location: 0, length: whole.length)) {
             let address = trimmed(whole.substring(with: match.range))
-            guard !address.isEmpty, opens(address) else { continue }
+            guard !address.isEmpty, opens(href(address)) else { continue }
             if match.range.location > cursor {
                 parts.append(.text(whole.substring(with: NSRange(location: cursor, length: match.range.location - cursor))))
             }
@@ -29,6 +29,11 @@ public enum PhoneLinkedWords {
         }
         if cursor < whole.length { parts.append(.text(whole.substring(from: cursor))) }
         return parts
+    }
+
+    /// Where an address opens: one written without a scheme is a bare domain, read as https.
+    public static func href(_ address: String) -> String {
+        address.range(of: "^https?://", options: [.regularExpression, .caseInsensitive]) != nil ? address : "https://" + address
     }
 
     /// The address without the sentence's punctuation after it, and without a closing bracket it never opened.

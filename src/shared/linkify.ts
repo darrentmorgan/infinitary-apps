@@ -14,13 +14,46 @@
 
 export type CardBodyPart = { type: "text"; value: string } | { type: "url"; value: string };
 
+const ADDRESS_CHARS =
+  "[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]";
+
+/** Generic web endings a bare domain may use. */
+const GENERIC_ENDINGS = [
+  "com", "net", "org", "dev", "edu", "gov", "info", "biz", "xyz", "cloud", "tech", "online",
+  "site", "store", "shop", "news", "blog", "live", "press", "media", "agency", "studio", "digital",
+];
 /**
- * An address in words, as a case-blind pattern: scheme-anchored, so javascript:, file: and friends never match.
- * It ends at the CJK symbols and punctuation block and at full-width punctuation (not full-width letters or
+ * Two-letter country endings a bare domain may use. Endings that are also file types or shell and
+ * language names (md, sh, py, rs, pl, so, cc, mm, in, am, ac, ml, tf, gd, pm, tk, ps, st, sc, as)
+ * are left out so "AGENTS.md" and "measure.sh" stay words.
+ */
+const COUNTRY_ENDINGS =
+  ("ad ae af ag ai al ao aq ar at au aw ax az ba bb bd be bf bg bh bi bj bm bn bo br bs bt bv bw by bz " +
+    "ca cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg er es et eu fi fj fk " +
+    "fm fo fr ga gb ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im io iq ir " +
+    "is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc me mg mh mk " +
+    "mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pn pr " +
+    "pt pw qa re ro ru rw sa sb sd se sg si sk sl sm sn sr ss sv sx sy sz tc td tg th tj tl tm tn to tr " +
+    "tt tv tw tz ua ug uk us uy uz va vc ve vg vi vn vu wf ws ye yt za zm zw")
+    .split(" ");
+
+/**
+ * An address in words, as a case-blind pattern with two shapes. A scheme address is anchored on https:// or
+ * http://, so javascript:, file: and friends never match. A bare domain (appstoreconnect.apple.com,
+ * github.com/acme/repo) has no scheme: it ends in a common web ending, starts at a word edge (so an email's
+ * host, a path's file name and a bundle id stay words), and links to https:// plus the words as written.
+ * Both end at the CJK symbols and punctuation block and at full-width punctuation (not full-width letters or
  * digits), which Chinese and Japanese words write right after an address with no space between.
  */
 export const URL_IN_TEXT =
-  "https?:\\/\\/[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+";
+  `https?:\\/\\/${ADDRESS_CHARS}+|` +
+  "(?<![\\w@./:\\\\-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+" +
+  `(?:${[...GENERIC_ENDINGS, ...COUNTRY_ENDINGS].join("|")})` +
+  `(?::\\d{1,5})?(?![\\w@-]|\\.\\w)(?:[/?#]${ADDRESS_CHARS}*)?`;
+/** Where an address in words opens: a bare domain is read as https. */
+export function addressHref(address: string): string {
+  return /^https?:\/\//i.test(address) ? address : `https://${address}`;
+}
 const URL_RE = new RegExp(URL_IN_TEXT, "gi");
 
 /** Punctuation that ends a sentence around an address rather than the address itself. */
@@ -89,7 +122,7 @@ export function splitCardBodyUrls(body: string): CardBodyPart[] {
   for (const match of body.matchAll(URL_RE)) {
     const start = match.index ?? 0;
     const { url } = trimTrailingUrlPunctuation(match[0]);
-    if (!url || !isSafeCardHref(url)) continue;
+    if (!url || !isSafeCardHref(addressHref(url))) continue;
     if (start > cursor) {
       parts.push({ type: "text", value: body.slice(cursor, start) });
     }

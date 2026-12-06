@@ -637,7 +637,9 @@ The vocabulary beyond plain text:
 - Sizing: whatever units the body needs; relative ones follow the card.
 
 Links open through the app's safe external opener: https anywhere, plus http to loopback (`localhost`, `127.0.0.1`, `[::1]`) and to genuine `.localhost` subdomains, single-level or nested (`http://app.localhost:1355`, `http://task-1.soapbox.localhost:1355`).
-Public http, lookalikes such as `localhost.example.com` or `evillocalhost`, other schemes and addresses without a scheme are ignored without feedback.
+Public http, lookalikes such as `localhost.example.com` or `evillocalhost`, and other schemes are ignored without feedback; an `<a href>` without a scheme opens nothing.
+A bare domain written as words, such as `appstoreconnect.apple.com` or `github.com/acme/repo`, is a link to `https://` plus the words as written, when it ends in a common web ending (23 generic endings and the two-letter country endings, less those that are also file types or tools: md, sh, py, rs, pl, so, cc, mm, in, am, ac, ml, tf, gd, pm, tk, ps, st, sc, as).
+Emails, paths, bundle ids, bare `localhost` and file names stay words.
 An address written as words in a card's body is a link too (INF-7045): the card frame's bridge wraps each one the opener would take in `<a href data-inf-address>`, at load and whenever the body changes, on the computer and the phone alike (`src/shared/plugins/frameLinkScript.ts`).
 The data behind which words count as an address, the trailing punctuation and unmatched closing bracket it leaves outside, and which addresses the opener takes has one owner, `src/shared/linkify.ts`, which the bridge's text splices in and the phone's contract carries; the bridge's own `addressIn`, `unmatched` and `opens`, and the phone's `PhoneLinkedWords` for a thread's messages, mirror its trimming and opener logic, so a change to that logic changes all three.
 A card's thread links the addresses in its messages the same way, on the computer and the phone (`docs/card-threads.md`, "The shell").

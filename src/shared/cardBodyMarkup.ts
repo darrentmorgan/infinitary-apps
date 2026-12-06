@@ -1,7 +1,7 @@
 import { withAppParts } from "./appParts";
 import { cardNavigationParts } from "./cardParts";
 import { REVISION_TARGETS_MAX } from "./cards";
-import { splitCardBodyUrls } from "./linkify";
+import { addressHref, splitCardBodyUrls } from "./linkify";
 import { withTradeoffCharts } from "./tradeoffChart";
 
 /**
@@ -33,7 +33,7 @@ function plainTextBody(text: string): string {
   const linked = splitCardBodyUrls(text)
     .map((part) => {
       const escaped = escapeHtml(part.value);
-      return part.type === "url" ? `<a href="${escaped}">${escaped}</a>` : escaped;
+      return part.type === "url" ? `<a href="${escapeHtml(addressHref(part.value))}">${escaped}</a>` : escaped;
     })
     .join("");
   return linked
