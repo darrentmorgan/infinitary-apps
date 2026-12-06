@@ -295,11 +295,13 @@ describe("the thinking level a session opens at", () => {
 });
 
 /**
- * Intent: issue #634 - the level a session sends is always one its running
- * model offers; a model offering none gets none. Bounded: every asked level
- * against every set of offered levels, with Quick care on and off.
+ * Intent: issue #634 - the level picked from a model's list is always one it
+ * offers; a model offering none gets none. Bounded: every asked level against
+ * every set of offered levels, with Quick care on and off. It covers the pick
+ * only; the session's use of the running model's list is the stand-in cases in
+ * the session and seat integration tests.
  */
-describe("the level an Antigravity session sends", () => {
+describe("the level picked from a model's offered levels", () => {
   const RUNGS = ["low", "medium", "high", "xhigh"] as const;
   const asked = [...RUNGS, "off"] as const;
 

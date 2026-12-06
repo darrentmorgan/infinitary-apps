@@ -1236,6 +1236,27 @@ export class AntigravitySession implements ModelSession {
   }
 
   /** The program said which model answers now; a non-Gemini one is never asked for. */
+  /**
+   * A model move after startup changes which levels the conversation offers:
+   * an option list replaces them, and a bare model change, which lists none,
+   * clears them so no level the new model lacks is sent (`turnThinking`).
+   */
+  private refreshLevels(update: Record<string, unknown>, now: OfferedModel): void {
+    if (update.sessionUpdate === "config_option_update") {
+      const choice = thinkingChoiceOf(update);
+      const kept = this.thinking?.value;
+      this.thinking = choice
+        ? {
+            choice,
+            value:
+              kept !== undefined && [...choice.levels.values()].includes(kept) ? kept : undefined,
+          }
+        : undefined;
+    } else if (now.id !== this.model?.id) {
+      this.thinking = undefined;
+    }
+  }
+
   private noteModel(update: Record<string, unknown>): void {
     const choice = updatedModelChoice(update);
     if (!choice?.current) return;
@@ -1244,6 +1265,7 @@ export class AntigravitySession implements ModelSession {
       name: this.model?.id === choice.current ? this.model.name : choice.current,
     };
     if (isOfferedAntigravityModel(known)) {
+      this.refreshLevels(update, known);
       this.serve(known);
       return;
     }

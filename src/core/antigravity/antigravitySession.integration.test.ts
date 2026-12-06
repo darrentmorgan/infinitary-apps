@@ -840,6 +840,7 @@ describe("an Antigravity crewmate's thinking level across a model switch", () =>
     expect(run.log().filter((entry) => entry.thinkingSet)).toEqual([
       { thinkingSet: { model: CARBON.id, value: "high" } },
     ]);
+    expect(session.reasoning()).toEqual({ level: "high", lower: "capped" });
   });
 
   it("sends no level to a model that offers none", async () => {

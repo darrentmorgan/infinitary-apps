@@ -118,7 +118,7 @@ export type AgyScenario = {
   models?: { id: string; name: string }[];
   currentModel?: string;
   thoughtLevels?: string[];
-  /** LAB: each model's own thinking levels, as agy 1.5.25 keeps them per model. */
+  /** Each model's own thinking levels, as agy 1.5.25 keeps them per model. */
   levelsByModel?: Record<string, string[]>;
   /** How many model changes it refuses, counted across every process the log holds. */
   refuseModelSets?: number;
