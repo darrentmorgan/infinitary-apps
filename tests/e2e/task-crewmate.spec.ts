@@ -79,6 +79,11 @@ const REPORT = {
   summary: "Added a Theme toggle; the tests pass.",
 };
 
+const PLAIN_REPORT = {
+  text: "Plain words, no marks.\nA second line with 2 * 3 = 6 and a <tag>.",
+  summary: "Plain words, no marks.",
+};
+
 const typedLine = (words: string): TypedWake => ({ facts: { kind: "crewmate-tab-line", words } });
 
 /**
@@ -198,6 +203,7 @@ function seededReplay(): string {
   ]);
   call(9, "card", "mcp__infinitary__emit_card", { id: CARD.id, title: CARD.title });
   call(9.2, "change", "mcp__infinitary__open_change", { title: CHANGE_TITLE, body: "..." });
+  call(9.5, "plain-report", "mcp__infinitary__report", PLAIN_REPORT);
   call(10, "report", "mcp__infinitary__report", REPORT);
   for (const id of [REPLAY, UNDERWAY]) {
     seedCrewTranscript(userDataDir, id, `${SESSION}.jsonl`, lines);
@@ -298,6 +304,7 @@ test("a closed task's Crewmate tab replays its crewmate's session: calls, folds,
           "card",
           "change",
           "report",
+          "report",
         ]);
       await expect(crewLines(view, "said").first()).toHaveText(SAID);
       await expect(callTo(view, "Read").call).toContainText(FILE);
@@ -308,14 +315,20 @@ test("a closed task's Crewmate tab replays its crewmate's session: calls, folds,
       await expect(crewBlock(view, "card")).toContainText(CARD.title);
       await expect(crewBlock(view, "change")).toContainText(CHANGE_TITLE);
       await expect(crewBlock(view, "change").locator("a")).toHaveText("#42");
-      await expect(crewBlock(view, "report")).toContainText(REPORT.summary);
+      await expect(crewBlock(view, "report").last()).toContainText(REPORT.summary);
       await expect(view.locator("[data-crew-closed]")).toBeVisible();
       await expect(crewComposer(view)).toHaveCount(0);
       await shoot(view, "crewmate-closed-dark.png");
     });
 
     await test.step("an opened report shows its Markdown as formatted text, not as marks", async () => {
-      const report = crewBlock(view, "report");
+      const plain = crewBlock(view, "report").first();
+      await pressKey(plain.locator("[data-crew-fold]"), "Enter");
+      const plainText = plain.locator("[data-report-text]");
+      await expect(plainText).toHaveText(PLAIN_REPORT.text);
+      await expect(plainText.locator("strong, code, li")).toHaveCount(0);
+      await pressKey(plain.locator("[data-crew-fold]"), "Enter");
+      const report = crewBlock(view, "report").last();
       await pressKey(report.locator("[data-crew-fold]"), "Enter");
       const text = report.locator("[data-report-text]");
       await expect(text.locator("strong")).toHaveText("Theme toggle");
