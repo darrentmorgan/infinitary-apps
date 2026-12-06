@@ -21,7 +21,9 @@ export function cloudBriefFor(input: {
   return [
     input.brief.trim(),
     "",
+    // i18n-exempt: served to the cloud agent or the crewmate, or a host timeline line, stays English
     `Repository: ${input.repository}. Start from the branch ${input.base}.`,
+    // i18n-exempt: served to the cloud agent or the crewmate, or a host timeline line, stays English
     `Push your work to a new branch named ${input.branch}. Open no pull request and push to no other branch.`,
   ].join("\n");
 }
@@ -69,6 +71,7 @@ export class ClaudeRunner implements CloudRunner {
     const record = this.host.tasks.get(task.id);
     const repo = record?.repoId ? this.host.repoOf(record.repoId) : undefined;
     const slug = githubSlugOf(repo?.origin);
+    // i18n-exempt: served to the cloud agent or the crewmate, or a host timeline line, stays English
     if (!record || !repo || !slug) return this.refuse("the task's project is not on GitHub.");
     const account = this.host.claudeAccountOf(task.id);
     if ("refusal" in account) return this.refuse(account.refusal);
@@ -190,6 +193,7 @@ export class ClaudeRunner implements CloudRunner {
       await this.host.followUp(
         run.accountId,
         run.sessionId,
+        // i18n-exempt: served to the cloud agent or the crewmate, or a host timeline line, stays English
         "Stop now. Make no further changes and push nothing more.",
       );
       // i18n-exempt: served to the crewmate as a tool answer, stays English
@@ -210,6 +214,7 @@ export class ClaudeRunner implements CloudRunner {
     );
     this.host.tasks.note(
       taskId,
+      // i18n-exempt: served to the cloud agent or the crewmate, or a host timeline line, stays English
       `Stopped watching the ${CLOUD_RUNNER_NAMES[run.runner]} run: ${run.url}`,
       {
         news: false,
