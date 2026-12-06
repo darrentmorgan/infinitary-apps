@@ -76,8 +76,10 @@ describe("CloudVoice", () => {
     expect(v.setKey("").keySaved).toBe(false);
   });
 
-  it("posts the audio with the index's words as keywords, cleans up, then replaces exactly", async () => {
-    const { v, prompts } = voice();
+  it("posts the audio with the index's words as keywords, trusts a cleanup that worked", async () => {
+    const { v, prompts } = voice(() => ({
+      text: JSON.stringify({ text: "Ask Claude Code about Infinitary" }),
+    }));
     v.setKey("sk-test-123");
     const out = await v.transcribe(clip, AbortSignal.timeout(5000));
     expect(out).toEqual({ ok: true, text: "Ask Claude Code about Infinitary" });
@@ -89,6 +91,16 @@ describe("CloudVoice", () => {
     expect(seen[0]?.body).not.toContain("in finitary");
     expect(prompts[0]).toContain("Infinitary: in finitary");
     expect(prompts[0]).toContain("ask cloud code about in finitary um");
+  });
+
+  it("keeps Luna's rewrite as it is, with no exact replace after it", async () => {
+    const { v } = voice(() => ({
+      text: JSON.stringify({ text: "Start the cloud runs task, then have an apple pie" }),
+    }));
+    v.edit({ words: "Claude: cloud\nPi: pie" });
+    expect(await v.tidy("start the cloud runs task um apple pie", AbortSignal.timeout(5000))).toBe(
+      "Start the cloud runs task, then have an apple pie",
+    );
   });
 
   it("falls back to the raw words, still replaced, when cleanup fails", async () => {
@@ -121,10 +133,10 @@ describe("CloudVoice", () => {
 
   it("tidies the Mac's own local text with the same cleanup and index, with no request to OpenAI", async () => {
     const { v, prompts } = voice(() => ({
-      text: JSON.stringify({ text: "ask cloud code about in finitary" }),
+      text: JSON.stringify({ text: "Ask Claude Code about Infinitary" }),
     }));
     expect(await v.tidy("ask cloud code about in finitary um", AbortSignal.timeout(5000))).toBe(
-      "ask Claude Code about Infinitary",
+      "Ask Claude Code about Infinitary",
     );
     expect(prompts).toHaveLength(1);
     expect(seen).toHaveLength(0);

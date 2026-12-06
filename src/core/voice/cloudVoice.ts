@@ -132,8 +132,11 @@ export class CloudVoice {
     entries: ReturnType<typeof parseWordIndex>,
     signal: AbortSignal,
   ): Promise<string> {
-    const cleaned = text.trim() ? await this.cleanup(text, kept, entries, signal) : text;
-    return replaceWords(cleaned, entries).trim();
+    if (!text.trim()) return text.trim();
+    const cleaned = await this.cleanup(text, kept, entries, signal);
+    // A cleanup that worked already saw the index and chose each word in context; an exact replace
+    // after it would undo that ("cloud runs" to "Claude runs"), so it is the fallback for a failure.
+    return (cleaned === undefined ? replaceWords(text, entries) : cleaned).trim();
   }
 
   private async openai(
@@ -170,13 +173,13 @@ export class CloudVoice {
     }
   }
 
-  /** The raw words on any failure: a cleanup that fails must cost nothing but its polish. */
+  /** Undefined on any failure, so the caller falls back to an exact replace of the raw words. */
   private async cleanup(
     raw: string,
     kept: KeptWords,
     words: ReturnType<typeof parseWordIndex>,
     signal: AbortSignal,
-  ): Promise<string> {
+  ): Promise<string | undefined> {
     const instructions = kept.cleanup || DEFAULT_CLEANUP_INSTRUCTIONS;
     // i18n-exempt: served to a model, which stays English
     const heading = 'Words to use, as "Word: forms it gets misheard as":';
@@ -200,13 +203,13 @@ export class CloudVoice {
         prompt,
         signal,
       );
-      if ("failed" in answer) return raw;
+      if ("failed" in answer) return undefined;
       const body = JSON.parse(answer.text.replace(/^```(?:json)?\s*|\s*```$/g, "")) as {
         text?: unknown;
       };
-      return typeof body.text === "string" && body.text.trim() ? body.text : raw;
+      return typeof body.text === "string" && body.text.trim() ? body.text : undefined;
     } catch {
-      return raw;
+      return undefined;
     }
   }
 }

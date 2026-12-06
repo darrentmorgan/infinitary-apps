@@ -364,8 +364,9 @@ The Mac's own dictation stays on local Whisper and takes no key, but its words g
 - The key is entered in Settings → General on the computer only (`inf:voice:cloud:key` is a `home` request) and kept as a 0600 file in a 0700 folder, `userData/voice-cloud/openai-key` (`CloudVoice`, `src/core/voice/cloudVoice.ts`); no view reads it back.
 - The phone records up to 120 seconds, 16 kHz mono, in memory only, and sends it as `inf:voice:cloud:transcribe`.
   The computer posts it to OpenAI's `gpt-transcribe` with each correct word of the index as `keywords[]`.
-- The raw words then go to the low-slot question session (`ProgramQuestions.answerJson`) with the cleanup instructions and the index, answering `{"text"}`; the call is bounded at 15 seconds and any failure keeps the raw words.
-- An exact replace (`replaceWords`, `src/shared/wordIndex.ts`) runs last: whole words only, any case, longest phrase first, never inside a longer word, listed casing restored.
+- The raw words then go to the low-slot question session (`ProgramQuestions.answerJson`) with the cleanup instructions and the index, answering `{"text"}`; the call is bounded at 15 seconds and any failure falls back to an exact replace of the raw words.
+- The cleanup's words are kept as they come.
+  Only when the cleanup fails does an exact replace (`replaceWords`, `src/shared/wordIndex.ts`) run on the raw words: whole words only, any case, longest phrase first, never inside a longer word, listed casing restored.
 - The index is one line per word, `Word: misheard, misheard`: at most 100 words, 8 forms each, 50 characters per word or form, and no word twice.
   Both Settings pages check `indexLimitBreak` (`src/shared/wordIndex.ts`; `PhoneWordIndex.limitBreak` on the phone) before saving, name the line that breaks a limit and keep the draft; the computer refuses the same texts through `wordIndexTextSchema`.
   A save sends only the field the person changed, and the Mac's rows read again when the window regains focus.
