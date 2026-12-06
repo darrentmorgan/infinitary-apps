@@ -1,4 +1,5 @@
 import type { AccountView } from "@shared/accounts";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { automationRuleSchema, automationRunSchema, eventsWords } from "@shared/automation";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
@@ -103,6 +104,28 @@ describe("the phone's Intelligence page with a computer that runs work", () => {
   it("says where a waiting account signs in in the phone's language", () => {
     const { groups } = inLanguage("de", () => page("in-reach"));
     expect(groups[1]?.rows[1]?.signIn).toBe("Anmelden auf Mac mini.");
+  });
+
+  // INF-9071 part 1: phone Intelligence shows Active for an active one-active row,
+  // and keeps the crew-preference star for spread providers.
+  it("shows Active on an active one-active row and keeps the star on spread providers", () => {
+    const { groups } = intelligencePage({
+      accounts: [
+        { ...account("acct_ag1", "Personal"), providerId: ANTIGRAVITY_PROVIDER_ID, pinned: true },
+        { ...account("acct_ag2", "Work"), providerId: ANTIGRAVITY_PROVIDER_ID, pinned: false },
+        { ...account("acct_cx1", "Codex"), providerId: "openai-codex", pinned: true },
+      ],
+      snapshot: null,
+      providers,
+      devices: [],
+      firstmateAccount: null,
+      home: "Studio",
+      now: NOW,
+    });
+    const rows = groups[0]?.rows ?? [];
+    expect(rows.find((row) => row.id === "acct_ag1")?.marks).toEqual(["Active"]);
+    expect(rows.find((row) => row.id === "acct_ag2")?.marks).toEqual([]);
+    expect(rows.find((row) => row.id === "acct_cx1")?.marks).toEqual(["✱"]);
   });
 });
 

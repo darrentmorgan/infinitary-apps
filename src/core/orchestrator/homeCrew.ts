@@ -3,8 +3,9 @@ import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { catalogEntry } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
-import { type ClaudeComputers, claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
+import { claudeRunOutTarget } from "../accounts/claudeAccountCardsHost";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
+import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
 import { selectorsAttachment } from "../computers/accountChoice";
 import { quotaGateWhere } from "../computers/quotaGateWhere";
@@ -222,7 +223,8 @@ export function startHomeCrew({
     secretBrings: () => SecretBrings;
     fileRules: NonNullable<CrewSupervisorOptions["fileRules"]>;
     /** The computer port (`computerPortOf`). */
-    port: () => ClaudeComputers;
+    port: () => Pick<import("../computers/computers").ComputerPort, "at">;
+    firstmate: () => Pick<import("./firstmateAgent").FirstmateAgent, "applyAccountSetting">;
   };
 }): CrewSupervisor {
   // An unsafe data reader's public web pages (docs/agents-reach.md, "Web
@@ -299,6 +301,19 @@ export function startHomeCrew({
       accessOf: (accountId) => placed.accessOf(accountId) ?? vault.accessSync(accountId),
       allowsTask: (accountId, taskId) =>
         limits.allows(accountId, selectors.at(null).projectOf(taskId)),
+      activateOneActive: (toAccountKey, fromAccountKey) =>
+        activateOneActiveAndMoveTasks({
+          toAccountKey,
+          ...(fromAccountKey ? { fromAccountKey } : {}),
+          port: later.port(),
+          settings,
+          firstmate: later.firstmate(),
+          tasks,
+          boundAccount: (taskId) => supervisor.boundAccount(taskId),
+          switchAccount: (taskId, toKey, opts) =>
+            supervisor.moves.switchAccount(taskId, toKey, opts),
+          broadcastEvent,
+        }),
     },
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,
     // Whoever observes a typed cut-off records it on the account.

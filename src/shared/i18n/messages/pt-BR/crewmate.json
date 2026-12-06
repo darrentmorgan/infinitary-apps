@@ -1,4 +1,6 @@
 {
+  "crewmateAccountSwitchFailed": "Não foi possível trocar a conta de {task}: {detail}",
+  "crewmateAccountSwitchedNewConversation": "Você moveu esta tarefa para {account}; ela começa uma nova conversa lá.",
   "crewmateApp": "Do app",
   "crewmateBrief": "O briefing",
   "crewmateCard": "Cartão",
@@ -66,6 +68,7 @@
   "crewmateStoppedCaptain": "Você parou o turno dele.",
   "crewmateStoppedFirstmate": "Seu imediato parou o turno dele.",
   "crewmateStopping": "Parando…",
+  "crewmateSwitchAfterTurn": "{task} vai ser movida assim que o turno terminar.",
   "crewmateSwitchAlreadyThere": "{task} já usa essa conta.",
   "crewmateSwitchBusy": "{task} está trabalhando, então fica na conta dela até o turno terminar.",
   "crewmateSwitchDone": "{task} passou para {account}; ela mantém a conversa.",
@@ -74,6 +77,7 @@
   "crewmateSwitchNoModel": "{task} não tem um modelo para reabrir.",
   "crewmateSwitchNotForProject": "{task} continua na conta dela: o “Usar em” daquela conta deixa o projeto dela de fora.",
   "crewmateSwitchNotRunning": "Essa tarefa não está em andamento.",
+  "crewmateSwitchOtherProvider": "{task} roda em outro provedor e por isso permanece na sua conta.",
   "crewmateUndelivered": "não entregue",
   "crewmateUnreadable": "Não foi possível ler a sessão deste tripulante.",
   "crewmateWaiting": "Aguardando você",

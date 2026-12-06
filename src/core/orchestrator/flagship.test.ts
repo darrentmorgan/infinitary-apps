@@ -668,7 +668,11 @@ describe("an Antigravity account seats the Firstmate through the installed progr
 
   function flagshipOver(pool: FakeAccount[]) {
     const settings = settingsOf();
-    const vault = vaultOf(pool);
+    const vault = {
+      ...vaultOf(pool),
+      pinnedAccount: (providerId: string) =>
+        pool.find((account) => account.providerId === providerId)?.id,
+    };
     return {
       settings,
       vault,

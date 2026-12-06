@@ -11991,6 +11991,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `automatically`;
   }
+  function settingsSubscriptionsActiveTag() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نشط`;
+      case "de":
+        return `Aktiv`;
+      case "es":
+        return `Activa`;
+      case "fr":
+        return `Actif`;
+      case "ja":
+        return `アクティブ`;
+      case "ko":
+        return `활성`;
+      case "pt-BR":
+        return `Ativa`;
+      case "zh-Hans":
+        return `当前`;
+      case "zh-Hant":
+        return `目前`;
+      case "en-XA":
+        return `[Åçţîṽé ~~]`;
+      case "ar-XB":
+        return `‮Active‬`;
+    }
+    return `Active`;
+  }
   function settingsSubscriptionsAntigravityTerminalLogin() {
     switch (currentLanguage()) {
       case "ar":
@@ -15872,21 +15899,24 @@ ${events}` : prompt;
       name: "Codex",
       tier: "subscription",
       backend: "pi",
-      roles: ["firstmate", "crewmate"]
+      roles: ["firstmate", "crewmate"],
+      accountMode: "spread"
     },
     {
       id: "xai",
       name: "Grok",
       tier: "subscription",
       backend: "pi",
-      roles: ["firstmate", "crewmate"]
+      roles: ["firstmate", "crewmate"],
+      accountMode: "spread"
     },
     {
       id: CLAUDE_PROVIDER_ID,
       name: "Claude",
       tier: "subscription",
       backend: "claude",
-      roles: ["firstmate", "crewmate"]
+      roles: ["firstmate", "crewmate"],
+      accountMode: "spread"
     },
     {
       // Pi offers a device code or a pasted Kimi Code key; the chip starts
@@ -15896,6 +15926,7 @@ ${events}` : prompt;
       tier: "subscription",
       backend: "pi",
       roles: ["firstmate", "crewmate"],
+      accountMode: "spread",
       codeSignIn: { site: "Kimi" }
     },
     {
@@ -15910,6 +15941,7 @@ ${events}` : prompt;
       tier: "subscription",
       backend: "pi",
       roles: ["firstmate", "crewmate"],
+      accountMode: "spread",
       codeSignIn: { site: "GitHub", enterprise: true }
     },
     {
@@ -15920,6 +15952,7 @@ ${events}` : prompt;
       tier: "subscription",
       backend: "pi",
       roles: ["firstmate", "crewmate"],
+      accountMode: "spread",
       keySignIn: { site: "OpenCode Console" }
       // i18n-exempt: a product's own page name
     },
@@ -15934,6 +15967,7 @@ ${events}` : prompt;
       tier: "subscription",
       backend: "antigravity",
       roles: ["firstmate", "crewmate"],
+      accountMode: "one_active",
       signInWarning: ANTIGRAVITY_SIGN_IN_WARNING
     },
     {
@@ -15941,19 +15975,27 @@ ${events}` : prompt;
       name: "OpenRouter",
       tier: "key",
       backend: "pi",
-      roles: ["firstmate", "crewmate"]
+      roles: ["firstmate", "crewmate"],
+      accountMode: "spread"
     },
     {
       id: BEDROCK_PROVIDER_ID,
       name: "Amazon Bedrock",
       tier: "key",
       backend: "pi",
-      roles: ["firstmate", "crewmate"]
+      roles: ["firstmate", "crewmate"],
+      accountMode: "spread"
     }
   ];
   const API_KEY_LABEL = "API key";
   function catalogEntry(id) {
     return PROVIDER_CATALOG.find((entry) => entry.id === id);
+  }
+  function accountModeForProvider(id) {
+    return catalogEntry(id)?.accountMode ?? "spread";
+  }
+  function isOneActiveProvider(id) {
+    return accountModeForProvider(id) === "one_active";
   }
   const reasoningSchema = object({
     level: _enum(["off", "minimal", "low", "medium", "high", "xhigh", "max", "default"]),
@@ -22298,7 +22340,9 @@ ${events}` : prompt;
       dot: view.dot,
       dotLabel: view.dotLabel,
       marks: [
-        ...account.pinned ? [CREW_PREFERRED_MARK] : [],
+        ...account.pinned ? [
+          isOneActiveProvider(account.providerId) ? settingsSubscriptionsActiveTag() : CREW_PREFERRED_MARK
+        ] : [],
         ...firstmate ? [SUBSCRIPTIONS_WORDS.firstmateAccountTag] : [],
         // Use on's quiet tag, as the computer's row shows it: absent on All projects.
         ...account.useOn ? [settingsSubscriptionsUseOnCount({ count: account.useOn.length })] : []

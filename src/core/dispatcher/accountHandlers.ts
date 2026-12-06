@@ -1,5 +1,8 @@
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
+import { isOneActiveProvider } from "@shared/providers";
+import { activateOneActiveAndMoveTasks } from "../accounts/oneActiveSwitch";
 import type { CoreServices } from "../coreServices";
+import { accountKeyOn } from "../placed/placedAccounts";
 
 type AccountHandlers = {
   [C in Extract<
@@ -74,6 +77,22 @@ export function accountHandlers(services: CoreServices): AccountHandlers {
       return { ok: true as const };
     },
     "inf:accounts:pin": async (providerId, accountId, deviceId) => {
+      if (accountId !== null && isOneActiveProvider(providerId)) {
+        const computer = deviceId ?? null;
+        await activateOneActiveAndMoveTasks({
+          toAccountKey: accountKeyOn(computer, accountId),
+          providerId,
+          port: services.computerPort,
+          settings: services.settings,
+          firstmate: services.firstmate,
+          tasks: services.tasks,
+          boundAccount: (taskId) => services.supervisor.boundAccount(taskId),
+          switchAccount: (taskId, toKey, opts) =>
+            services.supervisor.moves.switchAccount(taskId, toKey, opts),
+          broadcastEvent: services.broadcastEvent,
+        });
+        return { ok: true as const };
+      }
       await at(deviceId).set({ kind: "pin", providerId, accountId });
       return { ok: true as const };
     },

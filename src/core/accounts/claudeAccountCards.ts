@@ -2,6 +2,7 @@ import { asksOwnFolderSignInOn } from "@shared/accounts";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
+import { catalogEntry, isOneActiveProvider } from "@shared/providers";
 import {
   antigravityOwnFolderCard,
   antigravityOwnFolderCardId,
@@ -42,7 +43,7 @@ import {
 export type WaitingTask = { id: string; title: string; project: string | null };
 
 export type ClaudeAccountCardsOptions = {
-  /** That computer's own Claude (and Antigravity) accounts, each by its id on the home or its key there. */
+  /** That computer's own Claude or one-active (e.g. Antigravity) accounts, each by its id on the home or its key there. */
   accounts: () => readonly { id: string; label: string; enabled: boolean; providerId?: string }[];
   /**
    * Where the computer is in a card's words ("on Mac mini"); absent for the
@@ -66,7 +67,28 @@ export type ClaudeAccountCardsOptions = {
    * The account that would take `project`'s work if the captain moved it
    * (`AccountSelector.roomElsewhere`).
    */
-  roomElsewhere: (fromAccountId: string, project: string | null) => string | undefined;
+  roomElsewhere: (
+    fromAccountId: string,
+    project: string | null,
+    options?: { providerId?: string; includeSelf?: boolean },
+  ) => string | undefined;
+  /** The active account (pin) of a one-active provider, or undefined when none is active. */
+  activeAccount?: (providerId: string) => string | undefined;
+  /**
+   * Key for a per-provider no-active switch card on this computer (default `providerId`;
+   * on a computer that runs work, `accountKeyOn(computer, providerId)`).
+   */
+  providerCardKey?: (providerId: string) => string;
+  /**
+   * Waiting tasks still bound to a removed one-active account (or waiting unbound
+   * while no account is active), so the switch card still offers an account with room.
+   */
+  removedWaiting?: () => readonly {
+    from: string;
+    providerId: string;
+    reason?: "removed" | "none_active";
+    tasks: WaitingTask[];
+  }[];
   cards: {
     raiseHostCard: (card: Omit<Card, "author" | "priority" | "status" | "createdAt">) => unknown;
     withdrawHostCard: (id: string, reason: string) => void;
@@ -78,6 +100,8 @@ export class ClaudeAccountCards {
   private readonly askedToMove = new Map<string, string>();
   /** Each offered account's offer as raised (`offerKey`), so a changed one is raised again. */
   private readonly offered = new Map<string, string>();
+  /** One switch card per one-active provider while no account of that provider is active. */
+  private readonly providerOffers = new Map<string, { cardKey: string; offer: string }>();
 
   constructor(private readonly options: ClaudeAccountCardsOptions) {}
 
@@ -86,6 +110,27 @@ export class ClaudeAccountCards {
     const accounts = this.options.accounts();
     const where = this.options.where?.();
     const label = (id: string) => accounts.find((account) => account.id === id)?.label ?? id;
+    const removedGroups = this.options.removedWaiting?.() ?? [];
+    const noneActiveProviders = new Set<string>();
+    if (this.options.activeAccount !== undefined) {
+      for (const account of accounts) {
+        if (
+          account.providerId &&
+          isOneActiveProvider(account.providerId) &&
+          this.options.activeAccount(account.providerId) === undefined
+        ) {
+          noneActiveProviders.add(account.providerId);
+        }
+      }
+      for (const group of removedGroups) {
+        if (
+          isOneActiveProvider(group.providerId) &&
+          this.options.activeAccount(group.providerId) === undefined
+        ) {
+          noneActiveProviders.add(group.providerId);
+        }
+      }
+    }
     for (const account of accounts) {
       const isAntigravity = account.providerId === ANTIGRAVITY_PROVIDER_ID;
       const legacy = this.asksToMove(account);
@@ -118,9 +163,36 @@ export class ClaudeAccountCards {
           isAntigravity ? m.cardAntigravityOwnFolderMoved() : m.cardClaudeOwnFolderMoved(),
         );
       }
-      if (!isAntigravity) this.syncSwitch(account.id, account.enabled, label, where);
+      if (account.providerId && noneActiveProviders.has(account.providerId)) {
+        if (this.offered.delete(account.id))
+          this.options.cards.withdrawHostCard(
+            claudeSwitchCardId(account.id),
+            m.cardClaudeSwitchNothingWaits(),
+          );
+        continue;
+      }
+      this.syncSwitch(account.id, account.enabled, label, where, account.providerId);
     }
-    // An account removed since takes its cards with it.
+    for (const providerId of noneActiveProviders) {
+      this.syncNoActiveProviderSwitch(providerId, accounts, removedGroups, label, where);
+    }
+    for (const [providerId, raised] of [...this.providerOffers]) {
+      if (noneActiveProviders.has(providerId)) continue;
+      this.providerOffers.delete(providerId);
+      this.options.cards.withdrawHostCard(
+        claudeSwitchCardId(raised.cardKey),
+        m.cardClaudeSwitchNothingWaits(),
+      );
+    }
+    const activeRemovedIds = new Set<string>();
+    for (const group of removedGroups) {
+      if (!isOneActiveProvider(group.providerId) || group.tasks.length === 0) continue;
+      if (noneActiveProviders.has(group.providerId)) continue;
+      activeRemovedIds.add(group.from);
+      this.syncRemovedSwitch(group.from, group.providerId, group.tasks, label, where);
+    }
+    // An account removed since takes its cards with it, unless waiting tasks
+    // on a removed one-active account keep a switch offer up.
     for (const [id, providerId] of [...this.askedToMove.entries()]) {
       if (accounts.some((account) => account.id === id)) continue;
       this.askedToMove.delete(id);
@@ -132,7 +204,7 @@ export class ClaudeAccountCards {
       );
     }
     for (const id of [...this.offered.keys()]) {
-      if (accounts.some((account) => account.id === id)) continue;
+      if (accounts.some((account) => account.id === id) || activeRemovedIds.has(id)) continue;
       this.offered.delete(id);
       this.options.cards.withdrawHostCard(claudeSwitchCardId(id), m.cardClaudeAccountRemoved());
     }
@@ -149,8 +221,14 @@ export class ClaudeAccountCards {
       );
     for (const id of this.offered.keys())
       this.options.cards.withdrawHostCard(claudeSwitchCardId(id), m.cardClaudeAccountRemoved());
+    for (const raised of this.providerOffers.values())
+      this.options.cards.withdrawHostCard(
+        claudeSwitchCardId(raised.cardKey),
+        m.cardClaudeAccountRemoved(),
+      );
     this.askedToMove.clear();
     this.offered.clear();
+    this.providerOffers.clear();
   }
 
   /**
@@ -178,8 +256,16 @@ export class ClaudeAccountCards {
     enabled: boolean,
     label: (id: string) => string,
     where: string | undefined,
+    providerId?: string,
   ): void {
-    const waiting = enabled && this.options.spent(from) ? this.options.waitingOn(from) : [];
+    const oneActive = providerId !== undefined && isOneActiveProvider(providerId);
+    // For a one-active provider with an active account (no-active providers are
+    // handled by syncNoActiveProviderSwitch), a spent or paused account with
+    // waiting work offers another account; a signed-out active account keeps its Sign in card.
+    const needsSwitch = oneActive
+      ? this.options.spent(from) || !enabled
+      : enabled && this.options.spent(from);
+    const waiting = needsSwitch ? this.options.waitingOn(from) : [];
     if (waiting.length === 0) {
       if (this.offered.delete(from))
         this.options.cards.withdrawHostCard(
@@ -188,7 +274,10 @@ export class ClaudeAccountCards {
         );
       return;
     }
-    const offer = switchOffer(waiting, (project) => this.options.roomElsewhere(from, project));
+    const reason: "spent" | "paused" = !enabled ? "paused" : "spent";
+    const offer = switchOffer(waiting, (project) =>
+      this.options.roomElsewhere(from, project, oneActive ? { providerId } : undefined),
+    );
     const raised = this.offered.get(from);
     if (!offer) {
       // The account it offered has no room for this work now: the offer is withdrawn.
@@ -199,14 +288,154 @@ export class ClaudeAccountCards {
         );
       return;
     }
-    if (raised === offerKey(offer)) return;
-    this.offered.set(from, offerKey(offer));
+    const key = offerKey(offer, reason);
+    if (raised === key) return;
+    this.offered.set(from, key);
     this.options.cards.raiseHostCard(
       claudeSwitchCard({
         from: { id: from, label: label(from) },
         to: { id: offer.to, label: label(offer.to) },
         tasks: offer.tasks,
         ...(where !== undefined ? { where } : {}),
+        ...(oneActive && providerId
+          ? { oneActive: { providerName: catalogEntry(providerId)?.name ?? providerId, reason } }
+          : {}),
+      }),
+    );
+  }
+
+  /**
+   * Raises at most one switch card per one-active provider while no account of
+   * that provider is active, merging waiting tasks bound to existing accounts,
+   * bound to removed accounts, and unbound waiting tasks.
+   */
+  private syncNoActiveProviderSwitch(
+    providerId: string,
+    accounts: readonly { id: string; label: string; enabled: boolean; providerId?: string }[],
+    removedGroups: readonly {
+      from: string;
+      providerId: string;
+      reason?: "removed" | "none_active";
+      tasks: WaitingTask[];
+    }[],
+    label: (id: string) => string,
+    where: string | undefined,
+  ): void {
+    const cardKey = this.options.providerCardKey?.(providerId) ?? providerId;
+    const providerName = catalogEntry(providerId)?.name ?? providerId;
+    const seen = new Set<string>();
+    const waiting: WaitingTask[] = [];
+    const boundByTask = new Map<string, string | undefined>();
+    const pausedSources = new Set<string>();
+    const removedSources = new Set<string>();
+    let hasOtherSource = false;
+
+    for (const account of accounts) {
+      if (account.providerId !== providerId) continue;
+      for (const task of this.options.waitingOn(account.id)) {
+        if (seen.has(task.id)) continue;
+        seen.add(task.id);
+        waiting.push(task);
+        boundByTask.set(task.id, account.id);
+        if (!account.enabled) pausedSources.add(account.id);
+        else hasOtherSource = true;
+      }
+    }
+    for (const group of removedGroups) {
+      if (group.providerId !== providerId) continue;
+      for (const task of group.tasks) {
+        if (seen.has(task.id)) continue;
+        seen.add(task.id);
+        waiting.push(task);
+        if ((group.reason ?? "removed") === "removed") {
+          boundByTask.set(task.id, group.from);
+          removedSources.add(group.from);
+        } else {
+          boundByTask.set(task.id, undefined);
+          hasOtherSource = true;
+        }
+      }
+    }
+    const withdraw = () => {
+      const raised = this.providerOffers.get(providerId);
+      if (raised && this.providerOffers.delete(providerId)) {
+        this.options.cards.withdrawHostCard(
+          claudeSwitchCardId(raised.cardKey),
+          m.cardClaudeSwitchNothingWaits(),
+        );
+      }
+    };
+    if (waiting.length === 0) {
+      withdraw();
+      return;
+    }
+    const singlePaused =
+      !hasOtherSource && removedSources.size === 0 && pausedSources.size === 1
+        ? [...pausedSources][0]
+        : undefined;
+    const onlyRemoved = !hasOtherSource && pausedSources.size === 0 && removedSources.size > 0;
+    const reason: "paused" | "removed" | "none_active" = singlePaused
+      ? "paused"
+      : onlyRemoved
+        ? "removed"
+        : "none_active";
+    const fromId = singlePaused ?? [...removedSources][0] ?? cardKey;
+    const fromLabel = singlePaused ? label(singlePaused) : providerName;
+    const offer = switchOffer(waiting, (project) =>
+      this.options.roomElsewhere(fromId, project, { providerId, includeSelf: true }),
+    );
+    if (!offer) {
+      withdraw();
+      return;
+    }
+    const selfOffer = offer.tasks.every((task) => boundByTask.get(task.id) === offer.to);
+    const key = offerKey(offer, reason, selfOffer);
+    if (this.providerOffers.get(providerId)?.offer === key) return;
+    this.providerOffers.set(providerId, { cardKey, offer: key });
+    this.options.cards.raiseHostCard(
+      claudeSwitchCard({
+        cardId: claudeSwitchCardId(cardKey),
+        from: { id: fromId, label: fromLabel },
+        to: { id: offer.to, label: label(offer.to) },
+        tasks: offer.tasks,
+        ...(where !== undefined ? { where } : {}),
+        oneActive: { providerName, reason, selfOffer },
+      }),
+    );
+  }
+
+  private syncRemovedSwitch(
+    from: string,
+    providerId: string,
+    waiting: readonly WaitingTask[],
+    label: (id: string) => string,
+    where: string | undefined,
+  ): void {
+    const offer = switchOffer(waiting, (project) =>
+      this.options.roomElsewhere(from, project, { providerId, includeSelf: true }),
+    );
+    const raised = this.offered.get(from);
+    if (!offer) {
+      if (raised !== undefined && this.offered.delete(from))
+        this.options.cards.withdrawHostCard(
+          claudeSwitchCardId(from),
+          m.cardClaudeSwitchNothingWaits(),
+        );
+      return;
+    }
+    const key = offerKey(offer, "removed");
+    if (raised === key) return;
+    this.offered.set(from, key);
+    this.options.cards.raiseHostCard(
+      claudeSwitchCard({
+        from: { id: from, label: label(from) },
+        to: { id: offer.to, label: label(offer.to) },
+        tasks: offer.tasks,
+        ...(where !== undefined ? { where } : {}),
+        oneActive: {
+          providerName: catalogEntry(providerId)?.name ?? providerId,
+          reason: "removed",
+        },
       }),
     );
   }
@@ -240,9 +469,14 @@ export function switchOffer(
 export type SwitchOffer = { to: string; tasks: WaitingTask[] };
 
 /**
- * An offer as raised: a card whose account or work changed since is raised
- * again, so its click never moves work it does not name.
+ * An offer as raised: a card whose account, work or reason changed since is
+ * raised again, so its click never moves work it does not name and its words
+ * always match why the work waits.
  */
-export function offerKey(offer: SwitchOffer): string {
-  return `${offer.to}:${offer.tasks.map((task) => task.id).join(",")}`;
+export function offerKey(
+  offer: SwitchOffer,
+  reason: "spent" | "paused" | "removed" | "none_active",
+  selfOffer = false,
+): string {
+  return `${reason}:${selfOffer ? "self" : "move"}:${offer.to}:${offer.tasks.map((task) => task.id).join(",")}`;
 }

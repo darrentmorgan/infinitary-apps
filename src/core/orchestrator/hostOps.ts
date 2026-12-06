@@ -289,12 +289,11 @@ export class HostOps {
         return {};
       }
       case "switch-claude-account": {
-        // The Claude switch card's Move: each idle task the card names, still
-        // on the spent account, reopens its conversation on the other one,
-        // when that one's Use on allows the task's project. A card an
-        // earlier version raised carries no task list in its Move, so its
-        // click approved no particular work and moves nothing. A computer's own account (`accountKey`) moves the
-        // tasks there bound to it.
+        // The switch card's Move / Make active: for a one-active provider,
+        // `activateOneActive` owns the whole switch (pin, seat, and moving
+        // started tasks with queueIfBusy). For Claude (spread), each idle task
+        // the card names, still on the spent account, reopens on the other one
+        // when Use on allows it.
         const [from, to, named] = effect.arg?.split(":") ?? [];
         if (!from || !to) return {};
         if (named === undefined) {
@@ -305,21 +304,38 @@ export class HostOps {
           return {};
         }
         const listed = new Set(named.split(","));
-        for (const record of this.core.options.tasks.listActive()) {
-          if (!listed.has(record.id)) continue;
-          if (this.core.ladder.accountOf(record.id) !== from) continue;
-          if (this.core.options.accounts?.allowsTask?.(to, record.id) === false) continue;
-          void this.core.moves
-            .switchAccount(record.id, to)
-            .then((answer) => {
-              if (!answer.ok)
-                this.core.options.broadcastEvent({
-                  type: "firstmate_note",
-                  ...saidLine(answer.said),
-                  taskId: record.id,
-                });
+        const moveClaudeTasks = () => {
+          for (const record of this.core.options.tasks.listActive()) {
+            if (!listed.has(record.id)) continue;
+            if (this.core.ladder.accountOf(record.id) !== from) continue;
+            if (this.core.options.accounts?.allowsTask?.(to, record.id) === false) continue;
+            void this.core.moves
+              .switchAccount(record.id, to)
+              .then((answer) => {
+                if (!answer.ok)
+                  this.core.options.broadcastEvent({
+                    type: "firstmate_note",
+                    ...saidLine(answer.said),
+                    taskId: record.id,
+                  });
+              })
+              .catch((error) => this.couldNotMove(record.id, error));
+          }
+        };
+        const activate = this.core.options.accounts?.activateOneActive;
+        if (activate) {
+          void activate(to, from)
+            .then((handled) => {
+              if (!handled) moveClaudeTasks();
             })
-            .catch((error) => this.couldNotMove(record.id, error));
+            .catch((error) => {
+              this.core.options.broadcastEvent({
+                type: "firstmate_note",
+                text: error instanceof Error ? error.message : String(error),
+              });
+            });
+        } else {
+          moveClaudeTasks();
         }
         return {};
       }

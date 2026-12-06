@@ -173,6 +173,11 @@ export class CrewSupervisor {
   private disposed = false;
   private readonly now: () => number;
   private hooks: FirstmateHooks = { notifyOp: () => {}, retryConverse: () => {} };
+  /** The account a started task is bound to on its computer. */
+  boundAccount(taskId: string): string | undefined {
+    return this.ladder.accountOf(taskId);
+  }
+
   /** The idle ladder and the holds: the witnesses, the gate, the caps and the ready sweep. */
   private readonly ladder: IdleLadder;
   /** Each task's posture, and the wait facts read from the same snapshot. */

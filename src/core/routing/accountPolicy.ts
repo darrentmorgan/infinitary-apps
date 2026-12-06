@@ -1,4 +1,5 @@
 import { usedOn } from "@shared/accountUseOn";
+import { type AccountMode, accountModeForProvider } from "@shared/providers";
 import {
   allowanceSpent,
   bandOf,
@@ -92,11 +93,17 @@ export type AccountSelectionInput = {
    * model; absent, the decision models keep the three spend groups.
    */
   bands?: boolean;
-  /**
-   * The project the work is in. Null or absent is work tied to no project,
+  /** The project the work is in. Null or absent is work tied to no project,
    * which only an account on All projects serves (`usedOn`).
    */
   project?: string | null;
+  /**
+   * Override the provider's catalog account mode. Absent, read from
+   * `accountModeForProvider(providerId)`. Only the switch card's
+   * `roomElsewhere` passes `"spread"` to find another account to offer the
+   * captain; every real pick uses the catalog mode.
+   */
+  accountMode?: AccountMode;
 };
 
 export type AccountSelectionDecision = {
@@ -151,6 +158,11 @@ function statusOf(
   input: AccountSelectionInput,
 ): string {
   if (candidate.accountId === picked) return "picked";
+  const mode = input.accountMode ?? accountModeForProvider(input.providerId);
+  if (mode === "one_active" && candidate.accountId !== input.pinnedAccountId) {
+    // i18n-exempt: a record word the decision is searched by, never shown as is.
+    return "skipped: not active";
+  }
   if (!candidate.enabled) return "skipped: disabled";
   if (candidate.connected === false) return "skipped: needs sign in";
   if (candidate.withheld) return `skipped: withheld (${candidate.withheld})`;
@@ -164,6 +176,51 @@ function statusOf(
 
 function choose(input: AccountSelectionInput): Omit<AccountSelectionDecision, "candidates"> {
   const reasons: string[] = [];
+  const mode = input.accountMode ?? accountModeForProvider(input.providerId);
+  if (mode === "one_active") {
+    let active: AccountCandidate | undefined;
+    for (const candidate of input.candidates) {
+      if (candidate.accountId === input.pinnedAccountId) {
+        active = candidate;
+      } else {
+        // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+        reasons.push(`skipped ${candidate.label}: not active`);
+      }
+    }
+    if (!input.pinnedAccountId || !active) {
+      // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+      reasons.push(`no active ${input.providerId} account`);
+      return { reasons };
+    }
+    if (!active.enabled) {
+      // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+      reasons.push(`skipped ${active.label}: disabled`);
+      return { reasons };
+    }
+    if (active.connected === false) {
+      // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+      reasons.push(`skipped ${active.label}: needs sign in`);
+      return { reasons };
+    }
+    if (active.withheld) {
+      // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+      reasons.push(`skipped ${active.label}: withheld (${active.withheld})`);
+      return { reasons };
+    }
+    if (leftOut(active, input.project)) {
+      // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+      reasons.push(`skipped ${active.label}: its Use on leaves out this project`);
+      return { reasons };
+    }
+    if (isExhausted(active)) {
+      // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+      reasons.push(`skipped ${active.label}: exhausted`);
+      return { reasons };
+    }
+    // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+    reasons.push(`picked ${active.label}: active`);
+    return { accountId: active.accountId, reasons, pinned: true };
+  }
   const eligible: AccountCandidate[] = [];
   for (const candidate of input.candidates) {
     if (!candidate.enabled) {
