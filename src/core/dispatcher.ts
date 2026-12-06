@@ -863,6 +863,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:voice:cloud:get": () => services.cloudVoice.view(),
     "inf:voice:cloud:edit": (change) => services.cloudVoice.edit(change),
     "inf:voice:cloud:key": (key) => services.cloudVoice.setKey(key),
+    "inf:voice:cloud:tidy": (text) => services.cloudVoice.tidy(text, AbortSignal.timeout(20_000)),
     "inf:voice:cloud:transcribe": (clip) =>
       services.cloudVoice.transcribe(clip, AbortSignal.timeout(60_000)),
     "inf:presence:get": async () => ({

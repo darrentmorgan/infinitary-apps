@@ -241,7 +241,7 @@ extension PhoneCardPane {
                     .focused($replyFocus, equals: side).accessibilityIdentifier("card-reply")
                     .onAppear { if pendingFocus == side { replyFocus = side; pendingFocus = nil } }
                 if session.canDictate {
-                    PhoneMicButton(session: session, dictation: dictation) { words in
+                    PhoneMicButton(session: session, dictation: dictation, shortcut: replyFocus == side) { words in
                         reply = reply.isEmpty ? words : "\(reply) \(words)"
                     }
                 }
@@ -258,6 +258,7 @@ extension PhoneCardPane {
             }.phoneInput()
                 // INF-589 item 11: the line under the composer says why; the reply row only dims.
                 .opacity(session.canChange ? 1 : 0.5)
+            PhoneDictationProblem(dictation: dictation)
             if reply.utf16.count > PhoneLimits.reply { Text(PhoneMessages.phoneCardsReplyTooLong(count: PhoneLimits.reply)).foregroundStyle(PhoneTheme.warning) }
         }
     }

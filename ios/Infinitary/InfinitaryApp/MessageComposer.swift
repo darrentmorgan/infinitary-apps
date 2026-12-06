@@ -120,7 +120,7 @@ struct MessageComposer: View {
                         .simultaneousGesture(TapGesture().onEnded { messageContext.replyTucked = false })
                     // Dictation through the computer's OpenAI key: only a computer that lists it and holds a key shows the mic.
                     if session.canDictate {
-                        PhoneMicButton(session: session, dictation: dictation) { words in
+                        PhoneMicButton(session: session, dictation: dictation, shortcut: focused) { words in
                             text = text.isEmpty ? words : "\(text) \(words)"
                         }
                     }
@@ -146,10 +146,7 @@ struct MessageComposer: View {
                     .phoneInput(floating: true)
             }
             if loading { ProgressView(PhoneMessages.phoneComposerAddingPhotos()) }
-            if let words = dictation.problem {
-                Text(words).font(PhoneFont.caption).foregroundStyle(PhoneTheme.warning)
-                    .accessibilityIdentifier("dictation-problem")
-            }
+            PhoneDictationProblem(dictation: dictation)
             // INF-4012 piece 2: reading only, the first mate still hears plain words, and the line says so.
             if let words = session.messageLine ?? session.changesOffLine {
                 Text(words).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)

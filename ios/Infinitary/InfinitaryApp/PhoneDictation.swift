@@ -3,23 +3,29 @@ import InfinitaryKit
 import SwiftUI
 
 /// One dictation: the microphone's samples as 16 kHz mono floats, held in memory only, up to 120 seconds, and the
-/// computer's transcript of them (docs/composer.md, "Voice"). Tapping the mic toggles it; nothing is written to disk.
+/// computer's transcript of them (docs/composer.md, "Voice"). A tap toggles it and holding the mic talks while held;
+/// nothing is written to disk.
 @MainActor @Observable final class PhoneDictation {
-    enum Phase: Equatable { case idle, listening, working }
+    enum Phase: Equatable { case idle, starting, listening, working }
 
     private(set) var phase = Phase.idle
     /// A line under the box: the microphone's refusal or the computer's named failure.
     private(set) var problem: String?
+    /// Whether the line is the microphone's refusal, which offers Open Settings.
+    private(set) var micRefused = false
     private let engine = AVAudioEngine()
     private let collected = SampleBuffer()
     private var limit: Task<Void, Never>?
 
-    /// Starts listening, asking for the microphone the first time.
-    func start() async {
+    /// Starts listening, asking for the microphone the first time. At the 120-second ceiling `atLimit` runs, which
+    /// transcribes what was said, as the Mac's dictation does.
+    func start(atLimit: @escaping @MainActor () async -> Void) async {
         guard phase == .idle else { return }
-        problem = nil
+        problem = nil; micRefused = false
+        // Set before the permission await so a second tap cannot start a second recording behind the prompt.
+        phase = .starting
         guard await AVAudioApplication.requestRecordPermission() else {
-            problem = PhoneMessages.phoneDictationMicDenied(); return
+            phase = .idle; micRefused = true; problem = PhoneMessages.phoneDictationMicDenied(); return
         }
         do {
             let session = AVAudioSession.sharedInstance()
@@ -44,38 +50,53 @@ import SwiftUI
             }
             try engine.start()
             phase = .listening
-            limit = Task { [weak self] in
+            limit = Task {
                 try? await Task.sleep(for: .seconds(PhonePCM.longestSeconds))
                 guard !Task.isCancelled else { return }
-                self?.problem = nil; self?.engine.stop()
+                await atLimit()
             }
         } catch {
+            release()
             problem = PhoneMessages.phoneDictationFailed()
         }
     }
 
     /// Stops listening and returns the computer's words, or nil with the problem set; the draft is never touched on failure.
-    func finish(session: ReadOnlySession, language: String?) async -> String? {
+    func finish(session: ReadOnlySession) async -> String? {
         guard phase == .listening else { return nil }
-        limit?.cancel()
-        engine.inputNode.removeTap(onBus: 0); engine.stop()
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         let pcm = PhonePCM.int16(from: collected.take())
+        release()
         phase = .working
         defer { phase = .idle }
         // Under a tenth of a second is a tap, not speech.
         guard pcm.count > PhonePCM.sampleRate / 5 else { return nil }
         do {
-            switch try await session.transcribe(pcm, language: language) {
+            switch try await session.transcribe(pcm) {
             case .text(let words): return words
             case .failure(let failure): problem = failure.words; return nil
             }
         } catch {
-            problem = PhoneMessages.phoneDictationFailed(); return nil
+            problem = (error as? PhoneError)?.errorDescription ?? PhoneMessages.phoneDictationFailed(); return nil
         }
     }
 
-    func clearProblem() { problem = nil }
+    /// Drops a recording nobody will transcribe, such as one under a view that left the screen.
+    func cancel() {
+        guard phase == .listening || phase == .starting else { return }
+        release()
+        phase = .idle
+    }
+
+    /// Ends the capture and gives the microphone back, whichever way the recording ended.
+    private func release() {
+        limit?.cancel(); limit = nil
+        engine.inputNode.removeTap(onBus: 0)
+        engine.stop()
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        if phase == .starting { phase = .idle }
+    }
+
+    func clearProblem() { problem = nil; micRefused = false }
 }
 
 /// The tap's thread appends and the main actor takes; the lock is the only shared state.
@@ -87,39 +108,98 @@ private final class SampleBuffer: @unchecked Sendable {
     func take() -> [Float] { lock.lock(); defer { lock.unlock() }; return samples }
 }
 
-/// The mic beside the message box: shown only when the computer lists `cloud-voice` and holds a key.
+/// The mic beside the message box: shown only when the computer lists `cloud-voice` and holds a key. A short press
+/// toggles listening; holding it talks while held. `shortcut` gives Command-D to the one field that has focus.
 struct PhoneMicButton: View {
     let session: ReadOnlySession
     let dictation: PhoneDictation
+    let shortcut: Bool
     let insert: (String) -> Void
+    @State private var pressedAt: Date?
+    @State private var began = false
+    @State private var releasedHold = false
+    /// A press this long is a hold: the recording ends at release.
+    private static let holdSeconds = 0.4
+
+    private func stopAndInsert() async {
+        if let words = await dictation.finish(session: session) { insert(words) }
+    }
+
+    private func begin() async {
+        await dictation.start { await stopAndInsert() }
+        if releasedHold, dictation.phase == .listening { await stopAndInsert() }
+    }
+
+    private func toggle() {
+        Task { if dictation.phase == .listening { await stopAndInsert() } else { await begin() } }
+    }
 
     var body: some View {
-        Button {
-            Task {
-                if dictation.phase == .listening {
-                    if let words = await dictation.finish(session: session, language: nil) { insert(words) }
-                } else { await dictation.start() }
+        Group {
+            if dictation.phase == .working || dictation.phase == .starting { ProgressView() }
+            else {
+                Image(systemName: dictation.phase == .listening ? "stop.circle.fill" : "mic")
+                    .foregroundStyle(dictation.phase == .listening ? PhoneTheme.accent : PhoneTheme.secondary)
             }
-        } label: {
-            Group {
-                if dictation.phase == .working { ProgressView() }
-                else {
-                    Image(systemName: dictation.phase == .listening ? "stop.circle.fill" : "mic")
-                        .foregroundStyle(dictation.phase == .listening ? PhoneTheme.accent : PhoneTheme.secondary)
-                }
-            }.frame(width: 44, height: 48).contentShape(Rectangle())
         }
-        .buttonStyle(.plain).disabled(dictation.phase == .working)
+        .frame(width: 44, height: 48).contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 0)
+            .onChanged { _ in
+                guard pressedAt == nil, dictation.phase == .idle || dictation.phase == .listening else { return }
+                pressedAt = Date(); releasedHold = false
+                began = dictation.phase == .idle
+                if began { Task { await begin() } }
+            }
+            .onEnded { _ in
+                defer { pressedAt = nil }
+                guard let pressedAt else { return }
+                let held = Date().timeIntervalSince(pressedAt) >= Self.holdSeconds
+                if began {
+                    guard held else { return }
+                    releasedHold = true
+                    if dictation.phase == .listening { Task { await stopAndInsert() } }
+                } else if dictation.phase == .listening {
+                    Task { await stopAndInsert() }
+                }
+            })
+        .accessibilityElement().accessibilityAddTraits(.isButton)
         .accessibilityLabel(dictation.phase == .listening ? PhoneMessages.phoneDictationStop() : PhoneMessages.phoneDictationStart())
+        .accessibilityAction { toggle() }
         .accessibilityIdentifier("dictate")
-        // Command-D toggles it from a keyboard, as the Mac's key does.
-        .keyboardShortcut("d", modifiers: .command)
+        .background {
+            // The keyboard's way in, held by the focused field's mic alone so two mics never claim one key.
+            Button("", action: toggle)
+                .keyboardShortcut(shortcut ? KeyboardShortcut("d", modifiers: .command) : nil)
+                .opacity(0).allowsHitTesting(false).accessibilityHidden(true)
+        }
+        .onDisappear { dictation.cancel() }
     }
 }
 
-/// Whether the mic shows: a computer that lists the change, with a key saved on it.
+/// The line under a field that dictates: the microphone's refusal, with the way to the iPhone's Settings, or the
+/// computer's named failure.
+struct PhoneDictationProblem: View {
+    let dictation: PhoneDictation
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        if let words = dictation.problem {
+            VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+                Text(words).font(PhoneFont.caption).foregroundStyle(PhoneTheme.warning)
+                    .accessibilityIdentifier("dictation-problem")
+                if dictation.micRefused {
+                    Button(PhoneMessages.phoneDictationOpenSettings()) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    }.font(PhoneFont.caption).accessibilityIdentifier("dictation-open-settings")
+                }
+            }
+        }
+    }
+}
+
+/// Whether the mic shows: a computer that lists the change, with a key saved on it, that this phone may change.
 extension ReadOnlySession {
-    var canDictate: Bool { homeTakesCloudVoice && cloudVoice?.keySaved == true }
+    var canDictate: Bool { homeTakesCloudVoice && cloudVoice?.keySaved == true && canChange }
 }
 
 /// Settings, General → Dictation words: the word index and cleanup instructions, kept on the computer.
@@ -135,6 +215,8 @@ struct PhoneDictationWordsView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: PhoneTheme.space3) {
                     Text(PhoneMessages.phoneDictationWords()).font(PhoneFont.headline)
+                    Text(session.cloudVoice?.keySaved == true ? PhoneMessages.phoneDictationKeySaved() : PhoneMessages.phoneDictationKeyMissing())
+                        .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("dictation-key-status")
                     Text(PhoneMessages.phoneDictationWordsHelp()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                     TextEditor(text: $words).frame(minHeight: 160).font(PhoneFont.callout)
                         .autocorrectionDisabled().textInputAutocapitalization(.never)
@@ -152,7 +234,7 @@ struct PhoneDictationWordsView: View {
                     Button(PhoneMessages.phoneDictationSave()) {
                         Task {
                             do { try await session.editCloudVoice(words: words, cleanup: cleanup); dismiss() }
-                            catch { problem = PhoneMessages.phoneDictationFailed() }
+                            catch { problem = (error as? PhoneError)?.errorDescription ?? PhoneMessages.phoneDictationFailed() }
                         }
                     }.disabled(!session.canChange).accessibilityIdentifier("dictation-save")
                 }
@@ -162,5 +244,6 @@ struct PhoneDictationWordsView: View {
             words = session.cloudVoice?.words ?? ""
             cleanup = session.cloudVoice?.cleanup ?? ""
         }
+        .task { await session.refreshCloudVoice() }
     }
 }

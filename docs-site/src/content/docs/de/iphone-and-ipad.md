@@ -19,7 +19,7 @@ source:
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
-    "06967864c42e18e7"
+    "d9141eb93210cc9c"
   "#infinitary-on-your-home-screen":
     "b204efba7410bbd9"
   "#shortcuts-and-siri":
@@ -133,6 +133,7 @@ Sie kehrt auch zurück, wenn das Fenster breit genug wird.
 
 Das Nachrichtenfeld sitzt am Fuß von **Übersicht**.
 Tipp, oder nutz das Diktieren deiner Tastatur, und hänge Fotos aus deiner Mediathek an.
+Ist auf deinem Computer ein OpenAI-Schlüssel gespeichert, nimmt ein Mikrofon neben dem Feld, der Antwort auf eine Karte und dem Lenkfeld einer Aufgabe bis zu zwei Minuten auf: Tippe es zum Starten und Stoppen oder halte es zum Sprechen. Die Aufnahme geht an deinen Computer, der sie zur Umwandlung an OpenAI schickt. **Einstellungen** → **Allgemein** → **Diktierwörter** bewahrt deine eigenen Schreibweisen.
 Eine Nachricht nimmt Fotos bis zu 25 MB zusammen; von einem Computer mit einer älteren Version von Infinitary nimmt sie vier.
 Im Protokoll einer Aufgabe nimmt auch das Feld am Fuß ihres Tabs **Crewmitglied** Fotos und sendet sie auch ohne Text.
 Deine letzten Nachrichten und die Antworten deines ersten Offiziers erscheinen über dem Feld.

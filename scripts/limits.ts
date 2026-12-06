@@ -55,12 +55,6 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 
 /** Each limit that rests on a fact, consent or a physical limit, by file, with its way out. */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
-  "src/shared/cloudVoice.ts": {
-    CLEANUP_INSTRUCTIONS_MAX_CHARS: physical("the save is refused; shorten the instructions"),
-  },
-  "src/shared/wordIndex.ts": {
-    WORD_INDEX_MAX_CHARS: physical("the save is refused; remove the words that matter least"),
-  },
   "src/shared/planParts.ts": {
     PLAN_PART_GOAL_MAX: record(
       "shorten the part's goal to 2,000 characters or fewer, named in emit_card's parts description and its refusal",
@@ -980,7 +974,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
 
 /** Each limit that rests on a number the app made up, by file, with its way out ("none yet" when it has none). */
 export const BASELINE: Record<string, Record<string, string>> = {
+  "src/shared/cloudVoice.ts": {
+    CLEANUP_INSTRUCTIONS_MAX_CHARS: "the save is refused; shorten the instructions",
+  },
   "src/shared/wordIndex.ts": {
+    WORD_INDEX_MAX_ENTRY_CHARS: "the save is refused naming the line; shorten the word or form",
+    WORD_INDEX_MAX_CHARS: "derived from the three limits beside it; it only bounds the request",
     WORD_INDEX_MAX_WORDS: "the first 100 lines are read; the plan took T3 Code's 100 words, and a fuller index says which to keep",
     WORD_INDEX_MAX_FORMS: "the first 8 misheard forms of a word are read; the plan took T3 Code's 8 aliases",
   },

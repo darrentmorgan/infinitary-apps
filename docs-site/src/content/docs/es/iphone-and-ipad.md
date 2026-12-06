@@ -19,7 +19,7 @@ source:
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
-    "06967864c42e18e7"
+    "d9141eb93210cc9c"
   "#infinitary-on-your-home-screen":
     "b204efba7410bbd9"
   "#shortcuts-and-siri":
@@ -133,6 +133,7 @@ También vuelve cuando la ventana se ensancha lo suficiente.
 
 El cuadro de mensaje está al pie de **Inicio**.
 Escribe, o usa el dictado de tu propio teclado, y adjunta fotos de tu biblioteca.
+Cuando tu computadora tiene una clave de OpenAI guardada, un micrófono junto al cuadro, a la respuesta de una tarjeta y al cuadro de dirección de una tarea graba hasta dos minutos: tócalo para empezar y parar, o mantenlo pulsado para hablar. La grabación va a tu computadora, que la envía a OpenAI para obtener las palabras. **Configuración** → **General** → **Palabras de dictado** guarda tus propias grafías.
 Un mensaje lleva fotos de hasta 25 MB en total; desde una computadora con una versión anterior de Infinitary, lleva cuatro.
 En el registro de una tarea, el cuadro al pie de su pestaña **Tripulante** también lleva fotos y las envía aunque no escribas nada.
 Tus últimos mensajes y las respuestas de tu primer oficial se muestran encima del cuadro.

@@ -47,9 +47,9 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "credential",
     "The person's own OpenAI key, typed in Settings on the computer and kept in a file only its owner reads; never a first mate operation",
   ],
-  "inf:voice:cloud:edit": [
+  "inf:voice:cloud:tidy": [
     "not-a-setting",
-    "The person's own word index and cleanup instructions, written in a field on the phone or the computer; the first mate does not rewrite them",
+    "The Mac's own dictated words returned corrected; it changes no setting",
   ],
   "inf:voice:cloud:transcribe": [
     "not-a-setting",

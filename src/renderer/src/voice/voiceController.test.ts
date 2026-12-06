@@ -5,6 +5,7 @@ const fixture = vi.hoisted(() => ({
   transcribe: vi.fn(async () => "hello captain"),
   preparing: null as Promise<{ samples: Float32Array; silent: boolean }> | null,
   stop: vi.fn(),
+  tidy: vi.fn(async (text: string) => text),
 }));
 vi.mock("./micRecorder", () => ({
   MicRecorder: class {
@@ -44,12 +45,28 @@ describe("voice capture duration", () => {
     fixture.preparing = null;
     vi.stubGlobal("requestAnimationFrame", () => 1);
     vi.stubGlobal("cancelAnimationFrame", () => {});
+    fixture.tidy.mockReset();
+    fixture.tidy.mockImplementation(async (text: string) => text);
+    vi.stubGlobal("window", { infinitary: { settings: { tidyDictation: fixture.tidy } } });
   });
 
   it("transcribes a short tap-to-toggle session rather than dropping it as a short hold", async () => {
     await voiceController.start(() => {});
     expect(await voiceController.finish()).toBe("hello captain");
     expect(fixture.transcribe).toHaveBeenCalledWith(fixture.samples);
+  });
+
+  it("returns the local words as the computer tidied them (docs/composer.md, OpenAI dictation and the word index)", async () => {
+    fixture.tidy.mockImplementation(async () => "Hello, Captain.");
+    await voiceController.start(() => {});
+    expect(await voiceController.finish()).toBe("Hello, Captain.");
+    expect(fixture.tidy).toHaveBeenCalledWith("hello captain");
+  });
+
+  it("keeps the local words when the computer cannot tidy them", async () => {
+    fixture.tidy.mockRejectedValue(new Error("down"));
+    await voiceController.start(() => {});
+    expect(await voiceController.finish()).toBe("hello captain");
   });
 
   it("drops an in-flight transcript when abandoned", async () => {

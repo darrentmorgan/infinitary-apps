@@ -951,6 +951,7 @@ export type FirstmateApi = {
     getCloudVoice: () => Promise<CloudVoiceView>;
     editCloudVoice: (edit: CloudVoiceEdit) => Promise<CloudVoiceView>;
     setCloudVoiceKey: (key: string) => Promise<CloudVoiceView>;
+    tidyDictation: (text: string) => Promise<string>;
     getRunbooks: () => Promise<RunbookView[]>;
     openRunbooksFolder: () => Promise<{ ok: true }>;
     viewRunbook: (id: string) => Promise<{ ok: true }>;

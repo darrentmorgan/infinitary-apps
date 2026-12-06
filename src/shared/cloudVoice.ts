@@ -34,11 +34,6 @@ export type CloudVoiceEdit = z.infer<typeof cloudVoiceEditSchema>;
 /** One recording: 16 kHz mono 16-bit little-endian PCM, base64, held in memory only. */
 export const cloudClipSchema = z.object({
   pcm: z.string().max(Math.ceil((VOICE_CLIP_MAX_SAMPLES * 2 * 4) / 3) + 4),
-  /** The language of the recording as an ISO 639-1 code, when the person set one. */
-  language: z
-    .string()
-    .regex(/^[a-z]{2}$/)
-    .optional(),
 });
 export type CloudClip = z.infer<typeof cloudClipSchema>;
 

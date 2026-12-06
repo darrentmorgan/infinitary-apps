@@ -70,6 +70,7 @@ const APP_SECRET_PLACES = [
   "pi-agent",
   "joined",
   "decisions",
+  "voice-cloud",
 ];
 
 /** The same inside the folder a computer that runs work keeps (docs/helper.md, "Where it keeps its data"). */

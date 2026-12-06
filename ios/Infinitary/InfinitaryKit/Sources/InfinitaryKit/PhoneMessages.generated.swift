@@ -2657,9 +2657,12 @@ public enum PhoneMessages {
     public static func `phoneDictationCleanup`() -> String { PhoneWords.format("phoneDictationCleanup", []) }
     public static func `phoneDictationCleanupReset`() -> String { PhoneWords.format("phoneDictationCleanupReset", []) }
     public static func `phoneDictationFailed`() -> String { PhoneWords.format("phoneDictationFailed", []) }
+    public static func `phoneDictationKeyMissing`() -> String { PhoneWords.format("phoneDictationKeyMissing", []) }
+    public static func `phoneDictationKeySaved`() -> String { PhoneWords.format("phoneDictationKeySaved", []) }
     public static func `phoneDictationMicDenied`() -> String { PhoneWords.format("phoneDictationMicDenied", []) }
     public static func `phoneDictationNoKey`() -> String { PhoneWords.format("phoneDictationNoKey", []) }
     public static func `phoneDictationOffline`() -> String { PhoneWords.format("phoneDictationOffline", []) }
+    public static func `phoneDictationOpenSettings`() -> String { PhoneWords.format("phoneDictationOpenSettings", []) }
     public static func `phoneDictationRateLimit`() -> String { PhoneWords.format("phoneDictationRateLimit", []) }
     public static func `phoneDictationRejectedKey`() -> String { PhoneWords.format("phoneDictationRejectedKey", []) }
     public static func `phoneDictationSave`() -> String { PhoneWords.format("phoneDictationSave", []) }
@@ -4357,11 +4360,14 @@ public enum PhoneMessages {
     public static func `settingsDevicesWorksOnce`(`left`: String) -> String { PhoneWords.format("settingsDevicesWorksOnce", [`left`]) }
     public static func `settingsDictationCleanup`() -> String { PhoneWords.format("settingsDictationCleanup", []) }
     public static func `settingsDictationCleanupReset`() -> String { PhoneWords.format("settingsDictationCleanupReset", []) }
+    public static func `settingsDictationCleanupSave`() -> String { PhoneWords.format("settingsDictationCleanupSave", []) }
     public static func `settingsDictationKey`() -> String { PhoneWords.format("settingsDictationKey", []) }
     public static func `settingsDictationKeyHelp`() -> String { PhoneWords.format("settingsDictationKeyHelp", []) }
     public static func `settingsDictationKeyRemove`() -> String { PhoneWords.format("settingsDictationKeyRemove", []) }
     public static func `settingsDictationKeySave`() -> String { PhoneWords.format("settingsDictationKeySave", []) }
     public static func `settingsDictationKeySaved`() -> String { PhoneWords.format("settingsDictationKeySaved", []) }
+    public static func `settingsDictationLimitCount`(`count`: String) -> String { PhoneWords.format("settingsDictationLimitCount", [`count`]) }
+    public static func `settingsDictationLimitLine`(`line`: String) -> String { PhoneWords.format("settingsDictationLimitLine", [`line`]) }
     public static func `settingsDictationWords`() -> String { PhoneWords.format("settingsDictationWords", []) }
     public static func `settingsDictationWordsHelp`() -> String { PhoneWords.format("settingsDictationWordsHelp", []) }
     public static func `settingsDictationWordsSave`() -> String { PhoneWords.format("settingsDictationWordsSave", []) }
@@ -8835,9 +8841,12 @@ extension PhoneWords {
         "phoneDictationCleanup": [],
         "phoneDictationCleanupReset": [],
         "phoneDictationFailed": [],
+        "phoneDictationKeyMissing": [],
+        "phoneDictationKeySaved": [],
         "phoneDictationMicDenied": [],
         "phoneDictationNoKey": [],
         "phoneDictationOffline": [],
+        "phoneDictationOpenSettings": [],
         "phoneDictationRateLimit": [],
         "phoneDictationRejectedKey": [],
         "phoneDictationSave": [],
@@ -10535,11 +10544,14 @@ extension PhoneWords {
         "settingsDevicesWorksOnce": ["left"],
         "settingsDictationCleanup": [],
         "settingsDictationCleanupReset": [],
+        "settingsDictationCleanupSave": [],
         "settingsDictationKey": [],
         "settingsDictationKeyHelp": [],
         "settingsDictationKeyRemove": [],
         "settingsDictationKeySave": [],
         "settingsDictationKeySaved": [],
+        "settingsDictationLimitCount": ["count"],
+        "settingsDictationLimitLine": ["line"],
         "settingsDictationWords": [],
         "settingsDictationWordsHelp": [],
         "settingsDictationWordsSave": [],

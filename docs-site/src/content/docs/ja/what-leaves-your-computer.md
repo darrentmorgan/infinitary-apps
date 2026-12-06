@@ -17,7 +17,7 @@ source:
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
-    "50cb335e9e7c664b"
+    "4f936f000dc3a4c3"
   "#diagnostics-the-one-switch-that-sends-to-us":
     "dc4c93e934515f49"
   "#feedback-you-send":
@@ -104,6 +104,7 @@ Infinitary は数時間ごとに、リリースが公開されている場所で
 
 音声入力は、あなたの声をコンピューター上で文字に変えます。
 初めて使うときは、音声モデルを 1 回だけダウンロードする前に確認を求めます。
+iPhone の音声入力は異なります。録音はコンピューターに送られ、設定で保存したキーを使って OpenAI に渡され、文字になります。その後、コンピューターがあなた自身の単語リストで文字を直します。iPhone には何も残りません。
 
 ## 診断：私たちに送る唯一のスイッチ {#diagnostics-the-one-switch-that-sends-to-us}
 

@@ -176,6 +176,15 @@ describe("one computer's files", () => {
     expect(existsSync(stagingDir) ? readdirSync(stagingDir) : []).toEqual([]);
   });
 
+  it("refuses the OpenAI dictation key", async () => {
+    const { userData, reach } = computer();
+    mkdirSync(join(userData, "voice-cloud"), { recursive: true });
+    writeFileSync(join(userData, "voice-cloud", "openai-key"), "sk-test");
+    await expect(
+      reach.answer("inf:files:snapshot", [{ path: join(userData, "voice-cloud", "openai-key") }]),
+    ).rejects.toThrow("never copies");
+  });
+
   it("refuses the sign-ins in every app folder the app has had, and in one made after the first look", async () => {
     const { home, userData, reach, stagingDir } = computer();
     // The one-time move leaves the Firstmate 3000 folder in place, its sign-ins still in it.

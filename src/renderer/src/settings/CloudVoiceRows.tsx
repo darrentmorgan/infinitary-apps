@@ -1,8 +1,9 @@
 import type { CloudVoiceView } from "@shared/cloudVoice";
 import * as m from "@shared/i18n/messages.generated";
-import { useCallback, useEffect, useState } from "react";
-import { Button } from "../design";
+import { useEffect, useState } from "react";
+import { Button, Input } from "../design";
 import { SettingRow } from "./settingRows";
+import { useSettingSave } from "./useSettingSave";
 
 const AREA_STYLE = {
   width: "100%",
@@ -23,39 +24,36 @@ const AREA_STYLE = {
  * only whether one is saved.
  */
 export function CloudVoiceRows() {
-  const [view, setView] = useState<CloudVoiceView | null>(null);
+  const save = useSettingSave(() => window.infinitary.settings.getCloudVoice());
+  const view: CloudVoiceView | null = save.value;
   const [key, setKey] = useState("");
   const [words, setWords] = useState("");
   const [cleanup, setCleanup] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const { refresh } = save;
 
-  const take = useCallback((next: CloudVoiceView) => {
-    setView(next);
-    setWords(next.words);
-    setCleanup(next.cleanup);
-  }, []);
   useEffect(() => {
-    void window.infinitary.settings
-      .getCloudVoice()
-      .then(take)
-      .catch(() => {});
-  }, [take]);
+    void refresh();
+  }, [refresh]);
+  // A saved view, from this window or a phone's edit, becomes the draft.
+  useEffect(() => {
+    if (!view) return;
+    setWords(view.words);
+    setCleanup(view.cleanup);
+  }, [view]);
 
-  const run = (write: () => Promise<CloudVoiceView>) =>
-    write().then(
-      (next) => {
-        setError(null);
-        take(next);
-      },
-      (e: unknown) => setError(e instanceof Error ? e.message : String(e)),
-    );
+  // A refusal shows under the row that asked, once.
+  const [asked, setAsked] = useState<"key" | "words" | "cleanup">("key");
+  const write = (row: typeof asked, change: () => Promise<CloudVoiceView>) => {
+    setAsked(row);
+    return save.save(change);
+  };
 
   return (
     <>
       <SettingRow
         id="cloud-voice-key"
         title={m.settingsDictationKey()}
-        error={error}
+        error={asked === "key" ? save.error : null}
         description={
           view?.keySaved
             ? `${m.settingsDictationKeySaved()} ${m.settingsDictationKeyHelp()}`
@@ -67,18 +65,23 @@ export function CloudVoiceRows() {
             onSubmit={(event) => {
               event.preventDefault();
               if (!key.trim()) return;
-              void run(() => window.infinitary.settings.setCloudVoiceKey(key)).then(() =>
-                setKey(""),
+              void write("key", () => window.infinitary.settings.setCloudVoiceKey(key)).then(
+                (saved) => {
+                  if (saved) setKey("");
+                },
               );
             }}
           >
-            <input
+            <Input
+              // Write-only: the field starts empty every time, and no call
+              // this component can make returns the stored key.
               type="password"
+              mono
               autoComplete="off"
               value={key}
               onChange={(event) => setKey(event.target.value)}
               aria-label={m.settingsDictationKey()}
-              style={{ ...AREA_STYLE, minHeight: 0, width: "11rem" }}
+              style={{ width: "11rem" }}
             />
             <Button variant="primary" size="sm" type="submit" disabled={!key.trim()}>
               {m.settingsDictationKeySave()}
@@ -87,7 +90,9 @@ export function CloudVoiceRows() {
               <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => void run(() => window.infinitary.settings.setCloudVoiceKey(""))}
+                onClick={() =>
+                  void write("key", () => window.infinitary.settings.setCloudVoiceKey(""))
+                }
               >
                 {m.settingsDictationKeyRemove()}
               </Button>
@@ -99,12 +104,15 @@ export function CloudVoiceRows() {
         id="cloud-voice-words"
         title={m.settingsDictationWords()}
         description={m.settingsDictationWordsHelp()}
+        error={asked === "words" ? save.error : null}
         control={
           <Button
             variant="secondary"
             size="sm"
             disabled={!view || words === view.words}
-            onClick={() => void run(() => window.infinitary.settings.editCloudVoice({ words }))}
+            onClick={() =>
+              void write("words", () => window.infinitary.settings.editCloudVoice({ words }))
+            }
           >
             {m.settingsDictationWordsSave()}
           </Button>
@@ -123,6 +131,7 @@ export function CloudVoiceRows() {
         id="cloud-voice-cleanup"
         title={m.settingsDictationCleanup()}
         description=""
+        error={asked === "cleanup" ? save.error : null}
         control={
           <div style={{ display: "flex", gap: "var(--space-2)" }}>
             <Button
@@ -130,7 +139,9 @@ export function CloudVoiceRows() {
               size="sm"
               disabled={!view || cleanup === view.defaultCleanup}
               onClick={() =>
-                void run(() => window.infinitary.settings.editCloudVoice({ cleanup: "" }))
+                void write("cleanup", () =>
+                  window.infinitary.settings.editCloudVoice({ cleanup: "" }),
+                )
               }
             >
               {m.settingsDictationCleanupReset()}
@@ -139,9 +150,11 @@ export function CloudVoiceRows() {
               variant="secondary"
               size="sm"
               disabled={!view || cleanup === view.cleanup}
-              onClick={() => void run(() => window.infinitary.settings.editCloudVoice({ cleanup }))}
+              onClick={() =>
+                void write("cleanup", () => window.infinitary.settings.editCloudVoice({ cleanup }))
+              }
             >
-              {m.settingsDictationWordsSave()}
+              {m.settingsDictationCleanupSave()}
             </Button>
           </div>
         }

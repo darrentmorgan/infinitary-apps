@@ -706,7 +706,7 @@ struct PhoneTaskRecord: View {
                     // The captain: steering from a record in the panel's place brings the panel above the fold.
                     .focused($steerFocused).phonePanelField(steerFocused)
                 if session.canDictate {
-                    PhoneMicButton(session: session, dictation: dictation) { words in
+                    PhoneMicButton(session: session, dictation: dictation, shortcut: steerFocused) { words in
                         draft = draft.isEmpty ? words : "\(draft) \(words)"
                     }
                 }
@@ -723,6 +723,7 @@ struct PhoneTaskRecord: View {
                 .padding(.leading, photosOffered ? 5 : PhoneTheme.space4).padding(.trailing, PhoneTheme.space2)
                 .background(PhoneTheme.surface, in: Capsule())
                 .overlay { Capsule().strokeBorder(PhoneTheme.line) }
+            PhoneDictationProblem(dictation: dictation)
         }.task(id: steerSelection) { await loadSteerPhotos() }
     }
 

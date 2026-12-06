@@ -1,4 +1,5 @@
 import { z } from "zod";
+import * as m from "./i18n/messages.generated";
 
 /**
  * The word index (docs/composer.md, "Voice"): one line per word, "Word:
@@ -7,9 +8,58 @@ import { z } from "zod";
  */
 export const WORD_INDEX_MAX_WORDS = 100;
 export const WORD_INDEX_MAX_FORMS = 8;
-export const WORD_INDEX_MAX_CHARS = 20_000;
+export const WORD_INDEX_MAX_ENTRY_CHARS = 50;
+/** The longest text the limits above allow: every line "Word: form, ..., form" at its longest, plus its newline. */
+export const WORD_INDEX_MAX_CHARS =
+  WORD_INDEX_MAX_WORDS *
+  (WORD_INDEX_MAX_ENTRY_CHARS * (1 + WORD_INDEX_MAX_FORMS) + 2 + 2 * WORD_INDEX_MAX_FORMS + 1);
 
-export const wordIndexTextSchema = z.string().max(WORD_INDEX_MAX_CHARS);
+/**
+ * The first line of an index that breaks a limit, or null: more than 100
+ * words, a word or form over 50 characters, more than 8 forms, or a word
+ * listed twice (docs/composer.md, "OpenAI dictation and the word index").
+ */
+export function indexLimitBreak(text: string): { line: number; reason: "count" | "line" } | null {
+  const seen = new Set<string>();
+  let words = 0;
+  const lines = text.split(/\r?\n/);
+  for (const [at, line] of lines.entries()) {
+    const [head = "", ...rest] = line.split(":");
+    const word = head.trim();
+    if (!word) continue;
+    words += 1;
+    if (words > WORD_INDEX_MAX_WORDS) return { line: at + 1, reason: "count" };
+    const forms = rest
+      .join(":")
+      .split(",")
+      .map((form) => form.trim())
+      .filter(Boolean);
+    const key = word.toLowerCase();
+    if (
+      seen.has(key) ||
+      forms.length > WORD_INDEX_MAX_FORMS ||
+      [word, ...forms].some((entry) => entry.length > WORD_INDEX_MAX_ENTRY_CHARS)
+    )
+      return { line: at + 1, reason: "line" };
+    seen.add(key);
+  }
+  return null;
+}
+
+export const wordIndexTextSchema = z
+  .string()
+  .max(WORD_INDEX_MAX_CHARS)
+  .superRefine((text, context) => {
+    const broke = indexLimitBreak(text);
+    if (!broke) return;
+    context.addIssue({
+      code: "custom",
+      message:
+        broke.reason === "count"
+          ? m.settingsDictationLimitCount({ count: String(WORD_INDEX_MAX_WORDS) })
+          : m.settingsDictationLimitLine({ line: String(broke.line) }),
+    });
+  });
 
 export type WordEntry = { word: string; forms: string[] };
 

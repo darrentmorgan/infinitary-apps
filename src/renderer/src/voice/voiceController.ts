@@ -67,7 +67,11 @@ class VoiceController {
     if (silent) return null;
     const text = await transcribeAudio(samples);
     if (token !== this.sessionToken || !text || isLikelyHallucination(text)) return null;
-    return text;
+    // The local text goes through the same word index and cleanup as the phone's;
+    // a computer that cannot tidy it costs nothing but the polish.
+    const tidied = await window.infinitary.settings.tidyDictation(text).catch(() => text);
+    if (token !== this.sessionToken) return null;
+    return tidied.trim() || text;
   }
 
   /** Drops the capture without transcribing. */

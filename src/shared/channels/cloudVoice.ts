@@ -31,6 +31,14 @@ export const cloudVoiceChannels = {
     request: z.tuple([z.string().max(400)]),
     response: cloudVoiceViewSchema,
   },
+  // The Mac's own local dictation text, tidied with the same index and cleanup.
+  "inf:voice:cloud:tidy": {
+    effect: "change",
+    surface: "core",
+    reach: "home",
+    request: z.tuple([z.string().max(20_000)]),
+    response: z.string(),
+  },
   "inf:voice:cloud:transcribe": {
     effect: "change",
     surface: "core",

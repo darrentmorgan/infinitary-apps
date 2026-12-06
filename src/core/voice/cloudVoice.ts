@@ -117,8 +117,17 @@ export class CloudVoice {
     const entries = parseWordIndex(kept.words);
     const raw = await this.openai(key, clip, indexKeywords(entries), signal);
     if ("reason" in raw) return { ok: false, reason: raw.reason };
-    const cleaned = raw.text.trim() ? await this.cleanup(raw.text, kept, signal) : raw.text;
-    return { ok: true, text: replaceWords(cleaned, entries).trim() };
+    return { ok: true, text: await this.tidyWith(raw.text, kept, signal) };
+  }
+
+  /** The same cleanup and word replacement for text another transcriber made, such as the Mac's local Whisper. */
+  tidy(text: string, signal: AbortSignal): Promise<string> {
+    return this.tidyWith(text, this.kept(), signal);
+  }
+
+  private async tidyWith(text: string, kept: KeptWords, signal: AbortSignal): Promise<string> {
+    const cleaned = text.trim() ? await this.cleanup(text, kept, signal) : text;
+    return replaceWords(cleaned, parseWordIndex(kept.words)).trim();
   }
 
   private async openai(
@@ -133,7 +142,6 @@ export class CloudVoice {
     form.append("model", OPENAI_TRANSCRIBE_MODEL);
     form.append("response_format", "json");
     for (const word of keywords) form.append("keywords[]", word);
-    if (clip.language) form.append("language", clip.language);
     let response: Response;
     try {
       // i18n-exempt: an HTTP header value

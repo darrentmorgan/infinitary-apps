@@ -17,7 +17,7 @@ source:
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
-    "50cb335e9e7c664b"
+    "4f936f000dc3a4c3"
   "#diagnostics-the-one-switch-that-sends-to-us":
     "dc4c93e934515f49"
   "#feedback-you-send":
@@ -101,6 +101,7 @@ Siehe [Infinitary aktualisieren und entfernen](/de/update-and-remove/).
 
 Das Diktat verwandelt deine Stimme auf deinem Computer in Worte.
 Bei der ersten Nutzung fragt es, bevor es einmalig sein Sprachmodell herunterlädt.
+Das Diktat auf dem iPhone ist anders: Die Aufnahme geht an deinen Computer, der sie mit dem Schlüssel aus den Einstellungen an OpenAI schickt, damit Worte daraus werden. Danach korrigiert dein Computer die Worte anhand deiner eigenen Wortliste. Das iPhone behält nichts.
 
 ## Diagnose, der eine Schalter, der etwas an uns sendet {#diagnostics-the-one-switch-that-sends-to-us}
 

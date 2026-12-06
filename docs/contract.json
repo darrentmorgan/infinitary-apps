@@ -103145,7 +103145,7 @@
             "properties": {
               "words": {
                 "type": "string",
-                "maxLength": 20000
+                "maxLength": 46900
               },
               "cleanup": {
                 "type": "string",
@@ -103221,6 +103221,25 @@
         ]
       }
     },
+    "inf:voice:cloud:tidy": {
+      "effect": "change",
+      "reach": "home",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "maxLength": 20000
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "string"
+      }
+    },
     "inf:voice:cloud:transcribe": {
       "effect": "change",
       "reach": "views",
@@ -103233,10 +103252,6 @@
               "pcm": {
                 "type": "string",
                 "maxLength": 5546671
-              },
-              "language": {
-                "type": "string",
-                "pattern": "^[a-z]{2}$"
               }
             },
             "required": [

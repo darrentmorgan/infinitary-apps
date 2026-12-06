@@ -76,6 +76,7 @@ See [Update and remove Infinitary](/update-and-remove/).
 
 Dictation turns your voice into words on your computer.
 The first time you use it, it asks before a one-time download of its speech model.
+Dictation on your iPhone differs: the recording goes to your computer, which sends it to OpenAI to turn into words, with the key you saved in Settings. Your computer then corrects the words against your own word list. The iPhone keeps nothing.
 
 ## Diagnostics, the one switch that sends to us
 

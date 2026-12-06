@@ -2547,9 +2547,12 @@
 "phoneDictationCleanup" = "Instrucciones de limpieza";
 "phoneDictationCleanupReset" = "Usar la predeterminada";
 "phoneDictationFailed" = "No se pudo transcribir esa grabación. Tu borrador se conserva.";
+"phoneDictationKeyMissing" = "Aún no hay una clave guardada. Añade una clave de OpenAI en Ajustes de tu ordenador.";
+"phoneDictationKeySaved" = "Hay una clave guardada en tu ordenador.";
 "phoneDictationMicDenied" = "Permite el micrófono para Infinitary en Ajustes de este iPhone.";
 "phoneDictationNoKey" = "Guarda una clave de OpenAI en Ajustes en tu computadora para dictar.";
 "phoneDictationOffline" = "Tu computadora no pudo conectarse con OpenAI.";
+"phoneDictationOpenSettings" = "Abrir Ajustes";
 "phoneDictationRateLimit" = "OpenAI está ocupado ahora. Inténtalo de nuevo en un momento.";
 "phoneDictationRejectedKey" = "OpenAI no aceptó la clave guardada en tu computadora.";
 "phoneDictationSave" = "Guardar";
@@ -2661,7 +2664,7 @@
 "phonePromptCamera" = "Infinitary escanea el código que abres en Dispositivos en tu computadora para que este teléfono pueda unirse a ella, y toma las fotos que agregas a una respuesta.";
 "phonePromptFaceId" = "Infinitary pide Face ID antes de cada uso de tus secretos que permitas desde este dispositivo.";
 "phonePromptLocalNetwork" = "Infinitary encuentra tu computadora y lee sus tarjetas y su Actividad en tu red, y muestra aquí las computadoras con Sesión remota activada cuando te unes por una dirección.";
-"phonePromptMicrophone" = "Infinitary graba lo que dices para convertirlo en texto. La grabación solo se guarda en memoria y se envía únicamente a tu computadora.";
+"phonePromptMicrophone" = "Infinitary graba lo que dices y lo envía a tu ordenador, que lo envía a OpenAI para convertirlo en texto. No se guarda nada en este iPhone.";
 "phonePromptPhotosAdd" = "Infinitary guarda en tus fotos una imagen o un video del archivo de una tarjeta cuando tú lo eliges.";
 "phonePushAskLine" = "%1$@ sella cada tarjeta y respuesta nuevas solo para este %2$@. El relé de Infinitary las pasa a Apple y no puede leerlas.";
 "phonePushAskTitle" = "¿Recibir una notificación por cada tarjeta?";
@@ -4179,11 +4182,14 @@
 "settingsDevicesWorksOnce" = "funciona una vez · quedan %1$@";
 "settingsDictationCleanup" = "Instrucciones de limpieza";
 "settingsDictationCleanupReset" = "Usar la predeterminada";
+"settingsDictationCleanupSave" = "Guardar instrucciones";
 "settingsDictationKey" = "Clave de OpenAI";
 "settingsDictationKeyHelp" = "Permite que tu iPhone dicte con OpenAI. La clave se queda en esta computadora.";
 "settingsDictationKeyRemove" = "Quitar clave";
 "settingsDictationKeySave" = "Guardar clave";
 "settingsDictationKeySaved" = "Hay una clave guardada.";
+"settingsDictationLimitCount" = "El índice admite como máximo %1$@ palabras.";
+"settingsDictationLimitLine" = "La línea %1$@ supera un límite: una palabra o forma pasa de 50 caracteres, tiene más de 8 formas o la palabra está repetida.";
 "settingsDictationWords" = "Palabras de dictado";
 "settingsDictationWordsHelp" = "Una palabra por línea y, después, cómo se entiende mal: Palabra: error, error.";
 "settingsDictationWordsSave" = "Guardar palabras";

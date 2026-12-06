@@ -172,6 +172,9 @@ struct PhoneSettingsSheet: View {
                     Button(PhoneMessages.phoneDictationWords()) { editingWords = true }
                         .font(PhoneFont.callout).foregroundStyle(PhoneTheme.accent).frame(minHeight: 44)
                         .padding(.top, PhoneTheme.space3).accessibilityIdentifier("dictation-words-open")
+                        .pressedByKeys { editingWords = true }
+                        .phoneStop("dictation-words-open", PhoneStopRing(at: generalRing), outset: 4)
+                        .accessibilityAddTraits(generalRing == "dictation-words-open" ? .isSelected : [])
                 }
                 // INF-4012's direction 1: Infinitary on the computer, its version and update, where it answers them.
                 if session.homeUpdates { PhoneHomeUpdateControls(session: session, row: true).padding(.top, PhoneTheme.space3) }
@@ -196,13 +199,15 @@ struct PhoneSettingsSheet: View {
                         // Tab or the arrows ring a link and Return or Space opens the ringed one. Esc stays the sheet's.
                         .background {
                             PhoneBrowsingKeys(active: !session.homeUpdates, returnOpens: true, keys: [.up, .down, .next, .open]) { key in
-                                let stops = ["privacy-policy", "app-store"]
+                                let stops = (session.homeTakesCloudVoice ? ["dictation-words-open"] : []) + ["privacy-policy", "app-store"]
                                 let at = generalRing.flatMap { stops.firstIndex(of: $0) }
                                 switch key {
-                                case .up: generalRing = stops[max((at ?? 1) - 1, 0)]
+                                case .up: generalRing = stops[max((at ?? stops.count - 1) - 1, 0)]
                                 case .down: generalRing = stops[at.map { min($0 + 1, stops.count - 1) } ?? 0]
                                 case .next: generalRing = stops[at.map { ($0 + 1) % stops.count } ?? 0]
-                                case .open: openURL(generalRing == "app-store" ? store : privacy)
+                                case .open:
+                                    if generalRing == "dictation-words-open" { editingWords = true }
+                                    else { openURL(generalRing == "app-store" ? store : privacy) }
                                 case .left, .right, .stop: break
                                 }
                             }.frame(width: 0, height: 0).accessibilityHidden(true)

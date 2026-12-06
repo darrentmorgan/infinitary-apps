@@ -3,6 +3,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DEFAULT_CLEANUP_INSTRUCTIONS } from "@shared/cloudVoice";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CloudVoice, OPENAI_TRANSCRIBE_MODEL, wavFromPcm } from "./cloudVoice";
 
@@ -41,7 +42,7 @@ afterEach(async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-const clip = { pcm: Buffer.alloc(3200).toString("base64"), language: "en" };
+const clip = { pcm: Buffer.alloc(3200).toString("base64") };
 
 function voice(
   answer: (text: string) => { text: string } | { failed: string } = () => ({
@@ -86,7 +87,6 @@ describe("CloudVoice", () => {
     expect(seen[0]?.body).toMatch(/Infinitary/);
     expect(seen[0]?.body).toMatch(/Claude Code/);
     expect(seen[0]?.body).not.toContain("in finitary");
-    expect(seen[0]?.body).toContain('name="language"');
     expect(prompts[0]).toContain("Infinitary: in finitary");
     expect(prompts[0]).toContain("ask cloud code about in finitary um");
   });
@@ -119,6 +119,22 @@ describe("CloudVoice", () => {
     expect(await v.transcribe(clip, AbortSignal.timeout(5000))).toEqual({ ok: false, reason });
   });
 
+  it("tidies the Mac's own local text with the same cleanup and index, with no request to OpenAI", async () => {
+    const { v, prompts } = voice(() => ({
+      text: JSON.stringify({ text: "ask cloud code about in finitary" }),
+    }));
+    expect(await v.tidy("ask cloud code about in finitary um", AbortSignal.timeout(5000))).toBe(
+      "ask Claude Code about Infinitary",
+    );
+    expect(prompts).toHaveLength(1);
+    expect(seen).toHaveLength(0);
+  });
+
+  it("keeps the local words, still replaced, when their cleanup fails", async () => {
+    const { v } = voice(() => ({ failed: "down" }));
+    expect(await v.tidy("open in finitary", AbortSignal.timeout(5000))).toBe("open Infinitary");
+  });
+
   it("says no-key without a request when none is saved", async () => {
     const { v } = voice();
     expect(await v.transcribe(clip, AbortSignal.timeout(5000))).toEqual({
@@ -141,7 +157,7 @@ describe("CloudVoice", () => {
     const { v } = voice();
     const custom = v.edit({ cleanup: "Keep every um." });
     expect(custom.cleanup).toBe("Keep every um.");
-    expect(v.edit({ cleanup: "" }).cleanup).toBe(custom.defaultCleanup);
+    expect(v.edit({ cleanup: "" }).cleanup).toBe(DEFAULT_CLEANUP_INSTRUCTIONS);
   });
 });
 

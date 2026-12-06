@@ -19,7 +19,7 @@ source:
   "#read-a-card-on-an-open-foldable-iphone":
     "9259d8f54a0ee6a1"
   "#talk-to-your-first-mate":
-    "06967864c42e18e7"
+    "d9141eb93210cc9c"
   "#infinitary-on-your-home-screen":
     "b204efba7410bbd9"
   "#shortcuts-and-siri":
@@ -133,6 +133,7 @@ Elle revient aussi quand la fenêtre s’élargit suffisamment.
 
 La zone de message se trouve au bas de **Accueil**.
 Tapez, ou utilisez la dictée de votre clavier, et joignez des photos de votre photothèque.
+Quand votre ordinateur a une clé OpenAI enregistrée, un micro à côté de la zone de saisie, de la réponse d’une carte et de la zone de pilotage d’une tâche enregistre jusqu’à deux minutes : touchez-le pour démarrer et arrêter, ou maintenez-le pour parler. L’enregistrement va à votre ordinateur, qui l’envoie à OpenAI pour en tirer les mots. **Réglages** → **Général** → **Mots de dictée** garde vos propres graphies.
 Un message prend des photos jusqu’à 25 Mo au total ; depuis un ordinateur doté d’une version plus ancienne d’Infinitary, il en prend quatre.
 Dans la fiche d’une tâche, la zone au pied de son onglet **Équipier** prend aussi des photos, et les envoie même sans rien taper.
 Vos derniers messages et les réponses de votre second s’affichent au-dessus de la zone.

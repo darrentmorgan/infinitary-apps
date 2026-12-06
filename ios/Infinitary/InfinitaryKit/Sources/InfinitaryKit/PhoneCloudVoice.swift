@@ -84,9 +84,14 @@ extension ReadOnlySession {
     }
 
     /// One recording, 16 kHz mono 16-bit PCM, to the computer; its words come back, or why there are none.
-    public func transcribe(_ pcm: Data, language: String?) async throws -> PhoneTranscript {
-        var clip: [String: Any] = ["pcm": pcm.base64EncodedString()]
-        if let language { clip["language"] = language }
-        return try await request(.cloudVoiceTranscribe, args: [clip], as: PhoneTranscript.self, waits: false)
+    public func transcribe(_ pcm: Data) async throws -> PhoneTranscript {
+        try await request(.cloudVoiceTranscribe, args: [["pcm": pcm.base64EncodedString()]], as: PhoneTranscript.self, waits: false)
+    }
+
+    /// Reads the computer's key status and word index again, for a screen that shows them.
+    public func refreshCloudVoice() async {
+        guard homeTakesCloudVoice, contact == "in-reach",
+              let value = try? await request(.cloudVoice, as: PhoneCloudVoice.self) else { return }
+        dictation.reading = value
     }
 }

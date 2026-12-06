@@ -98678,6 +98678,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use the default`;
   }
+  function settingsDictationCleanupSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ التعليمات`;
+      case "de":
+        return `Anweisungen sichern`;
+      case "es":
+        return `Guardar instrucciones`;
+      case "fr":
+        return `Enregistrer les instructions`;
+      case "ja":
+        return `指示を保存`;
+      case "ko":
+        return `지침 저장`;
+      case "pt-BR":
+        return `Salvar instruções`;
+      case "zh-Hans":
+        return `保存说明`;
+      case "zh-Hant":
+        return `儲存說明`;
+      case "en-XA":
+        return `[Šáṽé îñšţŕûçţîöñš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Save instructions‬`;
+    }
+    return `Save instructions`;
+  }
   function settingsDictationKey() {
     switch (currentLanguage()) {
       case "ar":
@@ -98812,6 +98839,62 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮A key is saved.‬`;
     }
     return `A key is saved.`;
+  }
+  function settingsDictationLimitCount(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتسع الفهرس لـ ${count} كلمة على الأكثر.`;
+      case "de":
+        return `Der Index fasst höchstens ${count} Wörter.`;
+      case "es":
+        return `El índice admite como máximo ${count} palabras.`;
+      case "fr":
+        return `L’index contient au plus ${count} mots.`;
+      case "ja":
+        return `索引に入れられる語は最大 ${count} 語です。`;
+      case "ko":
+        return `색인에는 최대 ${count}개의 단어를 넣을 수 있습니다.`;
+      case "pt-BR":
+        return `O índice aceita no máximo ${count} palavras.`;
+      case "zh-Hans":
+        return `索引最多容纳 ${count} 个词。`;
+      case "zh-Hant":
+        return `索引最多容納 ${count} 個詞。`;
+      case "en-XA":
+        return `[Ţĥé îñðéẋ ĥöļðš áţ ɱöšţ ${count} ŵöŕðš. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The index holds at most ‬${count}‮ words.‬`;
+    }
+    return `The index holds at most ${count} words.`;
+  }
+  function settingsDictationLimitLine(input2) {
+    const line2 = input2.line;
+    switch (currentLanguage()) {
+      case "ar":
+        return `السطر ${line2} يتجاوز حدًّا: كلمة أو صيغة تزيد على 50 حرفًا، أو أكثر من 8 صيغ، أو كلمة مكررة.`;
+      case "de":
+        return `Zeile ${line2} verletzt eine Grenze: Ein Wort oder eine Form hat über 50 Zeichen, es gibt mehr als 8 Formen oder das Wort steht doppelt.`;
+      case "es":
+        return `La línea ${line2} supera un límite: una palabra o forma pasa de 50 caracteres, tiene más de 8 formas o la palabra está repetida.`;
+      case "fr":
+        return `La ligne ${line2} dépasse une limite : un mot ou une forme fait plus de 50 caractères, il y a plus de 8 formes, ou le mot figure deux fois.`;
+      case "ja":
+        return `${line2} 行目が上限を超えています。語または形が 50 文字を超えるか、形が 8 つを超えるか、同じ語が重複しています。`;
+      case "ko":
+        return `${line2}번째 줄이 한도를 넘습니다. 단어나 형태가 50자를 넘거나, 형태가 8개를 넘거나, 같은 단어가 두 번 있습니다.`;
+      case "pt-BR":
+        return `A linha ${line2} passa de um limite: uma palavra ou forma tem mais de 50 caracteres, há mais de 8 formas ou a palavra aparece duas vezes.`;
+      case "zh-Hans":
+        return `第 ${line2} 行超出限制:词或写法超过 50 个字符、写法超过 8 个,或该词重复出现。`;
+      case "zh-Hant":
+        return `第 ${line2} 行超出限制:詞或寫法超過 50 個字元、寫法超過 8 個,或該詞重複出現。`;
+      case "en-XA":
+        return `[Ļîñé ${line2} ƀŕéáķš á ļîɱîţ: á ŵöŕð öŕ ƒöŕɱ îš öṽéŕ 50 çĥáŕáçţéŕš, îţ ĥáš ɱöŕé ţĥáñ 8 ƒöŕɱš, öŕ ţĥé ŵöŕð îš ļîšţéð ţŵîçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Line ‬${line2}‮ breaks a limit: a word or form is over 50 characters, it has more than 8 forms, or the word is listed twice.‬`;
+    }
+    return `Line ${line2} breaks a limit: a word or form is over 50 characters, it has more than 8 forms, or the word is listed twice.`;
   }
   function settingsDictationWords() {
     switch (currentLanguage()) {
@@ -154461,11 +154544,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesWorksOnce,
     settingsDictationCleanup,
     settingsDictationCleanupReset,
+    settingsDictationCleanupSave,
     settingsDictationKey,
     settingsDictationKeyHelp,
     settingsDictationKeyRemove,
     settingsDictationKeySave,
     settingsDictationKeySaved,
+    settingsDictationLimitCount,
+    settingsDictationLimitLine,
     settingsDictationWords,
     settingsDictationWordsHelp,
     settingsDictationWordsSave,
@@ -159390,11 +159476,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesWorksOnce": ["left"],
     "settingsDictationCleanup": [],
     "settingsDictationCleanupReset": [],
+    "settingsDictationCleanupSave": [],
     "settingsDictationKey": [],
     "settingsDictationKeyHelp": [],
     "settingsDictationKeyRemove": [],
     "settingsDictationKeySave": [],
     "settingsDictationKeySaved": [],
+    "settingsDictationLimitCount": ["count"],
+    "settingsDictationLimitLine": ["line"],
     "settingsDictationWords": [],
     "settingsDictationWordsHelp": [],
     "settingsDictationWordsSave": [],
@@ -169190,6 +169279,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     "kept-files": ["destructive", "A shorter time deletes kept working files at once"],
     "panels-switch": ["consent", "The panels switch is the captain's consent to run panels at all"],
     dictation: true,
+    // i18n-exempt: coverage reason, never shown
+    "dictation-words": [
+      "ruling",
+      "The cleanup instructions go to a model with every dictation, so only the captain's own words write them"
+    ],
     "firstmate-model": true,
     "firstmate-account": true,
     "crew-slots": true,

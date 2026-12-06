@@ -17,7 +17,7 @@ source:
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
-    "50cb335e9e7c664b"
+    "4f936f000dc3a4c3"
   "#diagnostics-the-one-switch-that-sends-to-us":
     "dc4c93e934515f49"
   "#feedback-you-send":
@@ -101,6 +101,7 @@ Infinitary 每隔几个小时会从发布版本的地方检查是否有新版本
 
 听写在你的电脑上把你的声音转成文字。
 你第一次使用它时，会先询问你，再一次性下载它的语音模型。
+iPhone 上的听写不同:录音会发到你的电脑,电脑用你在“设置”中保存的密钥把它发给 OpenAI 转成文字,然后按你自己的词表修正。iPhone 不保留任何内容。
 
 ## 诊断，唯一向我们发送内容的开关 {#diagnostics-the-one-switch-that-sends-to-us}
 

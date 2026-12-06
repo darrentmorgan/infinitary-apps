@@ -179,4 +179,4 @@ Any change to the center crew animation updates the desktop app and the iOS app 
 ## The iPhone dictates through the computer's OpenAI key (captain)
 
 The captain asked for OpenAI transcription, a custom cleanup prompt and a known-words list on the phone, modelled on T3 Code, approved as INA-13's plan.
-The phone records and the computer holds the key, so no key reaches the phone; the Mac's own dictation stays on local Whisper.
+The phone records and the computer holds the key, so no key reaches the phone; the Mac's own dictation stays on local Whisper and takes no key, with its words tidied on the computer by the same cleanup and word index.

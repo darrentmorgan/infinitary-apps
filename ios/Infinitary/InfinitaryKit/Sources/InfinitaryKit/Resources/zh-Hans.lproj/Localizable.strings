@@ -2547,9 +2547,12 @@
 "phoneDictationCleanup" = "整理指令";
 "phoneDictationCleanupReset" = "使用默认值";
 "phoneDictationFailed" = "无法转写这段录音。你的草稿已保留。";
+"phoneDictationKeyMissing" = "还没有保存密钥。请在电脑的“设置”中添加 OpenAI 密钥。";
+"phoneDictationKeySaved" = "密钥已保存在你的电脑上。";
 "phoneDictationMicDenied" = "请在这台 iPhone 的“设置”中允许 Infinitary 使用麦克风。";
 "phoneDictationNoKey" = "请先在电脑的“设置”中保存 OpenAI 密钥，才能听写。";
 "phoneDictationOffline" = "你的电脑无法连接 OpenAI。";
+"phoneDictationOpenSettings" = "打开设置";
 "phoneDictationRateLimit" = "OpenAI 现在较忙，请稍后再试。";
 "phoneDictationRejectedKey" = "OpenAI 不接受电脑上保存的密钥。";
 "phoneDictationSave" = "保存";
@@ -2661,7 +2664,7 @@
 "phonePromptCamera" = "Infinitary 会扫描你在电脑上“设备”中打开的二维码，让这台手机加入它，也会拍摄你添加到回复中的照片。";
 "phonePromptFaceId" = "每次使用你允许从这台设备使用的机密之前，Infinitary 都会请求面容 ID。";
 "phonePromptLocalNetwork" = "Infinitary 会在你的网络上找到你的电脑并读取它的卡片和动态；当你通过地址加入时，还会在这里列出开启了“远程登录”的电脑。";
-"phonePromptMicrophone" = "Infinitary 会录下你说的话并转成文字。录音只保存在内存中，并且只发送到你的电脑。";
+"phonePromptMicrophone" = "Infinitary 会录下你说的话并发送到你的电脑,再由电脑发送给 OpenAI 转成文字。录音不会保存在这台 iPhone 上。";
 "phonePromptPhotosAdd" = "在你选择时，Infinitary 会把卡片文件中的图片或视频存储到你的照片中。";
 "phonePushAskLine" = "%1$@ 会把每张新卡片和回复只为这台 %2$@ 封好。Infinitary 的中转服务只把它转交给 Apple，无法读取内容。";
 "phonePushAskTitle" = "每张卡片都发通知吗？";
@@ -4179,11 +4182,14 @@
 "settingsDevicesWorksOnce" = "仅可使用一次 · 剩余 %1$@";
 "settingsDictationCleanup" = "整理指令";
 "settingsDictationCleanupReset" = "使用默认值";
+"settingsDictationCleanupSave" = "保存说明";
 "settingsDictationKey" = "OpenAI 密钥";
 "settingsDictationKeyHelp" = "让你的 iPhone 用 OpenAI 听写。密钥只保存在这台电脑上。";
 "settingsDictationKeyRemove" = "移除密钥";
 "settingsDictationKeySave" = "保存密钥";
 "settingsDictationKeySaved" = "已保存密钥。";
+"settingsDictationLimitCount" = "索引最多容纳 %1$@ 个词。";
+"settingsDictationLimitLine" = "第 %1$@ 行超出限制:词或写法超过 50 个字符、写法超过 8 个,或该词重复出现。";
 "settingsDictationWords" = "听写词汇";
 "settingsDictationWordsHelp" = "每行一个词，后面写它常被听错成的样子：词：听错一，听错二。";
 "settingsDictationWordsSave" = "保存词汇";
