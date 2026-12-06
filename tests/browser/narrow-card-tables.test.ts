@@ -38,14 +38,25 @@ const QUESTION = `<fieldset><legend>How much should the notes cover?</legend>
 
 const FRAME = "narrow-card-tables";
 
+type Answers = { type: string; answers?: { name?: string; value?: unknown }[] };
+let heard: Answers[] = [];
+
 function mount(html: string, width: number): void {
+  heard = [];
   const frame = document.createElement("iframe");
   frame.name = FRAME;
   frame.setAttribute("sandbox", "allow-scripts");
   frame.style.cssText = `width:${width}px;height:900px;border:0`;
   addEventListener("message", (event) => {
     const data = event.data as { type?: string; document?: string };
-    if (event.source !== frame.contentWindow || data.type !== "ready") return;
+    if (event.source !== frame.contentWindow) return;
+    heard.push(event.data as Answers);
+    if (data.type !== "ready") return;
+    // The form reading is what turns a tap on a box into an answer.
+    frame.contentWindow?.postMessage(
+      { fm: FRAME_BRIDGE_VERSION, type: "form", fill: [], readOnly: false },
+      "*",
+    );
     frame.contentWindow?.postMessage(
       { fm: FRAME_BRIDGE_VERSION, type: "initialize", document: data.document },
       "*",
@@ -143,21 +154,78 @@ test("a tradeoff question on a narrow card shows each box's radio circle, an unp
   expect(unpicked.ringEdge).not.toBe(unpicked.boxEdge);
 });
 
-test("the folded tradeoff table on a narrow card stacks with a column name and a level word on each cell", async () => {
-  mount(QUESTION, 338);
-  const cells = (await commands.evaluateInFrame(
+type Cell = { display: string; head: string; before: string; after: string; col: string | null };
+
+/** How the folded tradeoff table's cells draw once its fold is open. */
+function readFold(): Promise<Cell[]> {
+  return commands.evaluateInFrame(
     FRAME,
     (() => {
-      const table = document.querySelector("table[data-inf-tradeoff]") as HTMLElement;
-      return [...table.querySelectorAll("td[data-inf-col]")].map((cell) => [
-        cell.getAttribute("data-inf-col"),
-        cell.getAttribute("data-inf-level-word"),
-      ]);
+      (document.querySelector("details[data-inf-tradeoff-table]") as HTMLDetailsElement).open =
+        true;
+      const table = document.querySelector("details[data-inf-tradeoff-table] table") as HTMLElement;
+      const head = table.querySelector("tr[data-inf-head]");
+      return [...table.querySelectorAll("td[data-inf-col]")].map((cell) => ({
+        display: getComputedStyle(cell).display,
+        head: head ? getComputedStyle(head).display : "none-marked",
+        before: getComputedStyle(cell, "::before").content,
+        after: getComputedStyle(cell, "::after").content,
+        col: cell.getAttribute("data-inf-col"),
+      }));
     }).toString(),
-  )) as string[][];
-  expect(cells[0]).toEqual(["Stays accurate", "High"]);
-  expect(cells[1]).toEqual(["Answers without a lookup", "Low"]);
-  expect(cells).toHaveLength(6);
+  ) as Promise<Cell[]>;
+}
+
+test("the folded tradeoff table on a narrow card stacks with a column name and a level word on each cell", async () => {
+  mount(QUESTION, 338);
+  await expect.poll(async () => (await readFold()).length).toBe(6);
+  const cells = await readFold();
+  expect(cells.map((cell) => cell.display)).toEqual(Array(6).fill("block"));
+  expect(cells.every((cell) => cell.head === "none")).toBe(true);
+  expect(cells[0]).toMatchObject({
+    col: "Stays accurate",
+    before: '"Stays accurate"',
+    after: '" · High"',
+  });
+  expect(cells[1]).toMatchObject({
+    col: "Answers without a lookup",
+    before: '"Answers without a lookup"',
+    after: '" · Low"',
+  });
+});
+
+test("the folded tradeoff table on a wide card keeps its columns and adds no level words", async () => {
+  mount(QUESTION, 700);
+  await expect.poll(async () => (await readFold()).length).toBe(6);
+  const cells = await readFold();
+  expect(cells.some((cell) => cell.display === "block")).toBe(false);
+  expect(cells.map((cell) => cell.after)).toEqual(Array(6).fill("none"));
+});
+
+test("a tap on a tradeoff box picks its option and reports the answer", async () => {
+  mount(QUESTION, 338);
+  await expect.poll(async () => (await readRing("map")).ring).toBe("inline-block 13px 13px");
+  await commands.evaluateInFrame(
+    FRAME,
+    (() =>
+      (document.querySelector('[data-inf-tradeoff-pick="map"]') as HTMLElement).click()).toString(),
+  );
+  await expect
+    .poll(async () =>
+      commands.evaluateInFrame(
+        FRAME,
+        (() =>
+          document
+            .querySelector('[data-inf-tradeoff-pick="map"]')
+            ?.hasAttribute("data-inf-tradeoff-picked")).toString(),
+      ),
+    )
+    .toBe(true);
+  await expect
+    .poll(() =>
+      JSON.stringify(heard.filter((message) => message.type === "answers").pop()?.answers ?? []),
+    )
+    .toContain('"map"');
 });
 
 test("a wide card leaves its tradeoff boxes' ring at the Mac's own size", async () => {

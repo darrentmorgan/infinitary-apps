@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cardBodyMarkup } from "./cardBodyMarkup";
 import { withTableLabels } from "./tableLabels";
 
-// The captain's request for phone cards (INA-40's approved plan): a wide table
+// The captain's request for phone cards (issue #554): a wide table
 // must show cleanly on a narrow card, naming each cell's column. The table below
 // is the shape of a real answer table, two checkouts of one repository, written
 // with a header row and a class the author added.

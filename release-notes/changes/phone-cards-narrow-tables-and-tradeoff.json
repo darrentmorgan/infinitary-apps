@@ -12,7 +12,7 @@
       "picture": {
         "dark": "phone-cards-narrow-tables-and-tradeoff-dark.webp",
         "light": "phone-cards-narrow-tables-and-tradeoff-light.webp",
-        "alt": "A narrow card whose table has stacked into rows, each path and status under its own column name, with a question starting below"
+        "alt": "A narrow decision card: a table stacked into rows with each folder and status under its own column name, then a question whose three option boxes each show a round button"
       }
     }
   ],
