@@ -33,7 +33,9 @@ function plainTextBody(text: string): string {
   const linked = splitCardBodyUrls(text)
     .map((part) => {
       const escaped = escapeHtml(part.value);
-      return part.type === "url" ? `<a href="${escapeHtml(addressHref(part.value))}">${escaped}</a>` : escaped;
+      return part.type === "url"
+        ? `<a href="${escapeHtml(addressHref(part.value))}">${escaped}</a>`
+        : escaped;
     })
     .join("");
   return linked
