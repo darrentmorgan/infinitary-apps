@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "cloud-runs-claude-live-fixes",
+      "reason": "Fixes the Claude cloud runner before it ships, so it works as the cloud-runs-claude note already says: the routine gets an environment, its repository, its own prompt and no connectors, the run's link opens its page, a run that cannot do the work sends no phone notification, and the watch sees a run end."
+    }
+  ]
+}

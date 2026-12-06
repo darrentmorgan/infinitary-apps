@@ -1,4 +1,6 @@
 import { runClaude } from "../claude/claudeCli";
+import { claudeLoginOrganization } from "../claude/claudeQuota";
+import { hostEnv } from "../hostEnv";
 import type { AccountVault } from "../pi/accountVault";
 import type { ManagedAuth } from "../quota/auth";
 import { claudeStoreDirOf } from "../quota/homeQuota";
@@ -6,7 +8,7 @@ import { createQuotaHttp, type QuotaHttp } from "../quota/http";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { ClaudeCloudApi } from "./claudeCloudApi";
-import { ClaudeRunner } from "./claudeRunner";
+import { ClaudeRunner, pushedGithubRepository } from "./claudeRunner";
 
 /** A follow-up is one short exchange with the client; a silent one ends here. */
 const FOLLOW_UP_TIMEOUT_MS = 120_000;
@@ -31,10 +33,19 @@ export function startHomeCloud(options: {
   const claude = new ClaudeCloudApi({
     http: options.http ?? createQuotaHttp(),
     credential: options.credential,
+    organization: async (accountId) => {
+      const configDir = claudeStoreDirOf(vault, accountId);
+      return configDir ? claudeLoginOrganization(configDir, hostEnv()) : undefined;
+    },
   });
   return new ClaudeRunner({
     tasks: options.tasks,
     repoOf: (repoId) => options.repos.get(repoId),
+    repositoryOf: async (taskId) => {
+      const repoId = options.tasks.get(taskId)?.repoId;
+      const repo = repoId ? options.repos.get(repoId) : undefined;
+      return repo ? pushedGithubRepository(repo) : undefined;
+    },
     claude,
     claudeAccountOf: (taskId) => {
       const own = options.accountOf(taskId);

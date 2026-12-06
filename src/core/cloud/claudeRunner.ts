@@ -8,6 +8,7 @@ import type { RepoView } from "@shared/repos";
 import type { CloudRunner } from "../orchestrator/cloudRuns";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
+import { git } from "../workspace/git";
 import type { ClaudeCloudApi } from "./claudeCloudApi";
 import { CloudReadError, type CloudRunReading } from "./cloudWatch";
 
@@ -37,9 +38,27 @@ export function githubSlugOf(origin: string | null | undefined): string | undefi
   return match ? `${match[1]}/${match[2]}` : undefined;
 }
 
+/**
+ * The GitHub repository a project pushes to: a fork's own address, never the
+ * upstream its `origin` may fetch from, since a cloud run clones the
+ * repository the app pushed the starting branch to. The saved origin answers
+ * when git names no push address.
+ */
+export async function pushedGithubRepository(
+  repo: Pick<RepoView, "path" | "origin">,
+): Promise<{ slug: string; url: string } | undefined> {
+  const pushed = await git(repo.path, ["remote", "get-url", "--push", "origin"]).catch(
+    () => undefined,
+  );
+  const slug = githubSlugOf(pushed?.trim() || repo.origin);
+  return slug ? { slug, url: `https://github.com/${slug}` } : undefined;
+}
+
 export type ClaudeRunnerHost = {
   tasks: TaskService;
-  repoOf: (repoId: string) => Pick<RepoView, "name" | "origin"> | undefined;
+  repoOf: (repoId: string) => Pick<RepoView, "name"> | undefined;
+  /** The GitHub repository the task's project pushes to (`pushedGithubRepository`), or none off GitHub. */
+  repositoryOf: (taskId: string) => Promise<{ slug: string; url: string } | undefined>;
   claude: ClaudeCloudApi;
   /** The Claude account a task's cloud run is started and read on, or why none can be. */
   claudeAccountOf: (taskId: string) => { accountId: string } | { refusal: string };
@@ -70,20 +89,25 @@ export class ClaudeRunner implements CloudRunner {
   ): Promise<string> {
     const record = this.host.tasks.get(task.id);
     const repo = record?.repoId ? this.host.repoOf(record.repoId) : undefined;
-    const slug = githubSlugOf(repo?.origin);
+    const repository = record && repo ? await this.host.repositoryOf(record.id) : undefined;
     // i18n-exempt: served to the cloud agent or the crewmate, or a host timeline line, stays English
-    if (!record || !repo || !slug) return this.refuse("the task's project is not on GitHub.");
+    if (!record || !repo || !repository) return this.refuse("the task's project is not on GitHub.");
     const account = this.host.claudeAccountOf(task.id);
     if ("refusal" in account) return this.refuse(account.refusal);
     try {
       const routine = await this.host.claude.routine(account.accountId, {
         name: `Infinitary: ${repo.name}`,
-        repository: `https://github.com/${slug}`,
+        repository: repository.url,
       });
       const fired = await this.host.claude.fire(
         account.accountId,
         routine.id,
-        cloudBriefFor({ brief: run.brief, repository: slug, base: run.base, branch: run.branch }),
+        cloudBriefFor({
+          brief: run.brief,
+          repository: repository.slug,
+          base: run.base,
+          branch: run.branch,
+        }),
       );
       const now = this.host.now();
       const kept: CloudRun = {

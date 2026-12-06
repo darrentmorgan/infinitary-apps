@@ -41,7 +41,17 @@ The brief carries no secrets, and when a task goes to the cloud is the crewmate'
 `ClaudeRunner` (`src/core/cloud/claudeRunner.ts`) is the `CloudRunner` the home holds (`src/core/cloud/homeCloud.ts`), and only the home: it reads the run and holds the branches.
 It runs on the routed account's own Claude sign-in, read the way the quota sensor reads it, and falls back to the first enabled Claude account when the task's account is another provider's.
 A start finds or creates the project's routine, named `Infinitary: <project name>`, fires it with the crewmate's brief and the base and result branch, and keeps the run on the task's delivery record with one timeline line carrying the run's link.
-A run's name for the crewmate is its session id.
+A routine found by name is updated to the same body before it is fired, so one made by hand or by an older app gets it too.
+The body (`claudeRoutineBody`) holds:
+
+- The account's first environment of the kind that runs in Claude's own cloud, from its environment list; the vendor refuses a routine without one.
+  The app makes none, so an account with none is refused with what passes: the person makes one once at claude.ai/code.
+- The GitHub repository the project pushes to as the routine's one repository (`pushedGithubRepository`): the project's push address, or its origin when it has none, so a fork whose origin fetches from upstream names the fork.
+- No connectors (`clear_mcp_connections`): left out, the vendor attaches every connector the account has to the routine, and each run could reach them.
+- Its own prompt, `CLAUDE_ROUTINE_PROMPT`: the vendor hands a fire's text to the run as data, to be followed only when the routine's prompt says so, and the prompt says to follow it.
+- The vendor's own list of tools a run may use without asking, and no phone push tool (`CLAUDE_CLOUD_DENIED_TOOLS`), so a run that cannot do the work says why in its last message instead of reaching the person's phone.
+
+A run's name for the crewmate is its session id, which the vendor writes `cse_…`; its page is `claude.ai/code/session_…` with the same rest (`claudeRunPage`).
 A follow-up goes through `claude -p --cloud` under the account's own folder.
 The vendor has no stop call, so a stop sends a follow-up asking the run to stop and ends the watch, and its answer says so.
 Cancel, settle and a stronger-model takeover end every watched run the same way and write a timeline line saying whether it was reached.
@@ -50,6 +60,7 @@ The crewmate fetches the result branch and deletes the branches it pushed with i
 ## The watch
 
 `CloudWatcher` (`src/core/cloud/cloudWatch.ts`) reads each watched run on the supervisor's 60 second check tick with no model turn, as the CI run watch does.
+A routine's run keeps the status `active` after its turn is over, so its worker's word decides, read as the vendor's own client reads it: `idle` or `requires_action` ends the run, `running` keeps it working, and an unset worker is a run still being set up (`claudeRunReading`).
 A run is bound at 6 hours, then ends as timed out.
 A transient answer waits for the next tick, a run the vendor no longer lists ends as gone, and a refused sign-in ends as unreadable.
 The end writes one timeline line with the run's link, steers the crewmate once under the inbox name `cloud-run:<session>:<since>:end`, and only then records the end, so a restart between the two never loses or repeats the wake.
@@ -58,5 +69,6 @@ The card's checks cell reads the run as a watched wait (`TaskWait.url`, set from
 
 ## The vendor's side
 
-`src/core/cloud/claudeCloudApi.ts` reads Claude's code-session routes on `api.anthropic.com` with the account's own sign-in: it lists routines, fires one, lists sessions and reads a session's events.
+`src/core/cloud/claudeCloudApi.ts` reads Claude's code-session routes on `api.anthropic.com` with the account's own sign-in: it lists the account's environments, lists, makes and updates routines, fires one, lists sessions and reads a session's events.
+The environment list is asked for the organization the account's own client saved beside its login, as that client asks it.
 Those routes are not published, so every parser is one function over a vendor answer and the wire format lives in that file alone.
