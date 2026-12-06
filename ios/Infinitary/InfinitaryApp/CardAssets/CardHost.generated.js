@@ -172221,12 +172221,12 @@ ${REVISION_HIGHLIGHT_STYLE}`;
       box: welcomeLabelBox()
     };
   }
-  const WELCOME_WORDS = english(chapterWords);
-  const WELCOME_STARTERS_LEAD = english(() => welcomeStartersLead());
+  english(chapterWords);
+  english(() => welcomeStartersLead());
   const WELCOME_STARTERS = english(starters);
-  const WELCOME_FIRSTMATE_STARTER = english(firstmateStarter);
-  const WELCOME_LABELS = english(labels);
-  const WELCOME_FOLDER_STARTER = WELCOME_STARTERS[2];
+  english(firstmateStarter);
+  english(labels);
+  WELCOME_STARTERS[2];
   const WELCOME_CHAPTERS = 5;
   const round = (value) => Math.round(value * 10) / 10;
   const wire = (near) => `color-mix(in srgb,var(--wire-accent) ${Math.round(near * 100)}%,var(--wire-dim))`;
@@ -172421,59 +172421,6 @@ ${STAGE_PART}
 ${startersHtml()}`;
   }
   english(welcomeBody);
-  `<p>A picture of the window, one part per press, each with its words:</p>
-<ul>
-<li>The message box: ${WELCOME_WORDS.box}</li>
-<li>A card: ${WELCOME_WORDS.card}</li>
-<li>${WELCOME_LABELS.activity}, on the left: ${WELCOME_WORDS.activity}</li>
-<li>${WELCOME_LABELS.tasks}, on the right: ${WELCOME_WORDS.tasks}</li>
-</ul>
-<p>${WELCOME_STARTERS_LEAD} ${WELCOME_STARTERS.map(
-    (starter) => starter === WELCOME_FOLDER_STARTER ? (
-      // i18n-exempt: the answer the record keeps, served to the first mate
-      `${starter.label} (opens the system's folder picker and adds the chosen folder as a project; a window on another computer puts “${starter.words.trim()}” in the message box)`
-    ) : `${starter.label} (puts “${starter.words.trim()}” in the message box)`
-  ).join(", ")}. ${// i18n-exempt: the answer the record keeps, served to the first mate
-  `${WELCOME_FIRSTMATE_STARTER.lead} ${WELCOME_FIRSTMATE_STARTER.label} (opens the system's folder picker and puts “${WELCOME_FIRSTMATE_STARTER.words.trim()}” with the chosen folder path in the message box; a window on another computer puts “${WELCOME_FIRSTMATE_STARTER.words.trim()}” in the message box)`}.</p>`;
-  function stageGreetingStarters() {
-    return [
-      {
-        id: "build",
-        label: welcomeStarterBuild(),
-        words: welcomeStarterBuildWords()
-      },
-      {
-        id: "folder",
-        label: welcomeStarterFolder(),
-        words: welcomeStarterFolderWords()
-      },
-      {
-        id: "clone",
-        label: welcomeStarterClone(),
-        words: welcomeStarterCloneWords()
-      },
-      {
-        id: "find",
-        label: welcomeStarterFind(),
-        words: welcomeStarterFindWords()
-      }
-    ];
-  }
-  english(() => welcomeGreetingTitle());
-  const STAGE_GREETING_SUB = english(() => welcomeGreetingSub());
-  const STAGE_GREETING_STARTERS_LEAD = english(() => welcomeGreetingStartersLead());
-  const STAGE_GREETING_STARTERS = english(stageGreetingStarters);
-  `<p>${STAGE_GREETING_SUB}</p>
-<p>${STAGE_GREETING_STARTERS_LEAD} ${STAGE_GREETING_STARTERS.map(
-    (starter) => starter.id === "folder" ? (
-      // i18n-exempt: served to the first mate in English
-      `${starter.label} (opens the system's folder picker, adds the chosen folder as a project, and puts “In <project>, ” in the message box; a window on another computer or phone puts “${starter.words.trim()}” in the message box)`
-    ) : (
-      // i18n-exempt: served to the first mate in English
-      `${starter.label} (puts “${starter.words.trim()}” in the message box)`
-    )
-  ).join(", ")}. ${// i18n-exempt: served to the first mate in English
-  `${WELCOME_FIRSTMATE_STARTER.lead} ${WELCOME_FIRSTMATE_STARTER.label} (opens the system's folder picker and puts “${WELCOME_FIRSTMATE_STARTER.words.trim()}” with the chosen folder path in the message box; a window on another computer or phone puts “${WELCOME_FIRSTMATE_STARTER.words.trim()}” in the message box)`}.</p>`;
   function appBodyOf(saved) {
     return saved.includes(WELCOME_BODY_MARK) ? welcomeBody() : void 0;
   }

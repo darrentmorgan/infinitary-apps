@@ -477,6 +477,31 @@ describe("the first crewmate's note", () => {
     f.close();
   });
 
+  it("puts an existing saved welcome card away when the first crewmate's note goes up", () => {
+    const f = setup();
+    let welcomeId = "";
+    f.cards().addRecordedFirstmateNote(WELCOME_NOTE, (id) => {
+      welcomeId = id;
+      f.settings.setFirstRun({
+        ...f.settings.getFirstRun(),
+        welcomedAt: 1000,
+        welcomeState: "consumed",
+        welcomeCardId: id,
+        firstCrewmateAt: null,
+      });
+    });
+    expect(openTitles(f)).toEqual([WELCOME_TITLE]);
+    seedTask(f.tasks, { id: "first", title: "First work", status: "running" });
+    f.tick();
+    f.service().noteCrewmateStarted();
+    const record = f.settings.getFirstRun();
+    expect(record.firstCrewmateAt).toBe(1001);
+    expect(openTitles(f)).toEqual([FIRST_CREWMATE_TITLE]);
+    expect(f.cards().has(welcomeId)).toBe(false);
+    expect(f.cardStore.listOpen().map((card) => card.id)).toEqual([record.firstCrewmateNoteId]);
+    f.close();
+  });
+
   it("shows nothing to a profile without the greeting, or one that already had a crewmate", () => {
     const skipped = setup(false);
     expect(skipped.service().view()).toMatchObject({
@@ -796,27 +821,32 @@ describe("formal verification: stage greeting invariants (bounded)", () => {
   });
 
   it("Rule 2: showsStageGreeting holds iff view is present, gate is closed, greetingState is stage, firstTurnAt is null, and no card is up", () => {
-    const views: Parameters<typeof showsStageGreeting>[0][] = [null, undefined];
-    for (const gateOpen of [false, true]) {
-      for (const greetingState of [undefined, "stage"] as const) {
-        for (const firstTurnAt of [null, 1000]) {
-          views.push({ gateOpen, greetingState, firstTurnAt });
-        }
-      }
+    type Case = [Parameters<typeof showsStageGreeting>[0], boolean, boolean];
+    const cases: Case[] = [
+      [null, false, false],
+      [null, true, false],
+      [undefined, false, false],
+      [undefined, true, false],
+      [{ gateOpen: false, greetingState: "stage", firstTurnAt: null }, false, true],
+      [{ gateOpen: false, greetingState: "stage", firstTurnAt: null }, true, false],
+      [{ gateOpen: false, greetingState: "stage", firstTurnAt: 1000 }, false, false],
+      [{ gateOpen: false, greetingState: "stage", firstTurnAt: 1000 }, true, false],
+      [{ gateOpen: false, greetingState: undefined, firstTurnAt: null }, false, false],
+      [{ gateOpen: false, greetingState: undefined, firstTurnAt: null }, true, false],
+      [{ gateOpen: false, greetingState: undefined, firstTurnAt: 1000 }, false, false],
+      [{ gateOpen: false, greetingState: undefined, firstTurnAt: 1000 }, true, false],
+      [{ gateOpen: true, greetingState: "stage", firstTurnAt: null }, false, false],
+      [{ gateOpen: true, greetingState: "stage", firstTurnAt: null }, true, false],
+      [{ gateOpen: true, greetingState: "stage", firstTurnAt: 1000 }, false, false],
+      [{ gateOpen: true, greetingState: "stage", firstTurnAt: 1000 }, true, false],
+      [{ gateOpen: true, greetingState: undefined, firstTurnAt: null }, false, false],
+      [{ gateOpen: true, greetingState: undefined, firstTurnAt: null }, true, false],
+      [{ gateOpen: true, greetingState: undefined, firstTurnAt: 1000 }, false, false],
+      [{ gateOpen: true, greetingState: undefined, firstTurnAt: 1000 }, true, false],
+    ];
+    for (const [view, cardUp, expected] of cases) {
+      expect(showsStageGreeting(view, cardUp)).toBe(expected);
     }
-    let checked = 0;
-    for (const view of views) {
-      for (const cardUp of [false, true]) {
-        checked++;
-        const expected =
-          view != null &&
-          !view.gateOpen &&
-          view.greetingState === "stage" &&
-          view.firstTurnAt === null &&
-          !cardUp;
-        expect(showsStageGreeting(view, cardUp)).toBe(expected);
-      }
-    }
-    expect(checked).toBe(20);
+    expect(cases).toHaveLength(20);
   });
 });

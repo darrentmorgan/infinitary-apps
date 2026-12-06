@@ -217,10 +217,11 @@ export class ReleaseNotesService {
 
   /**
    * A clean new installation shows no note (FI3-1164, the captain's call
-   * for a clean first launch): the welcome is its only card. Once the
-   * welcome is settled, this version is recorded quietly as the baseline the
-   * next upgrade's note measures from; until then nothing is written, so a
-   * restart still finds a fresh profile.
+   * for a clean first launch): nothing interrupts the stage greeting (or a
+   * saved welcome card from an earlier install). Once the first turn lands
+   * (or the saved welcome card is put away), this version is recorded quietly
+   * as the baseline the next upgrade's note measures from; until then nothing
+   * is written, so a restart still finds a fresh profile.
    */
   private firstInstallation(): ReleaseNotesOutcome {
     const { welcomeState, welcomeCardId, greetingState, firstTurnAt } =

@@ -10,14 +10,28 @@ struct PhoneFirstRunTests {
         let decoded = try JSONDecoder().decode(PhoneFirstRun.self, from: Data(json.utf8))
         #expect(decoded.showsStageGreeting)
 
-        for gateOpen in [false, true] {
-            for greetingState: String? in [nil, "stage", "other"] {
-                for firstTurnAt: Double? in [nil, 1234] {
-                    let record = PhoneFirstRun(gateOpen: gateOpen, greetingState: greetingState, firstTurnAt: firstTurnAt)
-                    let expected = !gateOpen && greetingState == "stage" && firstTurnAt == nil
-                    #expect(record.showsStageGreeting == expected)
-                }
-            }
+        let cases: [(gateOpen: Bool, greetingState: String?, firstTurnAt: Double?, expected: Bool)] = [
+            (false, "stage", nil, true),
+            (false, "stage", 1234, false),
+            (false, nil, nil, false),
+            (false, nil, 1234, false),
+            (false, "other", nil, false),
+            (false, "other", 1234, false),
+            (true, "stage", nil, false),
+            (true, "stage", 1234, false),
+            (true, nil, nil, false),
+            (true, nil, 1234, false),
+            (true, "other", nil, false),
+            (true, "other", 1234, false),
+        ]
+        for entry in cases {
+            let record = PhoneFirstRun(
+                gateOpen: entry.gateOpen,
+                greetingState: entry.greetingState,
+                firstTurnAt: entry.firstTurnAt
+            )
+            #expect(record.showsStageGreeting == entry.expected)
         }
+        #expect(cases.count == 12)
     }
 }

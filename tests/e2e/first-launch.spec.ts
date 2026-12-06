@@ -7,9 +7,8 @@ import {
   STAGE_GREETING_STARTERS,
   STAGE_GREETING_SUB,
   STAGE_GREETING_TITLE,
-  WELCOME_FIRSTMATE_STARTER,
-  WELCOME_TITLE,
-} from "@shared/welcome";
+} from "@shared/stageGreeting";
+import { WELCOME_FIRSTMATE_STARTER, WELCOME_TITLE } from "@shared/welcome";
 import { GATE_HOME_TITLE, gateIntro } from "../../src/renderer/src/app/firstRunGateWords";
 import { scratchDir } from "../helpers/scratchDirs";
 import { expectClaudeConnected } from "./claudeAccount";
@@ -383,6 +382,13 @@ test("a fresh profile takes no words before it has read the gate, and still gets
 });
 
 test("a Mac with only Claude: connecting it on the stage closes the gate, and the Firstmate answers on Claude", async () => {
+  // A person who already uses Claude Code on this Mac, and nothing else.
+  // Connect never takes the Terminal's login: it signs in afresh into the
+  // new account's own folder, and the Firstmate runs there (W1 S12;
+  // docs/claude-client.md, "Each Claude account's own folder"), through the
+  // SDK's own client against the mock provider. The app runs as a user the
+  // Keychain holds no Claude login for, so no read reaches the person's own
+  // (tests/e2e/claudeSeat.ts).
   const mockProvider = await startMockProvider();
   mockProvider.failFirstmate(true);
   const quotaDir = seedQuotaFixture(scratchDir("infinitary-quota-fixture-"), {
@@ -403,8 +409,12 @@ test("a Mac with only Claude: connecting it on the stage closes the gate, and th
     await expect(gate).toHaveAttribute("data-first-run-gate", "open", { timeout: 20_000 });
     await page.screenshot({ path: test.info().outputPath("first-launch-claude-caption.png") });
 
+    // Claude signs in one way: the chip runs Claude Code's own sign-in into
+    // a folder of the account's own.
     await chooseWhereFirstMateLives(page, "here");
     await gate.locator(`[data-connect-provider="${CLAUDE_PROVIDER_ID}"]`).click();
+    // An immediately arriving card can replace the null-state layer before
+    // a test samples the caption's transient fade; assert the ready outcome.
     await expect(gate).toHaveCount(0, { timeout: 30_000 });
     const connected = await page.evaluate(async () =>
       (await window.infinitary.accounts.list()).find(
@@ -442,6 +452,8 @@ test("a Mac with only Claude: connecting it on the stage closes the gate, and th
     await expect(page.getByPlaceholder(hintOnThisComputer(STANDARD_PLACEHOLDER))).toBeVisible({
       timeout: 10_000,
     });
+    // Request delivery and an idle input can precede the card broadcast.
+    // Wait for the persisted answer itself, not an intermediate turn signal.
     await expect
       .poll(() =>
         page.evaluate(async () => (await window.infinitary.cards.list()).map((card) => card.title)),

@@ -1,6 +1,6 @@
 import { showsStageGreeting } from "@shared/firstRun";
 import * as m from "@shared/i18n/messages.generated";
-import { type StageGreetingStarterId, stageGreetingStarters } from "@shared/welcome";
+import { type StageGreetingStarterId, stageGreetingStarters } from "@shared/stageGreeting";
 import { useState } from "react";
 import { isView } from "../devices/viewWords";
 import { startFirstmateMove } from "../settings/firstmateMove";

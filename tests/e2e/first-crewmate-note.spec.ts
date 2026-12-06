@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { FIRST_CREWMATE_TITLE } from "@shared/firstCrewmateNote";
-import { STAGE_GREETING_TITLE, WELCOME_TITLE } from "@shared/welcome";
+import { STAGE_GREETING_TITLE } from "@shared/stageGreeting";
+import { WELCOME_TITLE } from "@shared/welcome";
 import { scratchDir } from "../helpers/scratchDirs";
 import { chooseWhereFirstMateLives, committedStageGreeting } from "./firstLaunch";
 import { cardBody } from "./frames";

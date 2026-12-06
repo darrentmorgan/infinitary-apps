@@ -4,8 +4,8 @@ import {
   STAGE_GREETING_STARTERS_LEAD,
   STAGE_GREETING_SUB,
   STAGE_GREETING_TITLE,
-  WELCOME_FIRSTMATE_STARTER,
-} from "@shared/welcome";
+} from "@shared/stageGreeting";
+import { WELCOME_FIRSTMATE_STARTER } from "@shared/welcome";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";

@@ -41,9 +41,8 @@ export type FirstRunOptions = {
   onStep?: (step: FirstRunStep) => void;
   /**
    * A read found the gate closed where the last one found it open, or at a
-   * launch's first read: said after this read's welcome is committed, so a
-   * card waiting for the gate goes up behind the welcome and never stands in
-   * for the use that skips it.
+   * launch's first read: said after this read's stage greeting is committed,
+   * so a card waiting for the gate never stands in for prior use that skips it.
    */
   onGateClosed?: () => void;
   now?: () => number;
@@ -124,7 +123,7 @@ export class FirstRunService {
   /**
    * The gate as the last read found it, up until a first read: what a card
    * waiting for the first mate to answer reads, so it never goes up before
-   * the read that commits the welcome.
+   * the read that commits the stage greeting.
    */
   gateUpAsRead(): boolean {
     return this.lastOpen !== false;

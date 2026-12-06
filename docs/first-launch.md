@@ -151,28 +151,25 @@ A pause-only closed gate does not qualify.
 Unknown allowance is not zero; there is no paid health probe and no guarantee that the next request will succeed.
 A supported local seat qualifies only an already pending setup.
 
-`CardService.addRecordedFirstmateNote` uses `TaskService.atomic` to commit the first-mate-owned note, an ordinary completed standalone question/answer record, its identity and `consumed` state together through the existing writers.
-Task change listeners and the card broadcast run after commit.
-The note is published before normal fresh readiness, without waiting for inference, wake grouping, caption fade or a quiet period.
-New arrival keeps another shown card in place and unread rules, focus, drafts, voice and notifications unchanged.
+On fresh readiness, `FirstRunService` records `welcomedAt`, `welcomeState: "consumed"`, and `greetingState: "stage"` in the first-run record without creating a card or waiting for inference, wake grouping, caption fade, or a quiet period.
 No active task, crewmate or project work starts.
+Profiles that already saved a `How we work` welcome card on an earlier install keep their `welcomeCardId` intact and do not receive `greetingState: "stage"`.
 
 ### Recovery and first input
 
-Before commit, a write failure rolls everything back and leaves pending for the next reconciliation or boot; otherwise usable input is not held.
-After commit, restart restores the same card and thread.
-Dismissal, cleanup, copy changes, upgrade and reconnection never clear consumption or reissue it.
-`welcomedAt` means committed creation for new notes, not viewing; old values remain compatible and still mean scheduling.
-`welcomeCardId` retains identity after cleanup.
-This is at most one automatic creation per app-data profile, not proof of reading.
+Before commit, a write failure leaves `welcomeState` as `pending` for the next reconciliation or boot; otherwise usable input is not held.
+After commit, restart restores `greetingState: "stage"` (or an existing profile's saved welcome card).
+Dismissal, cleanup, copy changes, upgrade and reconnection never clear consumption or reissue the greeting.
+`welcomedAt` means committed delivery for new installs, not viewing; old values remain compatible and still mean scheduling.
+`welcomeCardId` retains identity for existing profiles that already had a saved welcome card.
+This is at most one automatic greeting per app-data profile, not proof of reading.
 Reset app data deliberately to start anew; release and development profiles stay separate.
 
-Captain-turn acceptance and welcome creation run synchronously before session work can yield.
-An accepted ask first terminally skips a pending introduction; a committed note first stays available.
-Never delay, rewrite or co-batch an ask for the welcome.
-Main-input and first-mate-thread turns stamp `firstTurnAt`; both end the existing introductory hint, and since the welcome takes no reply, on a new profile that is a message sent from the box.
-The first mate's next context carries the committed introduction's identity and recorded answer, without a composition wake.
-The recorded answer is the welcome in words (`WELCOME_ANSWER`): its chapters' words and its starters, never the picture and script, which would cost every turn.
+Captain-turn acceptance and greeting delivery run synchronously before session work can yield.
+An accepted ask first terminally skips a pending greeting; a committed stage greeting leaves the screen as soon as `firstTurnAt` is stamped.
+Never delay, rewrite or co-batch an ask for the greeting.
+Main-input and first-mate-thread turns stamp `firstTurnAt`; both end the stage greeting and the introductory hint.
+The first mate's context carries the stage greeting's title and words (`STAGE_GREETING_ANSWER`) when `greetingState` is `"stage"` (or a saved welcome card's identity and body for an existing profile), without a composition wake.
 Reconciliation never overwrites authored changes.
 Obsolete typed welcome inbox requests are retired before draining; unrelated work and legacy cards remain intact.
 
@@ -224,8 +221,8 @@ Both are the app's own stage part (`docs/card-authoring.md`, "The app's own stag
 Every run of words is a saved fact (`saidMark`) and the title's fact rides `cardWordsMark` (docs/i18n.md, "Saved facts"), so the window and the phone word the note in their own language when they draw it.
 Its record keeps the note's sentences in English as its answer, without the panels.
 
-It is a first-mate note like the welcome: committed with its completed answer through `CardService.addRecordedFirstmateNote`, the regular width, and one button, Got it, on Command-1.
-Unlike the welcome it takes a reply, which the first mate answers (docs/card-threads.md, "Who answers a card").
+It is a first-mate note committed with its completed answer through `CardService.addRecordedFirstmateNote`, the regular width, and one button, Got it, on Command-1.
+It takes a reply, which the first mate answers (docs/card-threads.md, "Who answers a card").
 It promises no system notification, and follows the standing notification rule like any note.
 
 - **When.**

@@ -2,15 +2,16 @@ import { isPreviewBody } from "@shared/cards";
 import { setCurrentLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import {
-  appBodyOf,
-  isWelcomeFirstmateStarter,
   STAGE_GREETING_ANSWER,
   STAGE_GREETING_STARTERS,
   STAGE_GREETING_STARTERS_LEAD,
   STAGE_GREETING_SUB,
   STAGE_GREETING_TITLE,
   stageGreetingStarters,
-  WELCOME_ANSWER,
+} from "@shared/stageGreeting";
+import {
+  appBodyOf,
+  isWelcomeFirstmateStarter,
   WELCOME_BODY,
   WELCOME_CHAPTERS,
   WELCOME_FIRSTMATE_STARTER,
@@ -151,23 +152,11 @@ describe("approved welcome document", () => {
     expect(starters.filter(drawn)).toHaveLength(4);
   });
 
-  it("keeps the welcome in words for its record and the Firstmate, without its picture or script", () => {
+  it("keeps the legacy welcome note shape for saved welcome card tests", () => {
     expect(WELCOME_NOTE).toEqual({
       title: WELCOME_TITLE,
       body: WELCOME_BODY,
-      answer: WELCOME_ANSWER,
     });
-    const record = parseDocument(WELCOME_ANSWER);
-    expect(DomUtils.getElementsByTagName("li", record).map(words)).toEqual([
-      `The message box: ${WELCOME_WORDS.box}`,
-      `A card: ${WELCOME_WORDS.card}`,
-      `Activity, on the left: ${WELCOME_WORDS.activity}`,
-      `Tasks, on the right: ${WELCOME_WORDS.tasks}`,
-    ]);
-    for (const starter of WELCOME_STARTERS) expect(WELCOME_ANSWER).toContain(starter.label);
-    expect(WELCOME_ANSWER).toContain(WELCOME_FIRSTMATE_STARTER.lead);
-    expect(WELCOME_ANSWER).toContain(WELCOME_FIRSTMATE_STARTER.label);
-    expect(WELCOME_ANSWER).not.toMatch(/<(svg|script|button)/);
   });
 
   it("stays prose: its one script moves its figure, and it brings no style sheet", () => {
