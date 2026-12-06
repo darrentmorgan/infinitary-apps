@@ -289,7 +289,9 @@ The task prompt, a card's reply row (both layouts) and a task's Crewmate tab box
   The host answers its path (`inf:files:inspect`), and `inf:repos:offer-folder` puts up the project setup card for it with Add project (`docs/fleet.md`, "Asking the first mate to add a project"); nothing is added until that click.
   A folder already on the list gets the notice `folder-project` ("That folder is already one of your projects"), and one the app refuses gets `folder-not-project` ("That folder could not be added as a project").
   A folder given to a card's reply, to a view, or chosen through **Add files** keeps its notice (`FileDestination.addFolder`).
-- **On an app controlling the first mate on another Mac** (`docs/view.md`), until the view sends kept files over the connection, pictures and text files become chips and any other file keeps `file-other-mac`.
+- **On an app controlling the first mate on another Mac** (`docs/view.md`), once the home's welcome lists `message-any-files` (`thisMac.anyFiles`), the same shared intake turns any file up to 25 MB together into a chip whose bytes ride the message as staged strings (`docs/connection.md`, "A request longer than a frame").
+  `FileDestination.takesPaths` stays false on a view, so a file over 25 MB or past what is left of the 25 MB budget is refused with `files-budget` ("A message takes up to 25 MB of files together."), never typed as a path.
+  With an older home that does not list `message-any-files`, pictures and text files still become chips and any other file keeps `file-other-mac`; a send whose home lost the capability before leaving keeps the draft and shows `file-other-mac`.
 - **A mixed batch** is read in selection order: chips are applied in the order given.
 - **Destinations.**
   Every file is bound to its input by key (`main`, the card's id, or a Crewmate tab box's page queue) when it is given, not to whichever input is on screen when it finishes; a result for an input that no longer takes files (its card closed, its reply sending) is dropped.

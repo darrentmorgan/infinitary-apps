@@ -1262,6 +1262,13 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      */
     pictureSets: z.literal(true).optional(),
     /**
+     * The first mate takes any attached file up to 25 MB together in one
+     * message (the `message-any-files` contract change), so a view turns
+     * non-text or >5 MB files into chips instead of refusing them
+     * (docs/composer.md, "Files").
+     */
+    anyFiles: z.literal(true).optional(),
+    /**
      * The first mate's computer names each browser sign-in's attempt (the
      * `integration-sign-in-attempts` contract change), so Settings →
      * Integrations may cancel or reopen one attempt alone (docs/integrations.md).

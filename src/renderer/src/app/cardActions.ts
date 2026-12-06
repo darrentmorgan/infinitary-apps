@@ -39,11 +39,17 @@ import { forgetMarked, markedPictureCount, markedPictures } from "../cards/marke
 import { clearSecretValues, readSecretValues } from "../cards/SecretAskFields";
 import { readBringPicks } from "../cards/SecretBringPicks";
 import type { ImageAttachment } from "../design";
-import { changesOff, changesOffWords, doneThereWords, isView } from "../devices/viewWords";
+import {
+  changesOff,
+  changesOffWords,
+  doneThereWords,
+  fileOtherMacWords,
+  isView,
+} from "../devices/viewWords";
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { openReaderSheet } from "../settings/AllowanceReaderSheet";
 import { arrivalOf } from "../settings/accountArrival";
-import { picturesRefusal, takePictures, takesPictureSets } from "./composer";
+import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
 import { pressesSoFar } from "./presses";
 import { messageProjectFilter } from "./projectFocus";
 import { pickProjectFolder } from "./projectFolder";
@@ -244,7 +250,9 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
             sets,
           )
         ? picturesRefusal(sets)
-        : undefined;
+        : held.files.length > 0 && !takesAnyFiles(get())
+          ? ("file-other-mac" as const)
+          : undefined;
     if (notice) set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: notice } }));
     return notice === undefined;
   };
@@ -286,6 +294,10 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       ...drawn,
     ];
     drawnFit(images);
+    const mac = get().thisMac;
+    if (held.files.length > 0 && isView(mac) && !mac.anyFiles) {
+      throw new Error(fileOtherMacWords(mac));
+    }
     const files = held.pastes.map(({ text, name }) => ({ text, ...(name ? { name } : {}) }));
     const attachedFiles = held.files.map(({ name, data }) => ({ name, data }));
     return {
@@ -822,6 +834,10 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         )
       ) {
         set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: picturesRefusal(sets) } }));
+        return;
+      }
+      if (attachedFiles.length > 0 && !takesAnyFiles(get())) {
+        set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: "file-other-mac" as const } }));
         return;
       }
       // Drawn now, from each picture as it was marked, before the queue is cleared.
