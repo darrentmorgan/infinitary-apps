@@ -152,7 +152,7 @@ export function pathInsertion(
   return `${lead}${paths.join("\n")}${tail}`;
 }
 
-/** A picture or text file the message owns a copy of (`src/core/attachments.ts`). */
+/** A picture or file the message owns a copy of (`src/core/attachments.ts`). */
 export const attachmentRefSchema = z.strictObject({
   id: z.string().min(1).max(64),
   kind: z.enum(["image"]),
@@ -164,6 +164,27 @@ export const attachmentRefSchema = z.strictObject({
   file: z.string().min(1).max(200),
 });
 export type AttachmentRef = z.infer<typeof attachmentRefSchema>;
+
+/** A non-text or >5 MB text file the message owns a copy of (`src/core/attachments.ts`). */
+export const keptFileRefSchema = z.strictObject({
+  kind: z.literal("file"),
+  name: z.string().max(120),
+  path: z.string().min(1).max(4096),
+  bytes: z.number().int().nonnegative(),
+  sha256: z.string().length(64),
+});
+export type KeptFileRef = z.infer<typeof keptFileRefSchema>;
+
+/** A non-text or >5 MB text file held as a chip in the composer until send (never persisted). */
+export type AttachedFile = {
+  id: string;
+  name: string;
+  bytes: number;
+  /** Base64 without data: prefix. */
+  data: string;
+  /** Local path on disk (renderer-only, never sent over IPC), typed if the file does not fit the budget. */
+  path?: string;
+};
 
 /** What the host answers about a dropped File's place on disk. */
 export const droppedPathSchema = z.discriminatedUnion("kind", [
@@ -189,13 +210,20 @@ export const chosenFileSchema = z.discriminatedUnion("kind", [
     name: z.string().max(120),
     data: z.instanceof(Uint8Array),
   }),
-  /** An unsupported format: only its path comes back, for the composer to type. */
+  /** A non-text file, or text over 5 MB / not strict UTF-8, up to 25 MB: carried as a chip. */
+  z.object({
+    kind: z.literal("file"),
+    name: z.string().max(120),
+    data: z.instanceof(Uint8Array),
+    path: z.string().min(1).max(4096).optional(),
+  }),
+  /** A non-picture file over 25 MB: too big to keep as a chip, so its path is typed instead. */
   z.object({
     kind: z.literal("unsupported"),
     name: z.string().max(120),
     path: z.string().min(1).max(4096),
   }),
-  z.object({ kind: z.literal("too-big"), name: z.string().max(120), image: z.boolean() }),
+  z.object({ kind: z.literal("too-big"), name: z.string().max(120) }),
   z.object({ kind: z.literal("folder"), name: z.string().max(120) }),
   z.object({ kind: z.literal("shortcut"), name: z.string().max(120) }),
   z.object({ kind: z.literal("unreadable"), name: z.string().max(120) }),
@@ -261,9 +289,9 @@ export function sentPicturesOf(
 }
 
 /**
- * One text file the captain sent with a line, pasted or dropped (docs/composer.md,
- * "Files you sent"), as a view reads it: its name and size, never where its copy
- * lives or the preview the first mate read of it.
+ * One file the captain sent with a line, pasted or dropped (docs/composer.md,
+ * "Files you sent"), text or any other format, as a view reads it: its name
+ * and size, never where its copy lives or the preview the first mate read of it.
  */
 export const sentFileSchema = z.object({
   name: z.string().max(120),
@@ -273,7 +301,7 @@ export const sentFileSchema = z.object({
 });
 export type SentFile = z.infer<typeof sentFileSchema>;
 
-/** The text files one line sent, in order. */
+/** The files one line sent, in order. */
 export const sentFilesSchema = z.array(sentFileSchema).min(1);
 
 /**

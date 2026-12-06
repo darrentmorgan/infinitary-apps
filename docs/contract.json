@@ -1089,6 +1089,27 @@
                       ]
                     }
                   },
+                  "attachedFiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "data": {
+                          "type": "string",
+                          "maxLength": 36000000
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "data"
+                      ]
+                    }
+                  },
                   "images": {
                     "type": "array",
                     "items": {
@@ -2691,6 +2712,27 @@
                   },
                   "required": [
                     "text"
+                  ]
+                }
+              },
+              "attachedFiles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "data": {
+                      "type": "string",
+                      "maxLength": 36000000
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "data"
                   ]
                 }
               }
@@ -34631,6 +34673,27 @@
                       },
                       "required": [
                         "text"
+                      ]
+                    }
+                  },
+                  "attachedFiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "data": {
+                          "type": "string",
+                          "maxLength": 36000000
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "data"
                       ]
                     }
                   },
