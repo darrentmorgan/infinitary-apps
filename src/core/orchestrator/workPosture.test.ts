@@ -171,8 +171,8 @@ describe("a watched cloud run", () => {
       fixture.db.close();
     }
   });
-  // INA-110: the boat and the cloud are drawn together when both facts hold.
-  it("carries the boat beside the cloud on a watched run", () => {
+  // INA-110: a task holding both facts carries both; the cloud wins when drawn, which the renderer decides.
+  it("carries both the boat and cloud fields on a watched run", () => {
     const fixture = record();
     try {
       seedDelivery(fixture.tasks, "t", { cloudRuns: [run] });
