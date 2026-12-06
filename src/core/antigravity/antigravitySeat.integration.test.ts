@@ -848,4 +848,25 @@ describe("the first mate's seat after the program moves to another Gemini model"
       { thinkingSet: { model: CARBON.id, value: "medium" } },
     ]);
   });
+
+  it("sends the level again when the new model's answer starts it lower", async () => {
+    const run = setUp({
+      models: [START, CARBON],
+      currentModel: START.id,
+      levelsByModel,
+      turns: [
+        [{ moveModel: CARBON.id }, { say: "One." }, { usage: USAGE }],
+        [{ say: "Two." }, { usage: USAGE }],
+      ],
+    });
+    const session = await run.start();
+    session.setThinkingLevel("medium");
+    await session.prompt("Operate.");
+    await session.prompt("Again.");
+    expect(run.log().filter((entry) => entry.thinkingSet)).toEqual([
+      { thinkingSet: { model: START.id, value: "low" } },
+      { thinkingSet: { model: START.id, value: "medium" } },
+      { thinkingSet: { model: CARBON.id, value: "medium" } },
+    ]);
+  });
 });
