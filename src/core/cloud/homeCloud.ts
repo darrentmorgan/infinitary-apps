@@ -138,6 +138,7 @@ export function startHomeCloud(options: {
         child.stderr?.on("data", (chunk: Buffer) => {
           stderr = (stderr + String(chunk)).slice(-8000);
         });
+        // i18n-exempt: a developer-facing failure reason
         child.on("error", (error) => hooks.exit(1, `Error: ${error.message}`));
         child.on("close", (code) => hooks.exit(code, stderr));
       })();
@@ -158,7 +159,7 @@ export function startHomeCloud(options: {
       );
       const url = pushed?.trim() || repo.origin;
       const slug = githubSlugOf(url);
-      return slug ? { slug, url } : undefined;
+      return slug && url ? { slug, url } : undefined;
     },
     remoteBranch: async (url, branch) =>
       (

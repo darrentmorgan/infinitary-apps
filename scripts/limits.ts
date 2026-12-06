@@ -895,6 +895,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/shared/remoteLogin.ts": {
     REMOTE_LOGIN_TIME_LIMIT_MS: physical("stopped in words naming 30 minutes; nothing changed there, ask again"),
   },
+  "src/shared/cloudRuns.ts": {
+    CODEX_CLOUD_FLOOR: outside(
+      "the first stable Codex release with codex exec --cloud; an older one is refused in words that say to update Codex",
+    ),
+  },
   "src/shared/savedResets.ts": {
     CODEX_SAVED_RESET_FLOOR: outside(
       "the oldest Codex CLI whose app-server names each saved reset; an older one is refused in words that say to update Codex, or to use the reset on chatgpt.com",

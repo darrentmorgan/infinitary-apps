@@ -176812,6 +176812,7 @@ ${startersHtml()}`;
   });
   const CLOUD_RUNS = ["off", "claude", "codex", "both"];
   const cloudRunsSchema = _enum(CLOUD_RUNS);
+  const codexEnvironmentSchema = string().trim().min(1).max(200).regex(/^[^\s"'\\]+$/);
   const contributionProjectSchema = strictObject({
     id: number().int().positive(),
     fullName: string().min(1),
@@ -178905,6 +178906,12 @@ ${startersHtml()}`;
      * settings file never does (`PROJECT_FILE_GRANTS`).
      */
     cloudRuns: cloudRunsSchema.optional(),
+    /**
+     * The project's Codex Cloud environment, by the id chatgpt.com gives it
+     * (docs/cloud-runs.md). Only the captain's words set it through the first
+     * mate; null clears it, and a repository's settings file never writes it.
+     */
+    codexEnvironment: codexEnvironmentSchema.nullable().optional(),
     rigor: rigorSchema.nullable().optional(),
     costLimit: costLimitSchema.nullable().optional(),
     scope: string().nullable().optional(),
@@ -178938,7 +178945,7 @@ ${startersHtml()}`;
      */
     reviewGate: boolean().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
-    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, cloudRuns, or several"
+    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, cloudRuns, codexEnvironment, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
@@ -178991,6 +178998,8 @@ ${startersHtml()}`;
      * reads `off` and gets no Cloud runs row.
      */
     cloudRuns: cloudRunsSchema.optional(),
+    /** The project's Codex Cloud environment id; absent when none is saved or the home is older. */
+    codexEnvironment: string().optional(),
     /**
      * The repository's standing delivery rigor (delivery rigor phase 3), set
      * by talking or Settings → Projects; null = the host derives it per task

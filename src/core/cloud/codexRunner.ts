@@ -91,6 +91,7 @@ export class CodexRunner implements CloudRunner {
     const repository = record && repo ? await this.host.repositoryOf(task.id) : undefined;
     // i18n-exempt: served to the cloud agent or the crewmate, or a host timeline line, stays English
     if (!record || !repo || !repository) return this.refuse("the task's project is not on GitHub.");
+    // i18n-exempt: served to the crewmate as a tool answer, stays English
     if (!repo.codexEnvironment) return this.refuse("the project has no Codex Cloud environment.");
     const account = this.host.codexAccountOf(task.id);
     if ("refusal" in account) return this.refuse(account.refusal);

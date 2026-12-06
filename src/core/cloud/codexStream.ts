@@ -66,7 +66,10 @@ export function codexProblem(stderr: string): string {
   const lines = stderr
     .split("\n")
     .map((line) => line.trim())
+    // i18n-exempt: Codex's own English notice, matched as it prints
     .filter((line) => line !== "" && !line.startsWith("Reading additional input from stdin"));
+  // i18n-exempt: Codex's own English error prefix, matched as it prints
   const error = lines.find((line) => line.startsWith("Error:")) ?? lines[0];
+  // i18n-exempt: a developer-facing failure reason
   return (error ?? "The Codex client ended without saying why.").slice(0, 500);
 }
