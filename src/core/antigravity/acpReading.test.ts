@@ -6,6 +6,8 @@ import { narrowServedThere } from "../models/piAccountLists";
 import {
   chooseGeminiModel,
   isOfferedAntigravityModel,
+  type LevelsHeard,
+  levelsAfter,
   type OfferedModel,
   openingThinking,
   thinkingChoiceOf,
@@ -291,5 +293,62 @@ describe("the thinking level a session opens at", () => {
     expect(openingThinking(thinkingChoiceOf({}), "high", false)).toEqual({
       reasoning: { level: "default" },
     });
+  });
+});
+
+/**
+ * Intent: issue #634 - any level a session sends is one the model it runs
+ * offers, and none when that model offers none. Bounded: every sequence of up
+ * to three things the program says (an option list for each subset of the four
+ * levels, or a bare model move), every asked level and Quick care on and off.
+ */
+describe("the level sent after anything the program says about levels", () => {
+  const RUNGS = ["low", "medium", "high", "xhigh"] as const;
+  const listOf = (mask: number) => {
+    const offered = RUNGS.filter((_, bit) => mask & (1 << bit));
+    return {
+      offered,
+      heard: {
+        options: {
+          configOptions: [
+            {
+              id: "thinking",
+              category: "thought_level",
+              type: "select",
+              currentValue: offered[0] ?? "",
+              options: offered.map((rung) => ({ value: rung, name: rung })),
+            },
+          ],
+        },
+      } as LevelsHeard,
+    };
+  };
+  const things = [...Array.from({ length: 16 }, (_, mask) => listOf(mask)), "moved" as const];
+
+  it("is one the latest list offers, and none after a bare move (307 sequences x 10 asks)", () => {
+    let cases = 0;
+    const sequences: (typeof things)[] = [[]];
+    for (const a of things) {
+      sequences.push([a]);
+      for (const b of things) sequences.push([a, b]);
+    }
+    for (const sequence of sequences) {
+      let choice: ReturnType<typeof levelsAfter>;
+      let offered: readonly string[] = [];
+      for (const thing of sequence) {
+        choice = levelsAfter(thing === "moved" ? "moved" : thing.heard);
+        offered = thing === "moved" ? [] : thing.offered;
+      }
+      for (const asked of [...RUNGS, "off"] as const) {
+        for (const quick of [false, true]) {
+          cases++;
+          const { value } = openingThinking(choice, asked, quick);
+          if (value !== undefined) expect(offered).toContain(value);
+          if (offered.length === 0) expect(value).toBeUndefined();
+        }
+      }
+    }
+    expect(sequences).toHaveLength(307);
+    expect(cases).toBe(3070);
   });
 });

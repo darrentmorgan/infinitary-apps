@@ -218,6 +218,18 @@ export function thinkingChoiceOf(response: unknown): ThinkingChoice | undefined 
     : undefined;
 }
 
+/** What the program said about a conversation's thinking levels: an option list, or a model move that lists none. */
+export type LevelsHeard = { options: unknown } | "moved";
+
+/**
+ * The levels a conversation offers after the program speaks: its latest
+ * option list replaces them, and a move to another model with no list leaves
+ * none, so no level the new model may lack is ever sent.
+ */
+export function levelsAfter(heard: LevelsHeard): ThinkingChoice | undefined {
+  return heard === "moved" ? undefined : thinkingChoiceOf(heard.options);
+}
+
 /**
  * The level a coding session opens at (FI3-439): the one asked for, or the
  * nearest below it the session offers, one rung lower for Quick care; the

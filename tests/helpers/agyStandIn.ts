@@ -69,6 +69,8 @@ export type AgyStep =
   | { contextUsed: number }
   /** The program moves the conversation to another model on its own. */
   | { moveModel: string }
+  /** The program says the model changed with a bare model update, listing no levels. */
+  | { moveModelBare: string }
   /** The program sends its plan, an update the app does not show. */
   | { plan: string }
   /** The program updates a call it never announced in this conversation. */
@@ -561,6 +563,9 @@ async function runTurn(id: number | string, sessionId: string, steps: AgyStep[])
       });
     } else if ("noStopReason" in step) {
       stopReason = undefined;
+    } else if ("moveModelBare" in step) {
+      currentModel = step.moveModelBare;
+      update(sessionId, { sessionUpdate: "current_model_update", currentModelId: currentModel });
     } else if ("moveModel" in step) {
       currentModel = step.moveModel;
       update(sessionId, { sessionUpdate: "config_option_update", configOptions: configOptions() });

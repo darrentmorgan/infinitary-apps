@@ -862,43 +862,4 @@ describe("an Antigravity crewmate's thinking level across a model switch", () =>
     expect(run.log().filter((entry) => entry.thinkingSet)).toEqual([]);
     expect(session.reasoning()).toEqual(REASONING_BARE);
   });
-
-  /**
-   * Rule (issue #634): any level a session sends is one the model it runs
-   * offers, and a model offering none is sent none. Bounded: every subset of
-   * the four levels the target offers, every asked level (80 cases), the
-   * program opening on a model that offers all four.
-   */
-  it("sends only levels the chosen model offers, for every offered set and asked level", async () => {
-    const RUNGS = ["low", "medium", "high", "xhigh"] as const;
-    let cases = 0;
-    for (let mask = 0; mask < 16; mask++) {
-      const offered = RUNGS.filter((_, bit) => mask & (1 << bit));
-      for (const asked of [...RUNGS, "off"] as const) {
-        cases++;
-        const run = setUp(
-          {
-            version: "1.5.25",
-            models: [HYDROGEN, CARBON],
-            currentModel: HYDROGEN.id,
-            levelsByModel: { [HYDROGEN.id]: [...RUNGS], [CARBON.id]: offered },
-            turns: [[{ say: "Done." }, { usage: { inputTokens: 10, outputTokens: 2 } }]],
-          },
-          { model: CARBON.id },
-        );
-        run.spec.thinking = { level: asked };
-        const session = await run.start();
-        await session.prompt("Start.");
-        const sent = run.log().filter((entry) => entry.thinkingSet);
-        expect(run.events.find((event) => event.type === "turn_failed")).toBeUndefined();
-        for (const entry of sent) {
-          const set = entry.thinkingSet as { model: string; value: string };
-          expect(set.model).toBe(CARBON.id);
-          expect(offered).toContain(set.value);
-        }
-        if (offered.length === 0) expect(sent).toEqual([]);
-      }
-    }
-    expect(cases).toBe(80);
-  }, 120_000);
 });
