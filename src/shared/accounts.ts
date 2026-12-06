@@ -83,6 +83,13 @@ export const accountViewSchema = z.object({
    */
   claudeLogin: z.enum(["own-folder", "terminal"]).optional(),
   /**
+   * Which login an Antigravity account on this computer uses: its own folder
+   * in the vault, signed in for Infinitary only, or the Terminal's Keychain
+   * sign-in an account connected before each kept its own folder still uses
+   * (docs/antigravity-client.md). Absent for other accounts.
+   */
+  antigravityLogin: z.enum(["own-folder", "terminal"]).optional(),
+  /**
    * Retired (`account-use-on`): a Claude subscription's plan kind, which a
    * side built before Use on may still send. Nothing reads it, and nothing
    * sends it any more.
@@ -152,11 +159,11 @@ export type AccountView = z.infer<typeof accountViewSchema>;
  * row keeps its own Sign in by it, so the row and the card never disagree.
  */
 export function asksOwnFolderSignIn(
-  account: Pick<AccountView, "enabled" | "claudeLogin" | "access">,
+  account: Pick<AccountView, "enabled" | "claudeLogin" | "antigravityLogin" | "access">,
 ): boolean {
   return asksOwnFolderSignInOn({
     enabled: account.enabled,
-    onTerminalLogin: account.claudeLogin === "terminal",
+    onTerminalLogin: account.claudeLogin === "terminal" || account.antigravityLogin === "terminal",
     onAccess: account.access !== undefined,
   });
 }

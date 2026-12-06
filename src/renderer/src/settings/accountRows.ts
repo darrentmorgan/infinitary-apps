@@ -1,4 +1,5 @@
 import { type AccountView, asksOwnFolderSignIn, standingCutOff } from "@shared/accounts";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import {
   CLAUDE_ACCESS_LABEL,
   CLAUDE_ACCESS_REASON,
@@ -46,6 +47,12 @@ import {
 const CLAUDE_LOGIN_WORDS = {
   "own-folder": m.settingsSubscriptionsClaudeOwnLogin,
   terminal: m.settingsSubscriptionsClaudeTerminalLogin,
+} as const;
+
+/** Which login an Antigravity account's row says it uses (`AccountView.antigravityLogin`). */
+const ANTIGRAVITY_LOGIN_WORDS = {
+  "own-folder": m.settingsSubscriptionsClaudeOwnLogin,
+  terminal: m.settingsSubscriptionsAntigravityTerminalLogin,
 } as const;
 
 function kindCopy(kind: AccountView["kind"]): string {
@@ -240,7 +247,9 @@ export function rowView(
  */
 export function ownFolderSignIn(view: RowView, account: AccountView): RowView {
   if (view.signIn || account.detail || !asksOwnFolderSignIn(account)) return view;
-  if (account.providerId !== CLAUDE_PROVIDER_ID) return view;
+  if (account.providerId !== CLAUDE_PROVIDER_ID && account.providerId !== ANTIGRAVITY_PROVIDER_ID) {
+    return view;
+  }
   return { ...view, signIn: true };
 }
 
@@ -273,6 +282,9 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
         // A row signed out names no login; its state says what to do instead.
         account.claudeLogin && account.connected
           ? CLAUDE_LOGIN_WORDS[account.claudeLogin]()
+          : undefined,
+        account.antigravityLogin && account.connected
+          ? ANTIGRAVITY_LOGIN_WORDS[account.antigravityLogin]()
           : undefined,
         account.gateway ? CLAUDE_GATEWAY_LABEL[account.gateway] : undefined,
         account.sentThrough

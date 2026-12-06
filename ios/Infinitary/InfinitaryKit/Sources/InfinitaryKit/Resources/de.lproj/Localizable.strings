@@ -9,6 +9,7 @@
 "accountsAntigravityLoginCodePlaceholder" = "Code einfügen";
 "accountsAntigravityLoginFinish" = "Schließe die Anmeldung im Browser ab und komm dann hierher zurück.";
 "accountsAntigravityLoginKeyRefused" = "Ein Google-AI-Tarif meldet sich über Antigravity an, nicht mit einem Schlüssel.";
+"accountsAntigravityLoginNoToken" = "Antigravity hat keine Anmeldung im Ordner dieses Kontos gespeichert. Versuche es erneut.";
 "accountsAntigravityLoginOpening" = "Google wird im Browser geöffnet, um dich bei Antigravity anzumelden...";
 "accountsAntigravityLoginTimedOut" = "Die Antigravity-Anmeldung hat zu lange gedauert. Versuch es noch einmal.";
 "accountsAntigravityLoginUnfinished" = "Die Antigravity-Anmeldung wurde nicht abgeschlossen. Versuch es noch einmal.";
@@ -520,6 +521,11 @@
 "cardAnswerDoneRest" = "Fertig · schließt %1$@ als beantwortet; die Antwort bleibt im Protokoll";
 "cardAnswersChanged" = "%2$@ · %1$@ geändert";
 "cardAnswersPicked" = "%1$@ von %2$@ gewählt";
+"cardAntigravityOwnFolderBody" = "Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. %1$@ nutzt noch die Antigravity-Anmeldung deines Terminals.";
+"cardAntigravityOwnFolderBodyThere" = "Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. %1$@ %2$@ nutzt noch die Antigravity-Anmeldung des Terminals auf diesem Computer.";
+"cardAntigravityOwnFolderKeeps" = "Melde dich einmal an, dann wechselt %1$@ in einen eigenen Ordner. Die Antigravity-Anmeldung deines Terminals bleibt unverändert.";
+"cardAntigravityOwnFolderKeepsThere" = "Melde dich einmal mit einem eingefügten Code an, dann wechselt %1$@ dort in einen eigenen Ordner. Die Terminal-Anmeldung dieses Computers bleibt unverändert.";
+"cardAntigravityOwnFolderMoved" = "Es hat jetzt einen eigenen Antigravity-Ordner";
 "cardAskNoticeAskAgain" = "Erneut fragen";
 "cardAskNoticeCardRefused" = "Dein erster Offizier wollte mit einer Karte antworten, die die App abgelehnt hat.";
 "cardAskNoticeClosedCard" = "Dein erster Offizier hat dir dafür „%1$@“ gezeigt und diese Karte dann geschlossen, bevor du gewählt hast.";
@@ -4957,6 +4963,7 @@
 "settingsSteppedDownSay" = "Dieser Mac war der Computer deines ersten Offiziers, bis %1$@ von seiner Kopie, Stand %2$@, übernahm. Was dieser Mac danach speicherte, hat %1$@ nie erreicht:";
 "settingsSteppedDownSayNone" = "Dieser Mac war der Computer deines ersten Offiziers, bis %1$@ übernahm. Was dieser Mac speicherte und %1$@ nie erreichte:";
 "settingsSubscriptionsAddAccount" = "Konto hinzufügen";
+"settingsSubscriptionsAntigravityTerminalLogin" = "die Antigravity-Anmeldung deines Terminals";
 "settingsSubscriptionsApiKeySet" = "%1$@ gesetzt";
 "settingsSubscriptionsAsOfDays" = "Stand: vor %1$@ T.";
 "settingsSubscriptionsAsOfHours" = "Stand: vor %1$@ Std.";
@@ -5016,7 +5023,7 @@
 "settingsSubscriptionsMenuRename" = "Umbenennen";
 "settingsSubscriptionsMenuResetSlots" = "Modellstufen zurücksetzen";
 "settingsSubscriptionsMenuSignInAnother" = "Mit einem anderen Google-Konto anmelden";
-"settingsSubscriptionsMenuSignInAnotherDetail" = "Wechselt auch das Konto, das Antigravity in deinem Terminal nutzt";
+"settingsSubscriptionsMenuSignInAnotherDetail" = "Meldet sich im eigenen Ordner dieser Zeile an; dein Antigravity im Terminal bleibt unverändert";
 "settingsSubscriptionsMenuStopUsingResets" = "Gespeicherte Resets nicht mehr selbst einlösen";
 "settingsSubscriptionsMenuUseOn" = "Verwenden für";
 "settingsSubscriptionsMenuUseReset" = "Gespeicherten Reset einlösen";

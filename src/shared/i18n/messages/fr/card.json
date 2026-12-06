@@ -26,6 +26,11 @@
     "many": "{count} à répondre",
     "other": "{count} à répondre"
   },
+  "cardAntigravityOwnFolderBody": "Chaque compte Antigravity dispose désormais de son propre dossier, distinct de votre Terminal. {account} utilise encore la connexion Antigravity de votre Terminal.",
+  "cardAntigravityOwnFolderBodyThere": "Chaque compte Antigravity dispose désormais de son propre dossier, distinct de votre Terminal. {account} {where} utilise encore la connexion Antigravity du Terminal de cet ordinateur.",
+  "cardAntigravityOwnFolderKeeps": "Connectez-vous une fois et {account} passera dans son propre dossier. La connexion Antigravity de votre Terminal reste inchangée.",
+  "cardAntigravityOwnFolderKeepsThere": "Connectez-vous une fois avec un code collé et {account} passera dans son propre dossier là-bas. La connexion du Terminal de cet ordinateur reste inchangée.",
+  "cardAntigravityOwnFolderMoved": "Il dispose désormais de son propre dossier Antigravity",
   "cardAskNoticeAskAgain": "Redemander",
   "cardAskNoticeCardRefused": "Votre second a essayé de répondre avec une carte que l’app a refusée.",
   "cardAskNoticeClosedCard": "Votre second vous a montré « {title} » pour ce message, puis a fermé cette carte avant que vous choisissiez.",

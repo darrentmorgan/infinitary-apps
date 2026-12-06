@@ -36,7 +36,15 @@
  *   node tests/helpers/agyStandIn.ts <scenario.json> <log.jsonl> [--gemini-dir <dir> --agent <name>]
  */
 
-import { appendFileSync, existsSync, readFileSync, statSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  lstatSync,
+  readFileSync,
+  readlinkSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -219,8 +227,20 @@ if (geminiDir) {
         mcpServers: Record<string, { headers?: Record<string, string>; tools?: unknown }>;
       })
     : undefined;
+  const tokenPath = join(geminiDir, "antigravity-cli", "antigravity-oauth-token");
+  let tokenLink: string | null = null;
+  try {
+    if (lstatSync(tokenPath).isSymbolicLink()) tokenLink = readlinkSync(tokenPath);
+  } catch {}
   log({
     started: { geminiDir, agent: agentName },
+    ...(process.env.AGY_CLI_FORCE_FILE_TOKEN_STORAGE !== undefined
+      ? { fileTokenStorage: process.env.AGY_CLI_FORCE_FILE_TOKEN_STORAGE }
+      : {}),
+    ...(process.env.AGY_CLI_DISABLE_AUTO_UPDATE !== undefined
+      ? { autoUpdate: process.env.AGY_CLI_DISABLE_AUTO_UPDATE }
+      : {}),
+    ...(tokenLink ? { tokenLink } : {}),
     agentFile: existsSync(agentFile) ? readFileSync(agentFile, "utf8") : null,
     mcpConfig: config
       ? Object.fromEntries(
@@ -596,6 +616,13 @@ async function handle(message: Message): Promise<void> {
         },
       });
       return;
+    case "logout": {
+      if (geminiDir) {
+        rmSync(join(geminiDir, "antigravity-cli", "antigravity-oauth-token"), { force: true });
+      }
+      send({ id: message.id, result: {} });
+      return;
+    }
     case "session/new": {
       if (scenario.auth === "required") {
         send({ id: message.id, error: { code: -32000, message: "Authentication required" } });

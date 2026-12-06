@@ -23,6 +23,11 @@
     "one": "{count} zu beantworten",
     "other": "{count} zu beantworten"
   },
+  "cardAntigravityOwnFolderBody": "Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. {account} nutzt noch die Antigravity-Anmeldung deines Terminals.",
+  "cardAntigravityOwnFolderBodyThere": "Jedes Antigravity-Konto hat jetzt einen eigenen Ordner, getrennt von deinem Terminal. {account} {where} nutzt noch die Antigravity-Anmeldung des Terminals auf diesem Computer.",
+  "cardAntigravityOwnFolderKeeps": "Melde dich einmal an, dann wechselt {account} in einen eigenen Ordner. Die Antigravity-Anmeldung deines Terminals bleibt unverändert.",
+  "cardAntigravityOwnFolderKeepsThere": "Melde dich einmal mit einem eingefügten Code an, dann wechselt {account} dort in einen eigenen Ordner. Die Terminal-Anmeldung dieses Computers bleibt unverändert.",
+  "cardAntigravityOwnFolderMoved": "Es hat jetzt einen eigenen Antigravity-Ordner",
   "cardAskNoticeAskAgain": "Erneut fragen",
   "cardAskNoticeCardRefused": "Dein erster Offizier wollte mit einer Karte antworten, die die App abgelehnt hat.",
   "cardAskNoticeClosedCard": "Dein erster Offizier hat dir dafür „{title}“ gezeigt und diese Karte dann geschlossen, bevor du gewählt hast.",

@@ -11991,6 +11991,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `automatically`;
   }
+  function settingsSubscriptionsAntigravityTerminalLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل دخول Antigravity الذي تستخدمه الطرفية`;
+      case "de":
+        return `die Antigravity-Anmeldung deines Terminals`;
+      case "es":
+        return `el inicio de sesión de Antigravity que usa tu terminal`;
+      case "fr":
+        return `la connexion Antigravity de votre terminal`;
+      case "ja":
+        return `ターミナルで使っている Antigravity サインイン`;
+      case "ko":
+        return `터미널에서 사용하는 Antigravity 로그인`;
+      case "pt-BR":
+        return `o login do Antigravity que seu terminal usa`;
+      case "zh-Hans":
+        return `终端使用的 Antigravity 登录`;
+      case "zh-Hant":
+        return `終端機使用的 Antigravity 登入`;
+      case "en-XA":
+        return `[ţĥé Åñţîĝŕáṽîţý šîĝñ-îñ ýöûŕ ţéŕɱîñáļ ûšéš ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the Antigravity sign-in your terminal uses‬`;
+    }
+    return `the Antigravity sign-in your terminal uses`;
+  }
   function settingsSubscriptionsApiKeySet(input) {
     const apiKey = input.apiKey;
     switch (currentLanguage()) {
@@ -18615,6 +18642,13 @@ ${events}` : prompt;
      */
     claudeLogin: _enum(["own-folder", "terminal"]).optional(),
     /**
+     * Which login an Antigravity account on this computer uses: its own folder
+     * in the vault, signed in for Infinitary only, or the Terminal's Keychain
+     * sign-in an account connected before each kept its own folder still uses
+     * (docs/antigravity-client.md). Absent for other accounts.
+     */
+    antigravityLogin: _enum(["own-folder", "terminal"]).optional(),
+    /**
      * Retired (`account-use-on`): a Claude subscription's plan kind, which a
      * side built before Use on may still send. Nothing reads it, and nothing
      * sends it any more.
@@ -18671,7 +18705,7 @@ ${events}` : prompt;
   function asksOwnFolderSignIn(account) {
     return asksOwnFolderSignInOn({
       enabled: account.enabled,
-      onTerminalLogin: account.claudeLogin === "terminal",
+      onTerminalLogin: account.claudeLogin === "terminal" || account.antigravityLogin === "terminal",
       onAccess: account.access !== void 0
     });
   }
@@ -21422,6 +21456,10 @@ ${events}` : prompt;
     "own-folder": settingsSubscriptionsClaudeOwnLogin,
     terminal: settingsSubscriptionsClaudeTerminalLogin
   };
+  const ANTIGRAVITY_LOGIN_WORDS = {
+    "own-folder": settingsSubscriptionsClaudeOwnLogin,
+    terminal: settingsSubscriptionsAntigravityTerminalLogin
+  };
   function kindCopy(kind) {
     return kind === "api_key" ? API_KEY_LABEL : settingsSubscriptionsKindSubscription();
   }
@@ -21500,7 +21538,9 @@ ${events}` : prompt;
   }
   function ownFolderSignIn(view, account) {
     if (view.signIn || account.detail || !asksOwnFolderSignIn(account)) return view;
-    if (account.providerId !== CLAUDE_PROVIDER_ID) return view;
+    if (account.providerId !== CLAUDE_PROVIDER_ID && account.providerId !== ANTIGRAVITY_PROVIDER_ID) {
+      return view;
+    }
     return { ...view, signIn: true };
   }
   function readRow(account, row, now) {
@@ -21515,6 +21555,7 @@ ${events}` : prompt;
       identity,
       // A row signed out names no login; its state says what to do instead.
       account.claudeLogin && account.connected ? CLAUDE_LOGIN_WORDS[account.claudeLogin]() : void 0,
+      account.antigravityLogin && account.connected ? ANTIGRAVITY_LOGIN_WORDS[account.antigravityLogin]() : void 0,
       account.gateway ? CLAUDE_GATEWAY_LABEL[account.gateway] : void 0,
       account.sentThrough ? settingsSubscriptionsSentThrough({ host: account.sentThrough }) : void 0
     ].filter(Boolean).join(" · ");

@@ -9,6 +9,7 @@
 "accountsAntigravityLoginCodePlaceholder" = "الصق الرمز";
 "accountsAntigravityLoginFinish" = "أكمل تسجيل الدخول في متصفحك، ثم عُد إلى هنا.";
 "accountsAntigravityLoginKeyRefused" = "تسجّل خطة Google AI الدخول عبر Antigravity، وليس باستخدام مفتاح.";
+"accountsAntigravityLoginNoToken" = "لم يحفظ Antigravity تسجيل دخول في مجلد هذا الحساب. حاول مرة أخرى.";
 "accountsAntigravityLoginOpening" = "جارٍ فتح Google في متصفحك لتسجيل الدخول إلى Antigravity...";
 "accountsAntigravityLoginTimedOut" = "استغرق تسجيل الدخول إلى Antigravity وقتًا طويلًا. حاول مرة أخرى.";
 "accountsAntigravityLoginUnfinished" = "لم يكتمل تسجيل الدخول إلى Antigravity. حاول مرة أخرى.";
@@ -520,6 +521,11 @@
 "cardAnswerDoneRest" = "تم · يغلق %1$@ بوصفها مُجابة؛ تبقى الإجابة في سجلها";
 "cardAnswersChanged" = "%2$@ · تغيّر %1$@";
 "cardAnswersPicked" = "اختير %1$@ من %2$@";
+"cardAntigravityOwnFolderBody" = "يحتفظ كل حساب Antigravity الآن بمجلده الخاص، منفصلًا عن الطرفية. لا يزال %1$@ يستخدم تسجيل دخول Antigravity في الطرفية.";
+"cardAntigravityOwnFolderBodyThere" = "يحتفظ كل حساب Antigravity الآن بمجلده الخاص، منفصلًا عن الطرفية. لا يزال %1$@ %2$@ يستخدم تسجيل دخول Antigravity في طرفية ذلك الحاسوب.";
+"cardAntigravityOwnFolderKeeps" = "سجّل الدخول مرة واحدة لينتقل %1$@ إلى مجلده الخاص. يبقى تسجيل دخول Antigravity في الطرفية كما هو.";
+"cardAntigravityOwnFolderKeepsThere" = "سجّل الدخول مرة واحدة برمز ملصق لينتقل %1$@ إلى مجلده الخاص هناك. يبقى تسجيل دخول طرفية ذلك الحاسوب كما هو.";
+"cardAntigravityOwnFolderMoved" = "أصبح له مجلد Antigravity خاص به الآن";
 "cardAskNoticeAskAgain" = "الطلب مجددًا";
 "cardAskNoticeCardRefused" = "حاول نائب القبطان الرد ببطاقة رفضها التطبيق.";
 "cardAskNoticeClosedCard" = "عرض عليك نائب القبطان «%1$@» من أجلها، ثم أغلق تلك البطاقة قبل أن تختار.";
@@ -4957,6 +4963,7 @@
 "settingsSteppedDownSay" = "كان هذا الـ Mac حاسوب نائب القبطان حتى تولى %1$@ من نسخته العائدة إلى %2$@. ما حفظه هذا الـ Mac بعد ذلك لم يصل إلى %1$@ قط:";
 "settingsSteppedDownSayNone" = "كان هذا الـ Mac حاسوب نائب القبطان حتى تولى %1$@. ما حفظه هذا الـ Mac ولم يصل إلى %1$@ قط:";
 "settingsSubscriptionsAddAccount" = "إضافة حساب";
+"settingsSubscriptionsAntigravityTerminalLogin" = "تسجيل دخول Antigravity الذي تستخدمه الطرفية";
 "settingsSubscriptionsApiKeySet" = "%1$@ مضبوط";
 "settingsSubscriptionsAsOfDays" = "قبل %1$@ ي";
 "settingsSubscriptionsAsOfHours" = "قبل %1$@ س";
@@ -5016,7 +5023,7 @@
 "settingsSubscriptionsMenuRename" = "إعادة التسمية";
 "settingsSubscriptionsMenuResetSlots" = "إعادة تعيين مستويات النماذج";
 "settingsSubscriptionsMenuSignInAnother" = "تسجيل الدخول بحساب Google آخر";
-"settingsSubscriptionsMenuSignInAnotherDetail" = "يبدّل أيضًا الحساب الذي يستخدمه Antigravity في الطرفية";
+"settingsSubscriptionsMenuSignInAnotherDetail" = "يسجّل الدخول في مجلد هذا الصف الخاص؛ يبقى Antigravity في الطرفية كما هو";
 "settingsSubscriptionsMenuStopUsingResets" = "إيقاف استخدام إعادات التعيين المحفوظة تلقائيًا";
 "settingsSubscriptionsMenuUseOn" = "الاستخدام في";
 "settingsSubscriptionsMenuUseReset" = "استخدم إعادة تعيين محفوظة";

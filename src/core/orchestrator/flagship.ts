@@ -45,8 +45,9 @@ import {
  * role, its backend must have a seat (`SEAT_BINDINGS`), and the vault
  * binding it produces must be one that seat stands on - `pi-runtime`
  * for Pi, an account's `own-folder` or the terminal's `default-login` for
- * Claude (W1, 2026-09-26; docs/claude-client.md), the installed program's
- * `antigravity-login` for Antigravity. A
+ * Claude (W1, 2026-09-26; docs/claude-client.md), and an account's
+ * `antigravity-folder` or the installed program's `antigravity-login` for
+ * Antigravity. A
  * single vendor cutting the seat off is a designed path, not a reason to
  * refuse it: a typed cut-off pauses the seat and asks (`pause`, and the
  * agent's ladder).
@@ -60,7 +61,7 @@ import {
 export const SEAT_BINDINGS: Readonly<Partial<Record<BackendId, readonly string[]>>> = {
   pi: ["pi-runtime"],
   claude: ["own-folder", "default-login"],
-  antigravity: ["antigravity-login"],
+  antigravity: ["antigravity-folder", "antigravity-login"],
 };
 
 export type FlagshipVaultView = {
