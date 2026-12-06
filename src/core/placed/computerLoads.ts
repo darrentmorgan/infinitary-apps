@@ -47,7 +47,8 @@ export class ComputerLoads {
 
   constructor(
     private readonly options: {
-      local: Pick<LoadLine, "snapshot" | "reconsider" | "taskIds" | "boatTasks">;
+      local: Pick<LoadLine, "snapshot" | "reconsider" | "taskIds"> &
+        Partial<Pick<LoadLine, "boatTasks">>;
       work: Pick<WorkDevices, "ask" | "inReach" | "takesCurrentWork" | "onWorkDevice">;
       overrides: (computerId: string) => string[];
       /** Tasks whose move off this computer waits: their waiting runs leave its line. */
@@ -154,7 +155,7 @@ export class ComputerLoads {
   /** Whether a boat program runs under the task on its computer, from a fresh reading only. */
   boat(taskId: string, computerId: string | null): boolean {
     if (computerId === null) {
-      const boats = this.localBoat ?? new Set(this.options.local.boatTasks());
+      const boats = this.localBoat ?? new Set(this.options.local.boatTasks?.());
       if (this.projection) this.localBoat = boats;
       return boats.has(taskId);
     }
