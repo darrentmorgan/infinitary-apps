@@ -725,6 +725,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MESSAGE_PICTURES_MAX_BYTES: physical(
       "pictures that do not fit are refused out loud naming 25 MB and not added; those held stay",
     ),
+    MESSAGE_FILES_MAX_BYTES: physical(
+      "attached files that do not fit are refused out loud naming 25 MB and not added; those held stay",
+    ),
   },
   "src/shared/composer.ts": {
     PASTE_FILE_MAX_BYTES: physical("refused in a notice beside the field; held files stay"),

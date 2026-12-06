@@ -372,10 +372,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:task:steer": async (taskId, text, more) => {
       if (!isFeedbackRequest(text))
         return services.supervisor.steer.steerFromCrewmateTab(taskId, text, more);
-      const { images, files } = more ?? {};
+      const { images, files, attachedFiles } = more ?? {};
       const captainPlace = services.captainPlaces.place();
       await services.firstmate.converse({
-        ...prepareComposerTurn({ text, taskId, images, files }),
+        ...prepareComposerTurn({ text, taskId, images, files, attachedFiles }),
         ...(captainPlace ? { captainPlace } : {}),
       });
       return { ok: true as const };

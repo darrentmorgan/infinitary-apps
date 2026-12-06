@@ -274,32 +274,23 @@ The task prompt, a card's reply row (both layouts) and a task's Crewmate tab box
   **Add files** opens the system picker (`inf:files:choose`: `openFile` with `multiSelections`, every file type) and is the keyboard path to everything a drop does.
   A file dropped anywhere else is ignored (`guardStrayFileDrops`): the window never navigates to it or opens it.
   A disabled input (the first-launch gate, or a window that has not read it yet) and a reply that is sending take no files.
-- **What a file is** is decided from its content: PNG, JPEG, GIF and WebP by their leading bytes, text by strict UTF-8 (a BOM is kept; NUL and other binary control bytes are not text) - never by extension or the browser's MIME type.
+- **What a file is** is decided from its content: PNG, JPEG, GIF and WebP by their leading bytes, text by strict UTF-8 up to 5 MB (a BOM is kept; NUL and other binary control bytes are not text), and any other file — including text over 5 MB or text that is not strict UTF-8 — as a kept file chip — never by extension or the browser's MIME type.
   An empty file is text and attaches by name.
-  Only the first 8 KB decide an unsupported file; it is never read in full.
-- **Supported files become chips.**
+- **Files become chips.**
   A picture is a picture chip (name, size, thumbnail), counted with pasted pictures (25 MB together, 5 MB each).
-  A text file is the file chip a long paste makes, with its name (`PastedText.name`): it shares the four-file text allowance with pasted text.
+  A strict UTF-8 text file up to 5 MB is the file chip a long paste makes, with its name (`PastedText.name`): it shares the four-file text allowance with pasted text.
   Text keeps every byte and line ending; on send the core writes it to the overflow folder as before and the message carries `[attached file: name]`, the first 2,000 characters and the full-text pointer.
+  Any other file (PDF, office document, archive, binary), as well as text over 5 MB or text that is not strict UTF-8, becomes a file chip (`AttachedFileChip`: document icon, name, size · Ready, Remove), up to 25 MB together per message (`MESSAGE_FILES_MAX_BYTES`), apart from pictures and the four text chips.
+  On acceptance the core keeps a copy under `<userData>/attachments/<message id>/` (`keepFiles` in `src/core/attachments.ts`: 0700 folders, 0600 files, digest, temporary-file write) and records it on the ask row's `images_json` as `{ kind: "file", name, path, bytes, sha256 }`.
+  The words carry `[attached file: name, size]` and never the original's local path; the first mate's copy adds one served line (`ATTACHED_FILE_FIRSTMATE_HINT` in `src/core/overflow.ts`) saying it cannot open attached files and a crewmate started or steered from the message gets the copy.
   While a file is read the chip says *Preparing* with a Cancel control; send waits until none is preparing (a voice send waits for it, `whenPrepared`), and a refused send keeps its draft and chips.
-  An over-5 MB file, a full allowance, a folder, a shortcut (never followed) or a read failure each get their own notice and are never turned into a path.
+  On the first mate's computer, a non-picture file over 25 MB, or one that does not fit what is left of the 25 MB budget, has its path typed into the message; a generated file with no place on disk gets `file-not-local`, and a full text allowance, a folder, a shortcut (never followed) or a read failure each get their own notice.
 - **A folder dropped on the task prompt** offers itself as a project, in a window on the first mate's own computer.
   The host answers its path (`inf:files:inspect`), and `inf:repos:offer-folder` puts up the project setup card for it with Add project (`docs/fleet.md`, "Asking the first mate to add a project"); nothing is added until that click.
   A folder already on the list gets the notice `folder-project` ("That folder is already one of your projects"), and one the app refuses gets `folder-not-project` ("That folder could not be added as a project").
   A folder given to a card's reply, to a view, or chosen through **Add files** keeps its notice (`FileDestination.addFolder`).
-- **An unsupported format becomes its path.**
-  A PDF, office document, archive or any other format is typed into the input, at the caret, as its absolute local path - ordinary editable text, one path per line, set apart from the words around it (`pathInsertion`), through the field's normal edit so undo works.
-  No chip, no copy, no preview, no long-paste chip, no send.
-  The path comes from Electron's `webUtils.getPathForFile` in the preload (`window.infinitary.files.dropped`), which the host checks is a regular file (`inf:files:inspect`, `lstat`, no link followed); the page never names a path.
-  A generated File with no place on disk (a clipboard picture, a web download) cannot give one, and says so instead.
-  Path text counts toward the 20,000 or 4,000 typed characters like any typed text and is never truncated; if it makes a draft too long, send is refused as usual and the text stays.
-  Sending shares the path with the AI provider as part of the words; the file itself is not preserved, and the path goes stale if the original moves.
-- **On an app controlling the first mate on another Mac** (`docs/view.md`) a path on this Mac would mean nothing where the words go, so no file becomes one.
-  Pictures and text files become chips and go with the message as above, and the other Mac keeps their copies.
-  Any other format, with a place on disk or without one, is not added, and the input's line names that Mac ("Only pictures and text files can go to MacBook Pro.
-  Other files were not added.", `file-other-mac`).
-  Each destination says whether a path means anything where its words go (`FileDestination.takesPaths`); the intake asks it when a result lands.
-- **A mixed batch** is read in selection order: chips for what is supported, then all the paths as one block at the caret.
+- **On an app controlling the first mate on another Mac** (`docs/view.md`), until the view sends kept files over the connection, pictures and text files become chips and any other file keeps `file-other-mac`.
+- **A mixed batch** is read in selection order: chips are applied in the order given.
 - **Destinations.**
   Every file is bound to its input by key (`main`, the card's id, or a Crewmate tab box's page queue) when it is given, not to whichever input is on screen when it finishes; a result for an input that no longer takes files (its card closed, its reply sending) is dropped.
   Other drafts are never touched.
@@ -337,7 +328,7 @@ A past card whose home kept no link to its pictures (`carried.sent` absent) name
 
 ## Files you sent
 
-A text file the captain sends, pasted or dropped, shows under their words as a row with its name and size, never its text: "Pasted text" for a long paste, the file's own name for a dropped file, even one named like a paste.
+A file the captain sends — pasted text, a dropped text file, or any kept file (PDF, office document, >5 MB text, etc.) — shows under their words as a row with its name and size, never its text or local path: "Pasted text" for a long paste, the file's own name for a dropped or chosen file, even one named like a paste.
 The first mate and the crewmate still read the preview, the pointer to the kept copy and, for the first mate, the hint to hand the whole file to a crewmate (`withPastedFiles`); none of that is shown to the captain.
 The record that sent it keeps each file by name and size: a message's ask row beside its pictures (`captain_asks.images_json`), a card line's `card_messages.files_json` (name, size and `pasted` alone, never where the copy lives), a card choice's `carried.sentFiles` and a steer's `files`.
 A view reads them as `SentFile` (`src/shared/attachments.ts`: name, size and `pasted`) on `files`, with the captain's typed words apart on `words`: a card thread's captain line, a past card's carried choice and its conversation round, a message's round, its live `user_turn` and the strip's last turn, and a Crewmate tab line, whose steer keeps their words apart (`typed`), redacted as its text is, so they show however much redaction rewrote the text.
