@@ -1155,3 +1155,38 @@ describe("a project of several repositories", () => {
     expect(projects.get(project.id)?.archivedAt).not.toBeNull();
   });
 });
+
+// The approved plan's spec for the setting: Cloud runs, Off by default;
+// Claude cloud, Codex Cloud, both.
+describe("RepoRegistry's Cloud runs setting", () => {
+  const project = () => {
+    const fleet = scratchDir("infinitary-fleet-");
+    const db = openInMemoryDatabase();
+    seedProject(db, {
+      id: "meter",
+      name: "meter",
+      path: join(fleet, "meter"),
+      origin: "https://github.com/o/meter.git",
+      delivery: "direct-pr",
+    });
+    const registry = new RepoRegistry(db, fleet);
+    const reload = () =>
+      new RepoRegistry(db, scratchDir("infinitary-reloaded-fleet-")).get("meter");
+    return { db, registry, reload };
+  };
+
+  it("is Off for a project that never set it, and keeps each value across a reload", () => {
+    const { registry, reload } = project();
+    expect(reload()?.cloudRuns).toBe("off");
+    for (const value of ["claude", "codex", "both", "off"] as const) {
+      registry.configure("meter", { cloudRuns: value });
+      expect(reload()?.cloudRuns).toBe(value);
+    }
+  });
+
+  it("reads a value this build does not know as Off, so a newer home never starts a run here", () => {
+    const { db, reload } = project();
+    db.prepare("UPDATE repos SET cloud_runs = ? WHERE id = ?").run("claude-and-more", "meter");
+    expect(reload()?.cloudRuns).toBe("off");
+  });
+});

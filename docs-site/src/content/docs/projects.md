@@ -189,6 +189,10 @@ Where the project's host refuses drafts, the pull request does not open until yo
 Merging, secrets, spending, sign-ins and other consents always ask you.
 To set it for one task alone, ask your first mate.
 
+**Cloud runs** decides whether a crewmate may hand a task's coding to a cloud service instead of coding on your computers.
+**Off**, the default, keeps every task's coding on your own computers.
+**Claude cloud**, **Codex Cloud** or **Both** let a crewmate use those services for this project's tasks.
+
 **Rigor** sets how thoroughly work is checked: **Quick**, **Default** or **Careful**.
 A pull request's description holds the change's story with no hidden lines.
 On GitHub, a **Careful** change ends it with a review record, hidden from the page, only when the project's checks read one.
@@ -217,7 +221,7 @@ A repository can set its own **Scope**, **Rigor** and **Require pull request che
 - In a project of several repositories, each file sets only its own repository.
 - A change you merged yourself takes effect at once.
   Any other change waits on the repository's page with **Before**, **After** and **Apply**.
-- Tags, **Where changes go**, **Ask before merging**, **Decision cards** and the cost limit stay in Settings.
+- Tags, **Where changes go**, **Ask before merging**, **Decision cards**, **Cloud runs** and the cost limit stay in Settings.
 
 ## The accounts a project uses
 

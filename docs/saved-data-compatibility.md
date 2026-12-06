@@ -325,6 +325,13 @@ A task's delivery may also carry `servedSectionAsks`, the card sections its crew
 An older build refuses to show or republish a saved story with `cardSections`, because its schema is strict, so such a change waits for a build that knows the field, or for a new story revision without it.
 The format revision therefore stays at 1.
 
+## Cloud runs on a repository
+
+A repository's Cloud runs value is the nullable `repos.cloud_runs` column (`docs/cloud-runs.md`), added null on every existing row, which reads Off.
+A value a newer build saved that this build does not know reads Off (`cloudRunsOf`), so an older reader never starts a cloud run the newer setting would not allow.
+An older build ignores the column.
+The format revision therefore stays at 1.
+
 ## Decision cards on a repository and a task
 
 A repository's Decision cards value is the nullable `repos.decision_cards` column (`docs/fleet.md`, "Decision cards"), added null on every existing row, which reads Ask me.

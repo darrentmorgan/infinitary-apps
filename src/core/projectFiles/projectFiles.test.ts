@@ -68,6 +68,14 @@ describe("project files", () => {
     ]);
   });
 
+  // The approved plan keeps Cloud runs with Settings and the first mate: a repository's file may not grant it.
+  it("refuses a settings file that sets Cloud runs, as a grant", () => {
+    const parsed = folder({ ".infinitary/settings.json": JSON.stringify({ cloudRuns: "both" }) });
+    expect(parsed.faults).toEqual([
+      { kind: "grant", path: ".infinitary/settings.json", key: "cloudRuns" },
+    ]);
+  });
+
   it("names an unpaired file, a file it does not read, a bad key and the floor", () => {
     const parsed = folder({
       ".infinitary/rules/lonely.md": "No JSON beside me",

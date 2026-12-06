@@ -47,6 +47,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | claim (recorded claim) | Aussage | "Festgehaltene Aussage" |
 | clipboard | Zwischenablage | Where Copy value puts a secret's value. |
 | clone | klonen | "geklont", never "kopiert". |
+| Cloud runs (a project's setting) / Off / Claude cloud / Codex Cloud / Both | Cloud-Läufe / Aus / Claude cloud / Codex Cloud / Beide | The vendors' names stay as written. |
 | collection | Sammlung | |
 | command search | Befehlssuche | |
 | commit | Commit | Masculine, as GitHub's German docs say it. |

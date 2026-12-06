@@ -40,6 +40,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | claim (a recorded relationship) | afirmação | "Afirmação registrada". |
 | clipboard | área de transferência | Where Copy value puts a secret's value. |
 | clone | clonar | "clonado", never "copiado". |
+| Cloud runs (a project's setting) / Off / Claude cloud / Codex Cloud / Both | Execuções na nuvem / Desativado / Claude cloud / Codex Cloud / Ambos | The vendors' names stay as written. |
 | command search | busca de comandos | |
 | commit | commit | GitHub's Portuguese docs keep "commit"; masculine. |
 | computer | computador | For every computer, Mac, Linux or Windows. |

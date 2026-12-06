@@ -42,6 +42,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | claim (a recorded relationship) | affirmation | "Affirmation enregistrée". |
 | clipboard | presse-papiers | Where Copy value puts a secret's value. |
 | clone | cloner | "cloné", never "copié". |
+| Cloud runs (a project's setting) / Off / Claude cloud / Codex Cloud / Both | Exécutions dans le cloud / Désactivé / Claude cloud / Codex Cloud / Les deux | The vendors' names stay as written. |
 | command search | recherche de commandes | |
 | commit | commit | GitHub's French docs keep "commit"; masculine ("le commit"). |
 | computer | ordinateur | For every computer, Mac, Linux or Windows alike. |

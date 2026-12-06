@@ -4579,6 +4579,15 @@
 "settingsProjectsCareNone" = "aucun";
 "settingsProjectsCarePersonal" = "Rien ici ne passe par un contrôle.";
 "settingsProjectsChangesLabel" = "Modifications";
+"settingsProjectsCloudRuns" = "Exécutions dans le cloud";
+"settingsProjectsCloudRunsBoth" = "Les deux";
+"settingsProjectsCloudRunsBothDescription" = "Un équipier peut confier le code d'une tâche à Claude cloud ou à Codex Cloud et rapatrier le résultat.";
+"settingsProjectsCloudRunsClaude" = "Claude cloud";
+"settingsProjectsCloudRunsClaudeDescription" = "Un équipier peut confier le code d'une tâche à une session Claude cloud et rapatrier le résultat.";
+"settingsProjectsCloudRunsCodex" = "Codex Cloud";
+"settingsProjectsCloudRunsCodexDescription" = "Un équipier peut confier le code d'une tâche à une tâche Codex Cloud et rapatrier le résultat.";
+"settingsProjectsCloudRunsOff" = "Désactivé";
+"settingsProjectsCloudRunsOffDescription" = "Le code de chaque tâche reste sur vos propres ordinateurs.";
 "settingsProjectsCostAmount" = "Plafond de coût du projet en dollars estimés";
 "settingsProjectsCostDescription" = "Dollars estimés pour chaque tâche et toutes ses parties. Suivez le plafond de l’app dans Intelligence, fixez un montant ou choisissez aucun plafond.";
 "settingsProjectsCostFollow" = "Suivre l’app";

@@ -4579,6 +4579,15 @@
 "settingsProjectsCareNone" = "無";
 "settingsProjectsCarePersonal" = "這裡的內容不經過任何關卡。";
 "settingsProjectsChangesLabel" = "變更";
+"settingsProjectsCloudRuns" = "雲端執行";
+"settingsProjectsCloudRunsBoth" = "兩者";
+"settingsProjectsCloudRunsBothDescription" = "船員可以把任務的編碼交給 Claude cloud 或 Codex Cloud，並把結果帶回。";
+"settingsProjectsCloudRunsClaude" = "Claude cloud";
+"settingsProjectsCloudRunsClaudeDescription" = "船員可以把任務的編碼交給 Claude cloud 工作階段，並把結果帶回。";
+"settingsProjectsCloudRunsCodex" = "Codex Cloud";
+"settingsProjectsCloudRunsCodexDescription" = "船員可以把任務的編碼交給 Codex Cloud 任務，並把結果帶回。";
+"settingsProjectsCloudRunsOff" = "關";
+"settingsProjectsCloudRunsOffDescription" = "每個任務的編碼都留在你自己的電腦上。";
 "settingsProjectsCostAmount" = "專案費用上限（預估美元）";
 "settingsProjectsCostDescription" = "每項任務及其所有部分的預估費用（美元）。可以跟隨「智慧等級」中的程式上限、設定金額，或選擇不設上限。";
 "settingsProjectsCostFollow" = "跟隨程式";

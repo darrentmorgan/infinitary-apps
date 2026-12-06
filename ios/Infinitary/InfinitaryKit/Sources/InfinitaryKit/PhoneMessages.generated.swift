@@ -4769,6 +4769,15 @@ public enum PhoneMessages {
     public static func `settingsProjectsCareNone`() -> String { PhoneWords.format("settingsProjectsCareNone", []) }
     public static func `settingsProjectsCarePersonal`() -> String { PhoneWords.format("settingsProjectsCarePersonal", []) }
     public static func `settingsProjectsChangesLabel`() -> String { PhoneWords.format("settingsProjectsChangesLabel", []) }
+    public static func `settingsProjectsCloudRuns`() -> String { PhoneWords.format("settingsProjectsCloudRuns", []) }
+    public static func `settingsProjectsCloudRunsBoth`() -> String { PhoneWords.format("settingsProjectsCloudRunsBoth", []) }
+    public static func `settingsProjectsCloudRunsBothDescription`() -> String { PhoneWords.format("settingsProjectsCloudRunsBothDescription", []) }
+    public static func `settingsProjectsCloudRunsClaude`() -> String { PhoneWords.format("settingsProjectsCloudRunsClaude", []) }
+    public static func `settingsProjectsCloudRunsClaudeDescription`() -> String { PhoneWords.format("settingsProjectsCloudRunsClaudeDescription", []) }
+    public static func `settingsProjectsCloudRunsCodex`() -> String { PhoneWords.format("settingsProjectsCloudRunsCodex", []) }
+    public static func `settingsProjectsCloudRunsCodexDescription`() -> String { PhoneWords.format("settingsProjectsCloudRunsCodexDescription", []) }
+    public static func `settingsProjectsCloudRunsOff`() -> String { PhoneWords.format("settingsProjectsCloudRunsOff", []) }
+    public static func `settingsProjectsCloudRunsOffDescription`() -> String { PhoneWords.format("settingsProjectsCloudRunsOffDescription", []) }
     public static func `settingsProjectsCostAmount`() -> String { PhoneWords.format("settingsProjectsCostAmount", []) }
     public static func `settingsProjectsCostDescription`() -> String { PhoneWords.format("settingsProjectsCostDescription", []) }
     public static func `settingsProjectsCostFollow`() -> String { PhoneWords.format("settingsProjectsCostFollow", []) }
@@ -10922,6 +10931,15 @@ extension PhoneWords {
         "settingsProjectsCareNone": [],
         "settingsProjectsCarePersonal": [],
         "settingsProjectsChangesLabel": [],
+        "settingsProjectsCloudRuns": [],
+        "settingsProjectsCloudRunsBoth": [],
+        "settingsProjectsCloudRunsBothDescription": [],
+        "settingsProjectsCloudRunsClaude": [],
+        "settingsProjectsCloudRunsClaudeDescription": [],
+        "settingsProjectsCloudRunsCodex": [],
+        "settingsProjectsCloudRunsCodexDescription": [],
+        "settingsProjectsCloudRunsOff": [],
+        "settingsProjectsCloudRunsOffDescription": [],
         "settingsProjectsCostAmount": [],
         "settingsProjectsCostDescription": [],
         "settingsProjectsCostFollow": [],

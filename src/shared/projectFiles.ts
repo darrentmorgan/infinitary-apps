@@ -40,6 +40,7 @@ export const PROJECT_FILE_GRANTS = [
   "askBeforeMerging",
   "autonomy",
   "decisionCards",
+  "cloudRuns",
   "decisions",
   "costLimit",
   "enabled",

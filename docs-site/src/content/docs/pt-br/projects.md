@@ -17,9 +17,9 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "abce4929684ec4df"
+    "76d6ae7557b6188a"
   "#settings-from-a-projects-files":
-    "db63456d6390a9f5"
+    "3fa2081ce847ec3d"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -216,6 +216,10 @@ Se o serviço do projeto recusa rascunhos, a solicitação de pull não abre at�
 Mesclar, segredos, gastos, logins e outros consentimentos sempre perguntam a você.
 Para definir só em uma tarefa, peça ao seu imediato.
 
+**Execuções na nuvem** decide se um tripulante pode passar a programação de uma tarefa para um serviço na nuvem em vez de programar nos seus computadores.
+**Desativado**, o padrão, mantém a programação de cada tarefa nos seus próprios computadores.
+**Claude cloud**, **Codex Cloud** ou **Ambos** deixam um tripulante usar esses serviços nas tarefas deste projeto.
+
 **Cuidado** define o quanto o trabalho é verificado: **Rápido**, **Padrão** ou **Cuidadoso**.
 A descrição de uma solicitação de pull traz a história da mudança sem linhas ocultas.
 No GitHub, uma mudança **Cuidadoso** termina a descrição com um registro de revisão, oculto na página, só quando as verificações do projeto leem um.
@@ -244,7 +248,7 @@ Um repositório pode definir seu próprio **Escopo**, **Cuidado** e **Exigir ver
 - Num projeto de vários repositórios, cada arquivo define só o próprio repositório.
 - Uma alteração que você mesmo mesclou vale na hora.
   Qualquer outra alteração espera na página do repositório com **Antes**, **Depois** e **Aplicar**.
-- Etiquetas, **Para onde vão as alterações**, **Perguntar antes de mesclar**, **Cartões de decisão** e o limite de custo ficam em Ajustes.
+- Etiquetas, **Para onde vão as alterações**, **Perguntar antes de mesclar**, **Cartões de decisão**, **Execuções na nuvem** e o limite de custo ficam em Ajustes.
 
 ## As contas de um projeto {#the-accounts-a-project-uses}
 
