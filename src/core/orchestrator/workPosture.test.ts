@@ -171,6 +171,23 @@ describe("a watched cloud run", () => {
       fixture.db.close();
     }
   });
+  // INA-110: the boat and the cloud are drawn together when both facts hold.
+  it("carries the boat beside the cloud on a watched run", () => {
+    const fixture = record();
+    try {
+      seedDelivery(fixture.tasks, "t", { cloudRuns: [run] });
+      const saved = fixture.tasks.get("t");
+      if (!saved) throw new Error("missing fixture task");
+      expect(deriveWorkPosture(saved, () => ({ ...base, observable: false, boat: true }))).toEqual({
+        state: "active",
+        reason: "job",
+        cloud: "Claude cloud",
+        boat: true,
+      });
+    } finally {
+      fixture.db.close();
+    }
+  });
   it("names no cloud once the run ended", () => {
     const fixture = record();
     try {
