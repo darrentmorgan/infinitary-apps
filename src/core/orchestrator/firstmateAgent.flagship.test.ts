@@ -758,6 +758,8 @@ describe("the seat seam: the factory comes from the binding (W1 S4)", () => {
               throw new Error("the installed program's sign-in has no Pi runtime");
             },
             binding: () => ({ via: "antigravity-login" }),
+            pinnedAccount: (providerId) =>
+              providerId === account.providerId ? account.id : undefined,
           },
           settings: store,
           quota: { latest: () => undefined },
