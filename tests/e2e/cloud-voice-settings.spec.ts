@@ -1,6 +1,7 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { launchApp } from "./launch";
 import { settingRow } from "./settings";
 
@@ -19,7 +20,7 @@ test("saves a dictation key and word index in Settings, names a limit line and a
     const keyRow = settingRow(page, "cloud-voice-key");
     await keyRow.getByLabel("OpenAI key").fill("sk-disposable-journey-key");
     await keyRow.getByRole("button", { name: "Save key" }).click();
-    await expect(keyRow).toContainText("A key is saved.");
+    await expect(keyRow).toContainText(m.settingsDictationKeySaved());
     await expect(keyRow.getByLabel("OpenAI key")).toHaveValue("");
     const keyFile = join(userDataDir, "voice-cloud", "openai-key");
     expect(statSync(keyFile).mode & 0o777).toBe(0o600);
@@ -36,7 +37,7 @@ test("saves a dictation key and word index in Settings, names a limit line and a
       .toBe("Infinitary: in finitary\nClaude Code: cloud code");
 
     await words.fill("Infinitary: in finitary\ninfinitary: other");
-    await expect(wordsRow).toContainText("Line 2 breaks a limit");
+    await expect(wordsRow).toContainText(m.settingsDictationLimitLine({ line: "2" }));
     await expect(wordsRow.getByRole("button", { name: "Save words" })).toBeDisabled();
     await expect(words).toHaveValue("Infinitary: in finitary\ninfinitary: other");
 
