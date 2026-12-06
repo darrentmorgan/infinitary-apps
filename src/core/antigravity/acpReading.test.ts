@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { ComputerSignIns } from "@shared/signIns";
 import { describe, expect, it } from "vitest";
@@ -291,5 +292,71 @@ describe("the thinking level a session opens at", () => {
     expect(openingThinking(thinkingChoiceOf({}), "high", false)).toEqual({
       reasoning: { level: "default" },
     });
+  });
+});
+
+/**
+ * Intent: issue #634 - the level picked from a model's list is always one it
+ * offers; a model offering none gets none. Bounded: every asked level against
+ * every set of offered levels, with Quick care on and off. It covers the pick
+ * only; the session's use of the running model's list is the stand-in cases in
+ * the session and seat integration tests.
+ */
+describe("the level picked from a model's offered levels", () => {
+  const RUNGS = ["low", "medium", "high", "xhigh"] as const;
+  const asked = [...RUNGS, "off"] as const;
+
+  it("is one the model offers, and none when it offers none (160 cases)", () => {
+    let cases = 0;
+    for (let mask = 0; mask < 16; mask++) {
+      const offeredRungs = RUNGS.filter((_, bit) => mask & (1 << bit));
+      const response = {
+        configOptions: [
+          {
+            id: "thinking",
+            category: "thought_level",
+            type: "select",
+            currentValue: offeredRungs[0] ?? "",
+            options: offeredRungs.map((rung) => ({ value: rung, name: rung })),
+          },
+        ],
+      };
+      const choice = thinkingChoiceOf(response);
+      for (const level of asked) {
+        for (const quick of [false, true]) {
+          cases++;
+          const { value } = openingThinking(choice, level, quick);
+          if (value !== undefined) {
+            expect(offeredRungs as readonly string[]).toContain(value);
+          }
+          if (offeredRungs.length === 0) expect(value).toBeUndefined();
+        }
+      }
+    }
+    expect(cases).toBe(160);
+  });
+});
+
+/**
+ * Intent: issue #634 - the levels a model offers come with the answer to the
+ * switch to it. The fixture is agy 1.5.25's own answers, recorded with no
+ * prompt.
+ */
+describe("the thinking levels in agy 1.5.25's real answers", () => {
+  const answers = JSON.parse(
+    readFileSync("tests/fixtures/antigravity/model-switch-answers.json", "utf8"),
+  ).answers as Record<string, unknown[]>;
+  const levelsOf = (model: string) => {
+    const choice = thinkingChoiceOf({ configOptions: answers[model] });
+    return choice ? [...choice.levels.keys()] : undefined;
+  };
+
+  it("lists Low to High for Gemini 4 Carbon and Low to Extra high for Neon", () => {
+    expect(levelsOf("gemini-4-carbon")).toEqual(["low", "medium", "high"]);
+    expect(levelsOf("gemini-4-neon")).toEqual(["low", "medium", "high", "xhigh"]);
+  });
+
+  it("lists no level for an Orchestrator model", () => {
+    expect(levelsOf("gemini-pro-orchestrator-neon")).toBeUndefined();
   });
 });

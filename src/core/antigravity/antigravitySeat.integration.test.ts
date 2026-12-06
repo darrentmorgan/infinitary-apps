@@ -800,3 +800,73 @@ describe("the first mate's seat on Antigravity", () => {
 async function until(condition: () => boolean): Promise<void> {
   while (!condition()) await new Promise((resolve) => setImmediate(resolve));
 }
+
+// Issue #634: the first mate's seat on a model that offers no level.
+describe("the first mate's seat on a model with no thinking levels", () => {
+  it("runs a turn asked for Low and sends the program no level", async () => {
+    const run = setUp({
+      models: [
+        { id: "gemini-4-neon", name: "Gemini 4 Neon" },
+        { id: GEMINI.id, name: "Gemini 3 Pro" },
+      ],
+      currentModel: "gemini-4-neon",
+      levelsByModel: { "gemini-4-neon": ["low", "medium", "high", "xhigh"], [GEMINI.id]: [] },
+      turns: [[{ say: "One." }, { usage: USAGE }]],
+    });
+    const session = await run.start();
+    await session.prompt("Operate.");
+    expect(run.events.find((event) => event.type === "turn_failed")).toBeUndefined();
+    expect(run.log().filter((entry) => entry.thinkingSet)).toEqual([]);
+  });
+});
+
+describe("the first mate's seat after the program moves to another Gemini model", () => {
+  const START = { id: GEMINI.id, name: "Gemini 3 Pro" };
+  const CARBON = { id: "gemini-4-carbon", name: "Gemini 4 Carbon" };
+  const levelsByModel = {
+    [START.id]: ["low", "medium", "high", "xhigh"],
+    [CARBON.id]: ["low", "medium"],
+  };
+
+  it("asks the next turn's level from the new model's list", async () => {
+    const run = setUp({
+      models: [START, CARBON],
+      currentModel: START.id,
+      levelsByModel,
+      turns: [
+        [{ moveModel: CARBON.id }, { say: "One." }, { usage: USAGE }],
+        [{ say: "Two." }, { usage: USAGE }],
+      ],
+    });
+    const session = await run.start();
+    await session.prompt("Operate.");
+    session.setThinkingLevel("high");
+    await session.prompt("The captain asks.");
+    expect(run.events.find((event) => event.type === "turn_failed")).toBeUndefined();
+    expect(run.log().filter((entry) => entry.thinkingSet)).toEqual([
+      { thinkingSet: { model: START.id, value: "low" } },
+      { thinkingSet: { model: CARBON.id, value: "medium" } },
+    ]);
+  });
+
+  it("sends the level again when the new model's answer starts it lower", async () => {
+    const run = setUp({
+      models: [START, CARBON],
+      currentModel: START.id,
+      levelsByModel,
+      turns: [
+        [{ moveModel: CARBON.id }, { say: "One." }, { usage: USAGE }],
+        [{ say: "Two." }, { usage: USAGE }],
+      ],
+    });
+    const session = await run.start();
+    session.setThinkingLevel("medium");
+    await session.prompt("Operate.");
+    await session.prompt("Again.");
+    expect(run.log().filter((entry) => entry.thinkingSet)).toEqual([
+      { thinkingSet: { model: START.id, value: "low" } },
+      { thinkingSet: { model: START.id, value: "medium" } },
+      { thinkingSet: { model: CARBON.id, value: "medium" } },
+    ]);
+  });
+});
