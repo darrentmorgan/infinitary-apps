@@ -75,7 +75,7 @@ const TYPED = "Keep the toggle reachable with Tab too";
 const CARD = { id: "merge-toggle", title: "Merge the Theme toggle?" };
 const CHANGE_TITLE = "feat(settings): a Theme toggle in Appearance";
 const REPORT = {
-  text: "Added a Theme toggle to Settings, Appearance.\n\nThe Settings tests pass, and the toggle is reachable with Tab.",
+  text: "### What changed\n\nAdded a **Theme toggle** to Settings, Appearance.\n\n- The Settings tests pass\n- The toggle is reachable with `Tab`",
   summary: "Added a Theme toggle; the tests pass.",
 };
 
@@ -312,6 +312,33 @@ test("a closed task's Crewmate tab replays its crewmate's session: calls, folds,
       await expect(view.locator("[data-crew-closed]")).toBeVisible();
       await expect(crewComposer(view)).toHaveCount(0);
       await shoot(view, "crewmate-closed-dark.png");
+    });
+
+    await test.step("an opened report shows its Markdown as formatted text, not as marks", async () => {
+      const report = crewBlock(view, "report");
+      await pressKey(report.locator("[data-crew-fold]"), "Enter");
+      const text = report.locator("[data-report-text]");
+      await expect(text.locator("strong")).toHaveText("Theme toggle");
+      await expect(text.locator("li")).toHaveCount(2);
+      await expect(text.locator("code")).toHaveText("Tab");
+      await expect(text).not.toContainText("**");
+      await expect(text).not.toContainText("###");
+      if (process.env.INFINITARY_CREWMATE_HERO) {
+        await heroShot(app, page, {
+          region: report,
+          name: "crewmate-report-formatted-text",
+          // A theme switch re-lays the tab out, so each theme finds the opened report in view.
+          ready: async () => {
+            await expect(text).toBeVisible();
+            await report.evaluate((node) => {
+              (document.activeElement as HTMLElement | null)?.blur();
+              node.scrollIntoView({ block: "center" });
+            });
+          },
+        });
+      }
+      await shoot(report, "crewmate-report-formatted-dark.png");
+      await pressKey(report.locator("[data-crew-fold]"), "Enter");
     });
 
     await test.step("a fold opens by keys to the whole result, an edit to its diff, and a picture shows inline", async () => {
