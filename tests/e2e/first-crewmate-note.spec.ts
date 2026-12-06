@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { FIRST_CREWMATE_TITLE } from "@shared/firstCrewmateNote";
 import { STAGE_GREETING_TITLE } from "@shared/stageGreeting";
-import { WELCOME_TITLE } from "@shared/welcome";
+import { WELCOME_BODY, WELCOME_TITLE } from "@shared/welcome";
+import { CardStore } from "../../src/core/storage/cardStore";
+import { openDatabase } from "../../src/core/storage/db";
+import { SettingsStore } from "../../src/core/storage/settingsStore";
 import { scratchDir } from "../helpers/scratchDirs";
 import { chooseWhereFirstMateLives, committedStageGreeting } from "./firstLaunch";
 import { cardBody } from "./frames";
@@ -183,6 +186,70 @@ test("a new person's first crewmate shows its note once, in place of the welcome
       const record = await again.evaluate(() => window.infinitary.app.firstRun());
       expect(record.firstCrewmateNoteId).toBe(noteId);
     });
+  } finally {
+    await launched.close();
+  }
+});
+
+// Captain's answer to INF-9604 F10: keep a short end-to-end journey on a seeded old profile
+// confirming a saved How we work card still shows and steps aside for the first crewmate's note.
+test("an existing profile keeps its saved How we work card until the first crewmate's note takes its place", async () => {
+  test.setTimeout(2 * 60_000);
+  const userDataDir = scratchDir("infinitary-saved-welcome-");
+  const savedAt = Date.now() - 60_000;
+  const db = openDatabase(userDataDir);
+  new CardStore(db).upsert({
+    id: "card-saved-welcome",
+    title: WELCOME_TITLE,
+    author: "firstmate",
+    priority: 50,
+    meta: "firstmate",
+    body: WELCOME_BODY,
+    status: "ready",
+    createdAt: savedAt,
+    actions: [],
+    replies: false,
+    width: "regular",
+  });
+  new SettingsStore(db).setFirstRun({
+    welcomedAt: savedAt,
+    firstTurnAt: null,
+    welcomeState: "consumed",
+    welcomeCardId: "card-saved-welcome",
+    firstCrewmateAt: null,
+  });
+  db.close();
+
+  const launched = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    scenarios: [firstCrewmateCard],
+    prepareHome: gitIdentityHome("Old Profile", "old-profile@localhost"),
+    env: { INFINITARY_CLAUDE_CLI: writeMockClaudeClient(scratchDir("infinitary-claude-stub-")) },
+  });
+  try {
+    const { page } = launched;
+    await expect(shownCard(page, WELCOME_TITLE)).toBeVisible({ timeout: 20_000 });
+    await expect(cardBody(page, WELCOME_TITLE).locator("figure")).toBeVisible({ timeout: 20_000 });
+    await expect(cardReply(page).field).toHaveCount(0);
+    await expect(page.locator("[data-stage-greeting]")).toHaveCount(0);
+    const record = await page.evaluate(() => window.infinitary.app.firstRun());
+    expect(record).toMatchObject({
+      gateOpen: false,
+      welcomeState: "consumed",
+      welcomeCardId: "card-saved-welcome",
+    });
+    expect(record.greetingState).toBeUndefined();
+
+    const input = promptInput(page);
+    await input.fill(`${SPAWN_PROMPT_MARKER} ${FIRST_CREWMATE_ASK}`);
+    await input.press("Enter");
+    await expect(startedLine(page, await taskKey(page, FIRST_CREWMATE_ASK))).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(shownCard(page, FIRST_CREWMATE_TITLE)).toBeVisible();
+    await expectNoCard(page, WELCOME_TITLE);
+    expect(await openTitles(page)).toEqual([FIRST_CREWMATE_TITLE]);
   } finally {
     await launched.close();
   }
