@@ -68,7 +68,12 @@ function cpuTime(text: string): number {
   );
 }
 
-/** Metadata only: never ask ps for arguments, environment, paths or usernames. */
+/**
+ * Metadata only: never ask ps for arguments, environment, paths or usernames.
+ * The one exception is `readBoatPids` (`boatPrograms.ts`): it reads the program
+ * file name of a task's own programs, compares it to "boat" where it is read and
+ * lets out only which programs match, never a name, path or argument.
+ */
 export function processesFromPs(text: string): ProcessReading[] | null {
   const rows: ProcessReading[] = [];
   for (const line of text.split("\n")) {

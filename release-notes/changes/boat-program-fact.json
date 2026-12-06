@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "boat-program-fact",
+      "reason": "Each computer now tells its home which tasks have a program named boat running, and an active task's work posture carries it; nothing is drawn yet, so nothing a person sees changes."
+    }
+  ]
+}

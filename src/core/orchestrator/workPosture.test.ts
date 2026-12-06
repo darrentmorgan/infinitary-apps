@@ -65,6 +65,25 @@ describe("host-derived work posture", () => {
       fixture.db.close();
     }
   });
+  // INA-110 part boat-fact: the boat is drawn beside active work only.
+  it("carries the boat fact on an active posture and leaves an idle one bare", () => {
+    const fixture = record();
+    try {
+      expect(
+        deriveWorkPosture(fixture.record, () => ({ ...base, turnRunning: true, boat: true })),
+      ).toEqual({ state: "active", reason: "turn", boat: true });
+      expect(deriveWorkPosture(fixture.record, () => ({ ...base, boat: true }))).toEqual({
+        state: "idle",
+        reason: "inactive",
+      });
+      expect(deriveWorkPosture(fixture.record, () => ({ ...base, turnRunning: true }))).toEqual({
+        state: "active",
+        reason: "turn",
+      });
+    } finally {
+      fixture.db.close();
+    }
+  });
   it("carries the typed cut-off on a held account, and only there", () => {
     const fixture = record();
     try {

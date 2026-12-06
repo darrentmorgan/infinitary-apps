@@ -149,6 +149,12 @@ export class ComputerLoads {
     return reading?.status === "fresh" && reading.runs.some((run) => run.taskId === taskId);
   }
 
+  /** Whether a boat program runs under the task on its computer, from a fresh reading only. */
+  boat(taskId: string, computerId: string | null): boolean {
+    const reading = this.read(computerId);
+    return reading?.status === "fresh" && (reading.boat?.includes(taskId) ?? false);
+  }
+
   supports(computerId: string): boolean {
     return this.options.work.takesCurrentWork(computerId);
   }
@@ -223,7 +229,8 @@ export class ComputerLoads {
       // A run's age moves on every reading; only runs that moved change the presentation.
       if (
         before?.known !== known ||
-        loadRunsKey(before.snapshot.runs) !== loadRunsKey(snapshot.runs)
+        loadRunsKey(before.snapshot.runs) !== loadRunsKey(snapshot.runs) ||
+        (before.snapshot.boat ?? []).join("\n") !== (snapshot.boat ?? []).join("\n")
       )
         this.options.changed?.();
       return true;

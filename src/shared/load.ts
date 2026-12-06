@@ -32,7 +32,14 @@ export const loadRunSchema = z.object({
   runningMs: z.number().int().nonnegative().optional(),
 });
 export type LoadRun = z.infer<typeof loadRunSchema>;
-export const loadSnapshotSchema = z.object({ runs: z.array(loadRunSchema) });
+export const loadSnapshotSchema = z.object({
+  runs: z.array(loadRunSchema),
+  /**
+   * Tasks with a program named boat running on that computer (`load-boat-tasks`
+   * contract change); absent from a computer built before it, which shows no boat.
+   */
+  boat: z.array(z.string().min(1)).optional(),
+});
 export type LoadSnapshot = z.infer<typeof loadSnapshotSchema>;
 /**
  * What tells one snapshot's runs from another's, leaving out each run's age:

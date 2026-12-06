@@ -229,6 +229,8 @@ export class LoadLine {
   private room: { id: string; free: LoadDemand } | undefined;
   private failure: unknown;
   private stopped = false;
+  /** Tasks the sampler's newest reading found running a boat program. */
+  private boatTasks: string[] = [];
   /**
    * The sampler's newest process table and when its reading began, so a
    * claim verifies a caller it already lists without another listing.
@@ -314,6 +316,7 @@ export class LoadLine {
     started = this.now(),
     _window?: ProcessWindow,
     cpuWindow?: CpuWindow,
+    boat?: string[],
   ): void {
     if (this.stopped || this.failure) return;
     // A repeated endpoint is not a new interval. Never let an old lifetime or
@@ -344,6 +347,9 @@ export class LoadLine {
       this.cpuSequence = observation.sequence;
     }
     this.latest = { observation, at: cpuWindow ? Math.min(started, cpuWindow.end) : started };
+    const boatChanged = (boat ?? []).join("\n") !== this.boatTasks.join("\n");
+    this.boatTasks = boat ?? [];
+    if (boatChanged) this.options.changed?.();
     // An unreadable table leaves no older one to verify callers by.
     this.table = processes ? { rows: processes, at: this.latest.at } : undefined;
     try {
@@ -442,6 +448,7 @@ export class LoadLine {
     const unavailable = this.capacity();
     const memory = this.observation()?.value.memory;
     return {
+      ...(this.boatTasks.length ? { boat: this.boatTasks } : {}),
       runs: this.held.map((held): LoadRun => {
         if (held.state === "running") {
           return {

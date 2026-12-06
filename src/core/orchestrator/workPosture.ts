@@ -29,6 +29,8 @@ export type PostureFacts = Witnesses & {
   outsideOwner?: string;
   /** A kept merge waits for a review its host requires (`reviewWaitOf`). */
   reviewWait?: ReviewWait;
+  /** A program named boat runs under the task (`ComputerLoads.boat`); drawn, never worded. */
+  boat?: boolean;
 };
 
 /** The review a kept merge waits for: who it waits on, and where the project lives. */
@@ -50,6 +52,11 @@ export type PutOffWait = { kind: "close" | "date" | "word" } | { kind: "event"; 
 export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts): WorkPosture {
   if (record.status !== "active") return { state: "idle", reason: "inactive" };
   const facts = gather();
+  const posture = postureOf(record, facts);
+  return facts.boat && posture.state === "active" ? { ...posture, boat: true } : posture;
+}
+
+function postureOf(record: TaskRecord, facts: PostureFacts): WorkPosture {
   if (facts.turnRunning) return { state: "active", reason: "turn" };
   if (facts.liveJobs || (facts.clientJobs ?? 0) > 0) return { state: "active", reason: "job" };
   if (facts.pendingSettle) return { state: "active", reason: "settlement" };
@@ -246,6 +253,7 @@ export class WorkPostures {
         ...(putOffWait ? { putOffWait } : {}),
         ...(outsideOwner ? { outsideOwner } : {}),
         ...(reviewWait ? { reviewWait } : {}),
+        ...(this.options.boatRunning?.(record.id) ? { boat: true } : {}),
       };
     });
   }

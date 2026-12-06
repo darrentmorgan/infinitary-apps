@@ -11,6 +11,7 @@ import {
   validResourceMemory,
 } from "@shared/resources";
 import { hostPlatform } from "../platform";
+import type { BoatWatch } from "./boatPrograms";
 import { DiskBrake } from "./diskBrake";
 import type { DiskTaskFolders } from "./diskFolders";
 import { DiskVolumeReader, type VolumeRead } from "./diskVolumes";
@@ -43,7 +44,10 @@ export type ResourceSamplerOptions = {
     started: number,
     window?: ProcessWindow,
     cpuWindow?: CpuWindow,
+    boat?: string[],
   ) => void;
+  /** Tells which tasks run a boat program; absent where none is watched. */
+  boat?: BoatWatch;
 };
 
 /** Shared resource windows and disk history for the home and work mode. */
@@ -57,6 +61,7 @@ export class ResourceSampler {
   private lastProcesses: ProcessReading[] | null = null;
   private processWindow: ProcessWindow | undefined;
   private cpuWindow: CpuWindow | undefined;
+  private boatTasks: string[] | undefined;
   private baseline:
     | {
         cpus: CpuInfo[];
@@ -117,6 +122,7 @@ export class ResourceSampler {
           started,
           this.processWindow,
           this.cpuWindow,
+          this.boatTasks,
         );
         return observation;
       })
@@ -228,6 +234,7 @@ export class ResourceSampler {
     this.lastProcesses = null;
     this.processWindow = undefined;
     this.cpuWindow = undefined;
+    this.boatTasks = undefined;
     const stamp = { epoch: this.epoch, sequence: ++this.sequence };
     const unknown = (reason: "unavailable" | "interrupted"): ResourceObservation => ({
       ...stamp,
@@ -283,6 +290,8 @@ export class ResourceSampler {
             await this.folderOwners(lastProcesses, diskTasks),
           )
         : new Map<number, string>();
+      if (this.options.boat && lastProcesses)
+        this.boatTasks = await this.options.boat.tasks(diskAndProcessOwners);
       const processes =
         firstProcesses && lastProcesses
           ? processResources(

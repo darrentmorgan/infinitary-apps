@@ -53,6 +53,11 @@ export const workPostureSchema = z.object({
    * the cloud's own name, as a person reads it. Older views keep the reason's words.
    */
   cloud: z.string().min(1).optional(),
+  /**
+   * A program named boat runs under the task, on an active posture only.
+   * Presentation only: the words for the posture stay as they are.
+   */
+  boat: z.boolean().optional(),
   /** Pending batch status on the offered version; older views keep their checks look. */
   batch: z.enum(["waiting", "in-batch", "paused"]).optional(),
   /**

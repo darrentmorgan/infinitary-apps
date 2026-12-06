@@ -87,6 +87,28 @@ function fixture() {
   };
 }
 
+// INA-110 part boat-fact: a computer's boat tasks reach its home; an older computer sends none.
+describe("a computer's boat tasks at the home", () => {
+  it("reads them from a fresh reading, here and on a paired computer", async () => {
+    const f = fixture();
+    f.localReads.mockReturnValue({ runs: [], boat: ["here"] });
+    f.ask.mockResolvedValue({ runs: [], boat: ["there"] });
+    await f.reader.refresh("mini");
+    expect(f.reader.boat("here", null)).toBe(true);
+    expect(f.reader.boat("there", null)).toBe(false);
+    expect(f.reader.boat("there", "mini")).toBe(true);
+    f.contact("gone");
+    expect(f.reader.boat("there", "mini")).toBe(false);
+  });
+
+  it("shows no boat for a computer that sends none", async () => {
+    const f = fixture();
+    f.ask.mockResolvedValue({ runs: [] });
+    await f.reader.refresh("mini");
+    expect(f.reader.boat("there", "mini")).toBe(false);
+  });
+});
+
 describe("a computer's declared runs at the home", () => {
   // INF-2186: crewStatus's job check rebuilt the local declared-run queue per row.
   it("shares declared-run facts across one roster read without carrying freshness across reads", async () => {

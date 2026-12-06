@@ -284,6 +284,15 @@ Windows keeps a program's parent number after the parent ends and may give that 
 The leader is started by an exec that Git Bash makes a new Windows program, so it reads as having no parent; the wrapper names its caller instead, the outer wrapper's Windows number from `/proc/$PPID/winpid`, as `claim --caller`.
 The app takes a named caller only for a leader with no parent it can read, records it with its birth stamp, and takes the waiting run out of the line when that program ends, as it does on Mac and Linux.
 
+## A boat program
+
+The process reading each computer takes while crew works also tells which tasks have a program named boat running, for the crew animation's boat (`BoatWatch` in `src/core/placed/boatPrograms.ts`).
+This is the one exception to the reading's "metadata only" rule (`processesFromPs`): for a task's own programs only, the reader asks for the program file name (`ps -o pid=,ucomm= -p` on a Mac, `/proc/<pid>/comm` on Linux, the image name on Windows), compares it to `boat` where it reads it, and lets out only the matching task ids, never a name, path or argument.
+A task keeps the fact for two readings after its last boat program ends, so back-to-back commands do not blink.
+Each computer's load snapshot carries the ids as `boat` (`src/shared/contract-changes/load-boat-tasks.md`); a computer built before it sends none, and its crew shows no boat.
+`PostureFacts.boat` sets `WorkPosture.boat` on an active posture only; it changes no posture words.
+Tests run a long-lived program copied under the file name `boat`, so no Boat sign-in or spend is involved.
+
 ## The journal
 
 Beside its saved holds the line appends one JSON line per event to `load/journal.jsonl`, with the wall-clock time, task id, hold and declaration.

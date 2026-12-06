@@ -89,6 +89,7 @@ import {
 } from "../placed/fseventsdRestart";
 import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
+import { BoatWatch } from "../placed/boatPrograms";
 import { readProcesses } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { CopyAccess } from "../standby/copyAccess";
@@ -530,8 +531,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
             ...placedTasks.folders(task),
           })),
     },
-    observed: (observation, processes, started, window, cpuWindow) =>
-      loadLine.observe(observation, processes, started, window, cpuWindow),
+    observed: (observation, processes, started, window, cpuWindow, boat) =>
+      loadLine.observe(observation, processes, started, window, cpuWindow, boat),
+    boat: new BoatWatch(),
   });
   if (options.gitAskpass) configureComputerGit({ dataDir, askpass: options.gitAskpass, packaged });
   // This computer's own files, as the home reads them for a crewmate on

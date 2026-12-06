@@ -12465,6 +12465,13 @@
                         ]
                       }
                     },
+                    "boat": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
                     "status": {
                       "type": "string",
                       "enum": [
@@ -62507,6 +62514,9 @@
                       "type": "string",
                       "minLength": 1
                     },
+                    "boat": {
+                      "type": "boolean"
+                    },
                     "batch": {
                       "type": "string",
                       "enum": [
@@ -64483,6 +64493,9 @@
                 "type": "string",
                 "minLength": 1
               },
+              "boat": {
+                "type": "boolean"
+              },
               "batch": {
                 "type": "string",
                 "enum": [
@@ -66374,6 +66387,9 @@
                     "cloud": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "boat": {
+                      "type": "boolean"
                     },
                     "batch": {
                       "type": "string",
@@ -72292,6 +72308,9 @@
                   "type": "string",
                   "minLength": 1
                 },
+                "boat": {
+                  "type": "boolean"
+                },
                 "batch": {
                   "type": "string",
                   "enum": [
@@ -74181,6 +74200,9 @@
                 "cloud": {
                   "type": "string",
                   "minLength": 1
+                },
+                "boat": {
+                  "type": "boolean"
                 },
                 "batch": {
                   "type": "string",
@@ -129494,6 +129516,9 @@
                                       "type": "string",
                                       "minLength": 1
                                     },
+                                    "boat": {
+                                      "type": "boolean"
+                                    },
                                     "batch": {
                                       "type": "string",
                                       "enum": [
@@ -135355,6 +135380,9 @@
                     "type": "string",
                     "minLength": 1
                   },
+                  "boat": {
+                    "type": "boolean"
+                  },
                   "batch": {
                     "type": "string",
                     "enum": [
@@ -138574,6 +138602,9 @@
                       "type": "string",
                       "minLength": 1
                     },
+                    "boat": {
+                      "type": "boolean"
+                    },
                     "batch": {
                       "type": "string",
                       "enum": [
@@ -140512,6 +140543,9 @@
                     "cloud": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "boat": {
+                      "type": "boolean"
                     },
                     "batch": {
                       "type": "string",
@@ -148637,6 +148671,13 @@
                           "state",
                           "ahead"
                         ]
+                      }
+                    },
+                    "boat": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "status": {
@@ -164994,6 +165035,13 @@
                   "state",
                   "ahead"
                 ]
+              }
+            },
+            "boat": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
               }
             }
           },

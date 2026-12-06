@@ -478,6 +478,8 @@ export type CrewSupervisorOptions = {
    * fresh reading of that line (docs/heavy-runs.md). Absent means none is told.
    */
   lineRun?: (taskId: string) => LoadRun | undefined;
+  /** A program named boat runs under the task on its computer (`ComputerLoads.boat`). */
+  boatRunning?: (taskId: string) => boolean;
   /**
    * Tells the heavy-run line of a computer (its device id, or this-mac) that
    * a move off it was asked or cancelled (ComputerLoads.confirm): `confirmed`

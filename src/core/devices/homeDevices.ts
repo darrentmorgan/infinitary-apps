@@ -48,6 +48,7 @@ import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fse
 import { LoadLine } from "../placed/loadLine";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { physicalComputerId } from "../placed/placementFacts";
+import { BoatWatch } from "../placed/boatPrograms";
 import { readProcesses } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { WorkDevices } from "../placed/workDevices";
@@ -253,8 +254,9 @@ export async function startHomeDevices(options: {
               };
             }),
       },
-      observed: (observation, processes, started, window, cpuWindow) =>
-        loadLine.observe(observation, processes, started, window, cpuWindow),
+      observed: (observation, processes, started, window, cpuWindow, boat) =>
+        loadLine.observe(observation, processes, started, window, cpuWindow, boat),
+      boat: new BoatWatch(),
     }),
     fseventsd: options.fseventsdWatched,
   });
