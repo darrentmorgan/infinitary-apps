@@ -3454,6 +3454,15 @@
                 "choose"
               ]
             },
+            "cloudRuns": {
+              "type": "string",
+              "enum": [
+                "off",
+                "claude",
+                "codex",
+                "both"
+              ]
+            },
             "rigor": {
               "anyOf": [
                 {
@@ -5292,6 +5301,15 @@
                   "ask",
                   "recommend",
                   "choose"
+                ]
+              },
+              "cloudRuns": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "claude",
+                  "codex",
+                  "both"
                 ]
               },
               "rigor": {
@@ -7187,6 +7205,15 @@
                   "choose"
                 ]
               },
+              "cloudRuns": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "claude",
+                  "codex",
+                  "both"
+                ]
+              },
               "rigor": {
                 "anyOf": [
                   {
@@ -7490,6 +7517,15 @@
               "ask",
               "recommend",
               "choose"
+            ]
+          },
+          "cloudRuns": {
+            "type": "string",
+            "enum": [
+              "off",
+              "claude",
+              "codex",
+              "both"
             ]
           },
           "rigor": {
@@ -9218,6 +9254,15 @@
               "ask",
               "recommend",
               "choose"
+            ]
+          },
+          "cloudRuns": {
+            "type": "string",
+            "enum": [
+              "off",
+              "claude",
+              "codex",
+              "both"
             ]
           },
           "rigor": {
@@ -18329,6 +18374,15 @@
               "ask",
               "recommend",
               "choose"
+            ]
+          },
+          "cloudRuns": {
+            "type": "string",
+            "enum": [
+              "off",
+              "claude",
+              "codex",
+              "both"
             ]
           },
           "rigor": {

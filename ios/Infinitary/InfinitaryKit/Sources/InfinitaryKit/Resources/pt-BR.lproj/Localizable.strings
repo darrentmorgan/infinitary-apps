@@ -4579,6 +4579,15 @@
 "settingsProjectsCareNone" = "nenhum";
 "settingsProjectsCarePersonal" = "Nada aqui passa por uma etapa de controle.";
 "settingsProjectsChangesLabel" = "Alterações";
+"settingsProjectsCloudRuns" = "Execuções na nuvem";
+"settingsProjectsCloudRunsBoth" = "Ambos";
+"settingsProjectsCloudRunsBothDescription" = "Um tripulante pode passar a programação de uma tarefa para o Claude cloud ou o Codex Cloud e trazer o resultado de volta.";
+"settingsProjectsCloudRunsClaude" = "Claude cloud";
+"settingsProjectsCloudRunsClaudeDescription" = "Um tripulante pode passar a programação de uma tarefa para uma sessão do Claude cloud e trazer o resultado de volta.";
+"settingsProjectsCloudRunsCodex" = "Codex Cloud";
+"settingsProjectsCloudRunsCodexDescription" = "Um tripulante pode passar a programação de uma tarefa para uma tarefa do Codex Cloud e trazer o resultado de volta.";
+"settingsProjectsCloudRunsOff" = "Desativado";
+"settingsProjectsCloudRunsOffDescription" = "A programação de cada tarefa fica nos seus próprios computadores.";
 "settingsProjectsCostAmount" = "Limite de custo do projeto em dólares estimados";
 "settingsProjectsCostDescription" = "Dólares estimados para cada tarefa e todas as suas partes. Siga o limite do app em Inteligência, defina um valor ou escolha sem limite.";
 "settingsProjectsCostFollow" = "Seguir o app";

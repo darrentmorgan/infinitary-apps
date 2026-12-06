@@ -111398,6 +111398,249 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Changes`;
   }
+  function settingsProjectsCloudRuns() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التشغيل السحابي`;
+      case "de":
+        return `Cloud-Läufe`;
+      case "es":
+        return `Ejecuciones en la nube`;
+      case "fr":
+        return `Exécutions dans le cloud`;
+      case "ja":
+        return `クラウド実行`;
+      case "ko":
+        return `클라우드 실행`;
+      case "pt-BR":
+        return `Execuções na nuvem`;
+      case "zh-Hans":
+        return `云端运行`;
+      case "zh-Hant":
+        return `雲端執行`;
+      case "en-XA":
+        return `[Çļöûð ŕûñš ~~~~]`;
+      case "ar-XB":
+        return `‮Cloud runs‬`;
+    }
+    return `Cloud runs`;
+  }
+  function settingsProjectsCloudRunsBoth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلاهما`;
+      case "de":
+        return `Beide`;
+      case "es":
+        return `Ambas`;
+      case "fr":
+        return `Les deux`;
+      case "ja":
+        return `両方`;
+      case "ko":
+        return `둘 다`;
+      case "pt-BR":
+        return `Ambos`;
+      case "zh-Hans":
+        return `两者`;
+      case "zh-Hant":
+        return `兩者`;
+      case "en-XA":
+        return `[Ɓöţĥ ~~]`;
+      case "ar-XB":
+        return `‮Both‬`;
+    }
+    return `Both`;
+  }
+  function settingsProjectsCloudRunsBothDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لفرد الطاقم تسليم برمجة المهمة إلى Claude cloud أو Codex Cloud وإعادة النتيجة.`;
+      case "de":
+        return `Ein Crewmitglied darf das Programmieren einer Aufgabe an Claude cloud oder Codex Cloud übergeben und das Ergebnis heimholen.`;
+      case "es":
+        return `Un tripulante puede pasar la programación de una tarea a Claude cloud o a Codex Cloud y traer el resultado de vuelta.`;
+      case "fr":
+        return `Un équipier peut confier le code d'une tâche à Claude cloud ou à Codex Cloud et rapatrier le résultat.`;
+      case "ja":
+        return `クルーは、タスクのコーディングを Claude cloud または Codex Cloud に任せ、結果を持ち帰れます。`;
+      case "ko":
+        return `크루는 작업의 코딩을 Claude cloud 또는 Codex Cloud에 맡기고 결과를 가져올 수 있습니다.`;
+      case "pt-BR":
+        return `Um tripulante pode passar a programação de uma tarefa para o Claude cloud ou o Codex Cloud e trazer o resultado de volta.`;
+      case "zh-Hans":
+        return `船员可以把任务的编码交给 Claude cloud 或 Codex Cloud，并把结果带回。`;
+      case "zh-Hant":
+        return `船員可以把任務的編碼交給 Claude cloud 或 Codex Cloud，並把結果帶回。`;
+      case "en-XA":
+        return `[Å çŕéŵɱáţé ɱáý ĥáñð á ţášķ'š çöðîñĝ ţö éîţĥéŕ Çļáûðé çļöûð öŕ Çöðéẋ Çļöûð áñð ƀŕîñĝ ţĥé ŕéšûļţ ĥöɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A crewmate may hand a task's coding to either Claude cloud or Codex Cloud and bring the result home.‬`;
+    }
+    return `A crewmate may hand a task's coding to either Claude cloud or Codex Cloud and bring the result home.`;
+  }
+  function settingsProjectsCloudRunsClaude() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Claude cloud`;
+      case "de":
+        return `Claude cloud`;
+      case "es":
+        return `Claude cloud`;
+      case "fr":
+        return `Claude cloud`;
+      case "ja":
+        return `Claude cloud`;
+      case "ko":
+        return `Claude cloud`;
+      case "pt-BR":
+        return `Claude cloud`;
+      case "zh-Hans":
+        return `Claude cloud`;
+      case "zh-Hant":
+        return `Claude cloud`;
+      case "en-XA":
+        return `[Çļáûðé çļöûð ~~~~]`;
+      case "ar-XB":
+        return `‮Claude cloud‬`;
+    }
+    return `Claude cloud`;
+  }
+  function settingsProjectsCloudRunsClaudeDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لفرد الطاقم تسليم برمجة المهمة إلى جلسة Claude cloud وإعادة النتيجة.`;
+      case "de":
+        return `Ein Crewmitglied darf das Programmieren einer Aufgabe an eine Claude-cloud-Sitzung übergeben und das Ergebnis heimholen.`;
+      case "es":
+        return `Un tripulante puede pasar la programación de una tarea a una sesión de Claude cloud y traer el resultado de vuelta.`;
+      case "fr":
+        return `Un équipier peut confier le code d'une tâche à une session Claude cloud et rapatrier le résultat.`;
+      case "ja":
+        return `クルーは、タスクのコーディングを Claude cloud のセッションに任せ、結果を持ち帰れます。`;
+      case "ko":
+        return `크루는 작업의 코딩을 Claude cloud 세션에 맡기고 결과를 가져올 수 있습니다.`;
+      case "pt-BR":
+        return `Um tripulante pode passar a programação de uma tarefa para uma sessão do Claude cloud e trazer o resultado de volta.`;
+      case "zh-Hans":
+        return `船员可以把任务的编码交给 Claude cloud 会话，并把结果带回。`;
+      case "zh-Hant":
+        return `船員可以把任務的編碼交給 Claude cloud 工作階段，並把結果帶回。`;
+      case "en-XA":
+        return `[Å çŕéŵɱáţé ɱáý ĥáñð á ţášķ'š çöðîñĝ ţö á Çļáûðé çļöûð šéššîöñ áñð ƀŕîñĝ ţĥé ŕéšûļţ ĥöɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A crewmate may hand a task's coding to a Claude cloud session and bring the result home.‬`;
+    }
+    return `A crewmate may hand a task's coding to a Claude cloud session and bring the result home.`;
+  }
+  function settingsProjectsCloudRunsCodex() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Codex Cloud`;
+      case "de":
+        return `Codex Cloud`;
+      case "es":
+        return `Codex Cloud`;
+      case "fr":
+        return `Codex Cloud`;
+      case "ja":
+        return `Codex Cloud`;
+      case "ko":
+        return `Codex Cloud`;
+      case "pt-BR":
+        return `Codex Cloud`;
+      case "zh-Hans":
+        return `Codex Cloud`;
+      case "zh-Hant":
+        return `Codex Cloud`;
+      case "en-XA":
+        return `[Çöðéẋ Çļöûð ~~~~]`;
+      case "ar-XB":
+        return `‮Codex Cloud‬`;
+    }
+    return `Codex Cloud`;
+  }
+  function settingsProjectsCloudRunsCodexDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لفرد الطاقم تسليم برمجة المهمة إلى مهمة Codex Cloud وإعادة النتيجة.`;
+      case "de":
+        return `Ein Crewmitglied darf das Programmieren einer Aufgabe an eine Codex-Cloud-Aufgabe übergeben und das Ergebnis heimholen.`;
+      case "es":
+        return `Un tripulante puede pasar la programación de una tarea a una tarea de Codex Cloud y traer el resultado de vuelta.`;
+      case "fr":
+        return `Un équipier peut confier le code d'une tâche à une tâche Codex Cloud et rapatrier le résultat.`;
+      case "ja":
+        return `クルーは、タスクのコーディングを Codex Cloud のタスクに任せ、結果を持ち帰れます。`;
+      case "ko":
+        return `크루는 작업의 코딩을 Codex Cloud 작업에 맡기고 결과를 가져올 수 있습니다.`;
+      case "pt-BR":
+        return `Um tripulante pode passar a programação de uma tarefa para uma tarefa do Codex Cloud e trazer o resultado de volta.`;
+      case "zh-Hans":
+        return `船员可以把任务的编码交给 Codex Cloud 任务，并把结果带回。`;
+      case "zh-Hant":
+        return `船員可以把任務的編碼交給 Codex Cloud 任務，並把結果帶回。`;
+      case "en-XA":
+        return `[Å çŕéŵɱáţé ɱáý ĥáñð á ţášķ'š çöðîñĝ ţö á Çöðéẋ Çļöûð ţášķ áñð ƀŕîñĝ ţĥé ŕéšûļţ ĥöɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A crewmate may hand a task's coding to a Codex Cloud task and bring the result home.‬`;
+    }
+    return `A crewmate may hand a task's coding to a Codex Cloud task and bring the result home.`;
+  }
+  function settingsProjectsCloudRunsOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف`;
+      case "de":
+        return `Aus`;
+      case "es":
+        return `Desactivado`;
+      case "fr":
+        return `Désactivé`;
+      case "ja":
+        return `オフ`;
+      case "ko":
+        return `끔`;
+      case "pt-BR":
+        return `Desativado`;
+      case "zh-Hans":
+        return `关`;
+      case "zh-Hant":
+        return `關`;
+      case "en-XA":
+        return `[Öƒƒ ~]`;
+      case "ar-XB":
+        return `‮Off‬`;
+    }
+    return `Off`;
+  }
+  function settingsProjectsCloudRunsOffDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبقى برمجة كل مهمة على حواسيبك أنت.`;
+      case "de":
+        return `Das Programmieren jeder Aufgabe bleibt auf Ihren eigenen Computern.`;
+      case "es":
+        return `La programación de cada tarea se queda en tus propios ordenadores.`;
+      case "fr":
+        return `Le code de chaque tâche reste sur vos propres ordinateurs.`;
+      case "ja":
+        return `すべてのタスクのコーディングは、お使いのコンピューターだけで行われます。`;
+      case "ko":
+        return `모든 작업의 코딩은 내 컴퓨터에서만 이루어집니다.`;
+      case "pt-BR":
+        return `A programação de cada tarefa fica nos seus próprios computadores.`;
+      case "zh-Hans":
+        return `每个任务的编码都留在你自己的电脑上。`;
+      case "zh-Hant":
+        return `每個任務的編碼都留在你自己的電腦上。`;
+      case "en-XA":
+        return `[Éṽéŕý ţášķ'š çöðîñĝ šţáýš öñ ýöûŕ öŵñ çöɱþûţéŕš. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every task's coding stays on your own computers.‬`;
+    }
+    return `Every task's coding stays on your own computers.`;
+  }
   function settingsProjectsCostAmount() {
     switch (currentLanguage()) {
       case "ar":
@@ -154840,6 +155083,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsCareNone,
     settingsProjectsCarePersonal,
     settingsProjectsChangesLabel,
+    settingsProjectsCloudRuns,
+    settingsProjectsCloudRunsBoth,
+    settingsProjectsCloudRunsBothDescription,
+    settingsProjectsCloudRunsClaude,
+    settingsProjectsCloudRunsClaudeDescription,
+    settingsProjectsCloudRunsCodex,
+    settingsProjectsCloudRunsCodexDescription,
+    settingsProjectsCloudRunsOff,
+    settingsProjectsCloudRunsOffDescription,
     settingsProjectsCostAmount,
     settingsProjectsCostDescription,
     settingsProjectsCostFollow,
@@ -159759,6 +160011,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsCareNone": [],
     "settingsProjectsCarePersonal": [],
     "settingsProjectsChangesLabel": [],
+    "settingsProjectsCloudRuns": [],
+    "settingsProjectsCloudRunsBoth": [],
+    "settingsProjectsCloudRunsBothDescription": [],
+    "settingsProjectsCloudRunsClaude": [],
+    "settingsProjectsCloudRunsClaudeDescription": [],
+    "settingsProjectsCloudRunsCodex": [],
+    "settingsProjectsCloudRunsCodexDescription": [],
+    "settingsProjectsCloudRunsOff": [],
+    "settingsProjectsCloudRunsOffDescription": [],
     "settingsProjectsCostAmount": [],
     "settingsProjectsCostDescription": [],
     "settingsProjectsCostFollow": [],
@@ -171664,6 +171925,8 @@ ${FRAME_KEYBOARD_SCRIPT}
       })
     )
   });
+  const CLOUD_RUNS = ["off", "claude", "codex", "both"];
+  const cloudRunsSchema = _enum(CLOUD_RUNS);
   const contributionProjectSchema = strictObject({
     id: number().int().positive(),
     fullName: string().min(1),
@@ -173750,6 +174013,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * a repository's own settings file never does (`PROJECT_FILE_GRANTS`).
      */
     decisionCards: decisionCardsSchema.optional(),
+    /**
+     * Settings → Projects' Cloud runs (docs/cloud-runs.md): which cloud
+     * services a crewmate may hand a task's coding to. Only Settings and the
+     * first mate on the captain's exact words write it; a repository's own
+     * settings file never does (`PROJECT_FILE_GRANTS`).
+     */
+    cloudRuns: cloudRunsSchema.optional(),
     rigor: rigorSchema.nullable().optional(),
     costLimit: costLimitSchema.nullable().optional(),
     scope: string().nullable().optional(),
@@ -173783,7 +174053,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     reviewGate: boolean().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
-    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, or several"
+    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, cloudRuns, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
@@ -173830,6 +174100,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      * window sends it a patch it would refuse.
      */
     decisionCards: decisionCardsSchema.optional(),
+    /**
+     * Which cloud services a crewmate may use here (docs/cloud-runs.md). A home
+     * with the setting always sends it; its absence means an older home, which
+     * reads `off` and gets no Cloud runs row.
+     */
+    cloudRuns: cloudRunsSchema.optional(),
     /**
      * The repository's standing delivery rigor (delivery rigor phase 3), set
      * by talking or Settings → Projects; null = the host derives it per task

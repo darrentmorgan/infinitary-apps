@@ -4,6 +4,7 @@ import { isDeepStrictEqual } from "node:util";
 import { ACTIONS, type ActionActor, type ActionName, isProjectChange } from "@shared/actions";
 import { BATCH_GAP_WORDS } from "@shared/batches";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
+import { CLOUD_RUNS_WORDS, cloudRunsOf } from "@shared/cloudRuns";
 import { DEFAULT_CONTRIBUTOR_DISCLOSURE } from "@shared/contributorDisclosure";
 import { type CostLimit, formatUsd } from "@shared/costLimit";
 import { DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
@@ -415,6 +416,7 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     delivery: "Where changes go",
     autonomy: "Ask before merging",
     decisionCards: DECISION_CARDS_WORDS.title,
+    cloudRuns: CLOUD_RUNS_WORDS.title,
     rigor: "Rigor",
     costLimit: "Cost limit",
     runsOn: "Runs on",
@@ -440,6 +442,7 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     if (key === "scope") return value == null || value === "" ? "Not set" : String(value);
     if (key === "delivery") return PROJECT_DELIVERY_WORDS[value as RepoView["delivery"]];
     if (key === "autonomy") return value ? AUTONOMY_WORDS.putsInItself : AUTONOMY_WORDS.asksFirst;
+    if (key === "cloudRuns") return CLOUD_RUNS_WORDS.label(cloudRunsOf(value));
     if (key === "decisionCards") return DECISION_CARDS_WORDS.label(decisionCardsOf(value));
     if (key === "rigor")
       return RIGOR_WORDS[(value ?? "standard") as NonNullable<RepoView["rigor"]>];

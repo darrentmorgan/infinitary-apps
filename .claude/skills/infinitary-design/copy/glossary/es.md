@@ -39,6 +39,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | claim (a recorded relationship) | afirmación | "Afirmación registrada". |
 | clipboard | portapapeles | Where Copy value puts a secret's value. |
 | clone | clonar | "clonado", never "copiado". |
+| Cloud runs (a project's setting) / Off / Claude cloud / Codex Cloud / Both | Ejecuciones en la nube / Desactivado / Claude cloud / Codex Cloud / Ambas | The vendors' names stay as written. |
 | command search | búsqueda de comandos | |
 | commit | confirmación | GitHub's Spanish docs say "confirmación"; feminine. |
 | computer | computadora | The most widely used word across Spanish-speaking countries; never "máquina", "equipo" or "servidor". |

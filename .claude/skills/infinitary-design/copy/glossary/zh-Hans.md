@@ -43,6 +43,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | check (of a finding) | 核实 | Kept apart from 检查, which is a pull request's checks. |
 | clipboard | 剪贴板 | Where Copy value puts a secret's value. |
 | clone | 克隆 | Never 复制. |
+| Cloud runs (a project's setting) / Off / Claude cloud / Codex Cloud / Both | 云端运行 / 关 / Claude cloud / Codex Cloud / 两者 | The vendors' names stay as written. |
 | command (run in Terminal) | 命令 | The one-time command run in “终端”, macOS's own name for Terminal. |
 | command search | 命令搜索 | |
 | commit | 提交 | GitHub's own Simplified Chinese wording. |

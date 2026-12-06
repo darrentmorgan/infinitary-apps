@@ -4579,6 +4579,15 @@
 "settingsProjectsCareNone" = "none";
 "settingsProjectsCarePersonal" = "Nothing here passes through a gate.";
 "settingsProjectsChangesLabel" = "Changes";
+"settingsProjectsCloudRuns" = "Cloud runs";
+"settingsProjectsCloudRunsBoth" = "Both";
+"settingsProjectsCloudRunsBothDescription" = "A crewmate may hand a task's coding to either Claude cloud or Codex Cloud and bring the result home.";
+"settingsProjectsCloudRunsClaude" = "Claude cloud";
+"settingsProjectsCloudRunsClaudeDescription" = "A crewmate may hand a task's coding to a Claude cloud session and bring the result home.";
+"settingsProjectsCloudRunsCodex" = "Codex Cloud";
+"settingsProjectsCloudRunsCodexDescription" = "A crewmate may hand a task's coding to a Codex Cloud task and bring the result home.";
+"settingsProjectsCloudRunsOff" = "Off";
+"settingsProjectsCloudRunsOffDescription" = "Every task's coding stays on your own computers.";
 "settingsProjectsCostAmount" = "Project cost limit in estimated dollars";
 "settingsProjectsCostDescription" = "Estimated dollars for each task and all its parts. Follow the app’s limit in Intelligence, set an amount, or choose no limit.";
 "settingsProjectsCostFollow" = "Follow app";

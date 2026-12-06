@@ -44,6 +44,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | check (of a finding) | 検証 | 「検証済み」「再検証が必要」; チェック stays for a pull request's checks. |
 | clipboard | クリップボード | Where Copy value puts a secret's value. |
 | clone | クローン | 「クローン済み」, never コピー. |
+| Cloud runs (a project's setting) / Off / Claude cloud / Codex Cloud / Both | クラウド実行 / オフ / Claude cloud / Codex Cloud / 両方 | The vendors' names stay as written. |
 | command (run in Terminal) | コマンド | Run in 「ターミナル」, macOS's own Japanese name for Terminal. |
 | command search | コマンド検索 | Plain compound. |
 | commit | コミット | GitHub Japanese docs. |

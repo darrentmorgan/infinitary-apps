@@ -47,6 +47,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | claim (recorded claim) | ادعاء | "ادعاء مسجّل". |
 | clipboard | الحافظة | Where Copy value puts a secret's value. |
 | clone | استنساخ | "استُنسخ" for "cloned", never "نُسخ" (copied). |
+| Cloud runs (a project's setting) / Off / Claude cloud / Codex Cloud / Both | التشغيل السحابي / إيقاف / Claude cloud / Codex Cloud / كلاهما | The vendors' names stay as written. |
 | collection | مجموعة | |
 | command search | البحث في الأوامر | |
 | commit | إيداع | The usual Arabic Git term; "مودَعة" for committed and "غير مودَعة" for changes not committed, never a form of "التزام". |

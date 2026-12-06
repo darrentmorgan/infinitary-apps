@@ -102,6 +102,31 @@ describe("the app's exact-change card", () => {
     ]);
   });
 
+  // INA-17: the first mate may set a project's Cloud runs through app_change.
+  it("words Cloud runs from the project's value and the change", async () => {
+    const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
+    const project: RepoView = { ...WEBSITE, cloudRuns: "off" };
+    const changes = new ProjectChanges({
+      repos: { get: () => project, checkDetails: async () => {} } as unknown as RepoRegistry,
+      devices: () => [],
+      raiseCard: (card) => raised.push(card),
+      tell: () => {},
+    });
+    changes.bindDispatch((async (channel: string) => {
+      if (channel === "inf:repos:list") return [project];
+      throw new Error(`No ${channel} here.`);
+    }) as CoreDispatch);
+    await changes.request(
+      "project-settings",
+      { repoId: project.id, changes: { cloudRuns: "claude" } },
+      { kind: "firstmate", wake: "other" },
+    );
+    const cells = raised[0]?.body.match(
+      /<tr><th>Cloud runs<\/th><td[^>]*>([^<]*)<\/td><td[^>]*>([^<]*)<\/td><\/tr>/,
+    );
+    expect(cells?.slice(1)).toEqual(["Off", "Claude cloud"]);
+  });
+
   // INF-8759 piece 2: the first mate can turn a project's "merges need a
   // review" fact on or off, and its card words it from the project's record.
   it("words Merges need a review from the project's record and the change", async () => {

@@ -4579,6 +4579,15 @@
 "settingsProjectsCareNone" = "لا شيء";
 "settingsProjectsCarePersonal" = "لا شيء هنا يمر عبر بوابة.";
 "settingsProjectsChangesLabel" = "التغييرات";
+"settingsProjectsCloudRuns" = "التشغيل السحابي";
+"settingsProjectsCloudRunsBoth" = "كلاهما";
+"settingsProjectsCloudRunsBothDescription" = "يمكن لفرد الطاقم تسليم برمجة المهمة إلى Claude cloud أو Codex Cloud وإعادة النتيجة.";
+"settingsProjectsCloudRunsClaude" = "Claude cloud";
+"settingsProjectsCloudRunsClaudeDescription" = "يمكن لفرد الطاقم تسليم برمجة المهمة إلى جلسة Claude cloud وإعادة النتيجة.";
+"settingsProjectsCloudRunsCodex" = "Codex Cloud";
+"settingsProjectsCloudRunsCodexDescription" = "يمكن لفرد الطاقم تسليم برمجة المهمة إلى مهمة Codex Cloud وإعادة النتيجة.";
+"settingsProjectsCloudRunsOff" = "إيقاف";
+"settingsProjectsCloudRunsOffDescription" = "تبقى برمجة كل مهمة على حواسيبك أنت.";
 "settingsProjectsCostAmount" = "حد تكلفة المشروع بالدولارات المقدّرة";
 "settingsProjectsCostDescription" = "الدولارات المقدّرة لكل مهمة وكل أجزائها. اتبع حد التطبيق في الذكاء، أو حدّد مبلغًا، أو اختر بلا حد.";
 "settingsProjectsCostFollow" = "اتباع التطبيق";

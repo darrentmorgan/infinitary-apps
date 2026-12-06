@@ -5,6 +5,7 @@ import {
   mergeWait,
   SQUASH_ONLY_WORDS,
 } from "@shared/batches";
+import { CLOUD_RUNS, CLOUD_RUNS_WORDS, cloudRunsOf } from "@shared/cloudRuns";
 import { CONTRIBUTION_WORDS } from "@shared/contributions";
 import {
   contributorDisclosureLine,
@@ -743,6 +744,25 @@ function RepositorySettings({
                 label: DECISION_CARDS_WORDS.label(value),
               }))}
               onChange={(value) => onPatch({ decisionCards: decisionCardsOf(value) })}
+            />
+          }
+        />
+      )}
+      {!personal && repo.cloudRuns !== undefined && (
+        <PolicyRow
+          title={CLOUD_RUNS_WORDS.title}
+          wrapsBesideControl
+          description={CLOUD_RUNS_WORDS.description(cloudRunsOf(repo.cloudRuns))}
+          control={
+            <GroupedPills
+              name={CLOUD_RUNS_WORDS.title}
+              htmlName={`cloud-runs-${repo.id}`}
+              value={cloudRunsOf(repo.cloudRuns)}
+              options={CLOUD_RUNS.map((value) => ({
+                value,
+                label: CLOUD_RUNS_WORDS.label(value),
+              }))}
+              onChange={(value) => onPatch({ cloudRuns: cloudRunsOf(value) })}
             />
           }
         />

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { batchRecordSchema } from "./batches";
+import { cloudRunsSchema } from "./cloudRuns";
 import { contributionDestinationSchema, contributionRouteSchema } from "./contributions";
 import { contributorDisclosureSchema } from "./contributorDisclosure";
 import { costLimitSchema } from "./costLimit";
@@ -331,6 +332,13 @@ export const repoPolicyPatchSchema = z
      * a repository's own settings file never does (`PROJECT_FILE_GRANTS`).
      */
     decisionCards: decisionCardsSchema.optional(),
+    /**
+     * Settings → Projects' Cloud runs (docs/cloud-runs.md): which cloud
+     * services a crewmate may hand a task's coding to. Only Settings and the
+     * first mate on the captain's exact words write it; a repository's own
+     * settings file never does (`PROJECT_FILE_GRANTS`).
+     */
+    cloudRuns: cloudRunsSchema.optional(),
     rigor: rigorSchema.nullable().optional(),
     costLimit: costLimitSchema.nullable().optional(),
     scope: z.string().nullable().optional(),
@@ -367,7 +375,7 @@ export const repoPolicyPatchSchema = z
   .strict()
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     message:
-      "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, or several",
+      "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, cloudRuns, or several",
   });
 export type RepoPolicyPatch = z.infer<typeof repoPolicyPatchSchema>;
 
@@ -478,6 +486,12 @@ export const repoViewSchema = z.object({
    * window sends it a patch it would refuse.
    */
   decisionCards: decisionCardsSchema.optional(),
+  /**
+   * Which cloud services a crewmate may use here (docs/cloud-runs.md). A home
+   * with the setting always sends it; its absence means an older home, which
+   * reads `off` and gets no Cloud runs row.
+   */
+  cloudRuns: cloudRunsSchema.optional(),
   /**
    * The repository's standing delivery rigor (delivery rigor phase 3), set
    * by talking or Settings → Projects; null = the host derives it per task

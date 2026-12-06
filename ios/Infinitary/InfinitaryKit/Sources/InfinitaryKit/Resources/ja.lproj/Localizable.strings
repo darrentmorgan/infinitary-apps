@@ -4579,6 +4579,15 @@
 "settingsProjectsCareNone" = "なし";
 "settingsProjectsCarePersonal" = "ここでは何も関門を通りません。";
 "settingsProjectsChangesLabel" = "変更";
+"settingsProjectsCloudRuns" = "クラウド実行";
+"settingsProjectsCloudRunsBoth" = "両方";
+"settingsProjectsCloudRunsBothDescription" = "クルーは、タスクのコーディングを Claude cloud または Codex Cloud に任せ、結果を持ち帰れます。";
+"settingsProjectsCloudRunsClaude" = "Claude cloud";
+"settingsProjectsCloudRunsClaudeDescription" = "クルーは、タスクのコーディングを Claude cloud のセッションに任せ、結果を持ち帰れます。";
+"settingsProjectsCloudRunsCodex" = "Codex Cloud";
+"settingsProjectsCloudRunsCodexDescription" = "クルーは、タスクのコーディングを Codex Cloud のタスクに任せ、結果を持ち帰れます。";
+"settingsProjectsCloudRunsOff" = "オフ";
+"settingsProjectsCloudRunsOffDescription" = "すべてのタスクのコーディングは、お使いのコンピューターだけで行われます。";
 "settingsProjectsCostAmount" = "プロジェクトのコスト上限（推定ドル）";
 "settingsProjectsCostDescription" = "各タスクとそのすべてのパートにかかる推定金額（ドル）です。「インテリジェンス」のアプリの上限に従うか、金額を設定するか、上限なしを選びます。";
 "settingsProjectsCostFollow" = "アプリに従う";

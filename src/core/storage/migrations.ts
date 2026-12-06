@@ -1678,6 +1678,8 @@ export const MIGRATIONS: readonly Migration[] = [
   guardReaderOffers,
   // Decision cards (docs/fleet.md): null reads Ask me; RepoRegistry writes it; dropping it reverses.
   (db) => addColumn(db, "repos", "decision_cards", "TEXT"),
+  // Cloud runs (docs/cloud-runs.md): null reads Off; RepoRegistry writes it; dropping it reverses.
+  (db) => addColumn(db, "repos", "cloud_runs", "TEXT"),
 ];
 
 export function addPluginKind(db: AppDatabase): void {

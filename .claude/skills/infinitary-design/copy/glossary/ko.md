@@ -42,6 +42,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | claim (recorded claim) | 주장 | "Recorded claim" is 기록된 주장 |
 | clipboard | 클립보드 | Where Copy value puts a secret's value. |
 | clone | 복제 | GitHub's Korean docs say 복제; never 복사 |
+| Cloud runs (a project's setting) / Off / Claude cloud / Codex Cloud / Both | 클라우드 실행 / 끔 / Claude cloud / Codex Cloud / 둘 다 | The vendors' names stay as written. |
 | collection | 모음 | |
 | command search | 명령 검색 | |
 | commit | 커밋 | GitHub's Korean docs |
