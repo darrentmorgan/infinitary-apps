@@ -2,8 +2,7 @@
 
 A project's Cloud runs setting decides which cloud services a crewmate may hand a task's coding to.
 This page owns the setting.
-The crewmate's tool reads it, Claude cloud's runner sits behind the tool, and a watch wakes the crewmate once when a run ends.
-The Codex Cloud runner is separate work, so a start naming it is refused with what passes.
+The crewmate's tool reads it, Claude cloud's and Codex Cloud's runners sit behind the tool, and a watch wakes the crewmate once when a run ends.
 
 ## The setting
 
@@ -30,8 +29,10 @@ A start and a follow-up are refused by the first fact that fails, each refusal n
 1. The project does not allow the runner: its Cloud runs setting must read that service or Both.
    A task in no project, and the personal workspace, are refused the same way.
 2. The build cannot run that service: the refusal lists the ones it can.
-3. The project's origin is not on GitHub (`RepoView.host`), so the run could not read its starting point.
-4. The allowance behind the run is spent: the account the runner names has a `no_headroom` cut-off (`AccountServeability.cutOff`), and the refusal says when it resets.
+3. A Codex Cloud start only: the project has no Codex Cloud environment saved (`RepoView.codexEnvironment`), or the installed Codex has not reached `CODEX_CLOUD_FLOOR` (`CloudRunner.unavailable`).
+   The refusal says who makes the environment and who saves its id, or which Codex version passes.
+4. The project's origin is not on GitHub (`RepoView.host`), so the run could not read its starting point.
+5. The allowance behind the run is spent: the account the runner names has a `no_headroom` cut-off (`AccountServeability.cutOff`), and the refusal says when it resets.
 
 A read and a stop pass whatever the setting now says, so a run can always come home or end.
 The brief carries no secrets, and when a task goes to the cloud is the crewmate's judgment, never the host's.
@@ -77,3 +78,28 @@ A page past 8 MiB, or a search past 100 pages, is refused in words and makes not
 An answer that cannot be read (a timeout, the network, or one past its bound) is a transient failure: a start is refused in words, and the watch reads again on the next tick.
 A run's log is its newest 50 events, which the vendor sends newest first; `claudeLogLines` gives them oldest first as what the run said, each tool it called and its answer, its setup steps and its result, and leaves out events with no words.
 Those routes are not published, so every parser is one function over a vendor answer and the wire format lives in that file alone.
+
+## Codex Cloud's runner
+
+`CodexRunner` (`src/core/cloud/codexRunner.ts`) is the second `CloudRunner` the home holds, behind `HomeCloud`, which sends a start to the runner its vendor names and a read, follow-up or stop to the runner that holds the named run.
+It runs on the routed account's own Codex sign-in: the task's account when it is a ChatGPT account signed in to Codex here, else the first enabled one, in that account's own Codex home (`AccountVault.codexHome`).
+A run's name for the crewmate is its Codex thread id.
+
+- **Offered from stable 0.176.0.**
+  `checkCodexCloud` (`src/core/codex/codexCli.ts`) reads the installed Codex's version on every use and offers the runner only from `CODEX_CLOUD_FLOOR`, the first stable release with `codex exec --cloud`; the 0.174 line has only the legacy `codex cloud`, which sees none of the new environments.
+  An alpha of 0.176.0 does not count: a development run sets `INFINITARY_CODEX_CLOUD_ALPHA=1` to use one.
+- **The project's environment.**
+  Codex's program cannot list environments, so the project keeps its environment's id as `repos.codex_environment`, written only by `RepoRegistry.configure` (`codexEnvironment`, null clears it) on the captain's exact words through the first mate; a repository's settings file never writes it.
+  Without one, Codex starts a thread in no repository, which cannot push the result, so a start is refused.
+- **A start** runs `codex exec --cloud --env <id> --json -- <brief>` with standard input closed, and answers once the command prints `thread.started`.
+  The brief names the repository the project pushes to (its push address, which for a fork is the fork, not the upstream), the base branch and the result branch the agent pushes.
+- **A follow-up** runs `codex exec --cloud resume --json <thread> -- <message>`.
+  A run that had ended is watched again from then, so its next end wakes the crewmate once more.
+- **Progress** is the command's own stream: `turn.started`, the agent's messages and `turn.completed` (`src/core/cloud/codexStream.ts`).
+  The command prints until the turn ends, so the watch reads running until `turn.completed`, then ended; a nonzero exit ends it failed with Codex's own error line.
+- **Ending the command does not interrupt the cloud thread.**
+  A run whose command was ended right after it named its thread went on and pushed its branch.
+  So a stop asks the thread to stop in a follow-up, ends the command and the watch, and says the thread may work until it reads that; Codex has no stop call.
+- **After an app restart,** or when a signal ended the command, no stream is alive and the thread goes on without it.
+  The watch then reads the result branch (`git ls-remote --heads` on the push address): a pushed branch ends the run as completed, and until then the run reads running, bound by the 6 hours like any run.
+  The pushed branch is the only sign of an end then, so a follow-up that pushes to a branch already pushed ends early; the crewmate reads the branch either way.

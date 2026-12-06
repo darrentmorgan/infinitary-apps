@@ -2,7 +2,7 @@
 
 How Infinitary finds the Codex CLI the person installed and asks it, through its app-server, to use one of a Codex account's saved resets.
 What a saved reset is, where it shows and who may ask for one is `docs/quota.md`, "Saved resets"; the row and its menu are `docs/subscriptions-tab.md`.
-Infinitary's Codex crewmates and the first mate on Codex run through Pi, never through this client: the Codex CLI is used for nothing but saved resets.
+Infinitary's Codex crewmates and the first mate on Codex run through Pi, never through this client: the Codex CLI is used for saved resets and for Codex Cloud runs (`docs/cloud-runs.md`, "Codex Cloud's runner"), which check its version against their own floor.
 
 ## Finding the client
 

@@ -24,6 +24,12 @@ const SETTING_THAT_ALLOWS: Record<CloudVendor, string> = {
 export type CloudRunner = {
   /** The services this build can run: a start naming another is refused with this list. */
   vendors: readonly CloudVendor[];
+  /**
+   * Why this computer cannot start a run on `vendor` right now, in the words
+   * the crewmate reads with what passes, or undefined when it can: the
+   * installed client's version, read each time since the person may update it.
+   */
+  unavailable?(vendor: CloudVendor): Promise<string | undefined>;
   /** The account whose allowance a run on `vendor` spends for this task, when one is routed. */
   payingAccount(task: { id: string; accountId?: string }, vendor: CloudVendor): string | undefined;
   start(
@@ -40,7 +46,9 @@ export type CloudRunFacts = {
   /** The task's project, absent for a task in no project. */
   repoOf(
     taskId: string,
-  ): Pick<RepoView, "kind" | "name" | "cloudRuns" | "host" | "origin"> | undefined;
+  ):
+    | Pick<RepoView, "kind" | "name" | "cloudRuns" | "host" | "origin" | "codexEnvironment">
+    | undefined;
   /** The cut-off standing on an account (`AccountServeability.cutOff`). */
   cutOff?(accountId: string): { class: string; resetsAt?: number } | undefined;
   now(): number;
@@ -60,7 +68,7 @@ export class CloudRuns {
   async call(task: { id: string; accountId?: string }, input: CloudRunInput): Promise<string> {
     const runner = this.facts.runner;
     if (input.action === "start" || input.action === "follow_up") {
-      const refusal = this.startRefusal(task, input, runner);
+      const refusal = await this.startRefusal(task, input, runner);
       if (refusal) return refusal;
     }
     if (!runner) return NO_RUNNER;
@@ -81,11 +89,11 @@ export class CloudRuns {
     return runner.followUp(task, run, input.message?.trim() ?? "");
   }
 
-  private startRefusal(
+  private async startRefusal(
     task: { id: string; accountId?: string },
     input: CloudRunInput,
     runner: CloudRunner | undefined,
-  ): string | undefined {
+  ): Promise<string | undefined> {
     // i18n-exempt: served only to the crewmate's model, in English
     if (input.action === "follow_up" && !input.message?.trim())
       // i18n-exempt: served only to the crewmate's model, in English
@@ -114,6 +122,11 @@ export class CloudRuns {
           repo.host ? `lives on ${repo.host.name ?? repo.host.kind}` : "is kept on this Mac only"
         }. It passes for a project whose origin is on GitHub; here, do the coding on this Mac.`;
     }
+    if (vendor === "codex" && input.action === "start" && !repo.codexEnvironment)
+      // i18n-exempt: served only to the crewmate's model, in English
+      return "Nothing was started: this project has no Codex Cloud environment saved, and Codex Cloud runs inside one. It passes once the captain makes the project's environment on chatgpt.com (Codex, Environments) and tells the first mate its id, which the first mate saves in the project's settings as codexEnvironment. Until then, do the coding here.";
+    const unavailable = await runner?.unavailable?.(vendor);
+    if (unavailable) return unavailable;
     const account = runner?.payingAccount(task, vendor);
     const cutOff = account === undefined ? undefined : this.facts.cutOff?.(account);
     if (cutOff?.class === "no_headroom") {

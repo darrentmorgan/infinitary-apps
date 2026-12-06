@@ -57,6 +57,13 @@ function applyPatch(repo: RepoView, patch: RepoPolicyPatch): RepoView {
     rigor: patch.rigor === undefined ? repo.rigor : patch.rigor,
     decisionCards: patch.decisionCards ?? repo.decisionCards,
     cloudRuns: patch.cloudRuns ?? repo.cloudRuns,
+    ...(patch.codexEnvironment === undefined
+      ? repo.codexEnvironment
+        ? { codexEnvironment: repo.codexEnvironment }
+        : {}
+      : patch.codexEnvironment
+        ? { codexEnvironment: patch.codexEnvironment }
+        : {}),
   };
 }
 

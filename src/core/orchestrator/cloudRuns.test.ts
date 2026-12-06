@@ -245,3 +245,66 @@ describe("a crewmate's cloud_run through the crew supervisor", () => {
     expect(await run(START)).toBe(NO_RUNNER);
   });
 });
+
+// INA-17's part cloud-runs-codex: "Refuse with what passes when the project has no Codex environment",
+// and "offered only when the installed Codex reaches the first stable release that has exec --cloud".
+describe("the host's refusals of a Codex Cloud start", () => {
+  const ENV = "2a086f15-a615-4670-86c3-30a40e889a5f~asenvcfg_1508575bb82881918991dc96cb984859";
+  const CODEX_START = { ...START, runner: "codex", branch: "codex/meter-cap" } as const;
+  const codexRunner = (over: Partial<CloudRunner> = {}) =>
+    runnerOf({ vendors: ["claude", "codex"], ...over });
+
+  it("refuses a project with no Codex environment, saying who makes one and who saves it", async () => {
+    const runner = codexRunner();
+    const answer = await hostOf(project({ cloudRuns: "codex" }), { runner }).call(
+      { id: "t" },
+      CODEX_START,
+    );
+    expect(answer).toContain("no Codex Cloud environment saved");
+    expect(answer).toContain("the captain makes the project's environment on chatgpt.com");
+    expect(answer).toContain("codexEnvironment");
+    expect(answer).toContain("do the coding here");
+    expect(runner.starts).toEqual([]);
+  });
+
+  it("refuses with the installed Codex's own reason when the build reports Codex too old", async () => {
+    const runner = codexRunner({
+      unavailable: async (vendor) =>
+        vendor === "codex" ? "Nothing was started: this Mac has Codex 0.174.0." : undefined,
+    });
+    const answer = await hostOf(project({ cloudRuns: "codex", codexEnvironment: ENV }), {
+      runner,
+    }).call({ id: "t" }, CODEX_START);
+    expect(answer).toBe("Nothing was started: this Mac has Codex 0.174.0.");
+    expect(runner.starts).toEqual([]);
+  });
+
+  it("starts when the setting allows it, an environment is saved and the Codex reaches the floor", async () => {
+    const runner = codexRunner({ unavailable: async () => undefined });
+    const answer = await hostOf(project({ cloudRuns: "both", codexEnvironment: ENV }), {
+      runner,
+    }).call({ id: "t" }, CODEX_START);
+    expect(answer).toBe("Started run r1.");
+    expect(runner.starts).toEqual([
+      {
+        vendor: "codex",
+        brief: "Cap the meter at 99 presses.",
+        base: "inf/meter-start",
+        branch: "codex/meter-cap",
+      },
+    ]);
+  });
+
+  it("asks nothing of Claude cloud's start: no environment and no Codex check", async () => {
+    const unavailable = vi.fn(async () => "Nothing was started: Codex is old.");
+    const runner = codexRunner({
+      unavailable: async (v) => (v === "codex" ? unavailable() : undefined),
+    });
+    const answer = await hostOf(project({ cloudRuns: "both" }), { runner }).call(
+      { id: "t" },
+      START,
+    );
+    expect(answer).toBe("Started run r1.");
+    expect(unavailable).not.toHaveBeenCalled();
+  });
+});

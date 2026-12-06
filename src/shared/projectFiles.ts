@@ -41,6 +41,7 @@ export const PROJECT_FILE_GRANTS = [
   "autonomy",
   "decisionCards",
   "cloudRuns",
+  "codexEnvironment",
   "decisions",
   "costLimit",
   "enabled",

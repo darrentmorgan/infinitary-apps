@@ -3463,6 +3463,9 @@
                 "both"
               ]
             },
+            "codexEnvironment": {
+              "type": "string"
+            },
             "rigor": {
               "anyOf": [
                 {
@@ -5311,6 +5314,9 @@
                   "codex",
                   "both"
                 ]
+              },
+              "codexEnvironment": {
+                "type": "string"
               },
               "rigor": {
                 "anyOf": [
@@ -7214,6 +7220,19 @@
                   "both"
                 ]
               },
+              "codexEnvironment": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "pattern": "^[^\\s\"'\\\\]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "rigor": {
                 "anyOf": [
                   {
@@ -7527,6 +7546,9 @@
               "codex",
               "both"
             ]
+          },
+          "codexEnvironment": {
+            "type": "string"
           },
           "rigor": {
             "anyOf": [
@@ -9264,6 +9286,9 @@
               "codex",
               "both"
             ]
+          },
+          "codexEnvironment": {
+            "type": "string"
           },
           "rigor": {
             "anyOf": [
@@ -18384,6 +18409,9 @@
               "codex",
               "both"
             ]
+          },
+          "codexEnvironment": {
+            "type": "string"
           },
           "rigor": {
             "anyOf": [

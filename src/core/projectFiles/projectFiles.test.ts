@@ -76,6 +76,16 @@ describe("project files", () => {
     ]);
   });
 
+  // The approved plan's part cloud-runs-codex: the environment id is the captain's, set through the first mate.
+  it("refuses a settings file that names a Codex Cloud environment, as a grant", () => {
+    const parsed = folder({
+      ".infinitary/settings.json": JSON.stringify({ codexEnvironment: "env_1~cfg" }),
+    });
+    expect(parsed.faults).toEqual([
+      { kind: "grant", path: ".infinitary/settings.json", key: "codexEnvironment" },
+    ]);
+  });
+
   it("names an unpaired file, a file it does not read, a bad key and the floor", () => {
     const parsed = folder({
       ".infinitary/rules/lonely.md": "No JSON beside me",

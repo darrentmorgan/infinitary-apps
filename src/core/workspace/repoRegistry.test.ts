@@ -1189,4 +1189,15 @@ describe("RepoRegistry's Cloud runs setting", () => {
     db.prepare("UPDATE repos SET cloud_runs = ? WHERE id = ?").run("claude-and-more", "meter");
     expect(reload()?.cloudRuns).toBe("off");
   });
+
+  // INA-17's part cloud-runs-codex: "Refuse with what passes when the project has no Codex environment".
+  it("has no Codex Cloud environment until one is saved, keeps it across a reload and clears it with null", () => {
+    const { registry, reload } = project();
+    const id = "2a086f15-a615-4670-86c3-30a40e889a5f~asenvcfg_1508575bb82881918991dc96cb984859";
+    expect(reload()?.codexEnvironment).toBeUndefined();
+    registry.configure("meter", { codexEnvironment: id });
+    expect(reload()?.codexEnvironment).toBe(id);
+    registry.configure("meter", { codexEnvironment: null });
+    expect(reload()?.codexEnvironment).toBeUndefined();
+  });
 });

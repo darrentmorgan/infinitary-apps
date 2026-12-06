@@ -11,6 +11,17 @@ export const CLOUD_RUNS = ["off", "claude", "codex", "both"] as const;
 export const cloudRunsSchema = z.enum(CLOUD_RUNS);
 export type CloudRuns = z.infer<typeof cloudRunsSchema>;
 
+/**
+ * A Codex Cloud environment's id as chatgpt.com shows it: one word, so it can
+ * be passed to `codex exec --cloud --env` as a single argument.
+ */
+export const codexEnvironmentSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(200)
+  .regex(/^[^\s"'\\]+$/);
+
 export type CloudVendor = "claude" | "codex";
 
 /**
@@ -114,3 +125,11 @@ export const CLOUD_RUNNER_NAMES: Record<CloudVendor, string> = {
   claude: "Claude cloud",
   codex: "Codex Cloud",
 };
+
+/**
+ * The first stable Codex release whose `codex exec --cloud` starts a Cloud
+ * thread from a program (docs/cloud-runs.md, "Codex Cloud's runner"). The
+ * 0.176.0 alphas have it; the 0.174 line has only the legacy `codex cloud`,
+ * which sees none of the new environments.
+ */
+export const CODEX_CLOUD_FLOOR = "0.176.0";

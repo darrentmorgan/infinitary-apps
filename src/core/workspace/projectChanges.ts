@@ -417,6 +417,8 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     autonomy: "Ask before merging",
     decisionCards: DECISION_CARDS_WORDS.title,
     cloudRuns: CLOUD_RUNS_WORDS.title,
+    // i18n-exempt: the first mate's change rows are English like their neighbours
+    codexEnvironment: "Codex Cloud environment",
     rigor: "Rigor",
     costLimit: "Cost limit",
     runsOn: "Runs on",
@@ -443,6 +445,7 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     if (key === "delivery") return PROJECT_DELIVERY_WORDS[value as RepoView["delivery"]];
     if (key === "autonomy") return value ? AUTONOMY_WORDS.putsInItself : AUTONOMY_WORDS.asksFirst;
     if (key === "cloudRuns") return CLOUD_RUNS_WORDS.label(cloudRunsOf(value));
+    if (key === "codexEnvironment") return value == null ? "None" : String(value);
     if (key === "decisionCards") return DECISION_CARDS_WORDS.label(decisionCardsOf(value));
     if (key === "rigor")
       return RIGOR_WORDS[(value ?? "standard") as NonNullable<RepoView["rigor"]>];

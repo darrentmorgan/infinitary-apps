@@ -332,6 +332,12 @@ A value a newer build saved that this build does not know reads Off (`cloudRunsO
 An older build ignores the column.
 The format revision therefore stays at 1.
 
+## Codex Cloud environment on a repository
+
+A repository's Codex Cloud environment is the nullable `repos.codex_environment` column (`docs/cloud-runs.md`), added null on every existing row, which reads none.
+An older build ignores the column, and a build that reads none starts no Codex Cloud run.
+The format revision therefore stays at 1.
+
 ## Decision cards on a repository and a task
 
 A repository's Decision cards value is the nullable `repos.decision_cards` column (`docs/fleet.md`, "Decision cards"), added null on every existing row, which reads Ask me.

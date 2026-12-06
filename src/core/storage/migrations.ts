@@ -1680,6 +1680,8 @@ export const MIGRATIONS: readonly Migration[] = [
   (db) => addColumn(db, "repos", "decision_cards", "TEXT"),
   // Cloud runs (docs/cloud-runs.md): null reads Off; RepoRegistry writes it; dropping it reverses.
   (db) => addColumn(db, "repos", "cloud_runs", "TEXT"),
+  // Codex Cloud environment (docs/cloud-runs.md): null reads none; RepoRegistry writes it; dropping it reverses.
+  (db) => addColumn(db, "repos", "codex_environment", "TEXT"),
 ];
 
 export function addPluginKind(db: AppDatabase): void {

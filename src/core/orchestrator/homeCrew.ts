@@ -417,7 +417,7 @@ export function startHomeCrew({
     readMainChecks: (repoId) => changeDelivery.checks.readDefaultBranchChecks(repoId),
     readRunWatch: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
     cloudRunner: cloud,
-    readCloudRun: (_taskId, run) => cloud.reading(run),
+    readCloudRun: (taskId, run) => cloud.reading(taskId, run),
     stackDisposition: batches.stackDisposition.bind(batches),
     readRunBatch: (taskId, run) => runBatchFacts({ tasks, repos, batches, forgeFor }, taskId, run),
     killJobs: (taskId) => {

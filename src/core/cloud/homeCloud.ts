@@ -1,14 +1,22 @@
+import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+import { type CloudRun, type CloudVendor, CODEX_CLOUD_FLOOR } from "@shared/cloudRuns";
 import { runClaude } from "../claude/claudeCli";
 import { claudeLoginOrganization } from "../claude/claudeQuota";
+import { checkCodexCloud } from "../codex/codexCli";
 import { hostEnv } from "../hostEnv";
+import type { CloudRunner } from "../orchestrator/cloudRuns";
 import type { AccountVault } from "../pi/accountVault";
 import type { ManagedAuth } from "../quota/auth";
 import { claudeStoreDirOf } from "../quota/homeQuota";
 import { createQuotaHttp, type QuotaHttp } from "../quota/http";
 import type { TaskService } from "../tasks/taskService";
+import { git } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import { ClaudeCloudApi } from "./claudeCloudApi";
-import { ClaudeRunner, pushedGithubRepository } from "./claudeRunner";
+import { ClaudeRunner, githubSlugOf, pushedGithubRepository } from "./claudeRunner";
+import type { CloudRunReading } from "./cloudWatch";
+import { CodexRunner } from "./codexRunner";
 
 /** A follow-up is one short exchange with the client; a silent one ends here. */
 const FOLLOW_UP_TIMEOUT_MS = 120_000;
@@ -28,7 +36,7 @@ export function startHomeCloud(options: {
   accountOf: (taskId: string) => string | undefined;
   now: () => number;
   http?: QuotaHttp;
-}): ClaudeRunner {
+}): HomeCloud {
   const { vault } = options;
   const claude = new ClaudeCloudApi({
     http: options.http ?? createQuotaHttp(),
@@ -38,7 +46,7 @@ export function startHomeCloud(options: {
       return configDir ? claudeLoginOrganization(configDir, hostEnv()) : undefined;
     },
   });
-  return new ClaudeRunner({
+  const claudeRunner = new ClaudeRunner({
     tasks: options.tasks,
     repoOf: (repoId) => options.repos.get(repoId),
     repositoryOf: async (taskId) => {
@@ -75,4 +83,150 @@ export function startHomeCloud(options: {
     },
     now: options.now,
   });
+  const codexRunner = new CodexRunner({
+    tasks: options.tasks,
+    repoOf: (repoId) => options.repos.get(repoId),
+    codexAccountOf: (taskId) => {
+      const usable = (accountId: string) => {
+        const account = vault.get(accountId);
+        return account?.providerId === "openai-codex" && account.enabled
+          ? vault.codexSignedIn(accountId)
+          : false;
+      };
+      const own = options.accountOf(taskId);
+      if (own && usable(own)) return { accountId: own };
+      const other = vault.list().find((account) => usable(account.id));
+      return other
+        ? { accountId: other.id }
+        : // i18n-exempt: served to the crewmate as a tool refusal, stays English
+          {
+            refusal:
+              "no ChatGPT account here has a Codex sign-in. The captain adds one under Settings, Subscriptions, on a ChatGPT account's row (Use a saved reset signs Codex in); do the coding here meanwhile.",
+          };
+    },
+    check: async () => {
+      const check = await checkCodexCloud();
+      if (check.state === "ready") return { ready: true };
+      return {
+        ready: false,
+        refusal:
+          check.state === "missing"
+            ? // i18n-exempt: served to the crewmate as a tool refusal, stays English
+              `Nothing was started: Codex Cloud runs through the Codex program, and this Mac has none. It passes once Codex ${CODEX_CLOUD_FLOOR} or later is installed; until then do the coding here.`
+            : // i18n-exempt: served to the crewmate as a tool refusal, stays English
+              `Nothing was started: Codex Cloud needs Codex ${CODEX_CLOUD_FLOOR} or later, the first stable release with codex exec --cloud, and this Mac has ${check.version}. It passes once Codex is updated; until then do the coding here.`,
+      };
+    },
+    launch: (accountId, args, hooks) => {
+      let child: ReturnType<typeof spawn> | undefined;
+      let killed = false;
+      void (async () => {
+        const check = await checkCodexCloud();
+        if (killed) return;
+        if (check.state !== "ready") {
+          // i18n-exempt: a developer-facing failure reason
+          hooks.exit(1, "Error: the Codex program is not ready.");
+          return;
+        }
+        let stderr = "";
+        child = spawn(check.executable, args, {
+          env: hostEnv({ CODEX_HOME: vault.codexHome(accountId) }),
+          stdio: ["ignore", "pipe", "pipe"],
+          windowsHide: true,
+        });
+        createInterface({ input: child.stdout as NodeJS.ReadableStream }).on("line", hooks.line);
+        child.stderr?.on("data", (chunk: Buffer) => {
+          stderr = (stderr + String(chunk)).slice(-8000);
+        });
+        child.on("error", (error) => hooks.exit(1, `Error: ${error.message}`));
+        child.on("close", (code) => hooks.exit(code, stderr));
+      })();
+      return {
+        kill: () => {
+          killed = true;
+          child?.kill("SIGTERM");
+        },
+      };
+    },
+    repositoryOf: async (taskId) => {
+      const repoId = options.tasks.get(taskId)?.repoId;
+      const repo = repoId ? options.repos.get(repoId) : undefined;
+      if (!repo) return undefined;
+      // A fork pushes to its own address, which is the repository the environment reads.
+      const pushed = await git(repo.path, ["remote", "get-url", "--push", "origin"]).catch(
+        () => undefined,
+      );
+      const url = pushed?.trim() || repo.origin;
+      const slug = githubSlugOf(url);
+      return slug ? { slug, url } : undefined;
+    },
+    remoteBranch: async (url, branch) =>
+      (
+        await git(process.cwd(), ["ls-remote", "--heads", url, `refs/heads/${branch}`], {
+          timeoutMs: 30_000,
+        })
+      ).trim() !== "",
+    now: options.now,
+  });
+  return new HomeCloud(options.tasks, { claude: claudeRunner, codex: codexRunner });
+}
+
+/**
+ * The home's cloud runners behind one `cloud_run` tool and one watch: a start
+ * goes to the runner its vendor names, and a read, follow-up or stop goes to
+ * the runner that holds the named run.
+ */
+export class HomeCloud implements CloudRunner {
+  readonly vendors: readonly CloudVendor[] = ["claude", "codex"];
+
+  constructor(
+    private readonly tasks: Pick<TaskService, "get">,
+    private readonly runners: { claude: ClaudeRunner; codex: CodexRunner },
+  ) {}
+
+  unavailable(vendor: CloudVendor): Promise<string | undefined> {
+    return vendor === "codex" ? this.runners.codex.unavailable() : Promise.resolve(undefined);
+  }
+
+  payingAccount(task: { id: string; accountId?: string }, vendor: CloudVendor): string | undefined {
+    return this.runners[vendor].payingAccount(task);
+  }
+
+  start(
+    task: { id: string },
+    run: { vendor: CloudVendor; brief: string; base: string; branch: string },
+  ): Promise<string> {
+    return this.runners[run.vendor].start(task, run);
+  }
+
+  read(task: { id: string }, run: string): Promise<string> {
+    return this.holder(task.id, run).read(task, run);
+  }
+
+  followUp(task: { id: string }, run: string, message: string): Promise<string> {
+    return this.holder(task.id, run).followUp(task, run, message);
+  }
+
+  stop(task: { id: string }, run: string): Promise<string> {
+    return this.holder(task.id, run).stop(task, run);
+  }
+
+  /** What the cloud watch reads: one run's state, by the runner that started it. */
+  reading(taskId: string, run: CloudRun): Promise<CloudRunReading> {
+    return run.runner === "codex"
+      ? this.runners.codex.reading(taskId, run)
+      : this.runners.claude.reading(run);
+  }
+
+  async stopAll(taskId: string): Promise<void> {
+    await Promise.all([this.runners.claude.stopAll(taskId), this.runners.codex.stopAll(taskId)]);
+  }
+
+  /** The runner holding the run a name picks; an unknown name goes to Claude's, which says what it holds. */
+  private holder(taskId: string, name: string): ClaudeRunner | CodexRunner {
+    const run = this.tasks
+      .get(taskId)
+      ?.delivery?.cloudRuns?.find((kept) => kept.sessionId === name);
+    return run?.runner === "codex" ? this.runners.codex : this.runners.claude;
+  }
 }

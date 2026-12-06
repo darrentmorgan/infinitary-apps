@@ -158,6 +158,7 @@ type Row = {
   contributor_disclosure?: string | null;
   decision_cards?: string | null;
   cloud_runs?: string | null;
+  codex_environment?: string | null;
   file_settings_json?: string | null;
   review_gate_json?: string | null;
 };
@@ -169,7 +170,7 @@ type Into = { key?: string | undefined; project?: string | undefined };
 const CLONE_TIMEOUT_MS = 60 * 60 * 1000;
 
 const ROW_COLUMNS =
-  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, cloud_runs";
+  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, cloud_runs, codex_environment";
 
 function fromRow(
   row: Row,
@@ -211,6 +212,7 @@ function fromRow(
     ...(row.review_gate_json ? reviewGateOf(row.review_gate_json) : {}),
     decisionCards: decisionCardsOf(row.decision_cards),
     cloudRuns: cloudRunsOf(row.cloud_runs),
+    ...(row.codex_environment ? { codexEnvironment: row.codex_environment } : {}),
   };
 }
 
@@ -950,6 +952,11 @@ export class RepoRegistry {
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET cloud_runs = ? WHERE id = ?")
             .run(changes.cloudRuns, id);
+        if (changes.codexEnvironment !== undefined)
+          this.db
+            // i18n-exempt: SQL, never shown
+            .prepare("UPDATE repos SET codex_environment = ? WHERE id = ?")
+            .run(changes.codexEnvironment, id);
         this.projects.renameForRepo(id, name);
         if (origin !== repo.origin)
           for (const listener of this.addressListeners) listener(repo, origin);

@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { delimiter } from "node:path";
+import { CODEX_CLOUD_FLOOR } from "@shared/cloudRuns";
 import { settingFrom } from "@shared/envSettings";
 import { CODEX_SAVED_RESET_FLOOR } from "@shared/savedResets";
 import { compareVersions } from "../claude/claudeCli";
@@ -59,16 +60,18 @@ export function findCodex(env: NodeJS.ProcessEnv, platform: string): string | un
 }
 
 /**
- * Whether this computer's Codex can use a saved reset: found and at least
- * `CODEX_SAVED_RESET_FLOOR`. A version it cannot read is treated as old,
- * so the words say to update rather than to install.
+ * Finds this computer's Codex and reads its version. An explicit
+ * INFINITARY_CODEX_CLI wins outright, and a missing one is no Codex, never
+ * a fallback: a test points it at a stand-in, so the person's real Codex is
+ * never started by one.
  */
-export async function checkCodexCli(reach: CodexCliReach = {}): Promise<CodexCliCheck> {
+async function locateCodex(
+  reach: CodexCliReach,
+): Promise<
+  { executable: string; version: string | undefined; env: NodeJS.ProcessEnv } | undefined
+> {
   const env = reach.env ?? hostEnv();
   const platform = reach.platform ?? hostPlatform();
-  // An explicit INFINITARY_CODEX_CLI wins outright, and a missing one is no
-  // Codex, never a fallback: a test points it at a stand-in, so the
-  // person's real Codex is never started by one.
   const override = settingFrom(env, "CODEX_CLI")?.trim();
   const executable = override
     ? isExecutable(override)
@@ -76,9 +79,67 @@ export async function checkCodexCli(reach: CodexCliReach = {}): Promise<CodexCli
       : undefined
     : (findCodex(env, platform) ??
       (await (reach.lookup ?? ((shellEnv) => lookupThroughLoginShell("codex", shellEnv)))(env)));
-  if (!executable) return { state: "missing" };
-  const version = await (reach.readVersion ?? ((path) => readCodexVersion(path, env)))(executable);
+  if (!executable) return undefined;
+  const read = reach.readVersion ?? ((path) => readCodexVersion(path, env));
+  return { executable, version: await read(executable), env };
+}
+
+/**
+ * Whether this computer's Codex can use a saved reset: found and at least
+ * `CODEX_SAVED_RESET_FLOOR`. A version it cannot read is treated as old,
+ * so the words say to update rather than to install.
+ */
+export async function checkCodexCli(reach: CodexCliReach = {}): Promise<CodexCliCheck> {
+  const found = await locateCodex(reach);
+  if (!found) return { state: "missing" };
+  const { executable, version } = found;
   if (!version || compareVersions(version, CODEX_SAVED_RESET_FLOOR) < 0)
     return { state: "old", executable, version: version ?? "unknown" };
   return { state: "ready", executable, version };
 }
+
+/**
+ * Whether this computer's Codex can start a Cloud thread: found and at the
+ * first stable release that has `codex exec --cloud` (`CODEX_CLOUD_FLOOR`).
+ * An alpha of that release does not count, since the person never installs
+ * one by accident; a development run names it in INFINITARY_CODEX_CLOUD_ALPHA.
+ */
+export async function checkCodexCloud(reach: CodexCliReach = {}): Promise<CodexCliCheck> {
+  const found = await locateCodex({
+    ...reach,
+    readVersion:
+      reach.readVersion ?? ((path) => readCodexVersionLine(path, reach.env ?? hostEnv())),
+  });
+  if (!found) return { state: "missing" };
+  const { executable, version, env } = found;
+  const parsed = version ? parseCodexCloudVersion(version) : undefined;
+  if (!parsed) return { state: "old", executable, version: version ?? "unknown" };
+  const alphaAllowed = settingFrom(env, "CODEX_CLOUD_ALPHA") === "1";
+  const reaches =
+    compareVersions(parsed.version, CODEX_CLOUD_FLOOR) > 0 ||
+    (compareVersions(parsed.version, CODEX_CLOUD_FLOOR) === 0 &&
+      (!parsed.prerelease || alphaAllowed));
+  return reaches
+    ? { state: "ready", executable, version: version as string }
+    : { state: "old", executable, version: version as string };
+}
+
+/** The first x.y.z of a `--version` line with its prerelease suffix, and the suffix's presence. */
+export function parseCodexCloudVersion(
+  text: string,
+): { version: string; prerelease: boolean } | undefined {
+  const match = text.match(/(\d+\.\d+\.\d+)(-[0-9A-Za-z.-]+)?/);
+  return match?.[1] ? { version: match[1], prerelease: match[2] !== undefined } : undefined;
+}
+
+/** The version as Codex prints it, prerelease suffix included (`0.176.0-alpha.25`). */
+const readCodexVersionLine = (executable: string, env: NodeJS.ProcessEnv) =>
+  new Promise<string | undefined>((resolve) => {
+    execFile(
+      executable,
+      ["--version"],
+      { timeout: VERSION_TIMEOUT_MS, env, windowsHide: true },
+      (error, stdout) =>
+        resolve(error ? undefined : String(stdout).match(/\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/)?.[0]),
+    );
+  });
