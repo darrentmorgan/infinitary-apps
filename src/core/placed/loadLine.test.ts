@@ -114,6 +114,9 @@ it("keeps the boat tasks through an unreadable sample and drops them on a sample
     { epoch: reading.epoch, sequence: 101, status: "unknown", reason: "unavailable" },
     null,
     2,
+    undefined,
+    undefined,
+    [],
   );
   expect(f.line.boatTasks()).toEqual(["INA-1"]);
   f.line.observe({ ...reading, sequence: 102 }, null, 3, undefined, undefined, []);
