@@ -1,3 +1,4 @@
+import type { AttachedFile } from "@shared/attachments";
 import { markNumbers, placeKey, queuedNotesWords, sendNotesLabel } from "@shared/cardNotes";
 import {
   CARD_CHAT_LABEL,
@@ -53,7 +54,7 @@ import {
 } from "../design/core/FileControls";
 import { installedBindings } from "../design/core/installedKeys";
 import { TypingMark } from "../design/core/TypingMark";
-import { DictationMark, PastedTextChip } from "../design/voice/VoiceInput";
+import { AttachedFileChip, DictationMark, PastedTextChip } from "../design/voice/VoiceInput";
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { AnnotationPopovers, NO_NOTES, NoteAnchor, QueuedNotes } from "./AnnotationControls";
 import { FOLLOW_SLACK_PX } from "./CrewmateView";
@@ -79,6 +80,7 @@ import { SentRows } from "./SentRows";
 
 /** Shared empty list so the reply-image selector is referentially stable. */
 const NO_REPLY_PASTES: PastedText[] = [];
+const NO_REPLY_FILES: AttachedFile[] = [];
 const NO_REPLY_IMAGES: ImageAttachment[] = [];
 
 /**
@@ -224,12 +226,18 @@ export function ChatButton({
   const draft = useShellStore((s) => s.replyDrafts[cardId] ?? "");
   const images = useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES);
   const pastes = useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES);
+  const attachedFiles = useShellStore((s) => s.replyFiles[cardId] ?? NO_REPLY_FILES);
   const sending = useShellStore((s) => s.sendingReplies[cardId] === true);
   const sendReply = useShellStore((s) => s.sendReply);
   const length = composeTurnText(draft, []).length;
   const over = limitBand(length, CARD_REPLY_MAX_CHARS) === "over";
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
-  const something = length > 0 || images.length > 0 || pastes.length > 0 || notes.length > 0;
+  const something =
+    length > 0 ||
+    images.length > 0 ||
+    pastes.length > 0 ||
+    attachedFiles.length > 0 ||
+    notes.length > 0;
   const lit = something && !over;
   const naming = notes.length > 0;
   if (onOpen)
@@ -356,6 +364,8 @@ export function ReplyRow({
   const pastes = useShellStore((s) => s.replyPastes[cardId] ?? NO_REPLY_PASTES);
   const attachPaste = useShellStore((s) => s.attachReplyPaste);
   const removePaste = useShellStore((s) => s.removeReplyPaste);
+  const attachedFiles = useShellStore((s) => s.replyFiles[cardId] ?? NO_REPLY_FILES);
+  const removeAttachedFile = useShellStore((s) => s.removeReplyFile);
   const draft = useShellStore((s) => s.replyDrafts[cardId] ?? "");
   const images = useShellStore((s) => s.replyImages[cardId] ?? NO_REPLY_IMAGES);
   const sending = useShellStore((s) => s.sendingReplies[cardId] === true);
@@ -409,7 +419,11 @@ export function ReplyRow({
     !sending &&
     !over &&
     !preparing &&
-    (length > 0 || images.length > 0 || pastes.length > 0 || notes.length > 0);
+    (length > 0 ||
+      images.length > 0 ||
+      pastes.length > 0 ||
+      attachedFiles.length > 0 ||
+      notes.length > 0);
   return (
     <div
       data-card-reply={cardId}
@@ -425,13 +439,20 @@ export function ReplyRow({
     >
       {lead}
       {!inThread && <QueuedNotes cardId={cardId} />}
-      {(pastes.length > 0 || preparing) && (
+      {(pastes.length > 0 || attachedFiles.length > 0 || preparing) && (
         <div style={{ display: "flex", gap: "var(--space-2)", overflowX: "auto" }}>
           {pastes.map((paste) => (
             <PastedTextChip
               key={paste.id}
               paste={paste}
               onRemove={() => removePaste(cardId, paste.id)}
+            />
+          ))}
+          {attachedFiles.map((file) => (
+            <AttachedFileChip
+              key={file.id}
+              file={file}
+              onRemove={() => removeAttachedFile(cardId, file.id)}
             />
           ))}
           {files && <PendingFileChips intake={files} />}

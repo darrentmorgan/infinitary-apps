@@ -5,9 +5,9 @@ import { TURN_IMAGES_MAX, type TurnImage } from "@shared/cards";
 import type { AskedResponsePolicy, ResponsePolicy } from "@shared/crewResponses";
 import type { CrewSendResult } from "@shared/crewTranscript";
 import { said, saidLine } from "@shared/i18n/said";
-import { ridingAndMore } from "@shared/pictureSets";
+import { ridingAndMore, type TurnFile } from "@shared/pictureSets";
 import { CREWMATE_TAB_VIA, type TASK_CARD_VIA } from "@shared/provenance";
-import { keepImages } from "../attachments";
+import { keepFiles, keepImages } from "../attachments";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow, type MessageFile, withPastedFiles } from "../overflow";
 import { NotOpenThere } from "../placed/crewMachines";
@@ -30,10 +30,17 @@ import type {
 } from "./crewRuntime";
 import { retiredResumeText } from "./crewSessions";
 import { laneOrder } from "./crewTurns";
-import { briefedPicturesLine, pendingPicturesLine } from "./handedPictures";
+import {
+  briefedFilesLine,
+  briefedPicturesLine,
+  handedFilesLines,
+  pendingFilesLine,
+  pendingPicturesLine,
+} from "./handedPictures";
 import { isCaptainGuidance } from "./mergeAuthorization";
 import {
   HANDOVER_UPDATE_REFUSED,
+  handOverFiles,
   handOverMore,
   handoverHost,
   type PictureHandoverHost,
@@ -207,6 +214,8 @@ export class CrewSteer {
       attachments?: AttachmentRef[];
       /** The text files the captain sent with it, pasted or dropped. */
       files?: readonly MessageFile[];
+      /** Non-text or >5 MB kept files to deliver into the task's hand-over folder. */
+      attachedFiles?: readonly MessageFile[];
       /** The captain's messages a first mate steer names, which its record accepts on the task. */
       asks?: readonly string[];
       /** How many of those messages' pictures were left out because their saved copy could not be read. */
@@ -275,6 +284,7 @@ export class CrewSteer {
       source.behind,
       held,
       onHeld,
+      source.attachedFiles,
     );
   }
 
@@ -525,13 +535,15 @@ export class CrewSteer {
      */
     held = false,
     onHeld?: (inboxId: number) => void,
+    attachedFiles?: readonly MessageFile[],
   ): Promise<SteerDelivery> {
     // Behind a hand-over still crossing, every steer is recorded now and read after it.
     const holds = held || this.handingOver(taskId);
     const { riding, more } = ridingAndMore(attachments ?? []);
+    const keptFiles = attachedFiles?.filter((file) => file.kind === "file") ?? [];
     // Pictures whose saved copy could not be read go unsent, said on the row as not arrived.
     const gone = given.named?.gone ?? 0;
-    if (more.length === 0) {
+    if (more.length === 0 && keptFiles.length === 0) {
       const split =
         riding.length || gone ? { riding, ...(gone ? { pending: gone } : {}) } : undefined;
       return this.steerRecorded(
@@ -559,15 +571,24 @@ export class CrewSteer {
         response,
         behind,
         holds,
-        { riding, briefed: more.length, ...(gone ? { pending: gone } : {}) },
+        {
+          riding,
+          ...(more.length ? { briefed: more.length } : {}),
+          ...(gone ? { pending: gone } : {}),
+          ...(keptFiles.length ? { briefedFiles: keptFiles.length } : {}),
+        },
         attachments,
         onHeld && ((id) => onHeld(id)),
       );
-    const refused = this.pictureSetRefusal(taskId, attachments?.length ?? 0);
+    const refused =
+      this.pictureSetRefusal(taskId, attachments?.length ?? 0) ??
+      (keptFiles.length > 0 && !this.pictureHost(taskId).receives
+        ? HANDOVER_UPDATE_REFUSED
+        : undefined);
     if (refused) throw new Error(refused);
-    // Past the first few, a steer's pictures cross into the task's folder as a hand-over does: the
-    // steer is recorded now, with its place on the lane and any guidance mark, saying they have not
-    // arrived, and the lane is held until they do and the row names them.
+    // Past the first few, a steer's pictures and attached files cross into the task's folder
+    // through one hand-over path for home and work computers alike: the steer is recorded now,
+    // with its place on the lane and any guidance mark, and the lane is held until they arrive.
     let row: { id: number; body: WakeBody } | undefined;
     const recorded = this.steerRecorded(
       taskId,
@@ -577,7 +598,11 @@ export class CrewSteer {
       response,
       behind,
       true,
-      { riding, pending: more.length + gone },
+      {
+        riding,
+        ...(more.length + gone ? { pending: more.length + gone } : {}),
+        ...(keptFiles.length ? { pendingFiles: keptFiles.length } : {}),
+      },
       attachments,
       (id, durable) => {
         row = { id, body: durable };
@@ -588,14 +613,29 @@ export class CrewSteer {
     const kept = row;
     if (!kept) return recorded;
     const before = this.handing.get(taskId) ?? Promise.resolve();
-    // An accepted steer stays accepted: a copy that does not arrive is counted on its row and said
-    // once in the feed, and the words and every copy that did arrive still go.
-    const copied = handOverMore(this.pictureHost(taskId), more)
-      .catch(() => ({ handed: [], missing: more.length }))
-      .then(({ handed, missing }) => {
-        this.core.options.inbox.revise(kept.id, withHandedNamed(kept.body, handed, missing + gone));
-        if (missing + gone) this.tellPicturesMissing(taskId, missing + gone);
-      });
+    const host = this.pictureHost(taskId);
+    // An accepted steer stays accepted: a copy that does not arrive is counted/named on its row
+    // and the words and every copy that did arrive still go.
+    const copied = Promise.all([
+      more.length > 0
+        ? handOverMore(host, more).catch(() => ({ handed: [], missing: more.length }))
+        : Promise.resolve({ handed: [], missing: 0 }),
+      keptFiles.length > 0
+        ? handOverFiles(host, keptFiles).catch(() => ({
+            handed: [],
+            missing: keptFiles.map((file) => ({ name: file.name, bytes: file.bytes })),
+          }))
+        : Promise.resolve({ handed: [], missing: [] }),
+    ]).then(([pics, files]) => {
+      this.core.options.inbox.revise(
+        kept.id,
+        withHandedNamed(kept.body, pics.handed, pics.missing + gone, {
+          handedFiles: files.handed,
+          missingFiles: files.missing,
+        }),
+      );
+      if (pics.missing + gone) this.tellPicturesMissing(taskId, pics.missing + gone);
+    });
     const crossing = Promise.all([before, copied.catch(() => undefined)]).then(() => undefined);
     this.handing.set(taskId, crossing);
     void crossing.then(() => this.handOverEnded(taskId, crossing));
@@ -626,7 +666,15 @@ export class CrewSteer {
     response: ResponsePolicy | undefined,
     behind: boolean,
     held: boolean,
-    split: { riding: AttachmentRef[]; pending?: number; briefed?: number } | undefined,
+    split:
+      | {
+          riding: AttachmentRef[];
+          pending?: number;
+          briefed?: number;
+          pendingFiles?: number;
+          briefedFiles?: number;
+        }
+      | undefined,
     attachments: readonly AttachmentRef[] | undefined,
     onRecorded?: (inboxId: number, durable: WakeBody) => void,
   ): Promise<SteerDelivery> {
@@ -654,16 +702,26 @@ export class CrewSteer {
     const reviewBuilder = this.core.reviewBuilderOf(this.core.options.tasks.get(taskId));
     const hasImages = Boolean(images?.length);
     const withPictures = (guidance: WakeBody): WakeBody =>
-      split && (split.riding.length || split.pending || split.briefed)
-        ? withAttachmentsKept(guidance, split.riding, split.pending, split.briefed)
+      split &&
+      (split.riding.length ||
+        split.pending ||
+        split.briefed ||
+        split.pendingFiles ||
+        split.briefedFiles)
+        ? withAttachmentsKept(guidance, split.riding, split.pending, split.briefed, {
+            ...(split.pendingFiles ? { pendingFiles: split.pendingFiles } : {}),
+            ...(split.briefedFiles ? { briefedFiles: split.briefedFiles } : {}),
+          })
         : hasImages
           ? withAttachmentsDropped(guidance)
           : guidance;
     let durable = withPictures(body);
-    // What its row says about pictures that did not ride, for a steer sent straight into a turn;
-    // words rendered from the row itself, as a response's wrapper is, already carry it.
+    // What its row says about pictures and files that did not ride, for a steer sent straight into
+    // a turn; words rendered from the row itself, as a response's wrapper is, already carry it.
     let notice = `${split?.pending ? `\n\n${pendingPicturesLine(split.pending)}` : ""}${
       split?.briefed ? `\n\n${briefedPicturesLine(split.briefed)}` : ""
+    }${split?.pendingFiles ? `\n\n${pendingFilesLine(split.pendingFiles)}` : ""}${
+      split?.briefedFiles ? `\n\n${briefedFilesLine(split.briefedFiles)}` : ""
     }`;
     const liveImages = hasImages ? images?.slice(0, TURN_IMAGES_MAX) : undefined;
     // The captain's guidance while his kept merge approval stands takes its
@@ -937,9 +995,16 @@ export class CrewSteer {
    */
   private destinationRefusal(
     taskId: string,
-    source: { asks?: readonly string[]; attachments?: readonly AttachmentRef[] },
+    source: {
+      asks?: readonly string[];
+      attachments?: readonly AttachmentRef[];
+      attachedFiles?: readonly MessageFile[];
+    },
   ): string | undefined {
     if (source.asks?.length && this.unplaced(taskId)) return undefined;
+    if (source.attachedFiles?.length && !this.pictureHost(taskId).receives) {
+      return HANDOVER_UPDATE_REFUSED;
+    }
     return this.pictureSetRefusal(taskId, source.attachments?.length ?? 0);
   }
 
@@ -1227,28 +1292,38 @@ export class CrewSteer {
     block: string,
     kept: readonly MessageFile[],
   ): Promise<string> {
-    if (kept.length === 0 || this.core.facts.machineOf(taskId) === LOCAL_MACHINE_ID) return block;
-    const refused = this.filesRefusal(taskId);
-    if (refused) throw refused;
+    if (kept.length === 0) return block;
+    const textFiles = kept.filter((file) => file.kind === "text");
+    const binaryFiles = kept.filter((file) => file.kind === "file");
     let there = block;
-    for (const file of kept) {
-      const copy = await this.core.sessions.deliverHandover(
-        taskId,
-        file.path,
-        file.name,
-        file.sha256,
-      );
-      there = there.split(file.path).join(copy.path);
+    if (textFiles.length > 0 && this.core.facts.machineOf(taskId) !== LOCAL_MACHINE_ID) {
+      const refused = this.filesRefusal(taskId);
+      if (refused) throw refused;
+      for (const file of textFiles) {
+        const copy = await this.core.sessions.deliverHandover(
+          taskId,
+          file.path,
+          file.name,
+          file.sha256,
+        );
+        there = there.split(file.path).join(copy.path);
+      }
+    }
+    if (binaryFiles.length > 0) {
+      const refused = this.filesRefusal(taskId);
+      if (refused) throw refused;
+      const { handed, missing } = await handOverFiles(this.pictureHost(taskId), binaryFiles);
+      const lines = handedFilesLines(handed, missing);
+      there = [there, lines].filter(Boolean).join("\n\n");
     }
     return there;
   }
 
   /**
-   * A captain's reply under a card with text files, already accepted on its thread: on this
-   * computer the files ride the reply; to a task on another computer the reply is recorded on
-   * its lane now, with its guidance hold, saying its files have not arrived, and the lane is held
-   * while they cross, as a first mate's files_from hand-over holds it. Its row then carries the
-   * files in that place; a copy that fails leaves it saying so, and `failed` hears why.
+   * A captain's reply under a card with text or kept files, already accepted on its thread:
+   * text files on this computer ride the reply; kept non-text files (on home and work computers
+   * alike) and text files to another computer hold the lane while they cross into the task's
+   * hand-over folder, then revise the row with their paths.
    */
   async steerReplyWithFiles(
     taskId: string,
@@ -1258,7 +1333,11 @@ export class CrewSteer {
     source: NonNullable<Parameters<CrewSteer["steerCrewmate"]>[3]>,
     failed: (why: string) => void,
   ): Promise<void> {
-    if (kept.length === 0 || this.core.facts.machineOf(taskId) === LOCAL_MACHINE_ID) {
+    const hasBinary = kept.some((file) => file.kind === "file");
+    if (
+      kept.length === 0 ||
+      (!hasBinary && this.core.facts.machineOf(taskId) === LOCAL_MACHINE_ID)
+    ) {
       await this.steerCrewmate(taskId, reply(block || undefined), "captain", source);
       return;
     }
@@ -1319,16 +1398,18 @@ export class CrewSteer {
       notes?: CardNote[] | undefined;
       images?: TurnImage[] | undefined;
       files?: readonly { text: string; name?: string | undefined }[] | undefined;
+      attachedFiles?: readonly TurnFile[] | undefined;
     } = {},
   ): Promise<CrewSendResult> {
     const text = words.trim();
     // Notes on the task's running page ride the line, with the pictures their marks are drawn
-    // on (docs/task-browser.md, "Pointing at a page"), and the pictures and text files given to
+    // on (docs/task-browser.md, "Pointing at a page"), and the pictures and files given to
     // the box, as a reply under a card carries them; none of them needs words beside it.
     const notes = more.notes?.length ? more.notes : undefined;
     const images = more.images?.length ? more.images : undefined;
     const files = more.files?.length ? more.files : undefined;
-    if (!text && !notes && !images && !files)
+    const attachedFiles = more.attachedFiles?.length ? more.attachedFiles : undefined;
+    if (!text && !notes && !images && !files && !attachedFiles)
       return { ok: false, text: "There is nothing to send." };
     const record = this.core.options.tasks.get(taskId);
     if (!record) return { ok: false, text: "This task is not on the record." };
@@ -1340,9 +1421,13 @@ export class CrewSteer {
     }
     try {
       const kept: MessageFile[] = [];
-      const given = files
-        ? await this.crewmateFiles(taskId, withPastedFiles("", files, kept), kept)
-        : undefined;
+      const textBlock = files ? withPastedFiles("", files, kept) : "";
+      if (attachedFiles) {
+        const refused = this.filesRefusal(taskId);
+        if (refused) throw refused;
+        kept.push(...keepFiles(randomUUID(), attachedFiles));
+      }
+      const given = kept.length ? await this.crewmateFiles(taskId, textBlock, kept) : undefined;
       await this.steerCrewmate(
         taskId,
         {

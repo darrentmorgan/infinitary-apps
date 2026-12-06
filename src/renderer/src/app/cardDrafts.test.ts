@@ -160,7 +160,9 @@ describe("startCardDrafts", () => {
       inputText: "",
       attachments: [],
       pastes: [],
+      attachedFiles: [],
       replyPastes: {},
+      replyFiles: {},
       replyImages: {},
     });
     at.stack([{ id: "card-1" }]);
@@ -194,7 +196,9 @@ describe("startCardDrafts", () => {
       inputText: "",
       attachments: [],
       pastes: [],
+      attachedFiles: [],
       replyPastes: {},
+      replyFiles: {},
       replyImages: {},
     });
     at.stack([{ id: "card-1" }]);
