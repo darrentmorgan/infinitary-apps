@@ -423,8 +423,12 @@ export const FRAME_BASE_STYLE = `
   .inf-asks-buttons dd { margin: 0; color: var(--fg-2); }
   .inf-asks-buttons > div { display: contents; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: var(--space-2); border-bottom: 1px solid var(--line-1); text-align: left; }
+  th, td { padding: var(--space-2); border-bottom: 1px solid var(--line-1); text-align: start; }
   th { color: var(--fg-1); font-weight: 500; }
+  /* A tradeoff table's level cells say their level in words after the author's
+     (withTableLabels), so a high one reads without the chart. */
+  td[data-inf-level-word]::after { content: " \\00b7 " attr(data-inf-level-word); color: var(--fg-3); }
+  td[data-inf-level-high][data-inf-level-word]::after { color: var(--ok); }
   /* A table marked data-inf-stack (withTableLabels) stacks on a narrow card:
      each row a block, its first cell the row's title and every other cell its
      column's name over its words. The card never scrolls sideways. */
@@ -432,7 +436,7 @@ export const FRAME_BASE_STYLE = `
     table[data-inf-stack] { display: block; width: auto; }
     table[data-inf-stack] :is(thead, tbody, tfoot) { display: block; }
     table[data-inf-stack] tr { display: block; padding: var(--space-2) 0; border-bottom: 1px solid var(--line-1); }
-    table[data-inf-stack] tr:last-child { border-bottom: 0; }
+    table[data-inf-stack] > tr:last-child, table[data-inf-stack] > :last-child > tr:last-child { border-bottom: 0; }
     table[data-inf-stack] tr[data-inf-head] { display: none; }
     table[data-inf-stack] :is(td, th) { display: block; padding: 0; border: 0; overflow-wrap: anywhere; }
     table[data-inf-stack] tr > :is(td, th) + :is(td, th) { margin-top: var(--space-1); }

@@ -56,9 +56,11 @@ function plainTextBody(text: string): string {
  * Last, each app part the body names takes this build's own code in its place
  * (`withAppParts`; docs/card-authoring.md, "Parts by reference"), after every
  * offset above was read against the body as written, so every reader that
- * draws or hashes the body's scripts draws the part's; and each tradeoff
+ * draws or hashes the body's scripts draws the part's; each tradeoff
  * table is drawn as its chart, the table folded under it
- * (`withTradeoffCharts`; docs/card-authoring.md, "The tradeoff chart").
+ * (`withTradeoffCharts`; docs/card-authoring.md, "The tradeoff chart"); and
+ * each table with a header row is marked to stack on a narrow card
+ * (`withTableLabels`; docs/card-authoring.md, "Tables on a narrow card").
  */
 export function cardBodyMarkup(
   body: string,

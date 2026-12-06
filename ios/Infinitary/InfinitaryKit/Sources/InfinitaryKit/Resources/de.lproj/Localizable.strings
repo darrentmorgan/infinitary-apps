@@ -901,6 +901,9 @@
 "cardThreadWrittenAfterClose" = "Geschrieben, nachdem die Karte geschlossen wurde";
 "cardThreadWrittenBy" = "Geschrieben von %1$@";
 "cardThreadWrittenByAfterClose" = "Geschrieben von %1$@, nachdem die Karte geschlossen wurde";
+"cardTradeoffLevelHigh" = "Hoch";
+"cardTradeoffLevelLow" = "Niedrig";
+"cardTradeoffLevelMedium" = "Mittel";
 "cardTradeoffTable" = "Die Abwägung als Tabelle";
 "cardUseSavedReset" = "Gespeicherten Reset einlösen";
 "cardUseSavedResets" = "Gespeicherte Resets selbst einlösen";

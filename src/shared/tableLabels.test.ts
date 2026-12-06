@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { cardBodyMarkup } from "./cardBodyMarkup";
 import { withTableLabels } from "./tableLabels";
 
-// The captain's request for phone cards: a wide table must show cleanly on a
-// narrow card. The table below is the shape of a real answer table (SCR-130's
-// two checkouts), written with a header row and a class the author added.
+// The captain's request for phone cards (INA-40's approved plan): a wide table
+// must show cleanly on a narrow card, naming each cell's column. The table below
+// is the shape of a real answer table, two checkouts of one repository, written
+// with a header row and a class the author added.
 const TABLE = `<table class="inf-grid"><tr><th>Where</th><th>Path</th><th>Kind</th></tr>
 <tr><td>Main</td><td><code>~/developer/github.com/owner/repo</code></td><td>Full clone &amp; origin</td></tr>
 <tr><td>Worktree</td><td>.../repo/.claude/worktrees/ci-fix</td><td>Worktree</td></tr></table>`;
@@ -31,9 +32,42 @@ describe("table labels for a narrow card", () => {
     expect(withTableLabels(spanning)).toBe(spanning);
   });
 
-  it("stacks a table with no header row without naming columns", () => {
-    const out = withTableLabels("<table><tr><td>a</td><td>b</td></tr></table>");
-    expect(out).toBe("<table data-inf-stack><tr><td>a</td><td>b</td></tr></table>");
+  it("leaves a table with no header row as written", () => {
+    const keyValue = "<table><tr><td>Key</td><td>words</td></tr></table>";
+    expect(withTableLabels(keyValue)).toBe(keyValue);
+  });
+
+  it("reads a first row in a thead as the header, whatever its cells", () => {
+    const out = withTableLabels(
+      "<table><thead><tr><td>Name</td><td>Size</td></tr></thead><tbody><tr><td>a</td><td>1</td></tr></tbody></table>",
+    );
+    expect(out).toContain("<tr data-inf-head><td>Name</td>");
+    expect(out).toContain('<td data-inf-col="Size">1</td>');
+  });
+
+  it("reads a first row with an empty corner cell as the header", () => {
+    const out = withTableLabels(
+      "<table><tr><td></td><th>Size</th></tr><tr><th>a</th><td>1</td></tr></table>",
+    );
+    expect(out).toContain("<tr data-inf-head><td></td>");
+    expect(out).toContain('<td data-inf-col="Size">1</td>');
+  });
+
+  it("names the columns of a tradeoff table written with td cells and says each level in words", () => {
+    const out = withTableLabels(
+      `<table data-inf-tradeoff><tr><td></td><td>Speed</td></tr><tr data-inf-option="a"><td>A</td><td data-inf-level="high">fast</td></tr><tr data-inf-option="b"><td>B</td><td data-inf-level="low">slow</td></tr></table>`,
+    );
+    expect(out).toContain(
+      '<td data-inf-level-word="High" data-inf-level-high data-inf-col="Speed" data-inf-level="high">fast</td>',
+    );
+    expect(out).toContain(
+      '<td data-inf-level-word="Low" data-inf-col="Speed" data-inf-level="low">slow</td>',
+    );
+  });
+
+  it("does not mark a table twice", () => {
+    const once = withTableLabels(TABLE);
+    expect(withTableLabels(once)).toBe(once);
   });
 
   it("reaches every reader through the card body markup", () => {

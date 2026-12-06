@@ -33537,6 +33537,93 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Written by ${label}, after the card closed`;
   }
+  function cardTradeoffLevelHigh() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرتفع`;
+      case "de":
+        return `Hoch`;
+      case "es":
+        return `Alto`;
+      case "fr":
+        return `Élevé`;
+      case "ja":
+        return `高`;
+      case "ko":
+        return `높음`;
+      case "pt-BR":
+        return `Alto`;
+      case "vi":
+        return `Cao`;
+      case "zh-Hans":
+        return `高`;
+      case "zh-Hant":
+        return `高`;
+      case "en-XA":
+        return `[Ĥîĝĥ ~~]`;
+      case "ar-XB":
+        return `‮High‬`;
+    }
+    return `High`;
+  }
+  function cardTradeoffLevelLow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `منخفض`;
+      case "de":
+        return `Niedrig`;
+      case "es":
+        return `Bajo`;
+      case "fr":
+        return `Faible`;
+      case "ja":
+        return `低`;
+      case "ko":
+        return `낮음`;
+      case "pt-BR":
+        return `Baixo`;
+      case "vi":
+        return `Thấp`;
+      case "zh-Hans":
+        return `低`;
+      case "zh-Hant":
+        return `低`;
+      case "en-XA":
+        return `[Ļöŵ ~]`;
+      case "ar-XB":
+        return `‮Low‬`;
+    }
+    return `Low`;
+  }
+  function cardTradeoffLevelMedium() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوسط`;
+      case "de":
+        return `Mittel`;
+      case "es":
+        return `Medio`;
+      case "fr":
+        return `Moyen`;
+      case "ja":
+        return `中`;
+      case "ko":
+        return `보통`;
+      case "pt-BR":
+        return `Médio`;
+      case "vi":
+        return `Trung bình`;
+      case "zh-Hans":
+        return `中`;
+      case "zh-Hant":
+        return `中`;
+      case "en-XA":
+        return `[Ṁéðîûɱ ~~]`;
+      case "ar-XB":
+        return `‮Medium‬`;
+    }
+    return `Medium`;
+  }
   function cardTradeoffTable() {
     switch (currentLanguage()) {
       case "ar":
@@ -163348,6 +163435,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardThreadWrittenAfterClose,
     cardThreadWrittenBy,
     cardThreadWrittenByAfterClose,
+    cardTradeoffLevelHigh,
+    cardTradeoffLevelLow,
+    cardTradeoffLevelMedium,
     cardTradeoffTable,
     cardUseSavedReset,
     cardUseSavedResets,
@@ -168306,6 +168396,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardThreadWrittenAfterClose": [],
     "cardThreadWrittenBy": ["label"],
     "cardThreadWrittenByAfterClose": ["label"],
+    "cardTradeoffLevelHigh": [],
+    "cardTradeoffLevelLow": [],
+    "cardTradeoffLevelMedium": [],
     "cardTradeoffTable": [],
     "cardUseSavedReset": [],
     "cardUseSavedResets": [],
@@ -183817,38 +183910,70 @@ ${FRAME_KEYBOARD_SCRIPT}
     return rows;
   }
   const cellsOf$1 = (row) => (row.children ?? []).filter((c) => c.name && CELLS.has(c.name));
+  function levelWord(level) {
+    switch (level?.toLowerCase()) {
+      case "high":
+        return cardTradeoffLevelHigh();
+      case "medium":
+        return cardTradeoffLevelMedium();
+      case "low":
+        return cardTradeoffLevelLow();
+      default:
+        return void 0;
+    }
+  }
+  const textOf = (cell) => textContent(cell).replace(/\s+/g, " ").trim();
+  function headerRow(table, rows) {
+    const first = rows[0];
+    if (!first) return void 0;
+    const cells = cellsOf$1(first);
+    if (cells.length === 0) return void 0;
+    if (first.parent?.name === "thead" || hasHook(table.attribs, "tradeoff")) return first;
+    const headings = cells.every((c) => c.name === "th" || textOf(c) === "");
+    return headings && cells.some((c) => c.name === "th" && textOf(c) !== "") ? first : void 0;
+  }
   function withTableLabels(html) {
     if (!/<table[\s>]/i.test(html)) return html;
-    const edits = [];
+    const edits = /* @__PURE__ */ new Map();
+    const put = (at, text) => edits.set(at, (edits.get(at) ?? "") + text);
     const tables = findAll(
       (el) => el.name === "table",
       parseDocument(html, { withStartIndices: true }).children
     );
     for (const table of tables) {
+      if (table.attribs && Object.hasOwn(table.attribs, "data-inf-stack")) continue;
       const rows = rowsOf$1(table);
       const all = rows.flatMap(cellsOf$1);
       if (all.length === 0 || all.some((c) => Number(c.attribs?.colspan ?? 1) > 1 || Number(c.attribs?.rowspan ?? 1) > 1))
         continue;
-      edits.push({ at: (table.startIndex ?? 0) + "<table".length, put: " data-inf-stack" });
-      const head2 = rows[0];
-      const headCells = head2 ? cellsOf$1(head2) : [];
-      if (!head2 || headCells.length === 0 || !headCells.every((c) => c.name === "th")) continue;
-      edits.push({ at: (head2.startIndex ?? 0) + "<tr".length, put: " data-inf-head" });
-      const names = headCells.map(
-        (c) => textContent(c).replace(/\s+/g, " ").trim()
-      );
-      for (const row of rows.slice(1))
+      if (hasHook(table.attribs, "tradeoff"))
+        for (const cell of all) {
+          const word = levelWord(hookValue(cell.attribs, "level"));
+          if (word)
+            put(
+              (cell.startIndex ?? 0) + `<${cell.name}`.length,
+              ` data-inf-level-word="${escapeHtml$1(word)}"${hookValue(cell.attribs, "level")?.toLowerCase() === "high" ? " data-inf-level-high" : ""}`
+            );
+        }
+      const head2 = headerRow(table, rows);
+      if (!head2) continue;
+      put((table.startIndex ?? 0) + "<table".length, " data-inf-stack");
+      put((head2.startIndex ?? 0) + "<tr".length, " data-inf-head");
+      const names = cellsOf$1(head2).map(textOf);
+      for (const row of rows) {
+        if (row === head2) continue;
         cellsOf$1(row).forEach((cell, i) => {
           if (names[i])
-            edits.push({
-              at: (cell.startIndex ?? 0) + `<${cell.name}`.length,
-              put: ` data-inf-col="${escapeHtml$1(names[i])}"`
-            });
+            put(
+              (cell.startIndex ?? 0) + `<${cell.name}`.length,
+              ` data-inf-col="${escapeHtml$1(names[i])}"`
+            );
         });
+      }
     }
-    edits.sort((a, b) => b.at - a.at);
     let out = html;
-    for (const e of edits) out = `${out.slice(0, e.at)}${e.put}${out.slice(e.at)}`;
+    for (const [at, text] of [...edits].sort((a, b) => b[0] - a[0]))
+      out = `${out.slice(0, at)}${text}${out.slice(at)}`;
     return out;
   }
   const REFUSAL_LIST_CAP = 10;
@@ -184849,8 +184974,12 @@ a:hover {
   .inf-asks-buttons dd { margin: 0; color: var(--fg-2); }
   .inf-asks-buttons > div { display: contents; }
   table { width: 100%; border-collapse: collapse; }
-  th, td { padding: var(--space-2); border-bottom: 1px solid var(--line-1); text-align: left; }
+  th, td { padding: var(--space-2); border-bottom: 1px solid var(--line-1); text-align: start; }
   th { color: var(--fg-1); font-weight: 500; }
+  /* A tradeoff table's level cells say their level in words after the author's
+     (withTableLabels), so a high one reads without the chart. */
+  td[data-inf-level-word]::after { content: " \\00b7 " attr(data-inf-level-word); color: var(--fg-3); }
+  td[data-inf-level-high][data-inf-level-word]::after { color: var(--ok); }
   /* A table marked data-inf-stack (withTableLabels) stacks on a narrow card:
      each row a block, its first cell the row's title and every other cell its
      column's name over its words. The card never scrolls sideways. */
@@ -184858,7 +184987,7 @@ a:hover {
     table[data-inf-stack] { display: block; width: auto; }
     table[data-inf-stack] :is(thead, tbody, tfoot) { display: block; }
     table[data-inf-stack] tr { display: block; padding: var(--space-2) 0; border-bottom: 1px solid var(--line-1); }
-    table[data-inf-stack] tr:last-child { border-bottom: 0; }
+    table[data-inf-stack] > tr:last-child, table[data-inf-stack] > :last-child > tr:last-child { border-bottom: 0; }
     table[data-inf-stack] tr[data-inf-head] { display: none; }
     table[data-inf-stack] :is(td, th) { display: block; padding: 0; border: 0; overflow-wrap: anywhere; }
     table[data-inf-stack] tr > :is(td, th) + :is(td, th) { margin-top: var(--space-1); }

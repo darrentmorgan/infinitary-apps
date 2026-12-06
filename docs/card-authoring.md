@@ -582,10 +582,12 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
 ### Tables on a narrow card
 
 A card cannot scroll sideways, so a wide table would be cut off at its edge.
-Every reader, when it builds the body's markup (`withTableLabels`, `src/shared/tableLabels.ts`, from `cardBodyMarkup`), marks each table `data-inf-stack`, marks a first row of only `th` cells `data-inf-head`, and names each other cell's column from that row in `data-inf-col`.
-On a card 480px wide or narrower (`frameStylesheet`) a marked table stacks: the header row is hidden, each row is a block with its first cell as the row's title, and every other cell shows its column's name above its words.
-A table with a spanning cell (`colspan` or `rowspan`) is left as written, since a cell's place in its row no longer names its column.
-The phone bundles the same markup step and stylesheet into its card pages, so the fix reaches an iPhone only with a build of the phone app that carries them.
+Every reader, when it builds the body's markup (`withTableLabels`, `src/shared/tableLabels.ts`, from `cardBodyMarkup`), finds each table's header row and marks the table `data-inf-stack`, the row `data-inf-head`, and every other cell `data-inf-col` with its column's name.
+The header row is the first row of a `thead`, the first row of a `<table data-inf-tradeoff>`, or a first row whose cells are `th` or empty with at least one `th` in words, such as the empty corner cell above a table's row titles.
+On a card 480px wide or narrower (`frameStylesheet`) a marked table stacks: the header row is hidden, each row is a block with its first cell as the row's title, every other cell shows its column's name above its words, and the table's last row has no rule under it.
+A table with no header row, such as one of key and value pairs, and a table with a spanning cell (`colspan` or `rowspan`), whose cells' places no longer name their columns, are left as written.
+A tradeoff table's level cells also carry their level's word in the app's language (High, Medium or Low, `data-inf-level-word`), shown after the author's words, so a stacked cell reads without the chart.
+A phone bundles the same markup step and stylesheet into its card pages, so a build without them draws a table unstacked.
 
 ### The tradeoff chart
 

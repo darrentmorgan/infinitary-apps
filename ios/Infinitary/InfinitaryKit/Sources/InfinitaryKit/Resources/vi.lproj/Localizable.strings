@@ -901,6 +901,9 @@
 "cardThreadWrittenAfterClose" = "Viết sau khi thẻ đã đóng";
 "cardThreadWrittenBy" = "Viết bởi %1$@";
 "cardThreadWrittenByAfterClose" = "Viết bởi %1$@, sau khi thẻ đã đóng";
+"cardTradeoffLevelHigh" = "Cao";
+"cardTradeoffLevelLow" = "Thấp";
+"cardTradeoffLevelMedium" = "Trung bình";
 "cardTradeoffTable" = "Bảng so sánh đánh đổi";
 "cardUseSavedReset" = "Dùng lượt đặt lại đã lưu";
 "cardUseSavedResets" = "Tự động dùng lượt đặt lại đã lưu";

@@ -901,6 +901,9 @@
 "cardThreadWrittenAfterClose" = "Écrite après la fermeture de la carte";
 "cardThreadWrittenBy" = "Écrite par %1$@";
 "cardThreadWrittenByAfterClose" = "Écrite par %1$@, après la fermeture de la carte";
+"cardTradeoffLevelHigh" = "Élevé";
+"cardTradeoffLevelLow" = "Faible";
+"cardTradeoffLevelMedium" = "Moyen";
 "cardTradeoffTable" = "Le compromis sous forme de tableau";
 "cardUseSavedReset" = "Utiliser une réinitialisation enregistrée";
 "cardUseSavedResets" = "Utiliser les réinitialisations enregistrées d’office";

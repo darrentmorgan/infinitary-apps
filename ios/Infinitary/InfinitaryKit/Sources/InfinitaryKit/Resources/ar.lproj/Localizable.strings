@@ -901,6 +901,9 @@
 "cardThreadWrittenAfterClose" = "كُتبت بعد إغلاق البطاقة";
 "cardThreadWrittenBy" = "كتبها %1$@";
 "cardThreadWrittenByAfterClose" = "كتبها %1$@ بعد إغلاق البطاقة";
+"cardTradeoffLevelHigh" = "مرتفع";
+"cardTradeoffLevelLow" = "منخفض";
+"cardTradeoffLevelMedium" = "متوسط";
 "cardTradeoffTable" = "الموازنة في جدول";
 "cardUseSavedReset" = "استخدم إعادة تعيين محفوظة";
 "cardUseSavedResets" = "استخدام إعادات التعيين المحفوظة تلقائيًا";

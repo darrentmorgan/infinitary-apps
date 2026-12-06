@@ -901,6 +901,9 @@
 "cardThreadWrittenAfterClose" = "カードを閉じた後に作成";
 "cardThreadWrittenBy" = "%1$@ が作成";
 "cardThreadWrittenByAfterClose" = "%1$@ が作成（カードを閉じた後）";
+"cardTradeoffLevelHigh" = "高";
+"cardTradeoffLevelLow" = "低";
+"cardTradeoffLevelMedium" = "中";
 "cardTradeoffTable" = "トレードオフを表で見る";
 "cardUseSavedReset" = "保存済みのリセットを使う";
 "cardUseSavedResets" = "保存済みのリセットを自動で使う";

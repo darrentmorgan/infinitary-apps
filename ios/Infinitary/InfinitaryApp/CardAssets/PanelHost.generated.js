@@ -33759,6 +33759,93 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Written by ${label}, after the card closed`;
   }
+  function cardTradeoffLevelHigh() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مرتفع`;
+      case "de":
+        return `Hoch`;
+      case "es":
+        return `Alto`;
+      case "fr":
+        return `Élevé`;
+      case "ja":
+        return `高`;
+      case "ko":
+        return `높음`;
+      case "pt-BR":
+        return `Alto`;
+      case "vi":
+        return `Cao`;
+      case "zh-Hans":
+        return `高`;
+      case "zh-Hant":
+        return `高`;
+      case "en-XA":
+        return `[Ĥîĝĥ ~~]`;
+      case "ar-XB":
+        return `‮High‬`;
+    }
+    return `High`;
+  }
+  function cardTradeoffLevelLow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `منخفض`;
+      case "de":
+        return `Niedrig`;
+      case "es":
+        return `Bajo`;
+      case "fr":
+        return `Faible`;
+      case "ja":
+        return `低`;
+      case "ko":
+        return `낮음`;
+      case "pt-BR":
+        return `Baixo`;
+      case "vi":
+        return `Thấp`;
+      case "zh-Hans":
+        return `低`;
+      case "zh-Hant":
+        return `低`;
+      case "en-XA":
+        return `[Ļöŵ ~]`;
+      case "ar-XB":
+        return `‮Low‬`;
+    }
+    return `Low`;
+  }
+  function cardTradeoffLevelMedium() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متوسط`;
+      case "de":
+        return `Mittel`;
+      case "es":
+        return `Medio`;
+      case "fr":
+        return `Moyen`;
+      case "ja":
+        return `中`;
+      case "ko":
+        return `보통`;
+      case "pt-BR":
+        return `Médio`;
+      case "vi":
+        return `Trung bình`;
+      case "zh-Hans":
+        return `中`;
+      case "zh-Hant":
+        return `中`;
+      case "en-XA":
+        return `[Ṁéðîûɱ ~~]`;
+      case "ar-XB":
+        return `‮Medium‬`;
+    }
+    return `Medium`;
+  }
   function cardTradeoffTable() {
     switch (currentLanguage()) {
       case "ar":
@@ -163570,6 +163657,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardThreadWrittenAfterClose,
     cardThreadWrittenBy,
     cardThreadWrittenByAfterClose,
+    cardTradeoffLevelHigh,
+    cardTradeoffLevelLow,
+    cardTradeoffLevelMedium,
     cardTradeoffTable,
     cardUseSavedReset,
     cardUseSavedResets,
@@ -168528,6 +168618,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardThreadWrittenAfterClose": [],
     "cardThreadWrittenBy": ["label"],
     "cardThreadWrittenByAfterClose": ["label"],
+    "cardTradeoffLevelHigh": [],
+    "cardTradeoffLevelLow": [],
+    "cardTradeoffLevelMedium": [],
     "cardTradeoffTable": [],
     "cardUseSavedReset": [],
     "cardUseSavedResets": [],

@@ -901,6 +901,9 @@
 "cardThreadWrittenAfterClose" = "카드가 닫힌 뒤 작성됨";
 "cardThreadWrittenBy" = "%1$@ 작성";
 "cardThreadWrittenByAfterClose" = "%1$@ 작성, 카드가 닫힌 뒤";
+"cardTradeoffLevelHigh" = "높음";
+"cardTradeoffLevelLow" = "낮음";
+"cardTradeoffLevelMedium" = "보통";
 "cardTradeoffTable" = "장단점을 표로 보기";
 "cardUseSavedReset" = "저장된 재설정 사용";
 "cardUseSavedResets" = "저장된 재설정 자동 사용";

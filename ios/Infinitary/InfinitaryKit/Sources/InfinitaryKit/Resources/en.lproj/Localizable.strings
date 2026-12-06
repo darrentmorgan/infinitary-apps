@@ -901,6 +901,9 @@
 "cardThreadWrittenAfterClose" = "Written after the card closed";
 "cardThreadWrittenBy" = "Written by %1$@";
 "cardThreadWrittenByAfterClose" = "Written by %1$@, after the card closed";
+"cardTradeoffLevelHigh" = "High";
+"cardTradeoffLevelLow" = "Low";
+"cardTradeoffLevelMedium" = "Medium";
 "cardTradeoffTable" = "The tradeoff as a table";
 "cardUseSavedReset" = "Use a saved reset";
 "cardUseSavedResets" = "Use saved resets on their own";

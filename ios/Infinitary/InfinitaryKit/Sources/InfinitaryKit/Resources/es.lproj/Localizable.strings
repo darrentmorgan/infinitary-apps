@@ -901,6 +901,9 @@
 "cardThreadWrittenAfterClose" = "Escrita después de cerrarse la tarjeta";
 "cardThreadWrittenBy" = "Escrita por %1$@";
 "cardThreadWrittenByAfterClose" = "Escrita por %1$@ después de cerrarse la tarjeta";
+"cardTradeoffLevelHigh" = "Alto";
+"cardTradeoffLevelLow" = "Bajo";
+"cardTradeoffLevelMedium" = "Medio";
 "cardTradeoffTable" = "La comparación en una tabla";
 "cardUseSavedReset" = "Usar un restablecimiento guardado";
 "cardUseSavedResets" = "Usar restablecimientos guardados por sí solo";
