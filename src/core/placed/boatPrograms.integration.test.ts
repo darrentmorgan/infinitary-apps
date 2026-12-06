@@ -4,7 +4,13 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { hostEnv } from "../hostEnv";
+import { deriveWorkPosture } from "../orchestrator/workPosture";
+import { openInMemoryDatabase } from "../storage/db";
+import { seedTask } from "../tasks/seedTask";
+import { TaskService } from "../tasks/taskService";
 import { BoatWatch, boatPidsFromPs, isBoatProgram, readBoatPids } from "./boatPrograms";
+import { ComputerLoads } from "./computerLoads";
+import { workLoadLine } from "./loadLine";
 import { type ProcessReading, readProcesses } from "./processResources";
 import { processRoots } from "./processRoots";
 import { ResourceSampler } from "./resourceSampler";
@@ -182,6 +188,76 @@ describe.skipIf(process.platform === "win32")("the sampler's boat reading", () =
       expect(heard).toEqual([["INA-1"], ["INA-1"], ["INA-1"], []]);
     } finally {
       forget();
+    }
+  });
+
+  // INA-110 scenarios carry-across-load and posture-boat, chained over the real parts.
+  it("carries a running boat program from the sampler through a computer's load answer to the home", async () => {
+    const boat = await runAs("boat");
+    const forget = processRoots.add(boat, "INA-1");
+    const { line, answer } = workLoadLine({
+      stateFile: join(scratchDir("boat-line-"), "holds.json"),
+    });
+    try {
+      const sampler = new ResourceSampler({
+        memory,
+        processes: readProcesses,
+        boat: new BoatWatch(),
+        observed: (observation, processes, started, window, cpuWindow, tasks) =>
+          line.observe(observation, processes, started, window, cpuWindow, tasks),
+      });
+      await sampler.read();
+      const home = new ComputerLoads({
+        local: { snapshot: () => ({ runs: [] }), taskIds: () => [], reconsider: () => {} },
+        overrides: () => [],
+        moving: () => [],
+        work: {
+          ask: async (_device, _channel, args) => answer(args),
+          inReach: () => true,
+          takesCurrentWork: () => true,
+          onWorkDevice: () => () => {},
+        },
+      });
+      await home.refresh("mini");
+      expect(home.boat("INA-1", "mini")).toBe(true);
+      expect(home.boat("INA-2", "mini")).toBe(false);
+      const db = openInMemoryDatabase();
+      try {
+        const tasks = new TaskService({ db });
+        seedTask(tasks, { id: "INA-1", title: "Work", status: "idle", worktreeDir: "/scratch" });
+        const record = tasks.get("INA-1");
+        if (!record) throw new Error("missing fixture task");
+        const facts = {
+          threadAwaitingAuthor: false,
+          decisionCardOpen: false,
+          captainGateOwed: false,
+          deliverable: false,
+          jobsRunning: false,
+          pendingSettle: false,
+          timedWait: false,
+          checksWatched: false,
+          accountHeld: false,
+          waitsOnUnstarted: false,
+          liveJobs: false,
+          clientJobs: undefined,
+          observable: true,
+          blocked: false,
+        };
+        const posture = (turnRunning: boolean) =>
+          deriveWorkPosture(record, () => ({
+            ...facts,
+            turnRunning,
+            boat: home.boat("INA-1", "mini"),
+          }));
+        expect(posture(true)).toEqual({ state: "active", reason: "turn", boat: true });
+        expect(posture(false)).toEqual({ state: "idle", reason: "inactive" });
+      } finally {
+        db.close();
+      }
+      home.dispose();
+    } finally {
+      forget();
+      line.dispose();
     }
   });
 });
