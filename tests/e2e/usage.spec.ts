@@ -678,6 +678,17 @@ test("the top bar's Wrapped door opens Wrapped in December and quiets once used,
       await expect(door).toHaveAttribute("data-wrapped-door", "icon");
     });
 
+    await test.step("Back to Usage on a view the door opened stays in Usage", async () => {
+      await pressKey(door, "Enter");
+      await expect(wrapped.picture).toBeVisible();
+      await pressKey(page.locator("[data-wrapped-back]"), "Enter");
+      await expect(wrapped.view).toHaveCount(0);
+      await expect(wrapped.open).toBeFocused();
+      await expect(door).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(promptInput(page)).toBeVisible();
+    });
+
     await test.step("Usage's Wrapped button sits in its header, and the milestone strip has none", async () => {
       await runFromSearch(app, page, "settings.usage");
       const usage = page.locator('[data-settings-section="usage"]');
@@ -710,6 +721,10 @@ test("the top bar's Wrapped door opens Wrapped in December and quiets once used,
       await page.reload();
       await expect(promptInput(page)).toBeVisible();
       await expect(page.locator("[data-topbar]")).toBeVisible();
+      // The door could draw only after a summary read; wait for one so a door shown in November is seen.
+      expect(
+        (await usageSummary(page, { period: "7d", scope: "task" })).finishedEver,
+      ).toBeGreaterThan(0);
       await expect(door).toHaveCount(0);
     });
   } finally {

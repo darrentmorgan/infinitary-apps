@@ -170,9 +170,10 @@ export function UsageTab() {
       <SectionLabel>{m.settingsUsageTitle()}</SectionLabel>
       {wrapped ? (
         <UsageWrapped
-          onClose={() => {
+          onClose={(by) => {
             setWrapped(false);
-            if (takeDoorReturn()) leaveForDoor();
+            // Only Escape goes back to the top bar's door; Back to Usage stays in Usage.
+            if (takeDoorReturn() && by === "escape") leaveForDoor();
             else leftWrapped.current = true;
           }}
         />
@@ -280,16 +281,14 @@ export function UsageTab() {
 /**
  * Leaves Settings for the main window with focus on the top bar's Wrapped
  * door, when the door opened the view (docs/usage.md, "The December door").
- * The door draws once Settings has gone, a frame or more later.
+ * The door stays mounted through Settings, so it draws with the next frame.
  */
 function leaveForDoor(): void {
   useShellStore.setState({ view: "home" });
-  const reach = (frames: number) => {
+  requestAnimationFrame(() => {
     const door = document.querySelector<HTMLElement>("[data-wrapped-door]");
     if (door) focusWithRing(door);
-    else if (frames > 0) requestAnimationFrame(() => reach(frames - 1));
-  };
-  requestAnimationFrame(() => reach(30));
+  });
 }
 
 function UsageBody({

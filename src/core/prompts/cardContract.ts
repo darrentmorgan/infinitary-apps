@@ -434,7 +434,7 @@ const ACTIONS_OPEN_READER = `${ACTIONS_OPEN_TARGETS}; reader_account (an account
  * The Firstmate's open effect also makes a Choose folder button (docs/fleet.md,
  * "A folder that is not there") and opens Wrapped (docs/usage.md, "The December door").
  */
-const ACTIONS_OPEN_FOLDER = `${ACTIONS_OPEN_TARGETS}; folder true with target projects makes a Choose folder button, adding the folder the captain picks as a project; target wrapped opens the captain's Wrapped picture, so an ask to see Wrapped gets a note with an Open Wrapped action.`;
+const ACTIONS_OPEN_FOLDER = `${ACTIONS_OPEN_TARGETS}; folder true with target projects makes a Choose folder button, adding the folder the captain picks as a project; target wrapped opens the captain's Wrapped picture, so an ask to see Wrapped gets a decision whose default action, Open Wrapped, opens it.`;
 
 /**
  * A put-off choice ("Not until…", INF-3846 piece 3): the app keeps the card

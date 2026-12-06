@@ -25,8 +25,3 @@
 .fm-wrapped-door:hover {
   background: var(--bg-3);
 }
-
-/* Once used, the door is an icon in the accent, apart from the plain icons beside it. */
-[data-wrapped-door="icon"] [data-wrapped-mark] {
-  color: var(--accent);
-}

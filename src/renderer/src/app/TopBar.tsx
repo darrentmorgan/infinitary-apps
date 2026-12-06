@@ -209,7 +209,7 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
         data-topbar-actions
       >
         {/* In December, Wrapped's door, first in the group (docs/usage.md, "The December door"). */}
-        {view !== "settings" && <WrappedDoor style={noDrag} />}
+        <WrappedDoor style={noDrag} hidden={view === "settings"} />
         <UpdateIndicator />
         {view !== "settings" && <ReducedMotionIndicator />}
         {view !== "settings" && <AmbientSoundControl />}

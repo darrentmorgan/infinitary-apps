@@ -308,7 +308,7 @@ The estimate draws short where the language has a short form ($1.4K) and in whol
 ### The December door
 
 In local December, from the first finished task, the desktop top bar shows a Wrapped door left of the update and Settings buttons (`WrappedDoor.tsx`; INF-9541's plan, part 1, whose answer was December only, the window unchanged the other eleven months).
-It reads "Wrapped 2026", the year the window's clock is in, until Wrapped opens that December by any door; then it is an icon with Wrapped's mark in the accent for the rest of the month, and in January it is gone.
+It reads "Wrapped 2026", the year the window's clock is in, until Wrapped opens that December by any door; then it is a quiet icon with Wrapped's mark, like the top bar's other icons, for the rest of the month, and in January it is gone.
 The rule is pure and shared (`wrappedDoor`, `src/shared/wrappedDoor.ts`): December runs from local December 1 00:00 through December 31, as Usage's days are local, and the window moves its clock on at each local midnight.
 Opening the view keeps that day (`appearance.usageWrappedOpened`, the `usage-wrapped-opened` row, `YYYY-MM-DD`), which a view sends only once its hello lists `usage-wrapped-opened`; a look written without it keeps the saved day.
 The window learns whether a task ever finished from Usage's own summary (`finishedEver`), read only in December and only until the first one shows.
