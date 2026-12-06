@@ -45,6 +45,20 @@ test("a project's Cloud runs setting reads Off, and keys alone change it", async
       });
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await page.getByRole("tab", { name: "Projects", exact: true }).click();
+    // The personal workspace is a project from the first start and has no Cloud runs row.
+    const personalId = await page.evaluate(
+      async () => (await window.infinitary.repos.list()).find((r) => r.kind === "personal")?.id,
+    );
+    expect(personalId).toBeDefined();
+    await pressKey(projectLine(page, personalId as string).getByRole("button"), "Enter");
+    await expect(projectSettings(page, personalId as string)).toBeVisible();
+    await expect(
+      projectSettings(page, personalId as string).getByRole("radio", {
+        name: CLOUD_RUNS_WORDS.label("claude"),
+        exact: true,
+      }),
+    ).toHaveCount(0);
+    await pressKey(page.locator(":focus"), "Escape");
     await pressKey(projectLine(page, "repo-meterlab").getByRole("button"), "Enter");
     const row = projectSettings(page, "repo-meterlab");
     const off = row.getByRole("radio", { name: CLOUD_RUNS_WORDS.label("off"), exact: true });
