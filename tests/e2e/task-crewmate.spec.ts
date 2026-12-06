@@ -323,20 +323,6 @@ test("a closed task's Crewmate tab replays its crewmate's session: calls, folds,
       await expect(text.locator("code")).toHaveText("Tab");
       await expect(text).not.toContainText("**");
       await expect(text).not.toContainText("###");
-      if (process.env.INFINITARY_CREWMATE_HERO) {
-        await heroShot(app, page, {
-          region: report,
-          name: "crewmate-report-formatted-text",
-          // A theme switch re-lays the tab out, so each theme finds the opened report in view.
-          ready: async () => {
-            await expect(text).toBeVisible();
-            await report.evaluate((node) => {
-              (document.activeElement as HTMLElement | null)?.blur();
-              node.scrollIntoView({ block: "center" });
-            });
-          },
-        });
-      }
       await shoot(report, "crewmate-report-formatted-dark.png");
       await pressKey(report.locator("[data-crew-fold]"), "Enter");
     });
