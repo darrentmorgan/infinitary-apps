@@ -34,6 +34,7 @@ import { hostEnv } from "../hostEnv";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
 import type { AppPaths } from "../paths";
+import { BoatWatch } from "../placed/boatPrograms";
 import { ComputerLoads } from "../placed/computerLoads";
 import { ComputerResourceFeed } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
@@ -48,7 +49,6 @@ import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fse
 import { LoadLine } from "../placed/loadLine";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { physicalComputerId } from "../placed/placementFacts";
-import { BoatWatch } from "../placed/boatPrograms";
 import { readProcesses } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { WorkDevices } from "../placed/workDevices";

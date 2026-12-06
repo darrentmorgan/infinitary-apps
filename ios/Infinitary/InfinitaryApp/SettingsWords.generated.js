@@ -18183,7 +18183,14 @@ ${events}` : prompt;
     /** Time since admission, absent when a running hold has no recorded admission time. */
     runningMs: number().int().nonnegative().optional()
   });
-  const loadSnapshotSchema = object({ runs: array(loadRunSchema) });
+  const loadSnapshotSchema = object({
+    runs: array(loadRunSchema),
+    /**
+     * Tasks with a program named boat running on that computer (`load-boat-tasks`
+     * contract change); absent from a computer built before it, which shows no boat.
+     */
+    boat: array(string().min(1)).optional()
+  });
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])
   });
@@ -20272,10 +20279,17 @@ ${events}` : prompt;
      */
     atProvider: _enum(["retrying", "stuck"]).optional(),
     /**
+<<<<<<< HEAD
      * The run the crew handed to a vendor's cloud while it works there (docs/cloud-runs.md):
      * the cloud's own name, as a person reads it. Older views keep the reason's words.
      */
     cloud: string().min(1).optional(),
+=======
+     * A program named boat runs under the task, on an active posture only.
+     * Presentation only: the words for the posture stay as they are.
+     */
+    boat: boolean().optional(),
+>>>>>>> d14c2eb4e (chore(crew): regenerate phone files and list the boat reader's process test as integration)
     /** Pending batch status on the offered version; older views keep their checks look. */
     batch: _enum(["waiting", "in-batch", "paused"]).optional(),
     /**
