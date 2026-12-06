@@ -76,6 +76,8 @@ export type AppearanceSlice = {
   usageUnit: UsageUnit;
   /** The Wrapped view's last options as saved, or null before any (docs/usage.md, "Wrapped"). */
   usageWrapped: UsageWrappedSaved | null;
+  /** The local day Wrapped last opened, or null before any (docs/usage.md, "The December door"). */
+  usageWrappedOpened: string | null;
   /**
    * The language the captain chose in Settings → Appearance, or null to
    * follow the computer (docs/i18n.md, "The language choice").
@@ -111,6 +113,8 @@ export type AppearanceSlice = {
   removeAmbientOwnStyle: (id: string) => void;
   setUsageUnit: (unit: UsageUnit) => void;
   setUsageWrapped: (choices: UsageWrappedSaved) => void;
+  /** Keeps `day` as the day Wrapped last opened, unless it is already that day. */
+  markWrappedOpened: (day: string) => void;
 };
 
 /** The window's state for a saved look. Idempotent, so an echo of its own write is a no-op. */
@@ -134,6 +138,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     ambientOwnStyles: appearance.ambientOwnStyles ?? NO_OWN_STYLES,
     usageUnit: appearance.usageUnit ?? DEFAULT_USAGE_UNIT,
     usageWrapped: appearance.usageWrapped ?? null,
+    usageWrappedOpened: appearance.usageWrappedOpened ?? null,
     language: appearance.language ?? null,
     fonts: appearance.fonts ?? NO_FONTS,
   } satisfies Partial<ShellState>;
@@ -224,6 +229,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ambientOwnStyles: s.ambientOwnStyles,
         usageUnit: s.usageUnit,
         ...(s.usageWrapped ? { usageWrapped: s.usageWrapped } : {}),
+        ...(s.usageWrappedOpened ? { usageWrappedOpened: s.usageWrappedOpened } : {}),
         ...(s.language ? { language: s.language } : {}),
         ...(Object.keys(s.fonts).length > 0 ? { fonts: s.fonts } : {}),
       };
@@ -252,6 +258,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     ambientOwnStyles: NO_OWN_STYLES,
     usageUnit: DEFAULT_USAGE_UNIT,
     usageWrapped: null,
+    usageWrappedOpened: null,
     language: null,
     fonts: NO_FONTS,
     appearanceError: null,
@@ -350,6 +357,11 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setUsageWrapped: (usageWrapped) => {
       set({ usageWrapped });
       saveAppearance("usageWrapped", { usageWrapped });
+    },
+    markWrappedOpened: (usageWrappedOpened) => {
+      if (get().usageWrappedOpened === usageWrappedOpened) return;
+      set({ usageWrappedOpened });
+      saveAppearance("usageWrappedOpened", { usageWrappedOpened });
     },
     // Following the computer is a look with no language: the core removes
     // the saved choice (src/core/storage/settingsStore.ts).

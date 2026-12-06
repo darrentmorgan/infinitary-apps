@@ -143,6 +143,11 @@ const languageRowSchema = z.strictObject({ language: languageChoiceSchema });
 /** The `usage-wrapped` row: the Wrapped view's last options (docs/usage.md, "Wrapped"). */
 const usageWrappedRowSchema = z.strictObject({ choices: usageWrappedSavedSchema });
 
+/** The `usage-wrapped-opened` row: the local day Wrapped last opened (docs/usage.md, "The December door"). */
+const usageWrappedOpenedRowSchema = z.strictObject({
+  on: appearanceSchema.shape.usageWrappedOpened.unwrap(),
+});
+
 /** The `fonts` row: the fonts the captain chose (docs/fonts.md). */
 const fontsRowSchema = z.strictObject({ fonts: fontChoicesSchema });
 
@@ -452,6 +457,7 @@ export class SettingsStore {
     const language = languageRowSchema.safeParse(this.get("language"));
     const fonts = fontsRowSchema.safeParse(this.get("fonts"));
     const wrapped = usageWrappedRowSchema.safeParse(this.get("usage-wrapped"));
+    const opened = usageWrappedOpenedRowSchema.safeParse(this.get("usage-wrapped-opened"));
     const ambient = ambientMusicRowSchema.safeParse(this.get("ambient-music"));
     const style = ambientStyleRowSchema.safeParse(this.get("ambient-style"));
     const own = ambientOwnRowSchema.safeParse(this.get("ambient-own-styles"));
@@ -476,6 +482,7 @@ export class SettingsStore {
         : {}),
       ...(style.success ? { ambientStyle: style.data.style } : {}),
       ...(wrapped.success ? { usageWrapped: wrapped.data.choices } : {}),
+      ...(opened.success ? { usageWrappedOpened: opened.data.on } : {}),
       ...(own.success && own.data.styles.length > 0 ? { ambientOwnStyles: own.data.styles } : {}),
       ...(ownThemes.success && ownThemes.data.themes.length > 0
         ? { ownColorThemes: ownThemes.data.themes }
@@ -509,8 +516,9 @@ export class SettingsStore {
    * copy of it changes nothing. The color theme goes to `color-theme` with
    * its base, and a look without one removes the row, as the language does:
    * picking Dark or Light is a look with no color theme. The
-   * Wrapped view's options go to `usage-wrapped`, and a look without them,
-   * such as an older view's, keeps the saved ones.
+   * Wrapped view's options go to `usage-wrapped` and the day it last opened
+   * to `usage-wrapped-opened`, and a look without them, such as an older
+   * view's, keeps the saved ones.
    */
   setAppearance(appearance: Appearance): void {
     const {
@@ -535,6 +543,7 @@ export class SettingsStore {
       crewGrouping,
       cardView,
       usageWrapped,
+      usageWrappedOpened,
       ...look
     } = foldAmbientPause({
       ...was,
@@ -547,6 +556,8 @@ export class SettingsStore {
       });
     if (ambientStyle !== undefined) this.set("ambient-style", { style: ambientStyle });
     if (usageWrapped !== undefined) this.set("usage-wrapped", { choices: usageWrapped });
+    if (usageWrappedOpened !== undefined)
+      this.set("usage-wrapped-opened", { on: usageWrappedOpened });
     this.remove("ambient-paused");
     if (ambientPlaysWhenAway) this.set("ambient-away-plays", true);
     else this.remove("ambient-away-plays");

@@ -131,6 +131,7 @@
   "shellTopBarMinimize": "最小化",
   "shellTopBarRestore": "元に戻す",
   "shellTopBarSettings": "設定",
+  "shellTopBarWrapped": "Wrapped {year}",
   "shellTranscribeFailed": "文字に起こせませんでした。入力はできます。",
   "shellUpdateAlpha": "アルファ版のアップデート",
   "shellUpdateAvailable": "アップデートがあります：{version}",

@@ -24,12 +24,14 @@ import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { KeyedText } from "../cards/TaskKey";
 import { Button, GroupedPills } from "../design";
+import { focusWithRing } from "../design/focus";
 import { isView } from "../devices/viewWords";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
 import { SectionLabel, SettingError } from "./settingRows";
 import { CostPerTask } from "./UsageCostPerTask";
 import { UsageWrapped } from "./UsageWrapped";
-import { onWrappedAsk, takeWrappedAsk } from "./wrappedAsk";
+import { WrappedMark } from "./WrappedMark";
+import { askWrapped, onWrappedAsk, takeDoorReturn, takeWrappedAsk } from "./wrappedAsk";
 import "./usage.css";
 import {
   createdWords,
@@ -168,9 +170,11 @@ export function UsageTab() {
       <SectionLabel>{m.settingsUsageTitle()}</SectionLabel>
       {wrapped ? (
         <UsageWrapped
-          onClose={() => {
-            leftWrapped.current = true;
+          onClose={(by) => {
             setWrapped(false);
+            // Only Escape goes back to the top bar's door; Back to Usage stays in Usage.
+            if (takeDoorReturn() && by === "escape") leaveForDoor();
+            else leftWrapped.current = true;
           }}
         />
       ) : (
@@ -196,7 +200,7 @@ export function UsageTab() {
           {reporting && <ReportingLine reporting={reporting} />}
           {reporting && <ConnectionLine reporting={reporting} />}
           <SettingError error={unitError} surface="usage-unit" />
-          <div className="fm-usage-filters">
+          <div className="fm-usage-filters" data-usage-header="">
             <label>
               {m.settingsUsagePeriodLabel()}
               <select
@@ -226,6 +230,19 @@ export function UsageTab() {
               </select>
             </label>
             {shown && <span className="fm-usage-muted">{periodLabel(summary)}</span>}
+            {/* From the first finished task, as the plan has it: before that there is nothing to draw. */}
+            {summary && summary.finishedEver > 0 && (
+              <Button
+                variant="secondary"
+                size="sm"
+                data-usage-wrapped-open=""
+                style={{ marginInlineStart: "auto" }}
+                onClick={() => askWrapped()}
+              >
+                <WrappedMark />
+                {m.settingsUsageWrappedOpen()}
+              </Button>
+            )}
           </div>
           {failed && <SettingError error={m.settingsUsageReadFailed()} surface="usage" />}
           {shown ? (
@@ -247,7 +264,6 @@ export function UsageTab() {
               }}
               onClose={closeModel}
               closeRef={close}
-              onWrapped={() => setWrapped(true)}
             />
           ) : (
             !failed && (
@@ -262,6 +278,19 @@ export function UsageTab() {
   );
 }
 
+/**
+ * Leaves Settings for the main window with focus on the top bar's Wrapped
+ * door, when the door opened the view (docs/usage.md, "The December door").
+ * The door stays mounted through Settings, so it draws with the next frame.
+ */
+function leaveForDoor(): void {
+  useShellStore.setState({ view: "home" });
+  requestAnimationFrame(() => {
+    const door = document.querySelector<HTMLElement>("[data-wrapped-door]");
+    if (door) focusWithRing(door);
+  });
+}
+
 function UsageBody({
   summary,
   unit,
@@ -273,7 +302,6 @@ function UsageBody({
   onModel,
   onClose,
   closeRef,
-  onWrapped,
 }: {
   summary: UsageSummary;
   unit: UsageUnit;
@@ -285,7 +313,6 @@ function UsageBody({
   onModel: (id: string) => void;
   onClose: () => void;
   closeRef: RefObject<HTMLButtonElement | null>;
-  onWrapped: () => void;
 }) {
   return (
     <>
@@ -332,7 +359,7 @@ function UsageBody({
           {model && <ModelDetail model={model} unit={unit} onClose={onClose} closeRef={closeRef} />}
         </>
       )}
-      <Milestone finishedEver={summary.finishedEver} onWrapped={onWrapped} />
+      <Milestone finishedEver={summary.finishedEver} />
       <RecentTasks
         key={`${summary.query.period}/${summary.query.scope}`}
         query={summary.query}
@@ -679,7 +706,7 @@ function ModelDetail({
   );
 }
 
-function Milestone({ finishedEver, onWrapped }: { finishedEver: number; onWrapped: () => void }) {
+function Milestone({ finishedEver }: { finishedEver: number }) {
   const words = milestoneWords(finishedEver);
   return (
     <div className="fm-usage-milestone" data-usage-milestone={finishedEver}>
@@ -696,18 +723,6 @@ function Milestone({ finishedEver, onWrapped }: { finishedEver: number; onWrappe
         <p style={{ fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>{words.title}</p>
         <p className="fm-usage-muted">{words.note}</p>
       </div>
-      {/* From the first finished task, as the plan has it: before that there is nothing to draw. */}
-      {finishedEver > 0 && (
-        <Button
-          variant="secondary"
-          size="sm"
-          data-usage-wrapped-open=""
-          style={{ marginInlineStart: "auto" }}
-          onClick={onWrapped}
-        >
-          {m.settingsUsageWrappedOpen()}
-        </Button>
-      )}
     </div>
   );
 }

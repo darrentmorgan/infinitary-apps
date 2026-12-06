@@ -5566,6 +5566,7 @@
 "shellTopBarMinimize" = "최소화";
 "shellTopBarRestore" = "복원";
 "shellTopBarSettings" = "설정";
+"shellTopBarWrapped" = "Wrapped %1$@";
 "shellTranscribeFailed" = "받아쓰지 못했어요. 그래도 입력할 수 있어요.";
 "shellUpdateAlpha" = "알파 버전 업데이트";
 "shellUpdateAvailable" = "업데이트 가능: %1$@";

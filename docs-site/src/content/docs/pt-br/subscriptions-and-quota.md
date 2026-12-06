@@ -37,7 +37,7 @@ source:
   "#on-your-other-computers":
     "4687a2d45ad0cb59"
   "#usage":
-    "445abfc2212cd1b5"
+    "b5ee4ecde9b11381"
   "#long-conversations":
     "929a6d93f00adcc5"
 title: Assinaturas e franquia
@@ -311,7 +311,8 @@ Uma linha que sobe indica que as tarefas estão exigindo mais trabalho do que an
 **Tarefas recentes** lista o que cada tarefa usou.
 Use **Ordenar** para mostrar primeiro as mais recentes ou o maior custo estimado; **Ver mais** acrescenta dez tarefas por vez.
 
-**Wrapped**, ao lado dos marcos, desenha uma imagem do que sua tripulação fez, para você publicar.
+**Wrapped**, no canto superior direito de Uso, desenha uma imagem do que sua tripulação fez, para você publicar.
+Em dezembro, um botão **Wrapped** na barra superior também o abre, e seu imediato pode oferecê-lo quando você pedir para vê-lo.
 Escolha um **Estilo**, as **Cores** e um **Período**, e adicione seu nome se quiser.
 Pressione um número na imagem para colocar outro no lugar dele; **Redefinir números** os traz de volta.
 **Salvar imagem…** pergunta onde guardá-la, começando em Downloads, e **Copiar imagem** a coloca na área de transferência.

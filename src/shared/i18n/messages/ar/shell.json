@@ -141,6 +141,7 @@
   "shellTopBarMinimize": "تصغير",
   "shellTopBarRestore": "استعادة",
   "shellTopBarSettings": "الإعدادات",
+  "shellTopBarWrapped": "Wrapped {year}",
   "shellTranscribeFailed": "تعذّر تحويل ذلك إلى نص. لا يزال بإمكانك الكتابة.",
   "shellUpdateAlpha": "تحديثات ألفا",
   "shellUpdateAvailable": "يتوفر تحديث: {version}",

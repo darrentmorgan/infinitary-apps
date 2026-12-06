@@ -135,6 +135,7 @@
   "shellTopBarMinimize": "Minimizar",
   "shellTopBarRestore": "Restaurar",
   "shellTopBarSettings": "Ajustes",
+  "shellTopBarWrapped": "Wrapped {year}",
   "shellTranscribeFailed": "Não foi possível transcrever isso. Você ainda pode digitar.",
   "shellUpdateAlpha": "Atualizações alfa",
   "shellUpdateAvailable": "Atualização disponível: {version}",

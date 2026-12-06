@@ -4,6 +4,7 @@ import {
   type UsageWrappedQuery,
   type UsageWrapped as UsageWrappedRead,
 } from "@shared/usageWrapped";
+import { wrappedDay } from "@shared/wrappedDoor";
 import {
   drawnDays,
   LOOK_ROOM,
@@ -82,7 +83,12 @@ async function pictureBlob(canvas: HTMLCanvasElement): Promise<Blob> {
  * look, or the approved plan's look, colors and order before any; nothing is
  * uploaded or posted for the person.
  */
-export function UsageWrapped({ onClose }: { onClose: () => void }) {
+export function UsageWrapped({
+  onClose,
+}: {
+  /** `escape` when Escape left the view, `back` for Back to Usage. */
+  onClose: (by: "escape" | "back") => void;
+}) {
   // Read once on opening: the view owns its options while open and saves them as they change.
   const [saved] = useState(() => wrappedChoices(useShellStore.getState().usageWrapped));
   const saveChoices = useShellStore((s) => s.setUsageWrapped);
@@ -105,6 +111,11 @@ export function UsageWrapped({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     first.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
+  }, []);
+
+  // Opening by any door quiets the top bar's December door for the rest of the month.
+  useEffect(() => {
+    useShellStore.getState().markWrappedOpened(wrappedDay(Date.now()));
   }, []);
 
   useEffect(() => {
@@ -240,7 +251,7 @@ export function UsageWrapped({ onClose }: { onClose: () => void }) {
     // Escape closes the open menu, else the view, never Settings around it.
     event.stopPropagation();
     if (open !== null) closeMenu();
-    else onClose();
+    else onClose("escape");
   };
 
   const room = LOOK_ROOM[look];
@@ -257,7 +268,7 @@ export function UsageWrapped({ onClose }: { onClose: () => void }) {
           <h3>{m.settingsUsageWrappedHeading()}</h3>
           <p className="fm-usage-muted">{m.settingsUsageWrappedLead()}</p>
         </div>
-        <Button variant="secondary" size="sm" onClick={onClose} data-wrapped-back="">
+        <Button variant="secondary" size="sm" onClick={() => onClose("back")} data-wrapped-back="">
           {m.settingsUsageWrappedBack()}
         </Button>
       </div>

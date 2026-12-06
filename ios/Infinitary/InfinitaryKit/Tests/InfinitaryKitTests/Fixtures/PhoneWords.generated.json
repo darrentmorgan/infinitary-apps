@@ -4942,6 +4942,7 @@
   {"said":{"m":"shellTopBarMinimize"},"words":"Minimize"},
   {"said":{"m":"shellTopBarRestore"},"words":"Restore"},
   {"said":{"m":"shellTopBarSettings"},"words":"Settings"},
+  {"said":{"m":"shellTopBarWrapped","a":{"year":"‹year›"}},"words":"Wrapped ‹year›"},
   {"said":{"m":"shellTranscribeFailed"},"words":"Could not transcribe that. You can still type."},
   {"said":{"m":"shellUpdateAlpha"},"words":"Alpha updates"},
   {"said":{"m":"shellUpdateAvailable","a":{"version":"‹version›"}},"words":"Update available: ‹version›"},

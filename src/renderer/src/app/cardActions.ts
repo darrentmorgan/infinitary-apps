@@ -54,6 +54,7 @@ import {
 import { isCardOverlayPage } from "../overlay/overlayPage";
 import { openReaderSheet } from "../settings/AllowanceReaderSheet";
 import { arrivalOf } from "../settings/accountArrival";
+import { askWrapped } from "../settings/wrappedAsk";
 import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
 import { pressesSoFar } from "./presses";
 import { messageProjectFilter } from "./projectFocus";
@@ -576,6 +577,10 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
                 },
               });
           }
+        } else if (effect?.kind === "open" && effect.target === "wrapped") {
+          // Open Wrapped: Usage's Wrapped view in this window (docs/usage.md, "The December door").
+          askWrapped();
+          set({ view: "settings", settingsSection: "usage" });
         } else if (effect?.kind === "open" && !folderButton) {
           // A crewmate's reader opens its sheet filled in for review; nothing saves it but Save.
           const readerAccount =

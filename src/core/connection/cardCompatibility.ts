@@ -38,6 +38,8 @@ export const AMBIENT_OWN_STYLES = contractChange("ambient-own-styles");
 export const AMBIENT_OWN_STYLES_UNCAPPED = contractChange("ambient-own-styles-uncapped");
 /** The Wrapped view's saved options in the look (`usage-wrapped-choices.md`). */
 export const USAGE_WRAPPED_CHOICES = contractChange("usage-wrapped-choices");
+/** The day Wrapped last opened, in the look (`usage-wrapped-opened.md`). */
+export const USAGE_WRAPPED_OPENED = contractChange("usage-wrapped-opened");
 
 /**
  * The panel read `settings.current` (`settings-current.md`). A view without

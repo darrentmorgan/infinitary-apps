@@ -139819,6 +139819,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Settings`;
   }
+  function shellTopBarWrapped(input2) {
+    const year = input2.year;
+    switch (currentLanguage()) {
+      case "ar":
+        return `Wrapped ${year}`;
+      case "de":
+        return `Wrapped ${year}`;
+      case "es":
+        return `Wrapped ${year}`;
+      case "fr":
+        return `Wrapped ${year}`;
+      case "ja":
+        return `Wrapped ${year}`;
+      case "ko":
+        return `Wrapped ${year}`;
+      case "pt-BR":
+        return `Wrapped ${year}`;
+      case "zh-Hans":
+        return `Wrapped ${year}`;
+      case "zh-Hant":
+        return `Wrapped ${year}`;
+      case "en-XA":
+        return `[Ŵŕáþþéð ${year} ~~~]`;
+      case "ar-XB":
+        return `‮Wrapped ‬${year}`;
+    }
+    return `Wrapped ${year}`;
+  }
   function shellTranscribeFailed() {
     switch (currentLanguage()) {
       case "ar":
@@ -156209,6 +156237,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellTopBarMinimize,
     shellTopBarRestore,
     shellTopBarSettings,
+    shellTopBarWrapped,
     shellTranscribeFailed,
     shellUpdateAlpha,
     shellUpdateAvailable,
@@ -161149,6 +161178,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellTopBarMinimize": [],
     "shellTopBarRestore": [],
     "shellTopBarSettings": [],
+    "shellTopBarWrapped": ["year"],
     "shellTranscribeFailed": [],
     "shellUpdateAlpha": [],
     "shellUpdateAvailable": ["version"],
@@ -161834,7 +161864,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   };
   const openEffectSchema = object({
     kind: literal("open"),
-    target: _enum(["settings", "subscriptions", "projects", "devices", "browser"]),
+    target: _enum(["settings", "subscriptions", "projects", "devices", "browser", "wrapped"]),
     folder: literal(true).optional(),
     // A Choose folder button on projects (docs/fleet.md)
     savedSignIn: literal(true).optional(),
@@ -162838,7 +162868,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   object({
     kind: literal("open"),
-    target: _enum(["settings", "subscriptions", "projects", "devices", "browser"]),
+    target: _enum(["settings", "subscriptions", "projects", "devices", "browser", "wrapped"]),
     /**
      * `browser`: the task's browser view to open, as the card's attachment
      * named it, with the card it came from (docs/task-browser.md, "Asking

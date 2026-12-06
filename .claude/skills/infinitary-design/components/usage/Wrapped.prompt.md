@@ -1,6 +1,13 @@
 Usage → Wrapped (INF-8916's approved plan: the captain chose Tiles, Year ring and Crew orbit, Deep space first, Overruled as the changed-recommendation number, and the longest run on the picture only, in days): a picture of what the crew did over a period, drawn by this computer for the person to post, with its options beside it.
-It replaces the tab's contents while open; the milestone strip's secondary small "Wrapped" button, on the strip's right from the first finished task, and Open Wrapped in command search open it.
+It replaces the tab's contents while open; Usage's secondary small "Wrapped" button with the mark, at the right end of the header's Period and Work row from the first finished task, the top bar's December door, a first mate card's Open Wrapped and Open Wrapped in command search open it.
 `docs/usage.md` ("Wrapped") holds its rules.
+
+**The December door** (INF-9541's plan, part 1: December only, the window unchanged the other eleven months).
+In local December, from the first finished task, the main view's top bar shows the door directly left of the update button, never while Settings is open.
+Until Wrapped opens that December it is a 28 px pill at `--radius-pill`: a 1 px `--accent` border on `--accent-dim`, Wrapped's mark in `--accent` and "Wrapped 2026" in weight 500 `--text-sm` `--fg-1`, `--bg-3` on hover.
+After that it is a 32 px `IconButton` labelled "Open Wrapped" holding the mark in `--fg-2`, quiet like the icons beside it, for the rest of the month.
+The mark at 16 px is the picture's hexagon with a point on each corner and one in the middle, without the inner turned hexagon, which at that size reads as a second Settings gear.
+It takes Tab in the top bar's order; Escape from the view it opened leaves Settings with the focus ring back on it.
 
 **The view.**
 At the top an `h3` "Wrapped" over `--fg-3` "A picture of what your crew did, for you to post.
