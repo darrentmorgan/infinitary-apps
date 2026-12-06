@@ -179,10 +179,11 @@ describe("a dropped file, by what it is", () => {
         sha256,
       },
     });
-    // A generated >25 MB file with no place on disk gets file-not-local.
+    // A generated >25 MB file with no place on disk returns unsupported with path null
+    // (which run() maps to file-not-local on home, files-budget on a view, file-other-mac on an older home).
     expect(await readDroppedFile(file("virtual.bin", huge), hostOf({}))).toEqual({
-      kind: "notice",
-      notice: "file-not-local",
+      kind: "unsupported",
+      path: null,
     });
     // A file over 1 GB is refused with file-over-1gb.
     const over1gb = {
@@ -279,18 +280,21 @@ describe("giving a batch to an input", () => {
         return items;
       },
     });
+    const hugeBytes = new Uint8Array(MESSAGE_FILES_MAX_BYTES + 1);
+    const hugeSha = createHash("sha256").update(hugeBytes).digest("hex");
     const host = hostOf({
       "a.pdf": { kind: "regular", path: "/Users/me/a.pdf" },
       "b.pdf": { kind: "regular", path: "/Users/me/b.pdf" },
-      "huge.bin": { kind: "regular", path: "/Users/me/huge.bin" },
+      "huge.bin": {
+        kind: "regular",
+        path: "/Users/me/huge.bin",
+        bytes: hugeBytes.length,
+        sha256: hugeSha,
+      },
     });
     await giveFiles(
       dest,
-      [
-        file("a.pdf", pdfBytes()),
-        file("b.pdf", pdfBytes()),
-        file("huge.bin", new Uint8Array(MESSAGE_FILES_MAX_BYTES + 1)),
-      ],
+      [file("a.pdf", pdfBytes()), file("b.pdf", pdfBytes()), file("huge.bin", hugeBytes)],
       host,
     );
     expect(log.files.map((f) => f.name)).toEqual(["a.pdf"]);

@@ -11,7 +11,7 @@ source:
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
-    "772958504b155c03"
+    "6f65e1384794e213"
   "#talk-instead-of-typing":
     "78d2c6a8f9f154f6"
   "#answer-it-on-a-card":
@@ -82,7 +82,7 @@ Mantén pulsado el mensaje para **Revertir tu último mensaje** o **Editar tu ú
 Arrastra archivos al cuadro de mensaje, o presiona **Agregar archivos**.
 Las imágenes van con tu mensaje hasta 25 MB en total, 5 MB cada una, y los archivos de texto hasta cuatro.
 El primer oficial ve las primeras cuatro imágenes; un tripulante que inicie o dirija desde tu mensaje las recibe todas.
-Para otros tipos de archivo, como un PDF o un archivo de texto de más de 5 MB, el cuadro agrega una ficha de archivo (hasta 25 MB en total) y guarda una copia con tu mensaje; un tripulante iniciado o dirigido desde el mensaje recibe esa copia en la computadora donde trabaja. Un archivo de más de 25 MB y hasta 1 GB (o uno que no cabe en el límite de 25 MB) se convierte en una ficha que se queda en su computadora sin copiarse al enviar, y el tripulante lo copia bajo demanda desde donde está.
+Para otros tipos de archivo, como un PDF o un archivo de texto de más de 5 MB, el cuadro agrega una ficha de archivo (hasta 25 MB en total) y guarda una copia con tu mensaje; un tripulante iniciado o dirigido desde el mensaje recibe esa copia en la computadora donde trabaja. En la computadora de tu primer oficial o en una computadora vinculada que ejecuta trabajo, un archivo de más de 25 MB y hasta 1 GB (o uno que no cabe en el límite de 25 MB) se convierte en una ficha que se queda en su computadora sin copiarse al enviar, y el tripulante lo copia bajo demanda desde donde está; en una computadora de solo vista, se rechaza con un aviso de 25 MB.
 
 ### Hablar en lugar de escribir {#talk-instead-of-typing}
 
