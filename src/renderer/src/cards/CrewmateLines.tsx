@@ -15,6 +15,7 @@ import { FactDot, PlanMark } from "../design/core/TaskFacts";
 import { useWindowedRows } from "../design/core/windowedRows";
 import { useCardFind } from "./cardFind";
 import { cardOfBlock } from "./crewmateState";
+import { ReportText } from "./ReportText";
 import { SentRows } from "./SentRows";
 
 /**
@@ -490,7 +491,7 @@ const Row = memo(function Row({
               )}
             </div>
             <div className="ti">{line.summary}</div>
-            {open && <div className="text">{line.text}</div>}
+            {open && <ReportText text={line.text} />}
           </div>
         </Line>
       );
