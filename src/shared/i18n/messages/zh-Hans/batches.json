@@ -11,7 +11,6 @@
   "batchesControlStopUnconfirmed": "{label} 的合并已经发出，所以不能再停止。",
   "batchesControlStopUnread": "应用已请求关闭 {label}，但在项目所在之处读不回来，所以不能确定它是否已关闭。新的一批已暂停，应用会在下一轮再读一次。",
   "batchesPanelAfter": "排在 #{number} 之后",
-  "batchesPanelAnswerYourself": "自己回答",
   "batchesPanelBatchTitle": {
     "plural": "count",
     "other": "第 #{number} 批 · {count} 个改动"
@@ -32,10 +31,7 @@
   "batchesPanelCombining": "合成中",
   "batchesPanelEmpty": "这个项目没有批量拉取请求",
   "batchesPanelEndedTook": "{time} · 用时 {took}",
-  "batchesPanelFailed": {
-    "plural": "count",
-    "other": "{count} 项未通过，首个：{first}"
-  },
+  "batchesPanelFailed": "未通过：{names}",
   "batchesPanelFailedNames": "未通过的检查：{names}",
   "batchesPanelFix": "修复：{keys}",
   "batchesPanelHeld": "已暂缓 {duration}",
@@ -93,9 +89,11 @@
   "batchesPanelNextReviewSentence": "{key} 正在审查它的新版本。",
   "batchesPanelNoneWaiting": "没有等待中的改动",
   "batchesPanelNothingToControl": "这里现在没有可以这样做的。",
+  "batchesPanelOpenCard": "打开卡片",
   "batchesPanelOpenSettings": "在设置中打开",
   "batchesPanelOpenTask": "打开 {key}",
   "batchesPanelOpening": "创建中",
+  "batchesPanelPassedRerun": "重跑已通过：{names}",
   "batchesPanelPause": "暂停",
   "batchesPanelPausedFor": "已暂停 {duration}",
   "batchesPanelPausedHeading": "新的一批已暂停",
@@ -117,6 +115,7 @@
   "batchesPanelRepairing": "修复中 {duration}",
   "batchesPanelRerunPassed": "重新运行已通过",
   "batchesPanelResume": "恢复",
+  "batchesPanelReviewFix": "查看修正",
   "batchesPanelStartNow": "立即开始",
   "batchesPanelStateChecking": "自 {time} 起检查中",
   "batchesPanelStateCombining": "正在最新的主分支上重新合成这些改动",
@@ -134,6 +133,7 @@
   "batchesPanelStoppedNumber": "#{number} 由你停止",
   "batchesPanelTitle": "批量拉取请求",
   "batchesPanelTryAgain": "重试",
+  "batchesPanelTryAgainEffect": "重试会重新组合这批改动，并把所有检查重跑一遍。",
   "batchesPanelWaiting": {
     "plural": "count",
     "other": "{count} 个改动等待中"
@@ -156,16 +156,20 @@
   "batchesPanelWaitsRebuildingAhead": "正在为下一批次重建（与 {key} 冲突）",
   "batchesPanelWaitsRepair": "等待前序修复完成后再重建",
   "batchesPanelWaitsRepairAhead": "等待 {key} 修复完成后再重建",
-  "batchesPanelWhoApprove": "{key} 做了一个修正，正在等你批准。",
-  "batchesPanelWhoCard": "{key} 在它的卡片上等你回答。",
-  "batchesPanelWhoFixing": "{key} 正在修正。修正会加入这批改动，检查会重新运行。",
+  "batchesPanelWhoApprove": "{key} 做好了修正。批准即可合并这批改动。",
+  "batchesPanelWhoCard": "{key} 需要你的回答才能继续。",
+  "batchesPanelWhoFixing": "{key} 做好了修正。它会加入这批改动，检查会重新运行。",
   "batchesPanelWhoNoWay": "项目的合并设置不允许这种合并方式。",
-  "batchesPanelWhoNone": "还没有修复在处理它。暂缓时已告诉你的大副。",
-  "batchesPanelWhoOwn": "{key} 正在修复自己的改动",
-  "batchesPanelWhoPassed": "未通过的检查重新运行后通过了。其他检查通过后就会合并。",
+  "batchesPanelWhoNone": "目前没人在修这批改动。暂缓时已通知你的大副。",
+  "batchesPanelWhoOwn": "{key} 正在修正自己的改动。不需要你做什么。",
+  "batchesPanelWhoPassed": "未通过的检查重跑后已通过。应用下次查看时会自动合并。不需要你做什么。",
+  "batchesPanelWhoPassedRunning": {
+    "plural": "count",
+    "other": "未通过的检查重跑后已通过。其余 {count} 项检查结束后会自动合并。不需要你做什么。"
+  },
   "batchesPanelWhoRefused": "项目托管处拒绝了合并。",
-  "batchesPanelWhoRepairing": "{key} 正在修复",
+  "batchesPanelWhoRepairing": "{key} 正在修正未通过的检查。不需要你做什么。",
   "batchesPanelWhoRule": "项目托管处的一条规则暂缓了它，例如必需的审查。",
-  "batchesPanelWhoSentBack": "{key} 退回了一些改动，正在修正其余部分。这批改动在等它的修正。",
+  "batchesPanelWhoSentBack": "{key} 移除了未通过的改动，正在修正其余部分。",
   "batchesReadWords": "你已批准改动的批量拉取请求"
 }

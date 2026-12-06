@@ -24,9 +24,9 @@ import { SettingError } from "./settingRows";
  * answers - Try again, or Send back the chosen changes, each with the
  * reason its crewmate reads. The answers lead only while no repair is
  * working on it or a setting refuses the merge; otherwise they fold under
- * Answer it yourself, and the box takes a plain background while the crew
- * has the hold. Every control is reached with Tab and pressed with Space
- * or Enter.
+ * Step in yourself, and the box takes a plain background while the crew
+ * has the hold, a warning tint for the captain's step, and danger for no one.
+ * Every control is reached with Tab and pressed with Space or Enter.
  */
 export function BatchHoldPanel({
   repo,
@@ -70,7 +70,9 @@ export function BatchHoldPanel({
   const since = formatTime(hold.at, { hour: "numeric", minute: "2-digit" });
   const summary =
     hold.reason === "checks"
-      ? BATCH_HOLD_WORDS.checks(since, hold.checks, batch.members.length)
+      ? state === "passed" && hold.checks.length > 0
+        ? BATCH_HOLD_WORDS.checksPassed(since, hold.checks, batch.members.length)
+        : BATCH_HOLD_WORDS.checks(since, hold.checks, batch.members.length)
       : hold.reason === "rules"
         ? BATCH_HOLD_WORDS.rules(since)
         : hold.detail
@@ -99,6 +101,8 @@ export function BatchHoldPanel({
   const url = batch.url;
   // Try again and Send back lead only while the next step is the captain's here.
   const leads = state === "setting" || state === "none";
+  const repairCardId =
+    state === "approve" || state === "card" ? (row?.waitingCardId ?? null) : null;
   const tryAgain = (primary: boolean) => (
     <Button
       variant={primary ? "primary" : "secondary"}
@@ -188,7 +192,13 @@ export function BatchHoldPanel({
       aria-label={BATCH_HOLD_WORDS.title}
       data-batch-hold={repo.id}
       data-batch-hold-state={state}
-      style={panelStyle(crewHolds(state) ? "var(--bg-2)" : "var(--warn-dim)")}
+      style={panelStyle(
+        crewHolds(state)
+          ? "var(--bg-2)"
+          : state === "none"
+            ? "var(--danger-dim)"
+            : "var(--warn-dim)",
+      )}
     >
       <div
         role="status"
@@ -210,9 +220,25 @@ export function BatchHoldPanel({
         style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}
       >
         {leads && tryAgain(true)}
+        {repairCardId && (
+          <Button
+            variant="primary"
+            size="sm"
+            data-batch-hold-card={repairCardId}
+            onClick={() => {
+              const shell = useShellStore.getState();
+              shell.setView("home");
+              shell.focusCard(repairCardId);
+            }}
+          >
+            {state === "approve" ? BATCH_HOLD_WORDS.reviewFix : BATCH_HOLD_WORDS.openCard}
+          </Button>
+        )}
         {row && key && state !== "setting" && state !== "rule" && state !== "none" && (
           <Button
-            variant={state === "approve" || state === "card" ? "primary" : "secondary"}
+            variant={
+              !repairCardId && (state === "approve" || state === "card") ? "primary" : "secondary"
+            }
             size="sm"
             data-batch-hold-task={row.id}
             onClick={() => {
@@ -234,6 +260,11 @@ export function BatchHoldPanel({
           </Button>
         )}
       </div>
+      {leads && (
+        <span data-batch-hold-try-again-effect style={{ color: "var(--fg-3)" }}>
+          {BATCH_HOLD_WORDS.tryAgainEffect}
+        </span>
+      )}
       {leads ? (
         answers
       ) : (
@@ -263,7 +294,7 @@ export function BatchHoldPanel({
   );
 }
 
-/** The fold Answer it yourself draws its by-hand answers in. */
+/** The fold Step in yourself draws its by-hand answers in. */
 const foldStyle: CSSProperties = {
   margin: 0,
   padding: "var(--space-2) var(--space-3)",

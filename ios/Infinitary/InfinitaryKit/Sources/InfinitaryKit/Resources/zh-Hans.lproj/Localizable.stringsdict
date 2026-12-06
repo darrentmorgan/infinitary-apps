@@ -185,20 +185,6 @@
       <string>第 #%2$@ 批 · %1$ld 个改动</string>
     </dict>
   </dict>
-  <key>batchesPanelFailed</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>%1$ld 项未通过，首个：%2$@</string>
-    </dict>
-  </dict>
   <key>batchesPanelLeftOutCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -337,6 +323,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld 个等待中</string>
+    </dict>
+  </dict>
+  <key>batchesPanelWhoPassedRunning</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>未通过的检查重跑后已通过。其余 %1$ld 项检查结束后会自动合并。不需要你做什么。</string>
     </dict>
   </dict>
   <key>cardAfterMergeWait</key>
@@ -2549,6 +2549,20 @@
       <string>ld</string>
       <key>other</key>
       <string>自 %3$@ 起暂缓：%1$@ 未通过，因此有 %2$ld 个已批准的改动在等待。这期间你批准的改动会排在它后面。</string>
+    </dict>
+  </dict>
+  <key>settingsProjectsBatchHeldChecksPassed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>自 %3$@ 起暂缓：重跑已通过（%1$@），因此 %2$ld 项已批准的改动正在等待。期间批准的改动会排在后面。</string>
     </dict>
   </dict>
   <key>settingsProjectsBatchHeldChecksUnnamed</key>

@@ -296,9 +296,17 @@ test("the Batches panel shows a held batch, its line and its last day, and point
         }),
       ).toBeVisible();
       await expect(body.locator("[data-batches-failed]")).toContainText("unit-tests");
-      // No repair is recorded, so the panel says no one has the hold yet.
+      // No repair is recorded, so the panel says no one has the hold yet, marks the failed check
+      // in danger tone, and leads with Try again and its effect line.
       await expect(body.locator('[data-batches-who="none"]')).toHaveText(
         words.batchesPanelWhoNone(),
+      );
+      await expect(body.locator("[data-batches-failed]")).toHaveAttribute(
+        "data-batches-failed-tone",
+        "danger",
+      );
+      await expect(body.locator("[data-batches-try-again-effect]")).toHaveText(
+        words.batchesPanelTryAgainEffect(),
       );
       await expect(body.locator("[data-batches-member]")).toHaveText([keys.parser, keys.export]);
       await expect(body.locator("[data-batches-line]")).toContainText(
@@ -386,6 +394,11 @@ test("a held batch whose repair is working names it and asks nothing of the capt
         words.batchesPanelWhoRepairing({ key: repairKey }),
       );
       await expect(body.locator("[data-batches-report]")).toHaveText(REPAIR_REPORT);
+      await expect(body.locator("[data-batches-failed]")).toHaveAttribute(
+        "data-batches-failed-tone",
+        "quiet",
+      );
+      await expect(body.locator('[data-batches-control="try-again"]')).toHaveCount(0);
       await expect(body.locator('[data-batches-stop="answer:repo-meterlab"]')).toHaveCount(0);
     });
 
@@ -421,6 +434,7 @@ test("a held batch whose repair is working names it and asks nothing of the capt
       );
       const answers = held.locator("[data-batch-hold-answers]");
       await expect(answers).not.toHaveAttribute("open", "");
+      await expect(answers.locator("summary")).toHaveText(BATCH_HOLD_WORDS.answerYourself);
       await expect(held.getByRole("button", { name: BATCH_HOLD_WORDS.tryAgain })).toBeHidden();
       await pressKey(answers.locator("summary"), "Enter");
       await expect(held.getByRole("button", { name: BATCH_HOLD_WORDS.tryAgain })).toBeVisible();

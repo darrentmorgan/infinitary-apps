@@ -124,8 +124,12 @@ export function holdSentence(open: Open, hold: HoldState): string {
       return m.batchesPanelWhoFixing({ key });
     case "sent-back":
       return m.batchesPanelWhoSentBack({ key });
-    case "passed":
-      return m.batchesPanelWhoPassed();
+    case "passed": {
+      const running = open.checks?.running ?? 0;
+      return running > 0
+        ? m.batchesPanelWhoPassedRunning({ count: running })
+        : m.batchesPanelWhoPassed();
+    }
     case "approve":
       return m.batchesPanelWhoApprove({ key });
     case "card":
@@ -210,6 +214,12 @@ export function batchTitle(number: number | null, count: number): string {
   return number === null
     ? m.batchesPanelNewBatchTitle({ count })
     : m.batchesPanelBatchTitle({ number: String(number), count });
+}
+
+/** A check's own job name: the part after its last " / ", or the whole name when it has none. */
+export function shortCheckName(name: string): string {
+  const at = name.lastIndexOf(" / ");
+  return at >= 0 && at + 3 < name.length ? name.slice(at + 3) : name;
 }
 
 /** A task as a chip or a list names it: its key, or its title when it has no key. */

@@ -108049,29 +108049,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsProjectsBatchAnswerYourself() {
     switch (currentLanguage()) {
       case "ar":
-        return `أجب بنفسك`;
+        return `تولَّ الأمر بنفسك`;
       case "de":
-        return `Selbst antworten`;
+        return `Selbst eingreifen`;
       case "es":
-        return `Responder tú mismo`;
+        return `Intervenir tú mismo`;
       case "fr":
-        return `Répondre vous-même`;
+        return `Intervenir vous-même`;
       case "ja":
-        return `自分で回答する`;
+        return `自分で対応する`;
       case "ko":
-        return `직접 답하기`;
+        return `직접 개입하기`;
       case "pt-BR":
-        return `Responder você mesmo`;
+        return `Intervir você mesmo`;
       case "zh-Hans":
-        return `自己回答`;
+        return `亲自介入`;
       case "zh-Hant":
-        return `自己回答`;
+        return `親自介入`;
       case "en-XA":
-        return `[Åñšŵéŕ îţ ýöûŕšéļƒ ~~~~~~]`;
+        return `[Šţéþ îñ ýöûŕšéļƒ ~~~~~~]`;
       case "ar-XB":
-        return `‮Answer it yourself‬`;
+        return `‮Step in yourself‬`;
     }
-    return `Answer it yourself`;
+    return `Step in yourself`;
   }
   function settingsProjectsBatchChanges() {
     switch (currentLanguage()) {
@@ -108542,6 +108542,102 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Held since ${since}: ${checks} failed, so ${count} approved changes wait. Changes you approve meanwhile wait in line behind it.`;
     }
   }
+  function settingsProjectsBatchHeldChecksPassed(input2) {
+    const checks = input2.checks;
+    const count = formatNumber(input2.count);
+    const since = input2.since;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `معلّقة منذ ${since}: نجحت عند إعادة التشغيل (${checks})، لذلك ينتظر ${count} تغيير موافَق عليه. التغييرات التي توافق عليها أثناء ذلك تنتظر دورها خلفها.`;
+          case "one":
+            return `معلّقة منذ ${since}: نجحت عند إعادة التشغيل (${checks})، لذلك ينتظر تغيير واحد (${count}) موافَق عليه. التغييرات التي توافق عليها أثناء ذلك تنتظر دورها خلفها.`;
+          case "two":
+            return `معلّقة منذ ${since}: نجحت عند إعادة التشغيل (${checks})، لذلك ينتظر تغييران (${count}) موافَق عليهما. التغييرات التي توافق عليها أثناء ذلك تنتظر دورها خلفها.`;
+          case "few":
+            return `معلّقة منذ ${since}: نجحت عند إعادة التشغيل (${checks})، لذلك تنتظر ${count} تغييرات موافَق عليها. التغييرات التي توافق عليها أثناء ذلك تنتظر دورها خلفها.`;
+          case "many":
+            return `معلّقة منذ ${since}: نجحت عند إعادة التشغيل (${checks})، لذلك ينتظر ${count} تغييرًا موافَق عليه. التغييرات التي توافق عليها أثناء ذلك تنتظر دورها خلفها.`;
+          default:
+            return `معلّقة منذ ${since}: نجحت عند إعادة التشغيل (${checks})، لذلك ينتظر ${count} تغيير موافَق عليه. التغييرات التي توافق عليها أثناء ذلك تنتظر دورها خلفها.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Angehalten seit ${since}: beim erneuten Lauf bestanden (${checks}), daher wartet ${count} bestätigte Änderung. Änderungen, die du inzwischen bestätigst, warten dahinter.`;
+          default:
+            return `Angehalten seit ${since}: beim erneuten Lauf bestanden (${checks}), daher warten ${count} bestätigte Änderungen. Änderungen, die du inzwischen bestätigst, warten dahinter.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Retenido desde las ${since}: superada al volver a ejecutar (${checks}), así que espera ${count} cambio aprobado. Los cambios que apruebes mientras tanto esperan detrás.`;
+          case "many":
+            return `Retenido desde las ${since}: superada al volver a ejecutar (${checks}), así que esperan ${count} cambios aprobados. Los cambios que apruebes mientras tanto esperan detrás.`;
+          default:
+            return `Retenido desde las ${since}: superada al volver a ejecutar (${checks}), así que esperan ${count} cambios aprobados. Los cambios que apruebes mientras tanto esperan detrás.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `En attente depuis ${since} : réussie lors d’une relance (${checks}), donc ${count} changement approuvé attend. Les changements approuvés entre-temps attendent derrière.`;
+          case "many":
+            return `En attente depuis ${since} : réussie lors d’une relance (${checks}), donc ${count} changements approuvés attendent. Les changements approuvés entre-temps attendent derrière.`;
+          default:
+            return `En attente depuis ${since} : réussie lors d’une relance (${checks}), donc ${count} changements approuvés attendent. Les changements approuvés entre-temps attendent derrière.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${since}から保留中: 再実行で通過 (${checks}) したため、承認済みの変更 ${count} 件が待機中です。その間に承認した変更は後ろで待機します。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${since}부터 보류됨: 재실행 통과(${checks})로 승인된 변경 ${count}개가 기다리고 있습니다. 그사이 승인한 변경은 뒤에서 기다립니다.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Retido desde ${since}: passou ao rodar de novo (${checks}), então ${count} alteração aprovada aguarda. Alterações que você aprovar enquanto isso aguardam na fila atrás.`;
+          case "many":
+            return `Retido desde ${since}: passou ao rodar de novo (${checks}), então ${count} alterações aprovadas aguardam. Alterações que você aprovar enquanto isso aguardam na fila atrás.`;
+          default:
+            return `Retido desde ${since}: passou ao rodar de novo (${checks}), então ${count} alterações aprovadas aguardam. Alterações que você aprovar enquanto isso aguardam na fila atrás.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `自 ${since} 起暂缓：重跑已通过（${checks}），因此 ${count} 项已批准的改动正在等待。期间批准的改动会排在后面。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `自 ${since} 起暫緩：重跑已通過（${checks}），因此 ${count} 項已核准的變更正在等待。期間核准的變更會排在後面。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ĥéļð šîñçé ${since}: þáššéð öñ á ŕéŕûñ (${checks}), šö ${count} áþþŕöṽéð çĥáñĝé ŵáîţš. Çĥáñĝéš ýöû áþþŕöṽé ɱéáñŵĥîļé ŵáîţ îñ ļîñé ƀéĥîñð îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Ĥéļð šîñçé ${since}: þáššéð öñ á ŕéŕûñ (${checks}), šö ${count} áþþŕöṽéð çĥáñĝéš ŵáîţ. Çĥáñĝéš ýöû áþþŕöṽé ɱéáñŵĥîļé ŵáîţ îñ ļîñé ƀéĥîñð îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Held since ‬${since}‮: passed on a rerun (‬${checks}‮), so ‬${count}‮ approved change waits. Changes you approve meanwhile wait in line behind it.‬`;
+          default:
+            return `‮Held since ‬${since}‮: passed on a rerun (‬${checks}‮), so ‬${count}‮ approved changes wait. Changes you approve meanwhile wait in line behind it.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Held since ${since}: passed on a rerun (${checks}), so ${count} approved change waits. Changes you approve meanwhile wait in line behind it.`;
+      default:
+        return `Held since ${since}: passed on a rerun (${checks}), so ${count} approved changes wait. Changes you approve meanwhile wait in line behind it.`;
+    }
+  }
   function settingsProjectsBatchHeldChecksUnnamed(input2) {
     const count = formatNumber(input2.count);
     const since = input2.since;
@@ -108942,251 +109038,251 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const key = input2.key;
     switch (currentLanguage()) {
       case "ar":
-        return `أعدّ ${key} تصحيحًا. ينضم إلى هذه الدفعة حالما توافق عليه، وتعمل الفحوصات مجددًا.`;
+        return `أعدّ ${key} تصحيحًا. وافق عليه لدمج هذه الدفعة.`;
       case "de":
-        return `${key} hat eine Korrektur erstellt. Sie kommt in dieses Bündel, sobald du sie bestätigst, und die Überprüfungen laufen erneut.`;
+        return `${key} hat eine Korrektur erstellt. Bestätige sie, um dieses Bündel zusammenzuführen.`;
       case "es":
-        return `${key} hizo una corrección. Se une a este lote en cuanto la apruebes, y las comprobaciones se ejecutan de nuevo.`;
+        return `${key} hizo una corrección. Apruébala para fusionar este lote.`;
       case "fr":
-        return `${key} a préparé un correctif. Il rejoint ce lot dès que vous l’approuvez, et les vérifications s’exécutent à nouveau.`;
+        return `${key} a préparé un correctif. Approuvez-le pour fusionner ce lot.`;
       case "ja":
-        return `${key} が修正を作りました。あなたが承認するとこの一括プルリクエストに加わり、チェックがもう一度実行されます。`;
+        return `${key} が修正しました。承認するとこのバッチがマージされます。`;
       case "ko":
-        return `${key}이(가) 수정을 만들었어요. 승인하면 이 일괄 끌어오기 요청에 들어가고 검사가 다시 실행돼요.`;
+        return `${key}이(가) 수정을 만들었습니다. 승인하면 이 배치가 병합됩니다.`;
       case "pt-BR":
-        return `${key} fez uma correção. Ela entra neste lote assim que você aprovar, e as verificações rodam de novo.`;
+        return `${key} fez uma correção. Aprove para mesclar este lote.`;
       case "zh-Hans":
-        return `${key} 做了一个修正。你批准后它会加入这批改动，检查会重新运行。`;
+        return `${key} 做好了修正。批准即可合并这批改动。`;
       case "zh-Hant":
-        return `${key} 做了一個修正。你核准後它會加入這個批次，檢查會重新執行。`;
+        return `${key} 做好了修正。核准即可合併這個批次。`;
       case "en-XA":
-        return `[${key} ɱáðé á ƒîẋ. Îţ ĵöîñš ţĥîš ƀáţçĥ öñçé ýöû áþþŕöṽé îţ, áñð ţĥé çĥéçķš ŕûñ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${key} ɱáðé á ƒîẋ. Åþþŕöṽé îţ ţö ɱéŕĝé ţĥîš ƀáţçĥ. ~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${key}‮ made a fix. It joins this batch once you approve it, and the checks run again.‬`;
+        return `${key}‮ made a fix. Approve it to merge this batch.‬`;
     }
-    return `${key} made a fix. It joins this batch once you approve it, and the checks run again.`;
+    return `${key} made a fix. Approve it to merge this batch.`;
   }
   function settingsProjectsBatchHeldWhoCard(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
       case "ar":
-        return `${key} ينتظر إجابتك على بطاقته.`;
+        return `يحتاج ${key} إلى إجابتك للمتابعة.`;
       case "de":
-        return `${key} wartet auf deine Antwort auf seiner Karte.`;
+        return `${key} braucht deine Antwort, um weiterzumachen.`;
       case "es":
-        return `${key} espera tu respuesta en su tarjeta.`;
+        return `${key} necesita tu respuesta para seguir.`;
       case "fr":
-        return `${key} attend votre réponse sur sa carte.`;
+        return `${key} a besoin de votre réponse pour continuer.`;
       case "ja":
-        return `${key} がカードであなたの回答を待っています。`;
+        return `${key} が続行するため、あなたの返答が必要です。`;
       case "ko":
-        return `${key}이(가) 카드에서 답을 기다려요.`;
+        return `${key}이(가) 계속하려면 답변이 필요합니다.`;
       case "pt-BR":
-        return `${key} aguarda sua resposta no cartão.`;
+        return `${key} precisa da sua resposta para continuar.`;
       case "zh-Hans":
-        return `${key} 在它的卡片上等你回答。`;
+        return `${key} 需要你的回答才能继续。`;
       case "zh-Hant":
-        return `${key} 在它的卡片上等你回答。`;
+        return `${key} 需要你的回答才能繼續。`;
       case "en-XA":
-        return `[${key} ŵáîţš ƒöŕ ýöûŕ áñšŵéŕ öñ îţš çáŕð. ~~~~~~~~~~~~]`;
+        return `[${key} ñééðš ýöûŕ áñšŵéŕ ţö ĝö öñ. ~~~~~~~~~~]`;
       case "ar-XB":
-        return `${key}‮ waits for your answer on its card.‬`;
+        return `${key}‮ needs your answer to go on.‬`;
     }
-    return `${key} waits for your answer on its card.`;
+    return `${key} needs your answer to go on.`;
   }
   function settingsProjectsBatchHeldWhoFixing(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
       case "ar":
-        return `${key} يصلحها: ينضم تصحيحه إلى هذه الدفعة وتعمل الفحوصات مجددًا. لا شيء مطلوب منك.`;
+        return `أعدّ ${key} تصحيحًا. سينضم إلى هذه الدفعة وتعمل الفحوصات مجددًا. لا يلزمك فعل شيء.`;
       case "de":
-        return `${key} korrigiert es: Die Korrektur kommt in dieses Bündel, und die Überprüfungen laufen erneut. Von dir wird nichts gebraucht.`;
+        return `${key} hat eine Korrektur erstellt. Sie kommt in dieses Bündel und die Überprüfungen laufen erneut. Du musst nichts tun.`;
       case "es":
-        return `${key} lo está corrigiendo: su corrección se une a este lote y las comprobaciones se ejecutan de nuevo. No se necesita nada de ti.`;
+        return `${key} hizo una corrección. Se suma a este lote y las comprobaciones se ejecutan de nuevo. No necesitas hacer nada.`;
       case "fr":
-        return `${key} le corrige : son correctif rejoint ce lot et les vérifications s’exécutent à nouveau. Rien n’est attendu de vous.`;
+        return `${key} a préparé un correctif. Il rejoint ce lot et les vérifications repartent. Rien n’est attendu de vous.`;
       case "ja":
-        return `${key} が修正しています。修正はこの一括プルリクエストに加わり、チェックがもう一度実行されます。あなたの対応は不要です。`;
+        return `${key} が修正しました。このバッチに加わり、チェックが再実行されます。あなたの操作は不要です。`;
       case "ko":
-        return `${key}이(가) 수정하고 있어요. 수정이 이 일괄 끌어오기 요청에 들어가고 검사가 다시 실행돼요. 할 일은 없어요.`;
+        return `${key}이(가) 수정을 만들었습니다. 이 배치에 합류해 검사를 다시 실행합니다. 따로 할 일은 없습니다.`;
       case "pt-BR":
-        return `${key} está corrigindo: a correção entra neste lote e as verificações rodam de novo. Nada é preciso de você.`;
+        return `${key} fez uma correção. Ela entra neste lote e as verificações rodam de novo. Nada é necessário de você.`;
       case "zh-Hans":
-        return `${key} 正在修正：修正会加入这批改动，检查会重新运行。无需你做什么。`;
+        return `${key} 做好了修正。它会加入这批改动，检查会重新运行。不需要你做什么。`;
       case "zh-Hant":
-        return `${key} 正在修正：修正會加入這個批次，檢查會重新執行。不需要你做什麼。`;
+        return `${key} 做好了修正。它會加入這個批次，檢查會重新執行。不需要你做什麼。`;
       case "en-XA":
-        return `[${key} îš ƒîẋîñĝ îţ: îţš ƒîẋ ĵöîñš ţĥîš ƀáţçĥ áñð ţĥé çĥéçķš ŕûñ áĝáîñ. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${key} ɱáðé á ƒîẋ. Îţ ĵöîñš ţĥîš ƀáţçĥ áñð ţĥé çĥéçķš ŕûñ áĝáîñ. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${key}‮ is fixing it: its fix joins this batch and the checks run again. Nothing is needed from you.‬`;
+        return `${key}‮ made a fix. It joins this batch and the checks run again. Nothing is needed from you.‬`;
     }
-    return `${key} is fixing it: its fix joins this batch and the checks run again. Nothing is needed from you.`;
+    return `${key} made a fix. It joins this batch and the checks run again. Nothing is needed from you.`;
   }
   function settingsProjectsBatchHeldWhoNone() {
     switch (currentLanguage()) {
       case "ar":
-        return `لا يعمل أي إصلاح عليها بعد. أُبلغ نائب القبطان حين عُلّقت. أجب هنا، أو اطلب من نائب القبطان إصلاحًا.`;
+        return `لا أحد يصلح هذه الدفعة. أُبلغ نائب القبطان حين عُلّقت.`;
       case "de":
-        return `Noch keine Reparatur arbeitet daran. Dein erster Offizier wurde informiert, als es angehalten wurde. Antworte hier oder bitte deinen ersten Offizier um eine Reparatur.`;
+        return `Niemand korrigiert dieses Bündel. Dein Erster Offizier wurde beim Anhalten informiert.`;
       case "es":
-        return `Ninguna reparación trabaja en él todavía. Se avisó a tu primer oficial cuando quedó retenido. Responde aquí o pide una reparación a tu primer oficial.`;
+        return `Nadie está corrigiendo este lote. Se avisó a tu primer oficial cuando se retuvo.`;
       case "fr":
-        return `Aucune réparation n’y travaille encore. Votre second a été prévenu quand il a été retenu. Répondez ici, ou demandez une réparation à votre second.`;
+        return `Personne ne corrige ce lot. Votre second a été prévenu lors de la mise en attente.`;
       case "ja":
-        return `まだ修復は行われていません。保留になったときに一等航海士へ知らせました。ここで回答するか、一等航海士に修復を頼んでください。`;
+        return `このバッチを修正している人はいません。保留時に一等航海士へ伝えました。`;
       case "ko":
-        return `아직 복구가 진행되고 있지 않아요. 보류됐을 때 일등항해사에게 알렸어요. 여기서 답하거나 일등항해사에게 복구를 요청하세요.`;
+        return `이 배치를 고치는 사람이 없습니다. 보류되었을 때 일등항해사에게 알렸습니다.`;
       case "pt-BR":
-        return `Nenhum reparo está trabalhando nele ainda. Seu imediato foi avisado quando ele ficou retido. Responda aqui ou peça um reparo ao seu imediato.`;
+        return `Ninguém está corrigindo este lote. Seu imediato foi avisado quando ele ficou retido.`;
       case "zh-Hans":
-        return `还没有修复在处理它。暂缓时已告诉你的大副。你可以在这里回答，或请大副安排修复。`;
+        return `目前没人在修这批改动。暂缓时已通知你的大副。`;
       case "zh-Hant":
-        return `還沒有修復在處理它。暫緩時已告訴你的大副。你可以在這裡回答，或請大副安排修復。`;
+        return `目前沒人在修這個批次。暫緩時已通知你的大副。`;
       case "en-XA":
-        return `[Ñö ŕéþáîŕ îš ŵöŕķîñĝ öñ îţ ýéţ. Ýöûŕ ƒîŕšţ ɱáţé ŵáš ţöļð ŵĥéñ îţ ĥéļð. Åñšŵéŕ îţ ĥéŕé, öŕ ášķ ýöûŕ ƒîŕšţ ɱáţé ƒöŕ á ŕéþáîŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ñö öñé îš ƒîẋîñĝ ţĥîš ƀáţçĥ. Ýöûŕ ƒîŕšţ ɱáţé ŵáš ţöļð ŵĥéñ îţ ĥéļð. ~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮No repair is working on it yet. Your first mate was told when it held. Answer it here, or ask your first mate for a repair.‬`;
+        return `‮No one is fixing this batch. Your first mate was told when it held.‬`;
     }
-    return `No repair is working on it yet. Your first mate was told when it held. Answer it here, or ask your first mate for a repair.`;
+    return `No one is fixing this batch. Your first mate was told when it held.`;
   }
   function settingsProjectsBatchHeldWhoOwn(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
       case "ar":
-        return `${key} يصلح تغييره وسيتولى التعليق بنفسه. لا شيء مطلوب منك.`;
+        return `يصلح ${key} تغييره الخاص. لا يلزمك فعل شيء.`;
       case "de":
-        return `${key} repariert die eigene Änderung und beantwortet das Anhalten selbst. Von dir wird nichts gebraucht.`;
+        return `${key} korrigiert die eigene Änderung. Du musst nichts tun.`;
       case "es":
-        return `${key} está reparando su propio cambio y resolverá la retención por sí mismo. No se necesita nada de ti.`;
+        return `${key} está corrigiendo su propio cambio. No necesitas hacer nada.`;
       case "fr":
-        return `${key} répare sa propre modification et lèvera la retenue lui-même. Rien n’est attendu de vous.`;
+        return `${key} corrige son propre changement. Rien n’est attendu de vous.`;
       case "ja":
-        return `${key} が自分の変更を修復しており、保留への対応も行います。あなたの対応は不要です。`;
+        return `${key} が自身の変更を修正しています。あなたの操作は不要です。`;
       case "ko":
-        return `${key}이(가) 자기 변경을 복구하고 있고 보류도 직접 해결해요. 할 일은 없어요.`;
+        return `${key}이(가) 자신의 변경을 고치고 있습니다. 따로 할 일은 없습니다.`;
       case "pt-BR":
-        return `${key} está reparando a própria alteração e resolve a retenção sozinho. Nada é preciso de você.`;
+        return `${key} está corrigindo a própria alteração. Nada é necessário de você.`;
       case "zh-Hans":
-        return `${key} 正在修复自己的改动，并会自行处理暂缓。无需你做什么。`;
+        return `${key} 正在修正自己的改动。不需要你做什么。`;
       case "zh-Hant":
-        return `${key} 正在修復自己的變更，並會自行處理暫緩。不需要你做什麼。`;
+        return `${key} 正在修正自己的變更。不需要你做什麼。`;
       case "en-XA":
-        return `[${key} îš ŕéþáîŕîñĝ îţš öŵñ çĥáñĝé áñð áñšŵéŕš ţĥé ĥöļð îţšéļƒ. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${key} îš ƒîẋîñĝ îţš öŵñ çĥáñĝé. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${key}‮ is repairing its own change and answers the hold itself. Nothing is needed from you.‬`;
+        return `${key}‮ is fixing its own change. Nothing is needed from you.‬`;
     }
-    return `${key} is repairing its own change and answers the hold itself. Nothing is needed from you.`;
+    return `${key} is fixing its own change. Nothing is needed from you.`;
   }
   function settingsProjectsBatchHeldWhoPassed(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
       case "ar":
-        return `أعاد ${key} تشغيل الفحص الفاشل فنجح. تُدمج الدفعة حالما تنجح الفحوصات الأخرى.`;
+        return `أعاد ${key} تشغيل الفحص الفاشل ونجح. لا يلزمك فعل شيء.`;
       case "de":
-        return `${key} hat die fehlgeschlagene Überprüfung wiederholt, und sie hat bestanden. Das Bündel wird zusammengeführt, sobald die übrigen Überprüfungen bestanden sind.`;
+        return `${key} hat die fehlgeschlagene Überprüfung erneut ausgeführt und sie hat bestanden. Du musst nichts tun.`;
       case "es":
-        return `${key} repitió la comprobación fallida y se superó. El lote se fusiona en cuanto se superen las demás comprobaciones.`;
+        return `${key} volvió a ejecutar la comprobación que falló y se superó. No necesitas hacer nada.`;
       case "fr":
-        return `${key} a relancé la vérification en échec, et elle a réussi. Le lot sera fusionné dès que les autres vérifications auront réussi.`;
+        return `${key} a relancé la vérification en échec et elle a réussi. Rien n’est attendu de vous.`;
       case "ja":
-        return `${key} が失敗したチェックを再実行し、合格しました。ほかのチェックが合格するとマージされます。`;
+        return `${key} が失敗したチェックを再実行し、通過しました。あなたの操作は不要です。`;
       case "ko":
-        return `${key}이(가) 실패한 검사를 다시 실행했고 통과했어요. 다른 검사가 통과하면 병합돼요.`;
+        return `${key}이(가) 실패한 검사를 다시 실행해 통과했습니다. 따로 할 일은 없습니다.`;
       case "pt-BR":
-        return `${key} rodou de novo a verificação que falhou, e ela passou. O lote é mesclado assim que as outras verificações passarem.`;
+        return `${key} rodou de novo a verificação que falhou e ela passou. Nada é necessário de você.`;
       case "zh-Hans":
-        return `${key} 重新运行了未通过的检查，结果通过了。其他检查通过后，这批改动就会合并。`;
+        return `${key} 重跑了未通过的检查并已通过。不需要你做什么。`;
       case "zh-Hant":
-        return `${key} 重新執行了未通過的檢查，結果通過了。其他檢查通過後，批次就會合併。`;
+        return `${key} 重跑了未通過的檢查並已通過。不需要你做什麼。`;
       case "en-XA":
-        return `[${key} ŕáñ ţĥé ƒáîļéð çĥéçķ áĝáîñ áñð îţ þáššéð. Ţĥé ƀáţçĥ ɱéŕĝéš öñçé ţĥé öţĥéŕ çĥéçķš þášš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${key} ŕáñ ţĥé ƒáîļéð çĥéçķ áĝáîñ áñð îţ þáššéð. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${key}‮ ran the failed check again and it passed. The batch merges once the other checks pass.‬`;
+        return `${key}‮ ran the failed check again and it passed. Nothing is needed from you.‬`;
     }
-    return `${key} ran the failed check again and it passed. The batch merges once the other checks pass.`;
+    return `${key} ran the failed check again and it passed. Nothing is needed from you.`;
   }
   function settingsProjectsBatchHeldWhoPassedUnnamed() {
     switch (currentLanguage()) {
       case "ar":
-        return `نجح الفحص الفاشل عند إعادة تشغيله. تُدمج الدفعة حالما تنجح الفحوصات الأخرى.`;
+        return `نجح الفحص الفاشل عند إعادة تشغيله. لا يلزمك فعل شيء.`;
       case "de":
-        return `Die fehlgeschlagene Überprüfung hat bei der Wiederholung bestanden. Das Bündel wird zusammengeführt, sobald die übrigen Überprüfungen bestanden sind.`;
+        return `Die fehlgeschlagene Überprüfung hat beim erneuten Lauf bestanden. Du musst nichts tun.`;
       case "es":
-        return `La comprobación fallida se superó al repetirla. El lote se fusiona en cuanto se superen las demás comprobaciones.`;
+        return `La comprobación que falló se superó al volver a ejecutarse. No necesitas hacer nada.`;
       case "fr":
-        return `La vérification en échec a réussi à la relance. Le lot sera fusionné dès que les autres vérifications auront réussi.`;
+        return `La vérification en échec a réussi en étant relancée. Rien n’est attendu de vous.`;
       case "ja":
-        return `失敗したチェックは再実行で合格しました。ほかのチェックが合格するとマージされます。`;
+        return `失敗したチェックは再実行で通過しました。あなたの操作は不要です。`;
       case "ko":
-        return `실패한 검사가 다시 실행해서 통과했어요. 다른 검사가 통과하면 병합돼요.`;
+        return `실패한 검사가 다시 실행되어 통과했습니다. 따로 할 일은 없습니다.`;
       case "pt-BR":
-        return `A verificação que falhou passou ao rodar de novo. O lote é mesclado assim que as outras verificações passarem.`;
+        return `A verificação que falhou passou ao rodar de novo. Nada é necessário de você.`;
       case "zh-Hans":
-        return `未通过的检查重新运行后通过了。其他检查通过后，这批改动就会合并。`;
+        return `未通过的检查重跑后已通过。不需要你做什么。`;
       case "zh-Hant":
-        return `未通過的檢查重新執行後通過了。其他檢查通過後，批次就會合併。`;
+        return `未通過的檢查重跑後已通過。不需要你做什麼。`;
       case "en-XA":
-        return `[Å ŕéŕûñ þáššéð ţĥé ƒáîļéð çĥéçķ. Ţĥé ƀáţçĥ ɱéŕĝéš öñçé ţĥé öţĥéŕ çĥéçķš þášš. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé ƒáîļéð çĥéçķ þáššéð ŵĥéñ ŕûñ áĝáîñ. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮A rerun passed the failed check. The batch merges once the other checks pass.‬`;
+        return `‮The failed check passed when run again. Nothing is needed from you.‬`;
     }
-    return `A rerun passed the failed check. The batch merges once the other checks pass.`;
+    return `The failed check passed when run again. Nothing is needed from you.`;
   }
   function settingsProjectsBatchHeldWhoRepairing(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
       case "ar":
-        return `${key} يصلحها وسيتولى التعليق بنفسه. لا شيء مطلوب منك.`;
+        return `يصلح ${key} الفحوصات الفاشلة. لا يلزمك فعل شيء.`;
       case "de":
-        return `${key} repariert es und beantwortet das Anhalten selbst. Von dir wird nichts gebraucht.`;
+        return `${key} korrigiert die fehlgeschlagenen Überprüfungen. Du musst nichts tun.`;
       case "es":
-        return `${key} lo está reparando y resolverá la retención por sí mismo. No se necesita nada de ti.`;
+        return `${key} está corrigiendo las comprobaciones fallidas. No necesitas hacer nada.`;
       case "fr":
-        return `${key} le répare et lèvera la retenue lui-même. Rien n’est attendu de vous.`;
+        return `${key} corrige les vérifications en échec. Rien n’est attendu de vous.`;
       case "ja":
-        return `${key} が修復しており、保留への対応も行います。あなたの対応は不要です。`;
+        return `${key} が失敗したチェックを修正しています。あなたの操作は不要です。`;
       case "ko":
-        return `${key}이(가) 복구하고 있고 보류도 직접 해결해요. 할 일은 없어요.`;
+        return `${key}이(가) 실패한 검사를 고치고 있습니다. 따로 할 일은 없습니다.`;
       case "pt-BR":
-        return `${key} está reparando e resolve a retenção sozinho. Nada é preciso de você.`;
+        return `${key} está corrigindo as verificações que falharam. Nada é necessário de você.`;
       case "zh-Hans":
-        return `${key} 正在修复，并会自行处理暂缓。无需你做什么。`;
+        return `${key} 正在修正未通过的检查。不需要你做什么。`;
       case "zh-Hant":
-        return `${key} 正在修復，並會自行處理暫緩。不需要你做什麼。`;
+        return `${key} 正在修正未通過的檢查。不需要你做什麼。`;
       case "en-XA":
-        return `[${key} îš ŕéþáîŕîñĝ îţ áñð áñšŵéŕš ţĥé ĥöļð îţšéļƒ. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${key} îš ƒîẋîñĝ ţĥé ƒáîļéð çĥéçķš. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${key}‮ is repairing it and answers the hold itself. Nothing is needed from you.‬`;
+        return `${key}‮ is fixing the failed checks. Nothing is needed from you.‬`;
     }
-    return `${key} is repairing it and answers the hold itself. Nothing is needed from you.`;
+    return `${key} is fixing the failed checks. Nothing is needed from you.`;
   }
   function settingsProjectsBatchHeldWhoSentBack(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
       case "ar":
-        return `${key} أرجع تغييرات ويصلح الباقي، والدفعة تنتظر تصحيحه. لا شيء مطلوب منك.`;
+        return `أخرج ${key} التغييرات التي فشلت ويصلح الباقي. لا يلزمك فعل شيء.`;
       case "de":
-        return `${key} hat Änderungen zurückgeschickt und korrigiert den Rest, und das Bündel wartet auf die Korrektur. Von dir wird nichts gebraucht.`;
+        return `${key} hat die fehlgeschlagenen Änderungen herausgenommen und korrigiert den Rest. Du musst nichts tun.`;
       case "es":
-        return `${key} devolvió cambios y está corrigiendo el resto, y el lote espera su corrección. No se necesita nada de ti.`;
+        return `${key} sacó los cambios que fallaron y está corrigiendo el resto. No necesitas hacer nada.`;
       case "fr":
-        return `${key} a renvoyé des modifications et corrige le reste, et le lot attend son correctif. Rien n’est attendu de vous.`;
+        return `${key} a retiré les changements en échec et corrige le reste. Rien n’est attendu de vous.`;
       case "ja":
-        return `${key} が変更を差し戻して残りを修正しており、一括プルリクエストはその修正を待っています。あなたの対応は不要です。`;
+        return `${key} が失敗した変更を外し、残りを修正しています。あなたの操作は不要です。`;
       case "ko":
-        return `${key}이(가) 변경을 돌려보내고 나머지를 수정하고 있으며, 일괄 끌어오기 요청은 그 수정을 기다려요. 할 일은 없어요.`;
+        return `${key}이(가) 실패한 변경을 빼고 나머지를 고치고 있습니다. 따로 할 일은 없습니다.`;
       case "pt-BR":
-        return `${key} devolveu alterações e está corrigindo o resto, e o lote aguarda a correção. Nada é preciso de você.`;
+        return `${key} tirou as alterações que falharam e está corrigindo o resto. Nada é necessário de você.`;
       case "zh-Hans":
-        return `${key} 退回了一些改动，正在修正其余部分，这批改动在等它的修正。无需你做什么。`;
+        return `${key} 移除了未通过的改动，正在修正其余部分。不需要你做什么。`;
       case "zh-Hant":
-        return `${key} 退回了一些變更，正在修正其餘部分，批次在等它的修正。不需要你做什麼。`;
+        return `${key} 移除了未通過的變更，正在修正其餘部分。不需要你做什麼。`;
       case "en-XA":
-        return `[${key} šéñţ çĥáñĝéš ƀáçķ áñð îš ƒîẋîñĝ ţĥé ŕéšţ, áñð ţĥé ƀáţçĥ ŵáîţš ƒöŕ îţš ƒîẋ. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${key} ţööķ öûţ ţĥé çĥáñĝéš ţĥáţ ƒáîļéð áñð îš ƒîẋîñĝ ţĥé ŕéšţ. Ñöţĥîñĝ îš ñééðéð ƒŕöɱ ýöû. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${key}‮ sent changes back and is fixing the rest, and the batch waits for its fix. Nothing is needed from you.‬`;
+        return `${key}‮ took out the changes that failed and is fixing the rest. Nothing is needed from you.‬`;
     }
-    return `${key} sent changes back and is fixing the rest, and the batch waits for its fix. Nothing is needed from you.`;
+    return `${key} took out the changes that failed and is fixing the rest. Nothing is needed from you.`;
   }
   function settingsProjectsBatchLatestReport(input2) {
     const report = input2.report;
@@ -109325,6 +109421,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Open ${label}`;
   }
+  function settingsProjectsBatchOpenCard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح بطاقتها`;
+      case "de":
+        return `Karte öffnen`;
+      case "es":
+        return `Abrir su tarjeta`;
+      case "fr":
+        return `Ouvrir sa carte`;
+      case "ja":
+        return `カードを開く`;
+      case "ko":
+        return `카드 열기`;
+      case "pt-BR":
+        return `Abrir cartão`;
+      case "zh-Hans":
+        return `打开卡片`;
+      case "zh-Hant":
+        return `開啟卡片`;
+      case "en-XA":
+        return `[Öþéñ îţš çáŕð ~~~~~]`;
+      case "ar-XB":
+        return `‮Open its card‬`;
+    }
+    return `Open its card`;
+  }
   function settingsProjectsBatchOpenTask(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
@@ -109461,6 +109584,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Combining the batch again. Its checks run on the new version.‬`;
     }
     return `Combining the batch again. Its checks run on the new version.`;
+  }
+  function settingsProjectsBatchReviewFix() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `راجع التصحيح`;
+      case "de":
+        return `Korrektur prüfen`;
+      case "es":
+        return `Revisar la corrección`;
+      case "fr":
+        return `Examiner le correctif`;
+      case "ja":
+        return `修正を確認`;
+      case "ko":
+        return `수정 검토`;
+      case "pt-BR":
+        return `Revisar a correção`;
+      case "zh-Hans":
+        return `查看修正`;
+      case "zh-Hant":
+        return `檢視修正`;
+      case "en-XA":
+        return `[Ŕéṽîéŵ ţĥé ƒîẋ ~~~~~]`;
+      case "ar-XB":
+        return `‮Review the fix‬`;
+    }
+    return `Review the fix`;
   }
   function settingsProjectsBatchSendBack() {
     switch (currentLanguage()) {
@@ -109609,6 +109759,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Try again‬`;
     }
     return `Try again`;
+  }
+  function settingsProjectsBatchTryAgainEffect() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة المحاولة تدمج الدفعة مجددًا وتعيد تشغيل كل الفحوصات.`;
+      case "de":
+        return `Erneut versuchen setzt das Bündel neu zusammen und führt alle Überprüfungen noch einmal aus.`;
+      case "es":
+        return `Volver a intentar vuelve a combinar el lote y ejecuta de nuevo todas las comprobaciones.`;
+      case "fr":
+        return `Réessayer recombine le lot et relance toutes les vérifications.`;
+      case "ja":
+        return `再試行するとバッチを組み直し、すべてのチェックをやり直します。`;
+      case "ko":
+        return `다시 시도하면 배치를 다시 묶고 모든 검사를 처음부터 다시 실행합니다.`;
+      case "pt-BR":
+        return `Tentar de novo combina o lote novamente e roda todas as verificações outra vez.`;
+      case "zh-Hans":
+        return `重试会重新组合这批改动，并把所有检查重跑一遍。`;
+      case "zh-Hant":
+        return `再試一次會重新組合這個批次，並將所有檢查重跑一遍。`;
+      case "en-XA":
+        return `[Ţŕý áĝáîñ çöɱƀîñéš ţĥé ƀáţçĥ áĝáîñ áñð ŕûñš éṽéŕý çĥéçķ öṽéŕ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Try again combines the batch again and runs every check over.‬`;
+    }
+    return `Try again combines the batch again and runs every check over.`;
   }
   function settingsProjectsBatchWaiting() {
     switch (currentLanguage()) {
@@ -152258,6 +152435,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsBatchGapPaused,
     settingsProjectsBatchHeld,
     settingsProjectsBatchHeldChecks,
+    settingsProjectsBatchHeldChecksPassed,
     settingsProjectsBatchHeldChecksUnnamed,
     settingsProjectsBatchHeldNoWay,
     settingsProjectsBatchHeldRefused,
@@ -152284,14 +152462,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsBatchNeedsReason,
     settingsProjectsBatchNoHost,
     settingsProjectsBatchOpen,
+    settingsProjectsBatchOpenCard,
     settingsProjectsBatchOpenTask,
     settingsProjectsBatchOwn,
     settingsProjectsBatchReason,
     settingsProjectsBatchReasonPlaceholder,
     settingsProjectsBatchRetried,
+    settingsProjectsBatchReviewFix,
     settingsProjectsBatchSendBack,
     settingsProjectsBatchSentBack,
     settingsProjectsBatchTryAgain,
+    settingsProjectsBatchTryAgainEffect,
     settingsProjectsBatchWaiting,
     settingsProjectsBatchWaitingSince,
     settingsProjectsBatchWaitingSinceHost,
@@ -157089,6 +157270,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsBatchGapPaused": ["time"],
     "settingsProjectsBatchHeld": [],
     "settingsProjectsBatchHeldChecks": ["checks", "count", "since"],
+    "settingsProjectsBatchHeldChecksPassed": ["checks", "count", "since"],
     "settingsProjectsBatchHeldChecksUnnamed": ["count", "since"],
     "settingsProjectsBatchHeldNoWay": ["since"],
     "settingsProjectsBatchHeldRefused": ["detail", "since"],
@@ -157115,14 +157297,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsBatchNeedsReason": [],
     "settingsProjectsBatchNoHost": [],
     "settingsProjectsBatchOpen": ["label"],
+    "settingsProjectsBatchOpenCard": [],
     "settingsProjectsBatchOpenTask": ["key"],
     "settingsProjectsBatchOwn": [],
     "settingsProjectsBatchReason": ["title"],
     "settingsProjectsBatchReasonPlaceholder": [],
     "settingsProjectsBatchRetried": [],
+    "settingsProjectsBatchReviewFix": [],
     "settingsProjectsBatchSendBack": [],
     "settingsProjectsBatchSentBack": ["count"],
     "settingsProjectsBatchTryAgain": [],
+    "settingsProjectsBatchTryAgainEffect": [],
     "settingsProjectsBatchWaiting": [],
     "settingsProjectsBatchWaitingSince": ["place", "since"],
     "settingsProjectsBatchWaitingSinceHost": ["since"],

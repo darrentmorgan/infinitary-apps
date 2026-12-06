@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "58fa9c4d1d0c5fd9"
   "#how-changes-reach-your-project":
-    "55f015262c96ec01"
+    "5e1e5abdf4daf2a6"
   "#settings-from-a-projects-files":
     "411b92cca3d5d56c"
   "#the-accounts-a-project-uses":
@@ -195,7 +195,8 @@ Bei einem Projekt mit gebündelten Pull Requests lässt dich das Panel **Bündel
 **Pausieren** hält neue Bündel zurück, auch über diese Wartezeit hinaus und nach einem Neustart, bis du **Fortsetzen** drückst.
 **Stoppen** schließt nach einer Rückfrage das Bündel, das gerade überprüft wird: Seine Änderungen kommen zurück an den Anfang der Reihe, behalten ihre Genehmigung und warten pausiert, bis du sie startest.
 Seine noch laufenden Überprüfungen werden dort, wo das Projekt liegt, abgebrochen, außer bei Bitbucket Data Center, dessen Überprüfungen ein anderer Dienst ausführt.
-**Erneut versuchen** lässt die Überprüfungen eines angehaltenen Bündels noch einmal laufen.
+**Erneut versuchen** führt bei einem angehaltenen Bündel, wenn eine Einstellung das Zusammenführen blockiert oder keine Reparatur daran arbeitet; es setzt das Bündel neu zusammen und führt alle Überprüfungen noch einmal aus.
+Während eine Reparatur läuft oder eine Korrektur auf deine Bestätigung wartet, zeigt das Panel **Bündel** nur den Status (mit **Korrektur prüfen** oder **Karte öffnen**, wenn eine Karte auf dich wartet), und manuelle Eingriffe bleiben in **Einstellungen → Projekte** unter **Selbst eingreifen**.
 Während Änderungen auf das nächste Bündel warten, zeigt das Panel **Bündel** außerdem, wie viele passen und welche wegen eines Konflikts bereits neu aufgebaut werden, auch wenn gegen den Stand eines angehaltenen Bündels geprüft wird, ohne wartende Arbeit in dessen Reparatur zu mischen.
 
 **Vor dem Zusammenführen fragen** entscheidet, wer zusammenführt.

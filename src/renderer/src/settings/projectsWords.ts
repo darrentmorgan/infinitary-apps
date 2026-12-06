@@ -134,12 +134,23 @@ export const BATCH_HOLD_WORDS = {
     checks.length
       ? m.settingsProjectsBatchHeldChecks({ since, checks: formatList(checks), count: changes })
       : m.settingsProjectsBatchHeldChecksUnnamed({ since, count: changes }),
+  checksPassed: (since: string, checks: readonly string[], changes: number) =>
+    m.settingsProjectsBatchHeldChecksPassed({ since, checks: formatList(checks), count: changes }),
   noWay: (since: string) => m.settingsProjectsBatchHeldNoWay({ since }),
   refused: (since: string, detail: string) => m.settingsProjectsBatchHeldRefused({ since, detail }),
   rules: (since: string) => m.settingsProjectsBatchHeldRules({ since }),
   open: (label: string) => m.settingsProjectsBatchOpen({ label }),
   get tryAgain() {
     return m.settingsProjectsBatchTryAgain();
+  },
+  get tryAgainEffect() {
+    return m.settingsProjectsBatchTryAgainEffect();
+  },
+  get reviewFix() {
+    return m.settingsProjectsBatchReviewFix();
+  },
+  get openCard() {
+    return m.settingsProjectsBatchOpenCard();
   },
   get changes() {
     return m.settingsProjectsBatchChanges();

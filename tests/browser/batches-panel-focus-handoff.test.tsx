@@ -1,4 +1,9 @@
-import type { PanelBatchRepo, PanelMoveResult, PanelProps } from "@infinitary/contracts";
+import type {
+  PanelBatchRepo,
+  PanelMoveResult,
+  PanelProps,
+  PanelTaskRow,
+} from "@infinitary/contracts";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
@@ -127,6 +132,8 @@ function mount() {
   mounted = { host, style, root };
 
   let send: ((value: { repos: PanelBatchRepo[] }) => void) | null = null;
+  let sendTasks: ((value: { tasks: PanelTaskRow[] }) => void) | null = null;
+  const shownCards: string[] = [];
   const asked: Asked[] = [];
   const props = {
     id: "batches",
@@ -135,6 +142,7 @@ function mount() {
       subscribe: (name: string, ...rest: unknown[]) => {
         const listener = rest.find((each) => typeof each === "function");
         if (name === "batches.list") send = listener as typeof send;
+        if (name === "tasks.board") sendTasks = listener as typeof sendTasks;
         return () => {};
       },
     },
@@ -142,7 +150,10 @@ function mount() {
     asks: { subscribe: () => () => {}, onFocus: () => () => {} },
     point: {
       openTask: async () => true,
-      showCard: async () => true,
+      showCard: async (cardId: string) => {
+        shownCards.push(cardId);
+        return true;
+      },
       peekTask: () => {},
     },
     cards: { emit: async () => "" },
@@ -168,7 +179,13 @@ function mount() {
     ask?.answer(result);
     await nextFrames();
   };
-  return { host, draw, answer };
+  const drawTasks = async (tasks: PanelTaskRow[]) => {
+    if (!sendTasks) throw new Error("the panel did not subscribe to tasks.board");
+    const deliver = sendTasks;
+    flushSync(() => deliver({ tasks }));
+    await nextFrames();
+  };
+  return { host, draw, drawTasks, answer, shownCards };
 }
 
 const nextFrames = () =>
@@ -268,4 +285,95 @@ test("a person who moves the keyboard while Resume's result is on its way keeps 
   await draw(checking(NOW, null));
   await nextFrames();
   expect(focused()).toBe("open");
+});
+
+// Intent: INF-9564 approved plan part 1 (try_again_place = settings): held states draw by who has
+// the step — grey failures with no Try again while the crew repairs, "Passed on a rerun" with ok
+// mark when cleared, Review the fix / Open its card bringing the repair's card forward, and Try
+// again leading with its effect line only when no one or a setting has the hold.
+test("held batch states draw by who has the step and Review the fix brings its card forward", async () => {
+  const { host, draw, drawTasks, shownCards } = mount();
+  const baseOpen = checking(NOW, null).open;
+  if (!baseOpen) throw new Error("a checking project has an open batch");
+  const fullCheck = "Batch checks / Integration tests (Linux; group 2/2)";
+  const heldRepo = (over: Partial<typeof baseOpen>): PanelBatchRepo => ({
+    ...checking(NOW, null),
+    line: [],
+    open: {
+      ...baseOpen,
+      hold: { reason: "checks", at: ago(52), checks: [fullCheck], detail: null },
+      checks: { head: HEAD, at: NOW, passed: 77, failed: 1, running: 0, failedNames: [fullCheck] },
+      ...over,
+    },
+  });
+
+  // 1. Repair working: grey failure, short job name, held duration, no Try again or fold.
+  await draw(
+    heldRepo({
+      repair: { taskId: "t-rep", key: "MTR-9", title: "Repair", own: false, fixing: false },
+    }),
+  );
+  await drawTasks([
+    { id: "t-rep", status: "active", waitingCardId: null, outcomeSummary: null } as PanelTaskRow,
+  ]);
+  expect(
+    host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
+  ).toBe("quiet");
+  expect(host.querySelector("[data-batches-failed]")?.textContent).toBe(
+    "Failed: Integration tests (Linux; group 2/2)",
+  );
+  expect(host.querySelector("[data-batches-failed]")?.getAttribute("title")).toBe(
+    `Failed: ${fullCheck}`,
+  );
+  expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
+  expect(host.querySelector("[data-batches-answer-fold]")).toBeNull();
+  expect(host.querySelector("[data-batches-open]")?.textContent).toContain("held 52m");
+
+  // 2. Passed on a rerun: ok tone and "Passed on a rerun" label.
+  await draw(
+    heldRepo({
+      passed: true,
+      checks: { head: HEAD, at: NOW, passed: 73, failed: 1, running: 5, failedNames: [fullCheck] },
+    }),
+  );
+  expect(
+    host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
+  ).toBe("ok");
+  expect(host.querySelector("[data-batches-failed]")?.textContent).toBe(
+    "Passed on a rerun: Integration tests (Linux; group 2/2)",
+  );
+  expect(host.querySelector(".fm-batches-panel-bar-failed")).toBeNull();
+
+  // 3. Fix waits for approval: Review the fix leads and brings its card forward by keys.
+  await draw(
+    heldRepo({
+      passed: false,
+      repair: { taskId: "t-rep", key: "MTR-9", title: "Repair", own: false, fixing: true },
+    }),
+  );
+  await drawTasks([
+    {
+      id: "t-rep",
+      status: "active",
+      waitingCardId: "card-fix-1",
+      waitingCardMerges: true,
+      outcomeSummary: null,
+    } as PanelTaskRow,
+  ]);
+  expect(host.querySelector('[data-batches-card="card-fix-1"]')?.textContent).toBe(
+    "Review the fix",
+  );
+  expect(host.querySelector('[data-batches-control="try-again"]')).toBeNull();
+  await press("card");
+  expect(shownCards).toEqual(["card-fix-1"]);
+
+  // 4. No repair: danger tone, Try again leads with its effect line.
+  await draw(heldRepo({ repair: null, passed: false }));
+  expect(
+    host.querySelector("[data-batches-failed]")?.getAttribute("data-batches-failed-tone"),
+  ).toBe("danger");
+  expect(host.querySelector('[data-batches-control="try-again"]')).not.toBeNull();
+  expect(host.querySelector("[data-batches-try-again-effect]")?.textContent).toBe(
+    "Try again combines the batch again and runs every check over.",
+  );
 });
