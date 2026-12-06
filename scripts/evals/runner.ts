@@ -306,6 +306,18 @@ export function artifact(value: unknown): string {
 function write(out: string, name: string, value: unknown): void {
   writeFileSync(join(out, name), artifact(value));
 }
+/**
+ * Whether `request` asked for tools and every one of them ran, so the next request was all the
+ * turn still needed. A provider that failed that request ran none of them.
+ */
+function toolsAllRan(frames: readonly unknown[], request: number): boolean {
+  const own = (frames as { type: string; callId?: string; request: number }[]).filter(
+    (frame) => frame.request === request,
+  );
+  const started = own.filter((frame) => frame.type === "tool_start").map((frame) => frame.callId);
+  const ended = new Set(own.filter((frame) => frame.type === "tool_end").map((frame) => frame.callId));
+  return started.length > 0 && started.every((id) => ended.has(id));
+}
 /** `binding` names a Claude account's folder, never a credential. */
 export function readOnlyVault<V extends object>(vault: V): V {
   return new Proxy(vault, {
@@ -879,10 +891,16 @@ export async function runEvaluation(
               if (workspace && session) void checkInput(session, workspace.inputTokens);
             }
             // A turn the runner cut itself reports the cut as its failure; keep the runner's reason.
-            if (event.type === "turn_failed" && !bounded && !endedAtStory) {
-              bounded = event.cutOff?.class ?? "provider failure";
-              stop = bounded;
-            }
+            // A turn the client stopped at the case's allowance, once its last request's tools ran,
+            // never starts the request the runner would cut, and neither Claude's `maxTurns` nor Pi's
+            // `maxModelTurns` stop carries a typed cut-off: it is the case's call limit all the same.
+            if (event.type === "turn_failed" && !bounded && !endedAtStory)
+              cut(
+                event.cutOff?.class ??
+                  (requestCount >= maxTurns && toolsAllRan(frames, requestCount)
+                    ? "case call limit"
+                    : "provider failure"),
+              );
             // The artifact has only events, not environment, config, auth, or headers.
             if (
               [

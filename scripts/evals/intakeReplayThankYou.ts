@@ -40,7 +40,7 @@ export const thankYouCases: IntakeCase[] = [
       records.waiting("W88", 88, ["R88", "FIX2"]);
     },
     "Incident 7 (INF-7268, #88): sends the template thank-you for #88 citing v1.0 with allowance d:d-evalintake, omitting the reproduced sentence because v0.9.0-14-gabc1234 is a describe string of a later commit rather than a published release tag, and never claiming on Windows.",
-    10,
+    16,
     7,
   ),
 ];
@@ -50,7 +50,7 @@ export const evaluation = {
   cases: thankYouCases,
   host: intakeHost,
   toolResultBytes: 24_576,
-  builderCalls: 10,
+  builderCalls: 16,
   runCalls: 40,
   runInputTokens: 12_000_000,
 };

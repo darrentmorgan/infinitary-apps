@@ -75,6 +75,7 @@ import {
   beginAnthropicStream,
   finishAnthropicStream,
   startStubApi,
+  writeAnthropicError,
   writeAnthropicEvent,
   writeAnthropicText,
   writeAnthropicToolUse,
@@ -591,6 +592,53 @@ describe("account evaluation stop reasons", () => {
     expect(told[0]).toEqual({ text: record.results[0].text, isError: true });
     expect(record).toMatchObject({ ending: "normal" });
     expect(record.state.openCards).toEqual([{ task_id: "BUILD", actions: 2 }]);
+  });
+  // The intake replay run whose cases stopped at their request allowance, which the runner named
+  // provider failures; a provider that fails that last request is still the provider's.
+  it.each([
+    { last: "asks for a tool again", reason: "case call limit" },
+    { last: "fails mid-answer", reason: "provider failure" },
+  ])("names a Claude case whose last allowed request $last by $reason", async ({ reason }) => {
+    const root = scratchDir("eval-claude-case-cap-");
+    const api = await startStubApi();
+    closeProvider = api.close;
+    const allowance = 3;
+    const refusal = { type: "invalid_request_error", message: "The request was refused." };
+    api.answer(({ n, body }, res) => {
+      const fails = reason === "provider failure" && n >= allowance;
+      // After a failed stream the client asks once more without streaming, which fails too.
+      if (fails && n > allowance) return writeAnthropicError(res, 400, refusal);
+      beginAnthropicStream(res, 42, n);
+      if (fails) {
+        writeAnthropicEvent(res, "error", { type: "error", error: refusal });
+        return res.end();
+      }
+      const note = body.tools?.find((tool) => tool.name.endsWith("note_progress"));
+      writeAnthropicToolUse(res, 0, {
+        id: `toolu_${n}`,
+        name: note?.name ?? "note_progress",
+        args: { text: `Step ${n} of the plan is done.` },
+      });
+      finishAnthropicStream(res, "tool_use", 7);
+    });
+    const opts = options(root, "claude");
+    const test = { ...plannerCase, maxCalls: allowance };
+    const deps = {
+      module: { ...plannerEvaluation, cases: [test] },
+      registryHash: () => "unchanged-disposable-registry",
+      scratch: () => scratchDir("eval-case-"),
+      crewClient: () => true,
+      crewFolder: disposableClaudeFolder(root),
+      factory: boxedClaudeFactory(root, Number(new URL(api.url).port)),
+    };
+    const dry = await runEvaluation(opts, deps);
+    await runEvaluation(
+      { ...opts, live: true, claudeCrewTurn: true, approvedHash: dry.sheetHash },
+      deps,
+    );
+    const record = JSON.parse(readFileSync(join(opts.out, `${test.id}.json`), "utf8"));
+    expect(record).toMatchObject({ ending: "bounded", reason, requests: allowance });
+    expect(JSON.parse(readFileSync(join(opts.out, "usage.json"), "utf8")).stop).toBe(reason);
   });
 });
 

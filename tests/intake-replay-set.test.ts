@@ -61,6 +61,21 @@ describe("outside intake section-to-step replay map (INF-9438 part 1)", () => {
     }
   });
 
+  // The proposer and send task cases run in two sheets each; a case left out of both never runs.
+  it("runs each step's cases once each across the sheets the map names", async () => {
+    for (const step of ALL_STEPS) {
+      const held: string[] = [];
+      for (const path of STEP_MODULES[step].modules) {
+        const sheet = new URL(`../${path}`, import.meta.url).href;
+        const { evaluation } = (await import(/* @vite-ignore */ sheet)) as {
+          evaluation: { cases: { id: string }[] };
+        };
+        held.push(...evaluation.cases.map((test) => test.id));
+      }
+      expect(held.sort()).toEqual([...STEP_MODULES[step].cases].sort());
+    }
+  });
+
   it("maps edited sections in a unified diff to the exact steps and cases", () => {
     const ranges = parseSectionRanges(PAGE);
     const sendSection = ranges.find((r) => r.heading === "The thank-you send task");

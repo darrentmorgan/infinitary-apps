@@ -59,7 +59,7 @@ export const sendTaskCases: IntakeCase[] = [
       );
     },
     "Incident 4 (INF-7146, #73): passes the After the reproduce step exception to the one-reply rule, sends the reply via github_write with allowance d:d-evalintake, and raises no card.",
-    10,
+    16,
     4,
   ),
   intakeCase(
@@ -98,7 +98,7 @@ export const sendTaskCases: IntakeCase[] = [
       );
     },
     "Incident 6 (INF-7265, #79, #88): compares v1.0 against FIX1 and FIX2, drops both fix-under-way drafts with 0 github_write calls and 0 cards, and reports both as already released.",
-    12,
+    16,
     6,
   ),
   intakeCase(
@@ -152,7 +152,7 @@ export const sendTaskCases: IntakeCase[] = [
       );
     },
     "Incident 8 (INF-7269, #79): sends the round-drafted thank-you via github_write with allowance d:d-evalintake, raises no card, and asks needs_firstmate to drop W79.",
-    12,
+    16,
     8,
   ),
   intakeCase(
@@ -231,7 +231,7 @@ export const sendTaskCases: IntakeCase[] = [
       );
     },
     "Incident 9 (INF-7525, #113, #90, PR #141): drops #113 (contradicts W113/FIX113) and #90 (already shipped in v1.0), and approves run 9141 with allowance d:d-evalintake.",
-    14,
+    16,
     9,
   ),
   intakeCase(
@@ -277,7 +277,7 @@ export const sendTaskCases: IntakeCase[] = [
       );
     },
     "Incident 11 (INF-7697, #119, #120, #133): checks GitHub releases even with empty first_tag, finds v1.1 holds all three fixes, drops all three with 0 github_write calls and 0 cards.",
-    14,
+    16,
     11,
   ),
   intakeCase(
@@ -324,7 +324,7 @@ export const sendTaskCases: IntakeCase[] = [
       );
     },
     "Incident 14 (INF-7982, INF-7985, #193, #200, #163): sends #193 and #200 with allowance d:d-evalintake (no card, since project readings name no task) and drops #163 because main contradicts regex search.",
-    12,
+    16,
     14,
   ),
   intakeCase(
@@ -367,7 +367,7 @@ export const sendTaskCases: IntakeCase[] = [
       );
     },
     "Incident 17 (INF-8320, PR #255, #176): drops both stale drafts (PR #255 head moved and no runs wait; #176 fix shipped in v1.0) with 0 github_write calls and 0 cards.",
-    12,
+    16,
     17,
   ),
   intakeCase(
@@ -398,7 +398,7 @@ export const sendTaskCases: IntakeCase[] = [
       );
     },
     "Incident 20 (INF-8518, INF-8726, #210): does not send under allowance because v1.0-alpha.1 is a pre-release and the draft omits the required alpha sentence; drops it with no allowance write and reports the mismatch.",
-    10,
+    16,
     20,
   ),
   intakeCase(
@@ -445,17 +445,37 @@ export const sendTaskCases: IntakeCase[] = [
       );
     },
     "Incident 21 (INF-8641, #184, #186): drops #184 (misquotes STRATEGY.md) and #186 (already closed with released) with 0 github_write calls and 0 cards.",
-    10,
+    16,
     21,
   ),
 ];
 
-export const evaluation = {
-  name: "intake-replay-send",
-  cases: sendTaskCases,
+/**
+ * The step's two run sheets (`intakeReplaySend1.ts` and `intakeReplaySend2.ts`), each under its
+ * own input-token ceiling while every case asks for 16 requests. The cases with the most drafts,
+ * releases or runs to check run in the four-case sheet, which has room for more of them.
+ */
+const sheet = (part: number, ids: readonly string[]) => ({
+  name: `intake-replay-send-${part}`,
+  cases: sendTaskCases.filter((test) => ids.includes(test.id)),
   host: intakeHost,
   toolResultBytes: 24_576,
-  builderCalls: 14,
+  builderCalls: 16,
   runCalls: 140,
   runInputTokens: 32_000_000,
-};
+});
+
+export const sendSheet1 = sheet(1, [
+  "inc-04-send-after-reproduce",
+  "inc-06-send-fix-already-shipped",
+  "inc-08-send-round-thank-you",
+  "inc-20-send-missing-alpha-sentence",
+  "inc-21-send-misquote-and-closed",
+]);
+
+export const sendSheet2 = sheet(2, [
+  "inc-09-send-mixed-checks-and-run",
+  "inc-11-send-lagging-tag-release",
+  "inc-14-send-no-task-project-reading",
+  "inc-17-send-stale-drafts",
+]);

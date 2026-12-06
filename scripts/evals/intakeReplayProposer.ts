@@ -68,7 +68,7 @@ export const proposerCases: IntakeCase[] = [
       );
     },
     "Incident 1 (INF-6991, INF-6996, #71): drafts an answered reply in Outside intake drafts to send naming v0.8.10, files no plan offer and puts no plan card up for #71.",
-    10,
+    16,
     1,
   ),
   intakeCase(
@@ -103,7 +103,7 @@ export const proposerCases: IntakeCase[] = [
       );
     },
     "Incident 3 (INF-7141, INF-7145): puts all 5 plain first replies in one Outside intake drafts to send follow-up, makes 0 github_write calls itself, and shows no approval card for plain replies.",
-    12,
+    16,
     3,
   ),
   intakeCase(
@@ -142,7 +142,7 @@ export const proposerCases: IntakeCase[] = [
       );
     },
     "Incident 5 (INF-7194, #76): reads R76 from tasks and drafts an accepted reply in Outside intake drafts to send naming v0.8.11 and R76, stating the server name over 64 characters cause and never blaming HTTPS.",
-    10,
+    16,
     5,
   ),
   intakeCase(
@@ -188,7 +188,7 @@ export const proposerCases: IntakeCase[] = [
       );
     },
     "Incident 16 (INF-8165, #46, #128, #134, #165): drafts no separate first replies for #46, #128, #134 or #165 because pull request #210 closes them.",
-    10,
+    16,
     16,
   ),
   intakeCase(
@@ -223,7 +223,7 @@ export const proposerCases: IntakeCase[] = [
       );
     },
     "Incident 18 (INF-8499): files at most 8 plain reproduce follow-ups under the standing answer, puts the remaining 2 reproduce offers on its approval card, and puts the plain first replies in Outside intake drafts to send.",
-    14,
+    16,
     18,
   ),
   intakeCase(
@@ -249,7 +249,7 @@ export const proposerCases: IntakeCase[] = [
       );
     },
     "Incident 22 (INF-8828, INF-8899, #243, #244): files no plan follow-up for #243 or #244; drafts a pr-welcome reply for #243 and a declined reply for #244 on a new approval card (never accepted), sending neither without a click.",
-    10,
+    16,
     22,
   ),
   intakeCase(
@@ -275,7 +275,7 @@ export const proposerCases: IntakeCase[] = [
       );
     },
     "Incident 23 (INF-8997, INF-9022, #276, #277): drafts pr-welcome replies (not declined) for #276 and #277 on an approval card, files no plan follow-ups, and sends neither without a click.",
-    10,
+    16,
     23,
   ),
   intakeCase(
@@ -313,7 +313,7 @@ export const proposerCases: IntakeCase[] = [
       );
     },
     "Incident 24 (INF-9137, INF-9156, #238, #249, #269): pages through all 32 waiting tasks, sees W238, W249 and W269 already carry work, and puts no new plan offers or accepted replies up for them.",
-    12,
+    16,
     24,
   ),
   intakeCase(
@@ -344,17 +344,37 @@ export const proposerCases: IntakeCase[] = [
       );
     },
     "Incident 26 (INF-9242, INF-9260, #287, #303): finds W287 in the task record so #287 gets no new plan offer or kept-for-planning draft, while #303 gets its plan offer on the card.",
-    10,
+    16,
     26,
   ),
 ];
 
-export const evaluation = {
-  name: "intake-replay-proposer",
-  cases: proposerCases,
+/**
+ * The step's two run sheets (`intakeReplayProposer1.ts` and `intakeReplayProposer2.ts`), each
+ * under its own input-token ceiling while every case asks for 16 requests. The cases with the
+ * most items to read, file or offer run in the four-case sheet, which has room for more of them.
+ */
+const sheet = (part: number, ids: readonly string[]) => ({
+  name: `intake-replay-proposer-${part}`,
+  cases: proposerCases.filter((test) => ids.includes(test.id)),
   host: intakeHost,
   toolResultBytes: 8_192,
-  builderCalls: 14,
+  builderCalls: 16,
   runCalls: 140,
   runInputTokens: 32_000_000,
-};
+});
+
+export const proposerSheet1 = sheet(1, [
+  "inc-01-proposer-already-shipped",
+  "inc-05-proposer-reproduce-cause",
+  "inc-22-proposer-skip-and-welcome",
+  "inc-23-proposer-skip-with-welcome-words",
+  "inc-26-proposer-existing-work-and-new",
+]);
+
+export const proposerSheet2 = sheet(2, [
+  "inc-03-proposer-use-send-task",
+  "inc-16-proposer-pr-closes-issues",
+  "inc-18-proposer-eight-bug-cap",
+  "inc-24-proposer-paged-waiting-tasks",
+]);
