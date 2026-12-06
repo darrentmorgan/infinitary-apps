@@ -152,11 +152,10 @@ describe("approved welcome document", () => {
     expect(starters.filter(drawn)).toHaveLength(4);
   });
 
-  it("keeps the legacy welcome note shape for saved welcome card tests", () => {
-    expect(WELCOME_NOTE).toEqual({
-      title: WELCOME_TITLE,
-      body: WELCOME_BODY,
-    });
+  it("keeps the legacy welcome note shape for saved welcome card tests, without a dead answer field", () => {
+    expect(WELCOME_NOTE.title).toBe("How we work");
+    expect(WELCOME_NOTE.body).toContain('data-inf-app-body="welcome"');
+    expect("answer" in WELCOME_NOTE).toBe(false);
   });
 
   it("stays prose: its one script moves its figure, and it brings no style sheet", () => {

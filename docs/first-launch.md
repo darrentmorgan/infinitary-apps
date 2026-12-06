@@ -36,10 +36,10 @@ Sign-in happens right there: a chip runs the provider's own flow (Pi's select, a
 While a sign-in step is up (`data-sign-in-step`), the band takes the held input's room, the input is hidden, and a window under 720 pixels tall hides the heading, so a code step fits the smallest window without scrolling (INF-842).
 The input is disabled meanwhile, with its own line ("connect a subscription first") and at full opacity so the line reads over a bright desktop, and hold-to-talk is ignored in the same state.
 Before the window's first read of the gate settles, nobody knows yet whether it is up, so the input is held the same way: no typing, files, focus or hold-to-talk (`mainInputHeld`, `src/renderer/src/app/composer.ts`).
-Words sent in that moment would reach a first mate that cannot answer and skip the welcome.
+Words sent in that moment would reach a first mate that cannot answer and skip the stage greeting.
 The held input keeps its usual hint at full strength, as the gated input does, so nothing fades in or out when the gate's caption arrives.
 A first read that fails still settles it, and the input opens as it did before any read rather than waiting for a read that may not come.
-An answer that would open the input applies only after the window's fence (`docs/architecture.md` section 17), so every push the core sent before answering, the welcome's card among them, reaches the window before the input opens.
+An answer that would open the input applies only after the window's fence (`docs/architecture.md` section 17), so every push the core sent before answering reaches the window before the input opens.
 A newer read wins over an older one still waiting at the fence.
 An account connected while the gate is up - one that cannot answer yet - shows in place of its chip, with a hollow dot and why when the app knows ("install Claude Code first" when the Mac has no Claude Code, "not signed in" for a login not signed in yet), and the caption restates the one remaining need: "Your first mate still needs a subscription that answers - Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in."
 
@@ -52,7 +52,7 @@ The words live in `src/renderer/src/app/firstRunGateWords.ts`, and the input rea
 A short window keeps that sentence, since it says what the check may cost before it is pressed, and the band scrolls.
 The provider chips stay below it for a person who would rather connect a subscription, and a Mac that controls another's first mate runs the same check there.
 
-A person with only Claude on this Mac completes the first launch on it: the Claude chip goes straight to the Mac's own login (Claude signs in one way), the gate closes, and the first mate - seated on Claude (`docs/architecture.md` §16.1) - owns the host-presented welcome and answers the first turn.
+A person with only Claude on this Mac completes the first launch on it: the Claude chip goes straight to the Mac's own login (Claude signs in one way), the gate closes, the stage greets them, and the first mate - seated on Claude (`docs/architecture.md` §16.1) - answers the first turn.
 `tests/e2e/first-launch.spec.ts` runs it against the mock provider through the SDK's own client, as a user the Keychain holds no Claude login for, so the sign-in never reaches the person's own (`tests/e2e/claudeSeat.ts`).
 
 The gate is **derived, never flagged**: `FirstRunService` (`src/core/ firstRun.ts`) reads it as "no routable model can answer the first mate" - its provider's role and an account the seat can stand on (`Flagship.servesFirstmate`), the exact pre-flight `resolveModel` (`firstmateModelPick.ts`) performs before a session can be built.
@@ -92,7 +92,7 @@ Continue runs seven steps in a list under "Setting up your first mate on studio"
 6. **Connect from here** - port 47623: Join by its address's two requests, asked again every two seconds for up to a minute while the first mate there opens, or for as long as a Mac account that is not logged in waits for its login, which a line says.
    Its key line was said yes to at step 1, so it joins without asking again.
 7. **Connect a subscription for it** - joined, the window starts over as that computer's, whose own first launch signs in from here.
-   This computer joined it from its own first launch as a Mac that runs work, and that first mate's "Finish setting up" card for this computer (`docs/devices.md`) waits while no subscription answers it, so the subscription step shows first; once one answers, the welcome goes up and the card follows it.
+   This computer joined it from its own first launch as a Mac that runs work, and that first mate's "Finish setting up" card for this computer (`docs/devices.md`) waits while no subscription answers it, so the subscription step shows first; once one answers, the stage greeting is recorded and the card follows it.
 
 The first five are one core request, `inf:devices:home-at`, asked again with each answer as Join by its address asks (`src/core/devices/homeAt.ts`, `docs/devices.md`, "Setting the first mate up from a first launch").
 A stop marks its step and says what stopped it and what to try (`homeAtRefusalLines`, `src/shared/homeAt.ts`), with **Ask again**, **Set it up with commands** and **Back** (to the address form, its fields kept), and a footer such as "4 more steps not started · nothing changed on studio", or that the first mate keeps running there once it started; once an account was made or the Ubuntu package went in, neither the footer nor the stop's own words say nothing changed, and the stop ends with Ask again or the commands instead.
@@ -279,8 +279,8 @@ The captain's calls of 2026-10-06 (FI3-1124, on a reviewed plan) and 2026-10-12:
 
 ## What is deliberately not here
 
-- No first-run flag, no tour of the window, no coach marks on it, no pre-seeded sample task; the welcome's presentation stays inside its own card, and the first crewmate's note inside its own.
-- One surface teaches personalize, the create-your-own-panel slot above; there is no paragraph in the welcome, no reactive tip and no copy branch on the "Your panels" row.
+- No first-run flag, no tour of the window, no coach marks on it, no pre-seeded sample task; the stage greeting sits on the empty stage without opening a card, and the first crewmate's note stays inside its own.
+- One surface teaches personalize, the create-your-own-panel slot above; there is no paragraph in the stage greeting, no reactive tip and no copy branch on the "Your panels" row.
 - The input while gated does not park a typed turn; the captain chose the disabled input.
   `parkedCaptainTurn` stays what it was, the benched- flagship rung's.
 

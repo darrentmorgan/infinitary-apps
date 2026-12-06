@@ -838,10 +838,10 @@ export function StackedCard({
 }
 
 /**
- * The welcome's folder starter (docs/first-launch.md, "The welcome"): the
- * pick is added as a project and named under the card's title, with focus
- * in the message box; a refusal takes the card's error line, and a cancel
- * changes nothing.
+ * A saved welcome card's folder starter (docs/first-launch.md, "The stage
+ * greeting"): the pick is added as a project and named under the card's
+ * title, with focus in the message box; a refusal takes the card's error
+ * line, and a cancel changes nothing.
  */
 async function addPickedFolder(cardId: string): Promise<void> {
   useShellStore.setState((s) => ({ cardActionErrors: withoutKey(s.cardActionErrors, cardId) }));
@@ -859,9 +859,10 @@ async function addPickedFolder(cardId: string): Promise<void> {
 }
 
 /**
- * The welcome's kunchenguid/firstmate starter (docs/first-launch.md, "The welcome"):
- * picks the folder and drafts the migration ask in the message box without sending;
- * a refusal takes the card's error line, and a cancel changes nothing.
+ * A saved welcome card's kunchenguid/firstmate starter (docs/first-launch.md,
+ * "The stage greeting"): picks the folder and drafts the migration ask in the
+ * message box without sending; a refusal takes the card's error line, and a
+ * cancel changes nothing.
  */
 async function draftPickedFirstmateFolder(cardId: string): Promise<void> {
   useShellStore.setState((s) => ({ cardActionErrors: withoutKey(s.cardActionErrors, cardId) }));
