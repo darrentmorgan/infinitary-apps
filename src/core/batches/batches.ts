@@ -1107,11 +1107,13 @@ export class Batches {
       else if (held.record !== record) this.save(repo.id, held.record);
       return held.record;
     }
-    // N2: never release a hold on a declared pass or green rerun while a held member's
-    // approval ended (releasing would let the merge's last look withdraw it and push without it).
+    // N2: never release a hold on a declared pass, green rerun or cleared rules hold while
+    // a held member's approval ended (releasing would let the merge's last look withdraw it).
     if (open.hold) {
-      const checked = this.withCurrentApprovals(repo, record);
-      if (checked !== record) record = this.save(repo.id, checked);
+      if (open.hold.reason === "checks") {
+        const checked = this.withCurrentApprovals(repo, record);
+        if (checked !== record) record = this.save(repo.id, checked);
+      }
       if (hasMemberRefusal(record, "approval")) return record;
     }
     // Checks that run again end a hold of failed checks: the repair judged a flake.
@@ -1515,9 +1517,7 @@ export class Batches {
     if (record.open && !this.atBatchAddress(repo, record.open)) return record;
     const current = this.withCurrentApprovals(repo, record);
     if (current !== record) record = this.save(repo.id, current);
-    const wasHeld = Boolean(
-      record.open && (record.open.hold !== undefined || record.open.holds !== undefined),
-    );
+    const wasHeld = Boolean(record.open?.hold);
     // Stop rule (INF-5323): a held batch with an unapproved member pushes nothing even on retry;
     // an automatic pass also stops on a combine refusal so it does not spin and re-wake (R2).
     if (

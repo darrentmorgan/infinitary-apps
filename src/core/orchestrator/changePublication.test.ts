@@ -744,9 +744,12 @@ describe("the route a held batch's fix is published on", () => {
 
       let record: BatchRecord = {
         ...EMPTY_BATCH_RECORD,
-        fixes: [repair],
-        fixHeads: { [repair]: fix },
-        held: [held],
+        repairSet: {
+          held: [held],
+          members: [],
+          sentBack: [],
+          fixes: [{ taskId: repair, boundCommit: fix }],
+        },
       };
       const enqueued: BatchChange[] = [];
       const at = setup({
@@ -808,7 +811,15 @@ describe("the route a held batch's fix is published on", () => {
       const elsewhere = commit("other.md", "chore: an unrelated version");
       const earlier = commit("parser.ts", "fix(parser): read dates in one zone");
       run("checkout", "--quiet", "fm/task-ab12cd34");
-      record = { ...record, fixBases: { [repair]: elsewhere } };
+      record = {
+        ...record,
+        repairSet: {
+          held: [held],
+          members: [],
+          sentBack: [],
+          fixes: [{ taskId: repair, boundCommit: fix, base: elsewhere }],
+        },
+      };
       expect(await at.service.publication.open("ab12cd34", { title, presentation: 1 })).toContain(
         "its branch no longer builds on the batch's version",
       );
@@ -819,7 +830,15 @@ describe("the route a held batch's fix is published on", () => {
       // Another task's repair declared at another commit: this branch carries no declaration,
       // and names every commit past the default branch.
       const declared = record;
-      record = { ...record, fixes: ["repair09"], fixHeads: { repair09: held } };
+      record = {
+        ...record,
+        repairSet: {
+          held: [held],
+          members: [],
+          sentBack: [],
+          fixes: [{ taskId: "repair09", boundCommit: held }],
+        },
+      };
       expect(await at.service.publication.open("ab12cd34", { title, presentation: 1 })).toContain(
         inherited,
       );
@@ -837,16 +856,37 @@ describe("the route a held batch's fix is published on", () => {
         heldBase,
       });
       for (const kept of [
-        { ...declared, fixBases: {}, line: [waits(earlier, elsewhere)] },
+        {
+          ...declared,
+          repairSet: {
+            held: [held],
+            members: [],
+            sentBack: [],
+            fixes: [{ taskId: repair, boundCommit: fix }],
+          },
+          line: [waits(earlier, elsewhere)],
+        },
         { ...declared, line: [waits(fix, held)] },
-        { ...EMPTY_BATCH_RECORD, held: [held], line: [waits(fix, held)] },
+        {
+          ...EMPTY_BATCH_RECORD,
+          repairSet: { held: [held], members: [], sentBack: [], fixes: [] },
+          line: [waits(fix, held)],
+        },
       ]) {
         record = kept;
         expect(await at.service.publication.open("ab12cd34", { title, presentation: 1 })).toBe(
           BATCH_OPEN_WORDS.confirmed("fm/task-ab12cd34"),
         );
       }
-      record = { ...declared, fixBases: { [repair]: held } };
+      record = {
+        ...declared,
+        repairSet: {
+          held: [held],
+          members: [],
+          sentBack: [],
+          fixes: [{ taskId: repair, boundCommit: fix, base: held }],
+        },
+      };
 
       expect(await at.service.publication.open("ab12cd34", { title, presentation: 1 })).toBe(
         BATCH_OPEN_WORDS.confirmed("fm/task-ab12cd34"),

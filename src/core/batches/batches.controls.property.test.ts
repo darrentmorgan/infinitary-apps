@@ -560,9 +560,9 @@ async function runHeldCase(seed: number) {
       }
     }
 
-    // N5: while a held batch stays open on a non-answer step without an approved fix joining,
+    // N5: while a checks-held batch stays open on a non-answer step without an approved fix joining,
     // its member list changes only on answers (catches N2 silent drop on green rerun / passed).
-    if (!isAnswer && sameBatch && after.open && before.open.hold) {
+    if (!isAnswer && sameBatch && after.open && before.open.hold?.reason === "checks") {
       const beforeFixJoining = step.kind === "approve-fix";
       if (!beforeFixJoining) {
         expect(

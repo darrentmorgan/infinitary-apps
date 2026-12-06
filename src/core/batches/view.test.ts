@@ -285,8 +285,14 @@ describe("batches.list", () => {
     expect(
       one({
         ...RECORD,
-        fixes: ["t-repair"],
-        open: { ...open, repair: "t-repair", awaits: "t-repair" },
+        repairSet: {
+          held: [HEAD],
+          members: [{ taskId: "t-parser", head: "4444444444444444444444444444444444444444" }],
+          sentBack: [],
+          fixes: [{ taskId: "t-repair" }],
+          awaits: "t-repair",
+        },
+        open: { ...open, repair: "t-repair" },
       }),
     ).toMatchObject({
       repair: {
@@ -301,7 +307,14 @@ describe("batches.list", () => {
     expect(
       one({
         ...RECORD,
-        open: { ...open, repair: "t-repair", passed: { head: HEAD, checks: ["lint"] } },
+        repairSet: {
+          held: [HEAD],
+          members: [{ taskId: "t-parser", head: "4444444444444444444444444444444444444444" }],
+          sentBack: [],
+          fixes: [],
+          passed: { head: HEAD, checks: ["lint"] },
+        },
+        open: { ...open, repair: "t-repair" },
       }),
     ).toMatchObject({ passed: true });
     // No hold, no repair.
@@ -311,7 +324,6 @@ describe("batches.list", () => {
 
   // The plan's words for the early run (docs/forge.md, "A held batch"): the panel says the fix is checked before approval.
   it("names the declared fix a held batch's checks run with before approval, until that run fails", () => {
-    const open = RECORD.open as NonNullable<BatchRecord["open"]>;
     const fix = {
       taskId: "t-repair",
       branch: "inf/repair",
@@ -331,12 +343,32 @@ describe("batches.list", () => {
     };
     const one = (record: BatchRecord) =>
       batchesView(sources([{ ...METER, batch: record }])).repos[0]?.open?.checkingFix;
-    expect(one({ ...RECORD, open: { ...open, trial } })).toEqual({
+    expect(
+      one({
+        ...RECORD,
+        repairSet: {
+          held: [HEAD],
+          members: [{ taskId: "t-parser", head: "4444444444444444444444444444444444444444" }],
+          sentBack: [],
+          fixes: [{ taskId: "t-repair", trial }],
+        },
+      }),
+    ).toEqual({
       taskId: "t-repair",
       key: "MTR-19",
       title: "Repair",
     });
-    expect(one({ ...RECORD, open: { ...open, trial: { ...trial, failed: ["lint"] } } })).toBeNull();
+    expect(
+      one({
+        ...RECORD,
+        repairSet: {
+          held: [HEAD],
+          members: [{ taskId: "t-parser", head: "4444444444444444444444444444444444444444" }],
+          sentBack: [],
+          fixes: [{ taskId: "t-repair", trial: { ...trial, failed: ["lint"] } }],
+        },
+      }),
+    ).toBeNull();
     expect(one(RECORD)).toBeNull();
   });
 

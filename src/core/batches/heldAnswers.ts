@@ -398,7 +398,7 @@ export function reconcileCurrentApprovals(
   record: BatchRecord,
 ): BatchRecord {
   let next = record;
-  const heldOpen = record.open?.hold ? record.open : undefined;
+  const heldOpen = record.open?.hold?.reason === "checks" ? record.open : undefined;
   const toSettle: string[] = [];
   for (const entry of [...record.line, ...(record.open?.members ?? [])]) {
     const approved = owner.approved(entry.taskId, entry.head, repo);

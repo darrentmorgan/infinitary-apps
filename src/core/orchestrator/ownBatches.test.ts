@@ -589,7 +589,9 @@ describe("the batches of a person's own, wired to the task record", () => {
         plain.combine({
           ...input,
           changes: input.changes.map((change) =>
-            change.fix ? { ...change, heldBase: input.held?.at(-1) as string } : change,
+            input.fixTasks?.has(change.taskId)
+              ? { ...change, heldBase: input.held?.at(-1) as string }
+              : change,
           ),
         }),
     };

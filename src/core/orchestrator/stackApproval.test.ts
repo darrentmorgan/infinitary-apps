@@ -147,7 +147,6 @@ it.each(["unchanged", "changed", "clash"] as const)(
     for (const bad of [
       { ...admitted, admission: undefined },
       { ...admitted, head: parent.head },
-      { ...admitted, fix: true as const },
       { ...admitted, fork: "outside/meter" },
       {
         ...admitted,
@@ -156,6 +155,26 @@ it.each(["unchanged", "changed", "clash"] as const)(
       { ...admitted, heldBase: movedBase },
     ])
       expect(stackReplayFor(tasks, repo(), bad, current)).toBeUndefined();
+    const withFix = repo();
+    expect(
+      stackReplayFor(
+        tasks,
+        {
+          ...withFix,
+          batch: {
+            ...(withFix.batch ?? { line: [], receipts: [], leftOut: [] }),
+            repairSet: {
+              held: [],
+              members: [],
+              sentBack: [],
+              fixes: [{ taskId: admitted.taskId }],
+            },
+          },
+        },
+        admitted,
+        current,
+      ),
+    ).toBeUndefined();
     const nextPermission = { ...pa, lineage: [step] };
     for (const altered of [
       { ...nextPermission, id: "another-click" },
