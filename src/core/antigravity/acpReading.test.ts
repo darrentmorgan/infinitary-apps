@@ -359,6 +359,7 @@ describe("the level sent after anything the program says about levels", () => {
           const { value } = openingThinking(choice, asked, quick);
           if (value !== undefined) expect(offered).toContain(value);
           if (offered.length === 0) expect(value).toBeUndefined();
+          else if (asked !== "off") expect(value).toBeDefined();
         }
       }
     }
