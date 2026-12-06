@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { Button } from "../design";
 import { FactDot, PlanMark } from "../design/core/TaskFacts";
 import { cardOfBlock } from "./crewmateState";
+import { ReportText } from "./ReportText";
 import { SentRows } from "./SentRows";
 
 /**
@@ -390,7 +391,7 @@ export function CrewmateLines({
                     )}
                   </div>
                   <div className="ti">{line.summary}</div>
-                  {open && <div className="text">{line.text}</div>}
+                  {open && <ReportText text={line.text} />}
                 </div>
               </Line>
             );
