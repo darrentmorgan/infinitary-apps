@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "5a9f2a4e6c96c2e3"
+    "f79952657fd9f505"
   "#appearance":
     "ab2db7813aa64607"
   "#fonts":
