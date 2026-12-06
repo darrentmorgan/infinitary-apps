@@ -1135,6 +1135,7 @@
 "commandWhatsNewShow" = "새로운 기능 보기";
 "commandWhatsNewShowWords" = "릴리스, 노트, 변경, 버전";
 "composerContinueWriting" = "계속 쓰기";
+"composerFilesBudget" = "메시지 하나에는 파일을 합쳐서 %1$@MB까지 담을 수 있어요.";
 "composerFolderNotProject" = "이 폴더를 프로젝트로 추가할 수 없어요.";
 "composerFolderProject" = "이 폴더는 이미 내 프로젝트예요.";
 "composerHintFeedback" = "%1$@: Infinitary 제작자에게 문제나 아이디어를 알립니다";

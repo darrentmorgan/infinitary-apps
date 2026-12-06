@@ -1194,6 +1194,7 @@ public enum PhoneMessages {
     public static func `commandWhatsNewShow`() -> String { PhoneWords.format("commandWhatsNewShow", []) }
     public static func `commandWhatsNewShowWords`() -> String { PhoneWords.format("commandWhatsNewShowWords", []) }
     public static func `composerContinueWriting`() -> String { PhoneWords.format("composerContinueWriting", []) }
+    public static func `composerFilesBudget`(`max`: String) -> String { PhoneWords.format("composerFilesBudget", [`max`]) }
     public static func `composerFolderNotProject`() -> String { PhoneWords.format("composerFolderNotProject", []) }
     public static func `composerFolderProject`() -> String { PhoneWords.format("composerFolderProject", []) }
     public static func `composerHintFeedback`(`command`: String) -> String { PhoneWords.format("composerHintFeedback", [`command`]) }
@@ -7355,6 +7356,7 @@ extension PhoneWords {
         "commandWhatsNewShow": [],
         "commandWhatsNewShowWords": [],
         "composerContinueWriting": [],
+        "composerFilesBudget": ["max"],
         "composerFolderNotProject": [],
         "composerFolderProject": [],
         "composerHintFeedback": ["command"],

@@ -79,6 +79,8 @@ import { type TakeOverOutcome, ViewTakeOver, viewTakeOverWords } from "./viewTak
 const HOME_RESET = contractChange("home-reset");
 /** The first mate takes a whole set of pictures in one message (docs/composer.md, "Paste and limits"). */
 const PICTURE_SETS = contractChange("message-picture-sets");
+/** The first mate takes any attached file up to 25 MB together in one message (docs/composer.md, "Files"). */
+const ANY_FILES = contractChange("message-any-files");
 /** A project's name and tags changed from here (`paired-project-edits.md`). */
 const PAIRED_PROJECT_EDITS = contractChange("paired-project-edits");
 /** A home that keeps a custom connection's allowance reader (`custom-allowance-reader.md`). */
@@ -638,6 +640,7 @@ export class ViewBackend {
         : {}),
       ...(listsChange(state.homeChanges, HOME_RESET) ? { homeResets: true as const } : {}),
       ...(listsChange(state.homeChanges, PICTURE_SETS) ? { pictureSets: true as const } : {}),
+      ...(listsChange(state.homeChanges, ANY_FILES) ? { anyFiles: true as const } : {}),
       ...(listsChange(state.homeChanges, SIGN_IN_ATTEMPTS)
         ? { signInAttempts: true as const }
         : {}),
@@ -807,7 +810,7 @@ export class ViewBackend {
       throw new Error(
         `Update Infinitary on ${HOME.the} before pictures or files go from the Crewmate tab.`,
       );
-    if (crewmateLineTooLong(channel, rawArgs))
+    if (crewmateLineTooLong(channel, rawArgs, this.link.state().homeChanges))
       throw new Error(
         `This message is too large to send to ${HOME.the}. Send fewer or smaller pictures or files.`,
       );

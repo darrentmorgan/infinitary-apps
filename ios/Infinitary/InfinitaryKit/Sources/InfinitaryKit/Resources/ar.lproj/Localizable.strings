@@ -1135,6 +1135,7 @@
 "commandWhatsNewShow" = "عرض ما الجديد";
 "commandWhatsNewShowWords" = "إصدار, ملاحظات, تغييرات, نسخة";
 "composerContinueWriting" = "متابعة الكتابة";
+"composerFilesBudget" = "تحمل الرسالة حتى %1$@ ميغابايت من الملفات معًا.";
 "composerFolderNotProject" = "تعذّرت إضافة هذا المجلد كمشروع.";
 "composerFolderProject" = "هذا المجلد من مشاريعك بالفعل.";
 "composerHintFeedback" = "%1$@: أخبر صانع Infinitary بمشكلة أو فكرة";

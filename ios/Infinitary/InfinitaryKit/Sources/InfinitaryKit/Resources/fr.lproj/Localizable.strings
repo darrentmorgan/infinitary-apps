@@ -1135,6 +1135,7 @@
 "commandWhatsNewShow" = "Afficher les nouveautés";
 "commandWhatsNewShowWords" = "version, notes, nouveautés, modifications";
 "composerContinueWriting" = "Continuer à écrire";
+"composerFilesBudget" = "Un message porte jusqu’à %1$@ Mo de fichiers au total.";
 "composerFolderNotProject" = "Impossible d’ajouter ce dossier comme projet.";
 "composerFolderProject" = "Ce dossier fait déjà partie de vos projets.";
 "composerHintFeedback" = "%1$@ : signalez un problème ou une idée au créateur d’Infinitary";

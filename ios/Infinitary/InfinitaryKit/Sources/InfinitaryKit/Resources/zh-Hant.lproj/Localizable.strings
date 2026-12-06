@@ -1135,6 +1135,7 @@
 "commandWhatsNewShow" = "顯示新功能";
 "commandWhatsNewShowWords" = "發布, 說明, 變更, 版本";
 "composerContinueWriting" = "繼續輸入";
+"composerFilesBudget" = "一則訊息的檔案合計最多 %1$@ MB。";
 "composerFolderNotProject" = "無法將該資料夾加入為專案。";
 "composerFolderProject" = "該資料夾已經是你的專案了。";
 "composerHintFeedback" = "%1$@：向 Infinitary 的開發者回報問題或提出想法";

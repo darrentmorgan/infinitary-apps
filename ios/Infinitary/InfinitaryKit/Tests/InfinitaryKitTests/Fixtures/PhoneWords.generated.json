@@ -1176,6 +1176,7 @@
   {"said":{"m":"commandWhatsNewShow"},"words":"Show what's new"},
   {"said":{"m":"commandWhatsNewShowWords"},"words":"release, notes, changes, version"},
   {"said":{"m":"composerContinueWriting"},"words":"Continue writing"},
+  {"said":{"m":"composerFilesBudget","a":{"max":"‹max›"}},"words":"A message takes up to ‹max› MB of files together."},
   {"said":{"m":"composerFolderNotProject"},"words":"That folder could not be added as a project."},
   {"said":{"m":"composerFolderProject"},"words":"That folder is already one of your projects."},
   {"said":{"m":"composerHintFeedback","a":{"command":"‹command›"}},"words":"‹command›: tell Infinitary's maker about a problem or an idea"},

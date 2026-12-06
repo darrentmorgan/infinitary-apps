@@ -179,6 +179,15 @@ export function takesPictureSets(s: Pick<ShellState, "thisMac">): boolean {
 }
 
 /**
+ * Whether this window's messages take non-text or >5 MB files as chips:
+ * always where the first mate lives, and from a view once its home lists
+ * `message-any-files` (`docs/composer.md`, "Files").
+ */
+export function takesAnyFiles(s: Pick<ShellState, "thisMac">): boolean {
+  return !isView(s.thisMac) || s.thisMac.anyFiles === true;
+}
+
+/**
  * Whether a message's words, pasted files and pictures fit one frame of the connection, as a
  * view sends them to a home that takes no message in parts. The request's own envelope is left
  * out, so a message within a few hundred bytes of the limit is refused by the link instead,
@@ -398,10 +407,14 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
           set({ inputText: draft, composerNotice: "files-preparing" });
           return undefined;
         }
-        // The home a view sends to may have changed since the pictures were taken.
+        // The home a view sends to may have changed since the pictures or files were taken.
         const sets = takesPictureSets(get());
         if (!messagePicturesGo(attachments.length, picturesBytes(attachments), sets)) {
           set({ inputText: draft, composerNotice: picturesRefusal(sets) });
+          return undefined;
+        }
+        if (attachedFiles.length > 0 && !takesAnyFiles(get())) {
+          set({ inputText: draft, composerNotice: "file-other-mac" });
           return undefined;
         }
         // A home that does not take a whole set takes a message in one frame, and the link

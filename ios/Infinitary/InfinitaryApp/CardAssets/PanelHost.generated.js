@@ -38307,6 +38307,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Continue writing`;
   }
+  function composerFilesBudget(input2) {
+    const max = input2.max;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحمل الرسالة حتى ${max} ميغابايت من الملفات معًا.`;
+      case "de":
+        return `Eine Nachricht nimmt Dateien bis zu ${max} MB zusammen auf.`;
+      case "es":
+        return `Un mensaje lleva hasta ${max} MB de archivos en total.`;
+      case "fr":
+        return `Un message porte jusqu’à ${max} Mo de fichiers au total.`;
+      case "ja":
+        return `1 件のメッセージに付けられるファイルは合計 ${max} MB までです。`;
+      case "ko":
+        return `메시지 하나에는 파일을 합쳐서 ${max}MB까지 담을 수 있어요.`;
+      case "pt-BR":
+        return `Uma mensagem leva até ${max} MB de arquivos no total.`;
+      case "zh-Hans":
+        return `一条消息的文件合计最多 ${max} MB。`;
+      case "zh-Hant":
+        return `一則訊息的檔案合計最多 ${max} MB。`;
+      case "en-XA":
+        return `[Å ɱéššáĝé ţáķéš ûþ ţö ${max} ṀƁ öƒ ƒîļéš ţöĝéţĥéŕ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A message takes up to ‬${max}‮ MB of files together.‬`;
+    }
+    return `A message takes up to ${max} MB of files together.`;
+  }
   function composerFolderNotProject() {
     switch (currentLanguage()) {
       case "ar":
@@ -152589,6 +152617,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandWhatsNewShow,
     commandWhatsNewShowWords,
     composerContinueWriting,
+    composerFilesBudget,
     composerFolderNotProject,
     composerFolderProject,
     composerHintFeedback,
@@ -157516,6 +157545,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandWhatsNewShow": [],
     "commandWhatsNewShowWords": [],
     "composerContinueWriting": [],
+    "composerFilesBudget": ["max"],
     "composerFolderNotProject": [],
     "composerFolderProject": [],
     "composerHintFeedback": ["command"],
@@ -170886,6 +170916,13 @@ ${FRAME_KEYBOARD_SCRIPT}
        * carry more than four (docs/composer.md, "Paste and limits").
        */
       pictureSets: literal(true).optional(),
+      /**
+       * The first mate takes any attached file up to 25 MB together in one
+       * message (the `message-any-files` contract change), so a view turns
+       * non-text or >5 MB files into chips instead of refusing them
+       * (docs/composer.md, "Files").
+       */
+      anyFiles: literal(true).optional(),
       /**
        * The first mate's computer names each browser sign-in's attempt (the
        * `integration-sign-in-attempts` contract change), so Settings →

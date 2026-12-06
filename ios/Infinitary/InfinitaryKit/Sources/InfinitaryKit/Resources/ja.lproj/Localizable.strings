@@ -1135,6 +1135,7 @@
 "commandWhatsNewShow" = "新機能を表示";
 "commandWhatsNewShowWords" = "リリース, ノート, 変更, バージョン";
 "composerContinueWriting" = "入力を続ける";
+"composerFilesBudget" = "1 件のメッセージに付けられるファイルは合計 %1$@ MB までです。";
 "composerFolderNotProject" = "そのフォルダをプロジェクトとして追加できませんでした。";
 "composerFolderProject" = "そのフォルダはすでにプロジェクトに入っています。";
 "composerHintFeedback" = "%1$@：Infinitary の開発者に問題やアイデアを伝えます";

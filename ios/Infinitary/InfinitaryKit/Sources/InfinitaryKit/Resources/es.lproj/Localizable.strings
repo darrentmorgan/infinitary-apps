@@ -1135,6 +1135,7 @@
 "commandWhatsNewShow" = "Mostrar las novedades";
 "commandWhatsNewShowWords" = "lanzamiento, notas, cambios, versión";
 "composerContinueWriting" = "Seguir escribiendo";
+"composerFilesBudget" = "Un mensaje lleva hasta %1$@ MB de archivos en total.";
 "composerFolderNotProject" = "No se pudo añadir esa carpeta como proyecto.";
 "composerFolderProject" = "Esa carpeta ya es uno de tus proyectos.";
 "composerHintFeedback" = "%1$@: cuéntale al creador de Infinitary un problema o una idea";
