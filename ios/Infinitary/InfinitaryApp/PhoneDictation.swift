@@ -41,16 +41,7 @@ import SwiftUI
                   let converter = AVAudioConverter(from: format, to: target) else { throw PhoneError.unavailable }
             collected.reset()
             let buffer = collected
-            input.installTap(onBus: 0, bufferSize: 4096, format: format) { pcm, _ in
-                let ratio = target.sampleRate / format.sampleRate
-                guard let out = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: AVAudioFrameCount(Double(pcm.frameLength) * ratio) + 16) else { return }
-                var given = false
-                converter.convert(to: out, error: nil) { _, status in
-                    if given { status.pointee = .noDataNow; return nil }
-                    given = true; status.pointee = .haveData; return pcm
-                }
-                if let channel = out.floatChannelData?[0] { buffer.append(Array(UnsafeBufferPointer(start: channel, count: Int(out.frameLength)))) }
-            }
+            input.installTap(onBus: 0, bufferSize: 4096, format: format, block: Self.tap(converter, from: format, to: target, into: buffer))
             try engine.start()
             phase = .listening
             limit = Task {
@@ -61,6 +52,23 @@ import SwiftUI
         } catch {
             release()
             problem = PhoneMessages.phoneDictationFailed()
+        }
+    }
+
+    /// Built outside the main actor on purpose: a closure written inside this class inherits its isolation, and the
+    /// audio thread that calls it then traps on the main-actor check.
+    private nonisolated static func tap(_ converter: AVAudioConverter, from format: AVAudioFormat, to target: AVAudioFormat,
+                                        into buffer: SampleBuffer) -> @Sendable (AVAudioPCMBuffer, AVAudioTime) -> Void {
+        nonisolated(unsafe) let converter = converter
+        return { pcm, _ in
+            let ratio = target.sampleRate / format.sampleRate
+            guard let out = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: AVAudioFrameCount(Double(pcm.frameLength) * ratio) + 16) else { return }
+            var given = false
+            converter.convert(to: out, error: nil) { _, status in
+                if given { status.pointee = .noDataNow; return nil }
+                given = true; status.pointee = .haveData; return pcm
+            }
+            if let channel = out.floatChannelData?[0] { buffer.append(Array(UnsafeBufferPointer(start: channel, count: Int(out.frameLength)))) }
         }
     }
 
