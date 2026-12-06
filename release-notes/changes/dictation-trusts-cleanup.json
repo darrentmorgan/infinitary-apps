@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "dictation-trusts-cleanup",
+      "reason": "Refines OpenAI dictation, which has not shipped yet: the exact word replace runs only when the cleanup fails, so nothing a person has seen changes."
+    }
+  ]
+}
