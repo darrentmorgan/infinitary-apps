@@ -160,6 +160,8 @@ export type MoveTarget = {
   accountId?: string;
   thinkingLevel: NonNullable<CrewmateSpec["thinkingLevel"]>;
   providerName: string;
+  /** Open a new conversation instead of resuming the prior session token. */
+  fresh?: true;
 };
 
 export type TaskRuntime = {

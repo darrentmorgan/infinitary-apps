@@ -26,7 +26,7 @@ import { hereAs } from "@shared/deviceNames";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationsView } from "@shared/integrations";
-import { catalogEntry, type ProviderView } from "@shared/providers";
+import { catalogEntry, isOneActiveProvider, type ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { hostTakesBatches, projectDeliveryChoices, type RepoView } from "@shared/repos";
 import type { RunbookView } from "@shared/runbooks";
@@ -227,7 +227,13 @@ function accountRow(
     dot: view.dot,
     dotLabel: view.dotLabel,
     marks: [
-      ...(account.pinned ? [CREW_PREFERRED_MARK] : []),
+      ...(account.pinned
+        ? [
+            isOneActiveProvider(account.providerId)
+              ? m.settingsSubscriptionsActiveTag()
+              : CREW_PREFERRED_MARK,
+          ]
+        : []),
       ...(firstmate ? [SUBSCRIPTIONS_WORDS.firstmateAccountTag] : []),
       // Use on's quiet tag, as the computer's row shows it: absent on All projects.
       ...(account.useOn

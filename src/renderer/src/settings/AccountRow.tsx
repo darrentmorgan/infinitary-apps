@@ -1,7 +1,7 @@
 import { ACCOUNT_LABEL_MAX, type AccountView, standingCutOff } from "@shared/accounts";
 import { hereAs } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
-import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
 import { allowanceProviderOf, type QuotaProviderView, savedResetsNow } from "@shared/quota";
 import type React from "react";
 import { useEffect, useState } from "react";
@@ -131,21 +131,32 @@ export function accountSettingItems(
     onSetEnabled: (enabled: boolean) => void;
   },
   off?: string,
-): { prefer: RowMenuItem; paused: RowMenuItem; rename: RowMenuItem | null } {
+): { prefer: RowMenuItem | null; paused: RowMenuItem; rename: RowMenuItem | null } {
   const dim = off ? { detail: off, disabled: true } : {};
+  const oneActive = isOneActiveProvider(account.providerId);
   return {
-    prefer: {
-      id: "prefer",
-      label: m.settingsSubscriptionsMenuPrefer(),
-      checked: account.pinned,
-      trailing: (
-        <span style={{ color: "var(--accent)", fontFamily: "var(--font-mono)" }}>
-          {CREW_PREFERRED_MARK}
-        </span>
-      ),
-      onSelect: on.onTogglePin,
-      ...dim,
-    },
+    prefer: oneActive
+      ? account.pinned
+        ? null
+        : {
+            id: "make-active",
+            label: m.settingsSubscriptionsMenuMakeActive(),
+            onSelect: on.onTogglePin,
+            ...(account.enabled ? {} : { disabled: true }),
+            ...dim,
+          }
+      : {
+          id: "prefer",
+          label: m.settingsSubscriptionsMenuPrefer(),
+          checked: account.pinned,
+          trailing: (
+            <span style={{ color: "var(--accent)", fontFamily: "var(--font-mono)" }}>
+              {CREW_PREFERRED_MARK}
+            </span>
+          ),
+          onSelect: on.onTogglePin,
+          ...dim,
+        },
     paused: {
       id: "pause",
       label: m.settingsMenuPaused(),
@@ -464,19 +475,28 @@ export function AccountRow({
                   <span className="fm-subs-prov-inline">{providerName} · </span>
                   {account.label}
                 </span>
-                {account.pinned && (
-                  <AccountMark
-                    words={SUBSCRIPTIONS_WORDS.crewPreferredMarkTitle}
-                    data-crew-preferred=""
-                    style={{
-                      fontFamily: "var(--font-mono)",
-                      fontSize: "var(--text-sm)",
-                      color: "var(--accent)",
-                    }}
-                  >
-                    {CREW_PREFERRED_MARK}
-                  </AccountMark>
-                )}
+                {account.pinned &&
+                  (isOneActiveProvider(account.providerId) ? (
+                    <AccountMark
+                      words={m.settingsSubscriptionsActiveTagTitle()}
+                      data-active-account=""
+                      style={{ ...TAG_STYLE, color: "var(--accent)" }}
+                    >
+                      {m.settingsSubscriptionsActiveTag()}
+                    </AccountMark>
+                  ) : (
+                    <AccountMark
+                      words={SUBSCRIPTIONS_WORDS.crewPreferredMarkTitle}
+                      data-crew-preferred=""
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "var(--text-sm)",
+                        color: "var(--accent)",
+                      }}
+                    >
+                      {CREW_PREFERRED_MARK}
+                    </AccountMark>
+                  ))}
                 {isFlagship && (
                   <AccountMark
                     words={SUBSCRIPTIONS_WORDS.firstmateAccountTagTitle}

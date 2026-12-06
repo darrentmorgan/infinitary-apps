@@ -1,4 +1,6 @@
 import type { AccountView } from "@shared/accounts";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import * as m from "@shared/i18n/messages.generated";
 import type { ComputerSignIns } from "@shared/signIns";
 import { describe, expect, it } from "vitest";
 import { computerSelectors, computersSaying } from "../../../tests/helpers/accountSelectors";
@@ -235,5 +237,185 @@ describe("the card offering to move work waiting on a spent Claude account there
     ]);
     cards.sync();
     expect(state.up.size).toBe(0);
+  });
+});
+
+function antigravity(id: string, extra: Partial<AccountView> = {}): AccountView {
+  return {
+    id,
+    providerId: ANTIGRAVITY_PROVIDER_ID,
+    kind: "subscription_oauth",
+    label: id === "ag1" ? "Personal" : "Work",
+    enabled: true,
+    connected: true,
+    pinned: false,
+    createdAt: 1,
+    ...extra,
+  };
+}
+
+describe("one-active provider switch cards through startClaudeAccountCards", () => {
+  function oneActiveWorld(accounts: AccountView[]) {
+    const state = {
+      signIns: { providers: [], accounts, quota: null } as ComputerSignIns | null,
+      tasks: [] as {
+        id: string;
+        title: string;
+        project: string | null;
+        bound?: string;
+        provider: string;
+      }[],
+      up: new Map<string, Card>(),
+      withdrawn: [] as [string, string][],
+    };
+    const said = (deviceId: string) => (deviceId === MINI ? state.signIns : null);
+    const cards = startClaudeAccountCards({
+      computerIds: () => [MINI],
+      computers: () => computersSaying(said, { now: () => NOW, names: { [MINI]: "Mac mini" } }),
+      selectors: () =>
+        computerSelectors(said, {
+          now: () => NOW,
+          projectOf: (taskId) => state.tasks.find((task) => task.id === taskId)?.project ?? null,
+        }),
+      tasks: {
+        listActive: () =>
+          state.tasks.map(
+            (task) =>
+              ({
+                id: task.id,
+                title: task.title,
+                projectId: task.project,
+                deviceId: MINI,
+                bound: task.bound ? `${task.bound}@${MINI}` : undefined,
+              }) as unknown as TaskRecord,
+          ),
+      },
+      boundAccount: (record) => (record as unknown as { bound?: string }).bound,
+      servedModel: (taskId) => {
+        const task = state.tasks.find((entry) => entry.id === taskId);
+        return task ? { provider: task.provider, id: "gemini-3-pro" } : undefined;
+      },
+      switchAccount: async () => {
+        throw new Error("one-active never moves by itself");
+      },
+      couldNotMove: (_taskId, _from, error) => {
+        throw error;
+      },
+      cards: {
+        raiseHostCard: (card) => {
+          state.up.set(card.id, card as Card);
+        },
+        withdrawHostCard: (id, reason) => {
+          state.up.delete(id);
+          state.withdrawn.push([id, reason]);
+        },
+      },
+      ticker: { register: () => () => {} },
+    });
+    return { state, cards };
+  }
+
+  it("raises one card for a resumed sole account via host activeAccount + roomElsewhere, and withdraws with Nothing waits", () => {
+    const { state, cards } = oneActiveWorld([
+      antigravity("ag1", { enabled: false, pinned: false }),
+    ]);
+    state.tasks = [
+      {
+        id: "t-bound",
+        title: "Build the settings view",
+        project: "site",
+        bound: "ag1",
+        provider: ANTIGRAVITY_PROVIDER_ID,
+      },
+    ];
+    // Paused sole account: no account has room.
+    cards.sync();
+    expect(state.up.size).toBe(0);
+
+    // Resumed sole account (still unpinned): host wires activeAccount + includeSelf -> AccountSelector.roomElsewhere offers ag1 itself.
+    state.signIns = {
+      providers: [],
+      accounts: [antigravity("ag1", { enabled: true, pinned: false })],
+      quota: null,
+    };
+    cards.sync();
+    expect(state.up.size).toBe(1);
+    const cardId = `card-claude-switch-${ANTIGRAVITY_PROVIDER_ID}@${MINI}`;
+    const card = state.up.get(cardId);
+    expect(card?.title).toBe("Make Personal the active Antigravity account?");
+    expect(card?.body).toContain("No Antigravity account is active, so this work is waiting:");
+    expect(card?.body).toContain("Build the settings view");
+    expect(card?.body).toContain("Waiting work carries on there.");
+    expect(card?.body).not.toContain("start a new conversation");
+
+    // Once Personal becomes active (pinned), card withdraws with "Nothing waits on it now."
+    state.signIns = {
+      providers: [],
+      accounts: [antigravity("ag1", { enabled: true, pinned: true })],
+      quota: null,
+    };
+    cards.sync();
+    expect(state.up.size).toBe(0);
+    expect(state.withdrawn).toEqual([[cardId, m.cardClaudeSwitchNothingWaits()]]);
+  });
+
+  it("merges bound and unbound waiting work into one card per provider while none is active", () => {
+    const { state, cards } = oneActiveWorld([
+      antigravity("ag1", { enabled: false, pinned: false }),
+      antigravity("ag2", { enabled: true, pinned: false }),
+    ]);
+    state.tasks = [
+      {
+        id: "t-bound",
+        title: "Build the settings view",
+        project: "site",
+        bound: "ag1",
+        provider: ANTIGRAVITY_PROVIDER_ID,
+      },
+      {
+        id: "t-unbound",
+        title: "Review the API routes",
+        project: "site",
+        provider: ANTIGRAVITY_PROVIDER_ID,
+      },
+    ];
+    cards.sync();
+    // Strictly one card for the provider (never two: neither a separate paused ag1 card nor a second unbound card),
+    // listing both bound and unbound work.
+    expect(state.up.size).toBe(1);
+    const cardId = `card-claude-switch-${ANTIGRAVITY_PROVIDER_ID}@${MINI}`;
+    const card = state.up.get(cardId);
+    expect(card?.title).toBe("Make Work the active Antigravity account?");
+    expect(card?.body).toContain("Build the settings view");
+    expect(card?.body).toContain("Review the API routes");
+
+    // Once ag2 becomes active and bound work moves onto it, that single card withdraws with "Nothing waits on it now."
+    state.signIns = {
+      providers: [],
+      accounts: [
+        antigravity("ag1", { enabled: false, pinned: false }),
+        antigravity("ag2", { enabled: true, pinned: true }),
+      ],
+      quota: null,
+    };
+    state.tasks = [
+      {
+        id: "t-bound",
+        title: "Build the settings view",
+        project: "site",
+        bound: "ag2",
+        provider: ANTIGRAVITY_PROVIDER_ID,
+      },
+      {
+        id: "t-unbound",
+        title: "Review the API routes",
+        project: "site",
+        bound: "ag2",
+        provider: ANTIGRAVITY_PROVIDER_ID,
+      },
+    ];
+    cards.sync();
+    expect(state.up.size).toBe(0);
+    expect(state.withdrawn).toEqual([[cardId, m.cardClaudeSwitchNothingWaits()]]);
   });
 });

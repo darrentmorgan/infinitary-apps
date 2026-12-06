@@ -1,4 +1,11 @@
 {
+  "cardAccountSwitchActiveMake": "Make {to} active",
+  "cardAccountSwitchActiveResumeRoom": "{to} has allowance now. Waiting work carries on there.",
+  "cardAccountSwitchActiveRoom": "{to} has allowance now. Moved tasks start a new conversation there.",
+  "cardAccountSwitchActiveTitle": "Make {to} the active {provider} account?",
+  "cardAccountSwitchNoneActiveBody": "No {provider} account is active, so this work is waiting:",
+  "cardAccountSwitchPausedBody": "{from} is paused, so this work is waiting:",
+  "cardAccountSwitchRemovedBody": "The active {provider} account was removed, so this work is waiting:",
   "cardAfterMergeDoerCrewmate": "A crewmate does this in a working copy",
   "cardAfterMergeDoerFirstmate": "Your first mate does this in the app; no crewmate starts",
   "cardAfterMergeLead": "After merging, the crew starts",

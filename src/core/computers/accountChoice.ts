@@ -180,7 +180,15 @@ export function selectorsAttachment(
   selectors: AccountSelectors,
 ): Pick<
   AccountAttachment,
-  "selectForSpawn" | "pickForSpawn" | "reselectForResume" | "labelOf" | "servingState" | "serves"
+  | "selectForSpawn"
+  | "pickForSpawn"
+  | "reselectForResume"
+  | "labelOf"
+  | "providerOf"
+  | "servingState"
+  | "serves"
+  | "offersModel"
+  | "activeAccount"
 > {
   const home = selectors.at(null);
   return {
@@ -191,8 +199,13 @@ export function selectorsAttachment(
     reselectForResume: (taskId, accountId, model, deviceId) =>
       selectors.at(deviceId ?? null).reselectForResume(taskId, accountId, model),
     labelOf: (accountId, deviceId) => selectors.at(deviceId ?? null).labelOf(accountId),
+    providerOf: (accountId, deviceId) => selectors.at(deviceId ?? null).providerOf(accountId),
     servingState: (deviceId) => selectors.at(deviceId ?? null).servingState(),
     serves: (accountId, model, taskId) => home.servesNow(accountId, model, home.projectOf(taskId)),
+    offersModel: (accountId, model, deviceId) =>
+      selectors.at(deviceId ?? null).offersModel(accountId, model),
+    activeAccount: (providerId, deviceId) =>
+      selectors.at(deviceId ?? null).activeAccount(providerId),
   };
 }
 
