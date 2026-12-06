@@ -7,6 +7,7 @@ import {
   classifyHead,
   type DroppedPath,
   decodeText,
+  hasControlChars,
   REFERENCED_FILE_MAX_BYTES,
   safeDisplayName,
   sniffImageType,
@@ -196,7 +197,9 @@ export async function readDroppedFile(
   const maxBytes = kind.kind === "image" ? ATTACHMENT_MAX_BYTES : MESSAGE_FILES_MAX_BYTES;
   if (file.size > maxBytes) {
     if (place.kind !== "regular") return { kind: "notice", notice: "file-not-local" };
-    if (!place.sha256) return { kind: "notice", notice: "file-unreadable" };
+    if (!place.sha256 || hasControlChars(place.path)) {
+      return { kind: "notice", notice: "file-unreadable" };
+    }
     return referencedFileOf(name, place.path, place.bytes ?? file.size, place.sha256);
   }
   let bytes: Uint8Array;
@@ -232,6 +235,7 @@ export async function readChosenFile(chosen: ChosenFile): Promise<IntakeResult> 
     case "file":
       return attachedFileOf(chosen.data, chosen.name, chosen.path);
     case "reference":
+      if (hasControlChars(chosen.path)) return { kind: "notice", notice: "file-unreadable" };
       return referencedFileOf(chosen.name, chosen.path, chosen.bytes, chosen.sha256);
     case "over-limit":
       return { kind: "notice", notice: "file-over-1gb" };
@@ -348,6 +352,10 @@ async function run(
             } else {
               for (const item of overflow) {
                 if (takesRefs && item.path) {
+                  if (hasControlChars(item.path)) {
+                    dest.notice("file-unreadable");
+                    continue;
+                  }
                   const sha256 = await sha256OfBase64(item.data);
                   if (cancelled.has(entry.id) || !dest.accepts()) break;
                   if (sha256) {

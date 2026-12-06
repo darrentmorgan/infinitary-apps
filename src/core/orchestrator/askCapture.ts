@@ -400,9 +400,9 @@ export class AskCapture {
   }
 
   /**
-   * The copies of the attached non-text or >5 MB files of every message the
-   * action acts on (or of the card-choice / answer-closed wake origin when no
-   * ask is active), in order, each file once by its digest.
+   * The kept files and file references of every message the action acts on
+   * (or of the card-choice / answer-closed wake origin when no ask is active),
+   * in order, each file once by its digest.
    */
   actionFiles(): MessageFile[] {
     const seen = new Set<string>();

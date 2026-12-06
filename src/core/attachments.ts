@@ -302,6 +302,7 @@ export async function inspectPath(path: string): Promise<DroppedPath> {
           const { bytesRead } = await handle.read(head, 0, head.length, 0);
           const kind = classifyHead(head.subarray(0, bytesRead), before.size);
           if (kind.kind !== "image") {
+            if (hasControlChars(path)) return { kind: "other" };
             const sha256 = await hashOpenHandle(handle, before);
             if (!sha256) return { kind: "other" };
             return { kind: "regular", path, bytes: before.size, sha256 };
@@ -349,6 +350,7 @@ export async function importChosenFile(path: string): Promise<ChosenFile> {
     }
     const maxBytes = kind.kind === "image" ? ATTACHMENT_MAX_BYTES : MESSAGE_FILES_MAX_BYTES;
     if (before.size > maxBytes) {
+      if (hasControlChars(path)) return { kind: "unreadable", name };
       const sha256 = await hashOpenHandle(handle, before);
       return sha256
         ? { kind: "reference", name, path, bytes: before.size, sha256 }

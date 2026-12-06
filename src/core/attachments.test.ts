@@ -292,4 +292,13 @@ describe("a file the captain chose", () => {
     expect(readFileSync(path, "utf8")).toBe("same");
     expect(statSync(path).mtimeMs).toBe(before.mtimeMs);
   });
+
+  it("refuses a >25 MB file in inspectPath and importChosenFile when its path contains a control character", async () => {
+    const dir = fresh();
+    const path = join(dir, "bad\nname.bin");
+    writeFileSync(path, Buffer.from([0x00, 0x01, 0x02, 0x03]));
+    truncateSync(path, 26 * 1024 * 1024);
+    expect(await inspectPath(path)).toEqual({ kind: "other" });
+    expect(await importChosenFile(path)).toMatchObject({ kind: "unreadable" });
+  });
 });

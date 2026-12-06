@@ -216,7 +216,7 @@ export class CrewSteer {
       attachments?: AttachmentRef[];
       /** The text files the captain sent with it, pasted or dropped. */
       files?: readonly MessageFile[];
-      /** Non-text or >5 MB kept files to deliver into the task's hand-over folder. */
+      /** Non-text or >5 MB kept files and file references attached to the message. */
       attachedFiles?: readonly MessageFile[];
       /** The captain's messages a first mate steer names, which its record accepts on the task. */
       asks?: readonly string[];

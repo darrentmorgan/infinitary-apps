@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { fakeCrewmate, intentOf, setup, workComputer } from "../../../tests/helpers/crewHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { asAView } from "../askedFromAView";
 import { initAttachmentsDir, keepFiles } from "../attachments";
@@ -538,5 +539,56 @@ describe("any file attached to a message (INF-8893 part 1)", () => {
       computer: "MacBook Pro",
       computerId: "dev-mbp",
     });
+  });
+
+  it("CrewSteer.steerCrewmate delivers infinitary-files-axi get across computers and direct-read on the same computer", async () => {
+    const sha256 = "b".repeat(64);
+    const ref = {
+      kind: "reference" as const,
+      name: "dataset.tar",
+      path: "/Users/me/dataset.tar",
+      bytes: 40 * 1024 * 1024,
+      sha256,
+      computer: "home",
+      computerId: LOCAL_MACHINE_ID,
+    };
+
+    // Cross-computer steer: task placed on a paired work computer ("mini-device").
+    const remoteCrewmate = fakeCrewmate();
+    const remote = setup(remoteCrewmate, {
+      machines: workComputer("mini-device", "Studio Mac mini", {}),
+    });
+    const { taskId: remoteTaskId } = await remote.supervisor.intake.commission({
+      title: "Analyze remote archive",
+      intent: intentOf("analyze the remote archive"),
+    });
+    await vi.waitFor(() => expect(remoteCrewmate.promptCalls).toHaveLength(1));
+    remote.tasks.placement.setDevice(remoteTaskId, "mini-device");
+    await remote.supervisor.steer.steerCrewmate(remoteTaskId, "Use this archive", "firstmate", {
+      attachedFiles: [ref],
+    });
+    expect(remoteCrewmate.steer).toHaveBeenCalledTimes(1);
+    const remoteMsg = remoteCrewmate.steer.mock.calls[0]?.[0] ?? "";
+    expect(remoteMsg).toContain("infinitary-files-axi get home:/Users/me/dataset.tar");
+    expect(remoteMsg).toContain(`expected sha256 ${sha256}`);
+    expect(remoteMsg).toContain("out of reach");
+
+    // Same-computer steer: task placed on the home computer (LOCAL_MACHINE_ID).
+    const localCrewmate = fakeCrewmate();
+    const local = setup(localCrewmate);
+    const { taskId: localTaskId } = await local.supervisor.intake.commission({
+      title: "Analyze local archive",
+      intent: intentOf("analyze the local archive"),
+    });
+    await vi.waitFor(() => expect(localCrewmate.promptCalls).toHaveLength(1));
+    await local.supervisor.steer.steerCrewmate(localTaskId, "Use this archive", "firstmate", {
+      attachedFiles: [ref],
+    });
+    expect(localCrewmate.steer).toHaveBeenCalledTimes(1);
+    const localMsg = localCrewmate.steer.mock.calls[0]?.[0] ?? "";
+    expect(localMsg).toContain("stays on this computer (home) at /Users/me/dataset.tar");
+    expect(localMsg).toContain("Read it there directly with your own tools");
+    expect(localMsg).toContain(`expected sha256 ${sha256}`);
+    expect(localMsg).toContain("if the file is missing or changed, say so plainly");
   });
 });
