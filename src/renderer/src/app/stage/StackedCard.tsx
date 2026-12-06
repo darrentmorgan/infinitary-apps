@@ -239,7 +239,9 @@ export function StackedCard({
   const notesFirst = noteCount > 0;
   // Counted wherever the field is drawn, the thread beside the card included: a press takes them all.
   const pictureCount = useShellStore((s) => s.replyImages[card.id]?.length ?? 0);
-  const fileCount = useShellStore((s) => s.replyPastes[card.id]?.length ?? 0);
+  const fileCount = useShellStore(
+    (s) => (s.replyPastes[card.id]?.length ?? 0) + (s.replyFiles[card.id]?.length ?? 0),
+  );
   const pendingReplyWords = notesFirst ? m.shellCardNotesFirst() : CARD_FILES_FIRST;
   const filesFirst =
     !carries && (notesFirst || (reply !== undefined && (pictureCount > 0 || fileCount > 0)));

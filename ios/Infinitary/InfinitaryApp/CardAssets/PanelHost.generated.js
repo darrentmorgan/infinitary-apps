@@ -162936,6 +162936,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The copy's path relative to the attachments folder: `<message id>/<file>`. */
     file: string().min(1).max(200)
   });
+  const keptFileRefSchema = strictObject({
+    kind: literal("file"),
+    name: string().max(120),
+    path: string().min(1).max(4096),
+    bytes: number().int().nonnegative(),
+    sha256: string().length(64)
+  });
   discriminatedUnion("kind", [
     object({ kind: literal("regular"), path: string().min(1).max(4096) }),
     object({ kind: literal("no-path") }),
@@ -162956,13 +162963,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       name: string().max(120),
       data: _instanceof(Uint8Array)
     }),
-    /** An unsupported format: only its path comes back, for the composer to type. */
+    /** A non-text file, or text over 5 MB / not strict UTF-8, up to 25 MB: carried as a chip. */
+    object({
+      kind: literal("file"),
+      name: string().max(120),
+      data: _instanceof(Uint8Array),
+      path: string().min(1).max(4096).optional()
+    }),
+    /** A non-picture file over 25 MB: too big to keep as a chip, so its path is typed instead. */
     object({
       kind: literal("unsupported"),
       name: string().max(120),
       path: string().min(1).max(4096)
     }),
-    object({ kind: literal("too-big"), name: string().max(120), image: boolean() }),
+    object({ kind: literal("too-big"), name: string().max(120) }),
     object({ kind: literal("folder"), name: string().max(120) }),
     object({ kind: literal("shortcut"), name: string().max(120) }),
     object({ kind: literal("unreadable"), name: string().max(120) })
@@ -163290,6 +163304,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   };
   const CARD_WIDTHS = ["regular", "wide", "full"];
   const cardWidthSchema = _enum(CARD_WIDTHS);
+  const choiceCarriedRecordSchema = strictObject({
+    notes: cardNotesSchema.optional(),
+    files: string().max(64 * 1024).optional(),
+    pictures: array(attachmentRefSchema).optional(),
+    /** Kept copies of non-text or >5 MB files sent with this choice (`src/core/attachments.ts`). */
+    keptFiles: array(keptFileRefSchema).optional(),
+    /** The text and kept files in `files` by name and size alone, drawn as rows; absent from a choice saved before. */
+    sentFiles: sentLineFields.files
+  });
   const DECISION_CARDS = ["ask", "recommend", "choose"];
   const decisionCardsSchema = _enum(DECISION_CARDS);
   const automaticChoiceRecordSchema = strictObject({
@@ -164169,13 +164192,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     replaces: string().optional(),
     lifecycle: _enum(["started", "reopened", "legacy-initial-snapshot"]).optional(),
     predecessor: string().optional()
-  });
-  const choiceCarriedRecordSchema = strictObject({
-    notes: cardNotesSchema.optional(),
-    files: string().max(64 * 1024).optional(),
-    pictures: array(attachmentRefSchema).optional(),
-    /** The text files in `files` by name and size alone, drawn as rows; absent from a choice saved before. */
-    sentFiles: sentLineFields.files
   });
   const cardActionPayloadSchema = strictObject({
     actionId: string(),
@@ -177501,6 +177517,20 @@ ${FRAME_KEYBOARD_SCRIPT}
     object({ ok: literal(false), text: string() })
   ]);
   const MESSAGE_PICTURES_MAX_BYTES = 25 * 1024 * 1024;
+  const MESSAGE_FILES_MAX_BYTES = 25 * 1024 * 1024;
+  const turnFileSchema = object({
+    name: string().min(1).max(120),
+    /** Base64 without the data: prefix; at most 25 MB binary (~33.4 MB base64). */
+    data: string().max(36e6)
+  });
+  function messageFilesBytes(files) {
+    return files.reduce((sum, file) => sum + base64Bytes(file.data), 0);
+  }
+  function messageFilesFit(files) {
+    return messageFilesBytes(files) <= MESSAGE_FILES_MAX_BYTES;
+  }
+  const MESSAGE_FILES_REFUSAL = `A message takes attached files up to ${MESSAGE_FILES_MAX_BYTES / (1024 * 1024)} MB together.`;
+  array(turnFileSchema).refine(messageFilesFit, { message: MESSAGE_FILES_REFUSAL });
   function base64Bytes(data) {
     const padding = data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0;
     return Math.max(0, Math.floor(data.length * 3 / 4) - padding);

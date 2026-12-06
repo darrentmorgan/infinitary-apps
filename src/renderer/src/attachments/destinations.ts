@@ -26,8 +26,10 @@ export function mainDestination(
     key: MAIN_FILES_KEY,
     accepts: () => !gated(),
     takesPaths,
+    takesFiles: takesPaths,
     applyImages: (items) => store().attachImages(items),
     applyText: (text, name) => store().attachPastedText(text, name),
+    applyFiles: (items) => store().attachFiles(items),
     notice: (notice) => store().showComposerNotice(notice),
     insertPaths: (paths) => {
       if (typePathsInto(field(), paths)) return;
@@ -52,8 +54,10 @@ export function replyDestination(
     accepts: () =>
       store().cards.some((card) => card.id === cardId) && !store().sendingReplies[cardId],
     takesPaths,
+    takesFiles: takesPaths,
     applyImages: (items) => store().attachReplyImages(cardId, items),
     applyText: (text, name) => store().attachReplyPaste(cardId, text, name),
+    applyFiles: (items) => store().attachReplyFiles(cardId, items),
     notice: (notice) => store().showReplyNotice(cardId, notice),
     insertPaths: (paths) => {
       if (typePathsInto(field(), paths)) return;
@@ -81,8 +85,10 @@ export function crewmateDestination(
     key,
     accepts: () => !store().sendingReplies[key],
     takesPaths,
+    takesFiles: takesPaths,
     applyImages: (items) => store().attachReplyImages(key, items),
     applyText: (text, name) => store().attachReplyPaste(key, text, name),
+    applyFiles: (items) => store().attachReplyFiles(key, items),
     notice: (notice) => store().showReplyNotice(key, notice),
     insertPaths: (paths) => {
       if (typePathsInto(field(), paths)) return;
