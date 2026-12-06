@@ -24,6 +24,17 @@ export const STAGED_TEXT_MIN_BYTES = 1024 * 1024;
 export const STAGED_MAX_BYTES = 2 * CONNECTION_MAX_FRAME_BYTES;
 export const STAGED_MAX = 64;
 
+/** Whether `staged` stays within what the home holds for one request (`STAGED_MAX` and `STAGED_MAX_BYTES`). */
+export function stagedFitsLimits(staged: readonly StageFrame[]): boolean {
+  if (staged.length > STAGED_MAX) return false;
+  let bytes = 0;
+  for (const frame of staged) {
+    bytes += Buffer.byteLength(frame.text, "utf8");
+    if (bytes > STAGED_MAX_BYTES) return false;
+  }
+  return true;
+}
+
 /**
  * The requests a view may send in parts: those that carry a message's pictures and pasted
  * files. Any other request is read as it came, whatever its arguments hold.

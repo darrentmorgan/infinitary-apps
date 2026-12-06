@@ -413,14 +413,13 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
           set({ inputText: draft, composerNotice: picturesRefusal(sets) });
           return undefined;
         }
-        const anyFiles = takesAnyFiles(get());
-        if (attachedFiles.length > 0 && !anyFiles) {
+        if (attachedFiles.length > 0 && !takesAnyFiles(get())) {
           set({ inputText: draft, composerNotice: "file-other-mac" });
           return undefined;
         }
-        // A home that does not take a whole set or attached files takes a message in one frame,
-        // and the link refuses one past it whole (docs/connection.md, "A request longer than a frame").
-        if (isView(get().thisMac) && !sets && !anyFiles && !fitsOneFrame(text, pastes, imgs)) {
+        // A home that does not take a whole set takes a message in one frame, and the link
+        // refuses one past it whole (docs/connection.md, "A request longer than a frame").
+        if (isView(get().thisMac) && !sets && !fitsOneFrame(text, pastes, imgs)) {
           set({ inputText: draft, composerNotice: "too-large-for-home" });
           return undefined;
         }

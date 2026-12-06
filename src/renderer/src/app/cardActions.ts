@@ -250,7 +250,9 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
             sets,
           )
         ? picturesRefusal(sets)
-        : undefined;
+        : held.files.length > 0 && !takesAnyFiles(get())
+          ? ("file-other-mac" as const)
+          : undefined;
     if (notice) set((s) => ({ replyNotices: { ...s.replyNotices, [cardId]: notice } }));
     return notice === undefined;
   };
@@ -292,11 +294,9 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       ...drawn,
     ];
     drawnFit(images);
-    if (held.files.length > 0 && !takesAnyFiles(get())) {
-      const mac = get().thisMac;
-      throw new Error(
-        isView(mac) ? fileOtherMacWords(mac) : COMPOSER_NOTICE_WORDS["file-other-mac"],
-      );
+    const mac = get().thisMac;
+    if (held.files.length > 0 && isView(mac) && !mac.anyFiles) {
+      throw new Error(fileOtherMacWords(mac));
     }
     const files = held.pastes.map(({ text, name }) => ({ text, ...(name ? { name } : {}) }));
     const attachedFiles = held.files.map(({ name, data }) => ({ name, data }));

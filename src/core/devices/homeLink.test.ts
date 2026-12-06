@@ -639,6 +639,32 @@ describe("the device's side of the connection", () => {
     });
     expect(air.wire.sent.filter((frame) => frame.t === "stage").length - stageBefore).toBe(10);
     expect(air.link.state().contact).toBe("in-reach");
+
+    // 33 attached files + 33 pictures of ~770 KB each fit both 25 MB budgets but exceed STAGED_MAX (64):
+    // HomeLink refuses with FRAME_REFUSAL before any frame leaves, keeping the connection up.
+    const piece770Kb = Buffer.alloc(770 * 1024, 0x41).toString("base64");
+    const sentBefore = air.wire.sent.length;
+    const askedBefore = at.asked.length;
+    await expect(
+      air.link.invoke("inf:converse", [
+        {
+          text: "Too many staged strings",
+          attachedFiles: Array.from({ length: 33 }, (_, i) => ({
+            name: `f-${i}.pdf`,
+            data: piece770Kb,
+          })),
+          images: Array.from({ length: 33 }, () => ({
+            mimeType: "image/png" as const,
+            data: piece770Kb,
+          })),
+        },
+      ]),
+    ).rejects.toThrow(
+      "This message is too long to send to the other computer at once, so nothing was sent.",
+    );
+    expect(air.wire.sent.length).toBe(sentBefore);
+    expect(at.asked.length).toBe(askedBefore);
+    expect(air.link.state().contact).toBe("in-reach");
   }, 60_000);
 
   // INF-8051's review: a string sent ahead is read only into the one request marked as sent in

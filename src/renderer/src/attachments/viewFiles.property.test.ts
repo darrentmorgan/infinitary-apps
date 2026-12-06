@@ -210,4 +210,42 @@ describe("formal verification: view attached files (INF-8893 part 2)", () => {
     expect(useShellStore.getState().composerNotice).toBe("file-other-mac");
     expect(useShellStore.getState().attachedFiles).toEqual([chip]);
   });
+
+  // Send-time guard on card reply and card choice: if the home no longer lists `message-any-files`,
+  // neither sends held attachedFiles and both preserve the held chips.
+  it("refuses sending held reply and choice attachedFiles when a view's home lacks message-any-files", async () => {
+    const reply = vi.fn().mockResolvedValue({ cardId: "card-1", messages: [] });
+    const act = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal("window", {
+      infinitary: {
+        cards: { reply, act },
+        app: { firstRun: vi.fn().mockResolvedValue({ gateOpen: false }) },
+      },
+    });
+    const chip = { id: "f-2", name: "spec.pdf", bytes: 12, data: syntheticBase64(12) };
+    useShellStore.setState({
+      thisMac: { ...viewOfOlderHome.thisMac },
+      cards: [
+        card({
+          id: "card-1",
+          status: "ready",
+          actions: [{ id: "go", label: "Go", default: true }],
+        }),
+      ],
+      replyDrafts: { "card-1": "See attached" },
+      replyFiles: { "card-1": [chip] },
+    });
+
+    await useShellStore.getState().sendReply("card-1");
+    expect(reply).not.toHaveBeenCalled();
+    expect(useShellStore.getState().replyNotices["card-1"]).toBe("file-other-mac");
+    expect(useShellStore.getState().replyFiles["card-1"]).toEqual([chip]);
+
+    await useShellStore
+      .getState()
+      .actOnCard("card-1", "go", "chrome", undefined, async () => undefined);
+    expect(act).not.toHaveBeenCalled();
+    expect(useShellStore.getState().replyNotices["card-1"]).toBe("file-other-mac");
+    expect(useShellStore.getState().replyFiles["card-1"]).toEqual([chip]);
+  });
 });

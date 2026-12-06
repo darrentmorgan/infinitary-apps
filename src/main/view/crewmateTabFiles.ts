@@ -40,10 +40,10 @@ const ENVELOPE_BYTES = 64 * 1024;
 export function crewmateLineTooLong(
   channel: string,
   rawArgs: unknown[],
-  homeChanges: readonly string[] | null = null,
+  homeChanges: readonly string[] | null,
 ): boolean {
   if (channel !== "inf:task:steer") return false;
-  if (listsChange(homeChanges, PICTURE_SETS) || listsChange(homeChanges, ANY_FILES)) return false;
+  if (listsChange(homeChanges, PICTURE_SETS)) return false;
   return (
     Buffer.byteLength(JSON.stringify(rawArgs), "utf8") > CONNECTION_MAX_FRAME_BYTES - ENVELOPE_BYTES
   );

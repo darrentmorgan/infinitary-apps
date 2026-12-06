@@ -75,31 +75,26 @@ describe("a Crewmate tab line from a view, against the link's frame", () => {
   it("refuses the largest pictures and files one line takes together", () => {
     const pictures = Array.from({ length: TURN_IMAGES_MAX }, (_, at) => picture(`shot-${at}.png`));
     const files = Array.from({ length: PASTE_FILES_MAX }, (_, at) => sheet(`q${at + 1}.tsv`));
-    expect(crewmateLineTooLong("inf:task:steer", steer("", { images: pictures, files }))).toBe(
+    expect(crewmateLineTooLong("inf:task:steer", steer("", { images: pictures, files }), [])).toBe(
       true,
     );
   });
 
   it("lets a line of full-size pictures alone go", () => {
     const pictures = Array.from({ length: TURN_IMAGES_MAX }, (_, at) => picture(`shot-${at}.png`));
-    expect(crewmateLineTooLong("inf:task:steer", steer("Match these", { images: pictures }))).toBe(
-      false,
-    );
+    expect(
+      crewmateLineTooLong("inf:task:steer", steer("Match these", { images: pictures }), []),
+    ).toBe(false);
   });
 
-  // INF-8893 part 2: a home that lists `message-picture-sets` or `message-any-files` receives
+  // INF-8893 part 2: a home that lists `message-picture-sets` receives
   // long `inf:task:steer` requests as staged frames (`stagedText.ts`).
-  it("allows staged Crewmate tab lines over one frame when the home lists message-picture-sets or message-any-files", () => {
+  it("allows staged Crewmate tab lines over one frame when the home lists message-picture-sets", () => {
     const pictures = Array.from({ length: TURN_IMAGES_MAX }, (_, at) => picture(`shot-${at}.png`));
     const files = Array.from({ length: PASTE_FILES_MAX }, (_, at) => sheet(`q${at + 1}.tsv`));
     expect(
       crewmateLineTooLong("inf:task:steer", steer("", { images: pictures, files }), [
         "message-picture-sets",
-      ]),
-    ).toBe(false);
-    expect(
-      crewmateLineTooLong("inf:task:steer", steer("", { images: pictures, files }), [
-        "message-any-files",
       ]),
     ).toBe(false);
   });

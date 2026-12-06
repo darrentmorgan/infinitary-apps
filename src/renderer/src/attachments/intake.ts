@@ -22,13 +22,13 @@ import { isCardOverlayPage } from "../overlay/overlayPage";
  * dropped File and a picked file both take, for the main input and a card's
  * reply alike.
  *
- * A supported file - a picture, or text that is strict UTF-8 - becomes a
- * chip in the draft it was given to. An unsupported format becomes its
- * absolute path, typed into that input as ordinary text; it is never copied,
- * read past its head or opened. On an app controlling Firstmate on another
- * Mac, where a path on this Mac means nothing (docs/view.md), it is not
- * added and a notice says so. Work is bound to a destination key, not to
- * whichever input is on screen when it finishes.
+ * A supported file - a picture, strict UTF-8 text up to 5 MB, or any other
+ * file up to 25 MB together - becomes a chip in the draft it was given to.
+ * A file over 25 MB or past the 25 MB budget becomes its absolute path on
+ * the first mate's own computer, or gets a 25 MB notice on a view of another
+ * computer where a path on this computer means nothing (docs/view.md); an
+ * older home keeps the `file-other-mac` notice. Work is bound to a
+ * destination key, not to whichever input is on screen when it finishes.
  */
 
 /** The main input's destination key; a card reply's is its card id, a Crewmate tab box's its page queue. */
