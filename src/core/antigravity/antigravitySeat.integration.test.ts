@@ -800,3 +800,22 @@ describe("the first mate's seat on Antigravity", () => {
 async function until(condition: () => boolean): Promise<void> {
   while (!condition()) await new Promise((resolve) => setImmediate(resolve));
 }
+
+// Issue #634: the first mate's seat on a model that offers no level.
+describe("the first mate's seat on a model with no thinking levels", () => {
+  it("runs a turn asked for Low and sends the program no level", async () => {
+    const run = setUp({
+      models: [
+        { id: "gemini-4-neon", name: "Gemini 4 Neon" },
+        { id: GEMINI.id, name: "Gemini 3 Pro" },
+      ],
+      currentModel: "gemini-4-neon",
+      levelsByModel: { "gemini-4-neon": ["low", "medium", "high", "xhigh"], [GEMINI.id]: [] },
+      turns: [[{ say: "One." }, { usage: USAGE }]],
+    });
+    const session = await run.start();
+    await session.prompt("Operate.");
+    expect(run.events.find((event) => event.type === "turn_failed")).toBeUndefined();
+    expect(run.log().filter((entry) => entry.thinkingSet)).toEqual([]);
+  });
+});

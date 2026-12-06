@@ -293,3 +293,43 @@ describe("the thinking level a session opens at", () => {
     });
   });
 });
+
+/**
+ * Intent: issue #634 - the level a session sends is always one its running
+ * model offers; a model offering none gets none. Bounded: every asked level
+ * against every set of offered levels, with Quick care on and off.
+ */
+describe("the level an Antigravity session sends", () => {
+  const RUNGS = ["low", "medium", "high", "xhigh"] as const;
+  const asked = [...RUNGS, "off"] as const;
+
+  it("is one the model offers, and none when it offers none (160 cases)", () => {
+    let cases = 0;
+    for (let mask = 0; mask < 16; mask++) {
+      const offeredRungs = RUNGS.filter((_, bit) => mask & (1 << bit));
+      const response = {
+        configOptions: [
+          {
+            id: "thinking",
+            category: "thought_level",
+            type: "select",
+            currentValue: offeredRungs[0] ?? "",
+            options: offeredRungs.map((rung) => ({ value: rung, name: rung })),
+          },
+        ],
+      };
+      const choice = thinkingChoiceOf(response);
+      for (const level of asked) {
+        for (const quick of [false, true]) {
+          cases++;
+          const { value } = openingThinking(choice, level, quick);
+          if (value !== undefined) {
+            expect(offeredRungs as readonly string[]).toContain(value);
+          }
+          if (offeredRungs.length === 0) expect(value).toBeUndefined();
+        }
+      }
+    }
+    expect(cases).toBe(160);
+  });
+});

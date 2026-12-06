@@ -118,6 +118,8 @@ export type AgyScenario = {
   models?: { id: string; name: string }[];
   currentModel?: string;
   thoughtLevels?: string[];
+  /** LAB: each model's own thinking levels, as agy 1.5.25 keeps them per model. */
+  levelsByModel?: Record<string, string[]>;
   /** How many model changes it refuses, counted across every process the log holds. */
   refuseModelSets?: number;
   /** How many model changes it answers as done while keeping its current model. */
@@ -270,14 +272,17 @@ function configOptions(): unknown[] {
       options: models.map((model) => ({ value: model.id, name: model.name })),
     },
   ];
-  if (scenario.thoughtLevels) {
+  const levels = scenario.levelsByModel
+    ? scenario.levelsByModel[currentModel]
+    : scenario.thoughtLevels;
+  if (levels && levels.length > 0) {
     options.push({
       id: "thinking",
       name: "Thinking",
       category: "thought_level",
       type: "select",
-      currentValue: scenario.thoughtLevels[0],
-      options: scenario.thoughtLevels.map((level) => ({ value: level, name: level })),
+      currentValue: levels[0],
+      options: levels.map((level) => ({ value: level, name: level })),
     });
   }
   return options;
@@ -648,6 +653,21 @@ async function handle(message: Message): Promise<void> {
       return;
     }
     case "session/set_config_option":
+      if (scenario.levelsByModel && params.configId === "thinking") {
+        const offered = scenario.levelsByModel[currentModel] ?? [];
+        log({ thinkingSet: { model: currentModel, value: params.value } });
+        if (!offered.includes(String(params.value))) {
+          const name = models.find((model) => model.id === currentModel)?.name ?? currentModel;
+          send({
+            id: message.id,
+            error: {
+              code: -32603,
+              message: `Thinking level "${params.value}" is not offered for model "${name}"`,
+            },
+          });
+          return;
+        }
+      }
       if (
         scenario.configCall &&
         (scenario.configCall.value ?? params.value) === params.value &&

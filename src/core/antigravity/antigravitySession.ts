@@ -193,10 +193,16 @@ export const ANTIGRAVITY_WORDS = {
     return antigravityMissingText();
   },
   get old() {
-    return m.accountsAntigravityTooOld({ here: HERE.this, version: AGY_OLDEST_SERVED.join(".") });
+    return m.accountsAntigravityTooOld({
+      here: HERE.this,
+      version: AGY_OLDEST_SERVED.join("."),
+    });
   },
   get oldSeat() {
-    return m.accountsAntigravityTooOld({ here: HERE.this, version: AGY_SEAT_OLDEST.join(".") });
+    return m.accountsAntigravityTooOld({
+      here: HERE.this,
+      version: AGY_SEAT_OLDEST.join("."),
+    });
   },
   get notIsolated() {
     return m.accountsAntigravitySeatNotIsolated({ here: HERE.this });
@@ -403,6 +409,8 @@ export class AntigravitySession implements ModelSession {
     | {
         acp: AcpConnection;
         models: Map<string, string | undefined>;
+        /** The thinking levels each conversation's model offers, by its latest option list. */
+        levels: Map<string, ThinkingChoice | undefined>;
         /**
          * The slash commands each conversation's agent named, by conversation
          * (`openSeat`); a list it named malformed is held as empty.
@@ -662,14 +670,23 @@ export class AntigravitySession implements ModelSession {
         args: [...found.args, "--gemini-dir", seatHome, "--agent", ANTIGRAVITY_SEAT_AGENT],
       };
     } else {
-      launch = { ...found, args: [...found.args, "--gemini-dir", await this.crewHome()] };
+      launch = {
+        ...found,
+        args: [...found.args, "--gemini-dir", await this.crewHome()],
+      };
     }
     const acp = new AcpConnection({ ...launch, cwd: this.spec.cwd, env }, (method, params) =>
       this.answerRequest(method, params),
     );
     acp.onNotification((method, params) => this.onNotification(acp, method, params));
     acp.onExit(() => this.onExit(acp));
-    this.startup = { acp, models: new Map(), commands: new Map(), worked: new Set() };
+    this.startup = {
+      acp,
+      models: new Map(),
+      levels: new Map(),
+      commands: new Map(),
+      worked: new Set(),
+    };
     try {
       return await this.handshake(acp);
     } catch (caught) {
@@ -694,7 +711,11 @@ export class AntigravitySession implements ModelSession {
             fs: { readTextFile: false, writeTextFile: false },
             terminal: false,
           },
-          clientInfo: { name: "infinitary", title: "Infinitary", version: this.deps.clientVersion },
+          clientInfo: {
+            name: "infinitary",
+            title: "Infinitary",
+            version: this.deps.clientVersion,
+          },
         },
         this.openWaitMs,
       );
@@ -888,19 +909,30 @@ export class AntigravitySession implements ModelSession {
         models.set(live.sessionId, id);
       },
     };
+    // The levels belong to the model the conversation runs: the program opens
+    // on its own model, and a model switch answers with the new model's list.
+    const levels =
+      this.startup?.acp === live.acp
+        ? this.startup.levels
+        : new Map<string, ThinkingChoice | undefined>();
+    levels.set(live.sessionId, thinkingChoiceOf(opened));
     if (chosen.id !== said.current) {
       // A model selector answers with its options' current values, which
       // confirm the switch; until it or a model update says, no model is
       // confirmed. `session/set_model` answers nothing, and its success is
       // the switch.
       said.current = undefined;
+      levels.set(live.sessionId, undefined);
       await this.setModel(live, chosen.id, (reply) => {
         said.current = this.modelConfigId
           ? (modelChoiceOf(reply).current ?? said.current)
           : chosen.id;
+        if (isRecord(reply) && Array.isArray(reply.configOptions)) {
+          levels.set(live.sessionId, thinkingChoiceOf(reply));
+        }
       });
     }
-    const choiceOfThinking = thinkingChoiceOf(opened);
+    const choiceOfThinking = levels.get(live.sessionId);
     const thinking = openingThinking(
       choiceOfThinking,
       this.wantedThinking ?? this.spec.thinking.level,
@@ -909,7 +941,11 @@ export class AntigravitySession implements ModelSession {
     if (thinking.value !== undefined && choiceOfThinking) {
       await live.acp.request(
         "session/set_config_option",
-        { sessionId: live.sessionId, configId: choiceOfThinking.configId, value: thinking.value },
+        {
+          sessionId: live.sessionId,
+          configId: choiceOfThinking.configId,
+          value: thinking.value,
+        },
         this.openWaitMs,
         (reply) => {
           said.current = modelChoiceOf(reply).current ?? said.current;
@@ -1058,6 +1094,9 @@ export class AntigravitySession implements ModelSession {
       if (isRecord(params.update) && typeof params.sessionId === "string") {
         const update = params.update;
         this.heardModel(acp, params.sessionId, currentModelOf(update));
+        if (update.sessionUpdate === "config_option_update") {
+          this.startup.levels.set(params.sessionId, thinkingChoiceOf(update));
+        }
         if (update.sessionUpdate === "available_commands_update") {
           this.startup.commands.set(params.sessionId, commandNames(update.availableCommands));
           this.startup.heard?.(params.sessionId);
@@ -1333,7 +1372,9 @@ export class AntigravitySession implements ModelSession {
           this.finish(turn, {
             error:
               this.record?.openText().trim() ||
-              m.accountsAntigravityTurnLimit({ reason: m.accountsAntigravityTurnLimitUnknown() }),
+              m.accountsAntigravityTurnLimit({
+                reason: m.accountsAntigravityTurnLimitUnknown(),
+              }),
           });
           return;
         }
@@ -1418,8 +1459,15 @@ export class AntigravitySession implements ModelSession {
         ...(end.cutOff ? { cutOff: end.cutOff } : {}),
       });
     }
-    this.emit({ type: "turn_end", taskId, ...(end.usage ? { usage: end.usage } : {}) });
-    this.emit({ type: "turn_closed", ...(failure === undefined && text ? { text } : {}) });
+    this.emit({
+      type: "turn_end",
+      taskId,
+      ...(end.usage ? { usage: end.usage } : {}),
+    });
+    this.emit({
+      type: "turn_closed",
+      ...(failure === undefined && text ? { text } : {}),
+    });
     turn.resolve();
     const waiting = this.afterSettle;
     this.afterSettle = [];
@@ -1666,5 +1714,7 @@ function currentModelOf(update: Record<string, unknown>): string | undefined {
 }
 
 function signedOut(): AntigravityRefusal {
-  return new AntigravityRefusal(ANTIGRAVITY_WORDS.signedOut, { class: "signed_out" });
+  return new AntigravityRefusal(ANTIGRAVITY_WORDS.signedOut, {
+    class: "signed_out",
+  });
 }
