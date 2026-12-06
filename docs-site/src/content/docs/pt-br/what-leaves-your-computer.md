@@ -17,7 +17,7 @@ source:
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
-    "50cb335e9e7c664b"
+    "892ba23bbca0e63f"
   "#diagnostics-the-one-switch-that-sends-to-us":
     "dc4c93e934515f49"
   "#feedback-you-send":
@@ -102,6 +102,8 @@ Veja [Atualizar e remover o Infinitary](/pt-br/update-and-remove/).
 
 O Ditado transforma sua voz em palavras no seu computador.
 Na primeira vez que você o usa, ele pergunta antes de baixar, uma única vez, o modelo de fala dele.
+Em qualquer computador, as palavras, nunca o áudio, vão depois ao modelo que seu imediato usa para perguntas rápidas, que as arruma conforme a sua lista; se não der, ficam como você disse, só com as grafias da sua lista aplicadas.
+O ditado no iPhone é diferente: a gravação vai para o seu computador, que a envia à OpenAI para virar palavras, com a chave que você salvou em Ajustes. Depois o computador corrige as palavras com a sua própria lista. O iPhone não guarda nada.
 
 ## Diagnóstico, o único botão que envia para nós {#diagnostics-the-one-switch-that-sends-to-us}
 

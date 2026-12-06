@@ -2654,6 +2654,24 @@ public enum PhoneMessages {
     public static func `phoneComputerShowHint`() -> String { PhoneWords.format("phoneComputerShowHint", []) }
     public static func `phoneComputerTitle`() -> String { PhoneWords.format("phoneComputerTitle", []) }
     public static func `phoneCrewSummaryOpenTask`() -> String { PhoneWords.format("phoneCrewSummaryOpenTask", []) }
+    public static func `phoneDictationCleanup`() -> String { PhoneWords.format("phoneDictationCleanup", []) }
+    public static func `phoneDictationCleanupReset`() -> String { PhoneWords.format("phoneDictationCleanupReset", []) }
+    public static func `phoneDictationFailed`() -> String { PhoneWords.format("phoneDictationFailed", []) }
+    public static func `phoneDictationKeyMissing`() -> String { PhoneWords.format("phoneDictationKeyMissing", []) }
+    public static func `phoneDictationKeySaved`() -> String { PhoneWords.format("phoneDictationKeySaved", []) }
+    public static func `phoneDictationLimitCount`(`count`: String) -> String { PhoneWords.format("phoneDictationLimitCount", [`count`]) }
+    public static func `phoneDictationLimitLine`(`line`: String) -> String { PhoneWords.format("phoneDictationLimitLine", [`line`]) }
+    public static func `phoneDictationMicDenied`() -> String { PhoneWords.format("phoneDictationMicDenied", []) }
+    public static func `phoneDictationNoKey`() -> String { PhoneWords.format("phoneDictationNoKey", []) }
+    public static func `phoneDictationOffline`() -> String { PhoneWords.format("phoneDictationOffline", []) }
+    public static func `phoneDictationOpenSettings`() -> String { PhoneWords.format("phoneDictationOpenSettings", []) }
+    public static func `phoneDictationRateLimit`() -> String { PhoneWords.format("phoneDictationRateLimit", []) }
+    public static func `phoneDictationRejectedKey`() -> String { PhoneWords.format("phoneDictationRejectedKey", []) }
+    public static func `phoneDictationSave`() -> String { PhoneWords.format("phoneDictationSave", []) }
+    public static func `phoneDictationStart`() -> String { PhoneWords.format("phoneDictationStart", []) }
+    public static func `phoneDictationStop`() -> String { PhoneWords.format("phoneDictationStop", []) }
+    public static func `phoneDictationWords`() -> String { PhoneWords.format("phoneDictationWords", []) }
+    public static func `phoneDictationWordsHelp`() -> String { PhoneWords.format("phoneDictationWordsHelp", []) }
     public static func `phoneFilterCounts`(`idle`: String, `waiting`: String, `working`: String) -> String { PhoneWords.format("phoneFilterCounts", [`idle`, `waiting`, `working`]) }
     public static func `phoneFilterProject`() -> String { PhoneWords.format("phoneFilterProject", []) }
     public static func `phoneFilterTitle`() -> String { PhoneWords.format("phoneFilterTitle", []) }
@@ -2759,6 +2777,7 @@ public enum PhoneMessages {
     public static func `phonePromptCamera`() -> String { PhoneWords.format("phonePromptCamera", []) }
     public static func `phonePromptFaceId`() -> String { PhoneWords.format("phonePromptFaceId", []) }
     public static func `phonePromptLocalNetwork`() -> String { PhoneWords.format("phonePromptLocalNetwork", []) }
+    public static func `phonePromptMicrophone`() -> String { PhoneWords.format("phonePromptMicrophone", []) }
     public static func `phonePromptPhotosAdd`() -> String { PhoneWords.format("phonePromptPhotosAdd", []) }
     public static func `phonePushAskLine`(`computer`: String, `device`: String) -> String { PhoneWords.format("phonePushAskLine", [`computer`, `device`]) }
     public static func `phonePushAskTitle`() -> String { PhoneWords.format("phonePushAskTitle", []) }
@@ -4340,6 +4359,19 @@ public enum PhoneMessages {
     public static func `settingsDevicesWorkRemovalUnfinished`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkRemovalUnfinished", [`device`]) }
     public static func `settingsDevicesWorkStarting`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkStarting", [`device`]) }
     public static func `settingsDevicesWorksOnce`(`left`: String) -> String { PhoneWords.format("settingsDevicesWorksOnce", [`left`]) }
+    public static func `settingsDictationCleanup`() -> String { PhoneWords.format("settingsDictationCleanup", []) }
+    public static func `settingsDictationCleanupReset`() -> String { PhoneWords.format("settingsDictationCleanupReset", []) }
+    public static func `settingsDictationCleanupSave`() -> String { PhoneWords.format("settingsDictationCleanupSave", []) }
+    public static func `settingsDictationKey`() -> String { PhoneWords.format("settingsDictationKey", []) }
+    public static func `settingsDictationKeyHelp`() -> String { PhoneWords.format("settingsDictationKeyHelp", []) }
+    public static func `settingsDictationKeyRemove`() -> String { PhoneWords.format("settingsDictationKeyRemove", []) }
+    public static func `settingsDictationKeySave`() -> String { PhoneWords.format("settingsDictationKeySave", []) }
+    public static func `settingsDictationKeySaved`() -> String { PhoneWords.format("settingsDictationKeySaved", []) }
+    public static func `settingsDictationLimitCount`(`count`: String) -> String { PhoneWords.format("settingsDictationLimitCount", [`count`]) }
+    public static func `settingsDictationLimitLine`(`line`: String) -> String { PhoneWords.format("settingsDictationLimitLine", [`line`]) }
+    public static func `settingsDictationWords`() -> String { PhoneWords.format("settingsDictationWords", []) }
+    public static func `settingsDictationWordsHelp`() -> String { PhoneWords.format("settingsDictationWordsHelp", []) }
+    public static func `settingsDictationWordsSave`() -> String { PhoneWords.format("settingsDictationWordsSave", []) }
     public static func `settingsFontApp`() -> String { PhoneWords.format("settingsFontApp", []) }
     public static func `settingsFontAppDescription`() -> String { PhoneWords.format("settingsFontAppDescription", []) }
     public static func `settingsFontCode`() -> String { PhoneWords.format("settingsFontCode", []) }
@@ -8818,6 +8850,24 @@ extension PhoneWords {
         "phoneComputerShowHint": [],
         "phoneComputerTitle": [],
         "phoneCrewSummaryOpenTask": [],
+        "phoneDictationCleanup": [],
+        "phoneDictationCleanupReset": [],
+        "phoneDictationFailed": [],
+        "phoneDictationKeyMissing": [],
+        "phoneDictationKeySaved": [],
+        "phoneDictationLimitCount": ["count"],
+        "phoneDictationLimitLine": ["line"],
+        "phoneDictationMicDenied": [],
+        "phoneDictationNoKey": [],
+        "phoneDictationOffline": [],
+        "phoneDictationOpenSettings": [],
+        "phoneDictationRateLimit": [],
+        "phoneDictationRejectedKey": [],
+        "phoneDictationSave": [],
+        "phoneDictationStart": [],
+        "phoneDictationStop": [],
+        "phoneDictationWords": [],
+        "phoneDictationWordsHelp": [],
         "phoneFilterCounts": ["idle", "waiting", "working"],
         "phoneFilterProject": [],
         "phoneFilterTitle": [],
@@ -8923,6 +8973,7 @@ extension PhoneWords {
         "phonePromptCamera": [],
         "phonePromptFaceId": [],
         "phonePromptLocalNetwork": [],
+        "phonePromptMicrophone": [],
         "phonePromptPhotosAdd": [],
         "phonePushAskLine": ["computer", "device"],
         "phonePushAskTitle": [],
@@ -10504,6 +10555,19 @@ extension PhoneWords {
         "settingsDevicesWorkRemovalUnfinished": ["device"],
         "settingsDevicesWorkStarting": ["device"],
         "settingsDevicesWorksOnce": ["left"],
+        "settingsDictationCleanup": [],
+        "settingsDictationCleanupReset": [],
+        "settingsDictationCleanupSave": [],
+        "settingsDictationKey": [],
+        "settingsDictationKeyHelp": [],
+        "settingsDictationKeyRemove": [],
+        "settingsDictationKeySave": [],
+        "settingsDictationKeySaved": [],
+        "settingsDictationLimitCount": ["count"],
+        "settingsDictationLimitLine": ["line"],
+        "settingsDictationWords": [],
+        "settingsDictationWordsHelp": [],
+        "settingsDictationWordsSave": [],
         "settingsFontApp": [],
         "settingsFontAppDescription": [],
         "settingsFontCode": [],

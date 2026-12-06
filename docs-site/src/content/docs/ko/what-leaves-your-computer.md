@@ -17,7 +17,7 @@ source:
   "#update-checks":
     "dc02838934dd39d1"
   "#dictation":
-    "50cb335e9e7c664b"
+    "892ba23bbca0e63f"
   "#diagnostics-the-one-switch-that-sends-to-us":
     "dc4c93e934515f49"
   "#feedback-you-send":
@@ -104,6 +104,8 @@ Infinitary는 몇 시간마다 릴리스가 게시되는 곳에서 새 버전이
 
 받아쓰기는 컴퓨터 안에서 목소리를 글로 바꿔요.
 처음 쓸 때 음성 모델을 한 번 내려받기 전에 물어봐요.
+어느 컴퓨터에서든 그다음 오디오가 아닌 글만 일등항해사가 간단한 질문에 쓰는 모델로 가서 내 단어 목록에 맞게 다듬어져요. 못 하면 말한 그대로 남고, 내 목록의 표기만 바뀌어요.
+iPhone의 받아쓰기는 달라요. 녹음은 컴퓨터로 가고, 컴퓨터가 설정에 저장한 키로 OpenAI에 보내 글로 바꿔요. 그다음 컴퓨터가 내 단어 목록으로 글을 고쳐요. iPhone에는 아무것도 남지 않아요.
 
 ## 진단, 저희에게 보내는 단 하나의 스위치 {#diagnostics-the-one-switch-that-sends-to-us}
 

@@ -782,6 +782,9 @@ describe("ipc contract", () => {
       "inf:usage:tasks",
       "inf:usage:wrapped",
       "inf:view:answer",
+      "inf:voice:cloud:edit",
+      "inf:voice:cloud:get",
+      "inf:voice:cloud:transcribe",
       "inf:window:front",
       "inf:window:someone-here",
     ]);

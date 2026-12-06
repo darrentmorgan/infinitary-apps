@@ -98624,6 +98624,359 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `works once · ${left} left`;
   }
+  function settingsDictationCleanup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعليمات التنظيف`;
+      case "de":
+        return `Anweisungen zum Aufräumen`;
+      case "es":
+        return `Instrucciones de limpieza`;
+      case "fr":
+        return `Consignes de nettoyage`;
+      case "ja":
+        return `整形の指示`;
+      case "ko":
+        return `정리 지침`;
+      case "pt-BR":
+        return `Instruções de limpeza`;
+      case "zh-Hans":
+        return `整理指令`;
+      case "zh-Hant":
+        return `整理指令`;
+      case "en-XA":
+        return `[Çļéáñûþ îñšţŕûçţîöñš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cleanup instructions‬`;
+    }
+    return `Cleanup instructions`;
+  }
+  function settingsDictationCleanupReset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدام الافتراضي`;
+      case "de":
+        return `Standard verwenden`;
+      case "es":
+        return `Usar la predeterminada`;
+      case "fr":
+        return `Utiliser celles par défaut`;
+      case "ja":
+        return `初期設定に戻す`;
+      case "ko":
+        return `기본값 사용`;
+      case "pt-BR":
+        return `Usar o padrão`;
+      case "zh-Hans":
+        return `使用默认值`;
+      case "zh-Hant":
+        return `使用預設值`;
+      case "en-XA":
+        return `[Ûšé ţĥé ðéƒáûļţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Use the default‬`;
+    }
+    return `Use the default`;
+  }
+  function settingsDictationCleanupSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ التعليمات`;
+      case "de":
+        return `Anweisungen sichern`;
+      case "es":
+        return `Guardar instrucciones`;
+      case "fr":
+        return `Enregistrer les instructions`;
+      case "ja":
+        return `指示を保存`;
+      case "ko":
+        return `지침 저장`;
+      case "pt-BR":
+        return `Salvar instruções`;
+      case "zh-Hans":
+        return `保存说明`;
+      case "zh-Hant":
+        return `儲存說明`;
+      case "en-XA":
+        return `[Šáṽé îñšţŕûçţîöñš ~~~~~~]`;
+      case "ar-XB":
+        return `‮Save instructions‬`;
+    }
+    return `Save instructions`;
+  }
+  function settingsDictationKey() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفتاح OpenAI`;
+      case "de":
+        return `OpenAI-Schlüssel`;
+      case "es":
+        return `Clave de OpenAI`;
+      case "fr":
+        return `Clé OpenAI`;
+      case "ja":
+        return `OpenAIキー`;
+      case "ko":
+        return `OpenAI 키`;
+      case "pt-BR":
+        return `Chave da OpenAI`;
+      case "zh-Hans":
+        return `OpenAI 密钥`;
+      case "zh-Hant":
+        return `OpenAI 金鑰`;
+      case "en-XA":
+        return `[ÖþéñÅÎ ķéý ~~~~]`;
+      case "ar-XB":
+        return `‮OpenAI key‬`;
+    }
+    return `OpenAI key`;
+  }
+  function settingsDictationKeyHelp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتيح لجهاز iPhone الإملاء عبر OpenAI. يبقى المفتاح على هذا الحاسوب.`;
+      case "de":
+        return `Lässt dein iPhone mit OpenAI diktieren. Der Schlüssel bleibt auf diesem Computer.`;
+      case "es":
+        return `Permite que tu iPhone dicte con OpenAI. La clave se queda en esta computadora.`;
+      case "fr":
+        return `Permet à votre iPhone de dicter avec OpenAI. La clé reste sur cet ordinateur.`;
+      case "ja":
+        return `iPhoneでOpenAIによる音声入力ができるようになります。キーはこのコンピュータにだけ保存されます。`;
+      case "ko":
+        return `iPhone에서 OpenAI로 받아쓸 수 있게 해요. 키는 이 컴퓨터에만 남아요.`;
+      case "pt-BR":
+        return `Permite que seu iPhone dite com a OpenAI. A chave fica neste computador.`;
+      case "zh-Hans":
+        return `让你的 iPhone 用 OpenAI 听写。密钥只保存在这台电脑上。`;
+      case "zh-Hant":
+        return `讓你的 iPhone 用 OpenAI 聽寫。金鑰只儲存在這台電腦上。`;
+      case "en-XA":
+        return `[Ļéţš ýöûŕ îÞĥöñé ðîçţáţé ŵîţĥ ÖþéñÅÎ. Ţĥé ķéý šţáýš öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Lets your iPhone dictate with OpenAI. The key stays on this computer.‬`;
+    }
+    return `Lets your iPhone dictate with OpenAI. The key stays on this computer.`;
+  }
+  function settingsDictationKeyRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة المفتاح`;
+      case "de":
+        return `Schlüssel entfernen`;
+      case "es":
+        return `Quitar clave`;
+      case "fr":
+        return `Retirer la clé`;
+      case "ja":
+        return `キーを削除`;
+      case "ko":
+        return `키 제거`;
+      case "pt-BR":
+        return `Remover chave`;
+      case "zh-Hans":
+        return `移除密钥`;
+      case "zh-Hant":
+        return `移除金鑰`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ķéý ~~~~]`;
+      case "ar-XB":
+        return `‮Remove key‬`;
+    }
+    return `Remove key`;
+  }
+  function settingsDictationKeySave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ المفتاح`;
+      case "de":
+        return `Schlüssel sichern`;
+      case "es":
+        return `Guardar clave`;
+      case "fr":
+        return `Enregistrer la clé`;
+      case "ja":
+        return `キーを保存`;
+      case "ko":
+        return `키 저장`;
+      case "pt-BR":
+        return `Salvar chave`;
+      case "zh-Hans":
+        return `保存密钥`;
+      case "zh-Hant":
+        return `儲存金鑰`;
+      case "en-XA":
+        return `[Šáṽé ķéý ~~~]`;
+      case "ar-XB":
+        return `‮Save key‬`;
+    }
+    return `Save key`;
+  }
+  function settingsDictationKeySaved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يوجد مفتاح محفوظ.`;
+      case "de":
+        return `Ein Schlüssel ist gesichert.`;
+      case "es":
+        return `Hay una clave guardada.`;
+      case "fr":
+        return `Une clé est enregistrée.`;
+      case "ja":
+        return `キーを保存済みです。`;
+      case "ko":
+        return `키가 저장되어 있어요.`;
+      case "pt-BR":
+        return `Há uma chave salva.`;
+      case "zh-Hans":
+        return `已保存密钥。`;
+      case "zh-Hant":
+        return `已儲存金鑰。`;
+      case "en-XA":
+        return `[Å ķéý îš šáṽéð. ~~~~~]`;
+      case "ar-XB":
+        return `‮A key is saved.‬`;
+    }
+    return `A key is saved.`;
+  }
+  function settingsDictationLimitCount(input2) {
+    const count = input2.count;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتسع الفهرس لـ ${count} كلمة على الأكثر.`;
+      case "de":
+        return `Der Index fasst höchstens ${count} Wörter.`;
+      case "es":
+        return `El índice admite como máximo ${count} palabras.`;
+      case "fr":
+        return `L’index contient au plus ${count} mots.`;
+      case "ja":
+        return `索引に入れられる語は最大 ${count} 語です。`;
+      case "ko":
+        return `색인에는 최대 ${count}개의 단어를 넣을 수 있습니다.`;
+      case "pt-BR":
+        return `O índice aceita no máximo ${count} palavras.`;
+      case "zh-Hans":
+        return `索引最多容纳 ${count} 个词。`;
+      case "zh-Hant":
+        return `索引最多容納 ${count} 個詞。`;
+      case "en-XA":
+        return `[Ţĥé îñðéẋ ĥöļðš áţ ɱöšţ ${count} ŵöŕðš. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The index holds at most ‬${count}‮ words.‬`;
+    }
+    return `The index holds at most ${count} words.`;
+  }
+  function settingsDictationLimitLine(input2) {
+    const line2 = input2.line;
+    switch (currentLanguage()) {
+      case "ar":
+        return `السطر ${line2} يتجاوز حدًّا: كلمة أو صيغة تزيد على 50 حرفًا، أو أكثر من 8 صيغ، أو كلمة مكررة.`;
+      case "de":
+        return `Zeile ${line2} verletzt eine Grenze: Ein Wort oder eine Form hat über 50 Zeichen, es gibt mehr als 8 Formen oder das Wort steht doppelt.`;
+      case "es":
+        return `La línea ${line2} supera un límite: una palabra o forma pasa de 50 caracteres, tiene más de 8 formas o la palabra está repetida.`;
+      case "fr":
+        return `La ligne ${line2} dépasse une limite : un mot ou une forme fait plus de 50 caractères, il y a plus de 8 formes, ou le mot figure deux fois.`;
+      case "ja":
+        return `${line2} 行目が上限を超えています。語または形が 50 文字を超えるか、形が 8 つを超えるか、同じ語が重複しています。`;
+      case "ko":
+        return `${line2}번째 줄이 한도를 넘습니다. 단어나 형태가 50자를 넘거나, 형태가 8개를 넘거나, 같은 단어가 두 번 있습니다.`;
+      case "pt-BR":
+        return `A linha ${line2} passa de um limite: uma palavra ou forma tem mais de 50 caracteres, há mais de 8 formas ou a palavra aparece duas vezes.`;
+      case "zh-Hans":
+        return `第 ${line2} 行超出限制:词或写法超过 50 个字符、写法超过 8 个,或该词重复出现。`;
+      case "zh-Hant":
+        return `第 ${line2} 行超出限制:詞或寫法超過 50 個字元、寫法超過 8 個,或該詞重複出現。`;
+      case "en-XA":
+        return `[Ļîñé ${line2} ƀŕéáķš á ļîɱîţ: á ŵöŕð öŕ ƒöŕɱ îš öṽéŕ 50 çĥáŕáçţéŕš, îţ ĥáš ɱöŕé ţĥáñ 8 ƒöŕɱš, öŕ ţĥé ŵöŕð îš ļîšţéð ţŵîçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Line ‬${line2}‮ breaks a limit: a word or form is over 50 characters, it has more than 8 forms, or the word is listed twice.‬`;
+    }
+    return `Line ${line2} breaks a limit: a word or form is over 50 characters, it has more than 8 forms, or the word is listed twice.`;
+  }
+  function settingsDictationWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمات الإملاء`;
+      case "de":
+        return `Diktierwörter`;
+      case "es":
+        return `Palabras de dictado`;
+      case "fr":
+        return `Mots de dictée`;
+      case "ja":
+        return `音声入力の単語`;
+      case "ko":
+        return `받아쓰기 단어`;
+      case "pt-BR":
+        return `Palavras do ditado`;
+      case "zh-Hans":
+        return `听写词汇`;
+      case "zh-Hant":
+        return `聽寫詞彙`;
+      case "en-XA":
+        return `[Ðîçţáţîöñ ŵöŕðš ~~~~~]`;
+      case "ar-XB":
+        return `‮Dictation words‬`;
+    }
+    return `Dictation words`;
+  }
+  function settingsDictationWordsHelp() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمة في كل سطر، ثم ما تُفهم عليه خطأً: الكلمة: خطأ، خطأ.`;
+      case "de":
+        return `Ein Wort pro Zeile, danach, als was es oft verstanden wird: Wort: Fehlhörung, Fehlhörung.`;
+      case "es":
+        return `Una palabra por línea y, después, cómo se entiende mal: Palabra: error, error.`;
+      case "fr":
+        return `Un mot par ligne, puis ce qu’il devient quand il est mal compris : Mot : erreur, erreur.`;
+      case "ja":
+        return `1行に1語。続けて聞き間違えられやすい形を書きます。単語: 聞き間違い, 聞き間違い`;
+      case "ko":
+        return `한 줄에 단어 하나, 그다음 잘못 들리는 형태: 단어: 오인식, 오인식`;
+      case "pt-BR":
+        return `Uma palavra por linha e, depois, como ela é entendida errado: Palavra: erro, erro.`;
+      case "zh-Hans":
+        return `每行一个词，后面写它常被听错成的样子：词：听错一，听错二。`;
+      case "zh-Hant":
+        return `每行一個詞，後面寫它常被聽錯成的樣子：詞：聽錯一，聽錯二。`;
+      case "en-XA":
+        return `[Öñé ŵöŕð þéŕ ļîñé, ţĥéñ ŵĥáţ îţ ĝéţš ɱîšĥéáŕð áš: Ŵöŕð: ɱîšĥéáŕð, ɱîšĥéáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮One word per line, then what it gets misheard as: Word: misheard, misheard.‬`;
+    }
+    return `One word per line, then what it gets misheard as: Word: misheard, misheard.`;
+  }
+  function settingsDictationWordsSave() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حفظ الكلمات`;
+      case "de":
+        return `Wörter sichern`;
+      case "es":
+        return `Guardar palabras`;
+      case "fr":
+        return `Enregistrer les mots`;
+      case "ja":
+        return `単語を保存`;
+      case "ko":
+        return `단어 저장`;
+      case "pt-BR":
+        return `Salvar palavras`;
+      case "zh-Hans":
+        return `保存词汇`;
+      case "zh-Hant":
+        return `儲存詞彙`;
+      case "en-XA":
+        return `[Šáṽé ŵöŕðš ~~~~]`;
+      case "ar-XB":
+        return `‮Save words‬`;
+    }
+    return `Save words`;
+  }
   function settingsFontApp() {
     switch (currentLanguage()) {
       case "ar":
@@ -154487,6 +154840,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesWorkRemovalUnfinished,
     settingsDevicesWorkStarting,
     settingsDevicesWorksOnce,
+    settingsDictationCleanup,
+    settingsDictationCleanupReset,
+    settingsDictationCleanupSave,
+    settingsDictationKey,
+    settingsDictationKeyHelp,
+    settingsDictationKeyRemove,
+    settingsDictationKeySave,
+    settingsDictationKeySaved,
+    settingsDictationLimitCount,
+    settingsDictationLimitLine,
+    settingsDictationWords,
+    settingsDictationWordsHelp,
+    settingsDictationWordsSave,
     settingsFontApp,
     settingsFontAppDescription,
     settingsFontCode,
@@ -159417,6 +159783,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesWorkRemovalUnfinished": ["device"],
     "settingsDevicesWorkStarting": ["device"],
     "settingsDevicesWorksOnce": ["left"],
+    "settingsDictationCleanup": [],
+    "settingsDictationCleanupReset": [],
+    "settingsDictationCleanupSave": [],
+    "settingsDictationKey": [],
+    "settingsDictationKeyHelp": [],
+    "settingsDictationKeyRemove": [],
+    "settingsDictationKeySave": [],
+    "settingsDictationKeySaved": [],
+    "settingsDictationLimitCount": ["count"],
+    "settingsDictationLimitLine": ["line"],
+    "settingsDictationWords": [],
+    "settingsDictationWordsHelp": [],
+    "settingsDictationWordsSave": [],
     "settingsFontApp": [],
     "settingsFontAppDescription": [],
     "settingsFontCode": [],
@@ -169252,6 +169631,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "kept-files": ["destructive", "A shorter time deletes kept working files at once"],
     "panels-switch": ["consent", "The panels switch is the captain's consent to run panels at all"],
     dictation: true,
+    "dictation-words": true,
     "firstmate-model": true,
     "firstmate-account": true,
     "crew-slots": true,

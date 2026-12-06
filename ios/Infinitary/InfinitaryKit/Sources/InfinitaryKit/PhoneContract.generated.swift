@@ -37,6 +37,7 @@ public enum PhoneContract {
     public static let takeBackMessage = "take-back-message"
     public static let ownThemesWorked = "own-themes-worked"
     public static let crewGrouping = "crew-grouping"
+    public static let cloudVoice = "cloud-voice"
     public static let automationSeveralTimes = "automation-several-times"
     public static let automationPreviewRule = "automation-preview-rule"
     public static let projectFileRules = "project-file-rules"
@@ -161,8 +162,11 @@ public enum PhoneRequest: String, Sendable {
     case crewGroupingSet = "inf:settings:crew-grouping:set"
     case ownThemes = "inf:settings:own-themes:get"
     case sentPicture = "inf:pictures:sent"
+    case cloudVoice = "inf:voice:cloud:get"
+    case cloudVoiceEdit = "inf:voice:cloud:edit"
+    case cloudVoiceTranscribe = "inf:voice:cloud:transcribe"
     public var changes: Bool {
-        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .homeUpdateInstall, .homeUpdateLater, .devicesPush, .takeBack, .crewGroupingSet: true; default: false }
+        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .homeUpdateInstall, .homeUpdateLater, .devicesPush, .takeBack, .crewGroupingSet, .cloudVoiceEdit, .cloudVoiceTranscribe: true; default: false }
     }
 }
 
@@ -172,6 +176,9 @@ public enum PhoneLimits {
     public static let imageBase64 = 7500000
     public static let text = 20000
     public static let steer = 4000
+    public static let indexWords = 100
+    public static let indexForms = 8
+    public static let indexEntryChars = 50
     public static let reply = 4000
 }
 

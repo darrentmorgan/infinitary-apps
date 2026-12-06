@@ -1152,6 +1152,7 @@ export type PanelChangeSetting =
   | "device-rename"
   | "device-try-again"
   | "dictation"
+  | "dictation-words"
   | "firstmate-account"
   | "firstmate-model"
   | "font"

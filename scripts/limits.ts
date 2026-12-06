@@ -974,6 +974,15 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
 
 /** Each limit that rests on a number the app made up, by file, with its way out ("none yet" when it has none). */
 export const BASELINE: Record<string, Record<string, string>> = {
+  "src/shared/cloudVoice.ts": {
+    CLEANUP_INSTRUCTIONS_MAX_CHARS: "the save is refused; shorten the instructions",
+  },
+  "src/shared/wordIndex.ts": {
+    WORD_INDEX_MAX_ENTRY_CHARS: "the save is refused naming the line; shorten the word or form",
+    WORD_INDEX_MAX_CHARS: "derived from the three limits beside it; it only bounds the request",
+    WORD_INDEX_MAX_WORDS: "the first 100 lines are read; the plan took T3 Code's 100 words, and a fuller index says which to keep",
+    WORD_INDEX_MAX_FORMS: "the first 8 misheard forms of a word are read; the plan took T3 Code's 8 aliases",
+  },
   "src/core/accounts/credentialHealth.ts": {
     CREDENTIAL_RENEW_MAX_ATTEMPTS: "proactive renewal stops; a vendor rejection or a remedy still renews",
   },

@@ -754,7 +754,11 @@ A tile opens its card on Home: one on the stage comes forward, one put aside com
 Reading the Conversation sends nothing; with a computer that refuses the read it shows the last turn's two messages and says only those could be read.
 Its component owns messages and photos; the shared shell places it at the foot of Home, or at the top while Apple Pencil is in use on an iPad (the Pencil paragraph under "Native shell").
 A send carries the visible entry’s `visibleCardId`, `pastCardId` or `taskId` through the published conversation request as a hint, never as the message’s topic.
-The native multiline field uses the keyboard’s own dictation; Infinitary adds no speech model or microphone permission.
+The native multiline field uses the keyboard’s own dictation.
+A computer that lists `cloud-voice` and holds an OpenAI key, to a phone that may change, also shows a mic beside the message box, a card's reply and a task's steer box (`PhoneMicButton`, `PhoneDictation`).
+A tap toggles recording and holding the mic talks until release; either records up to 120 seconds in memory, and at 120 seconds the recording is sent and its words inserted, as the Mac's dictation does.
+Each field shows the failure under it with the computer's own words and, when the microphone is refused, Open Settings (`PhoneDictationProblem`).
+Command-D toggles the mic of the field that has focus and no other; Settings → General lists Dictation words in its keyboard ring (Tab or the arrows to ring it, Return to open it). iOS asks for the microphone on first use (`NSMicrophoneUsageDescription`, which says the recording goes to the computer and on to OpenAI), and the words editor shows whether a key is saved.
 Photos uses the system library picker, converts selected images to orientation-correct JPEG thumbnails up to 2,048 pixels, and bounds each attachment and turn by the published limits.
 A computer whose welcome lists `message-picture-sets` takes a whole set per message, so the message box, a card's field and a task's steer box let the picker hand over any number and keep each photo that still fits 25 MB together (`PhoneLimits.messagePictures`), saying so in the Mac's words when one does not; a computer without it takes four, as before (`PhonePictureBudget` in the kit, `addPickedPhotos`; `docs/composer.md`, "Paste and limits").
 A chip keeps a small copy of its photo, so a whole set waiting in a box holds little memory.

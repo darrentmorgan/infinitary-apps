@@ -17,6 +17,7 @@ import { useShellStore } from "../app/store";
 import { Button, Input, KeyCap, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { isView } from "../devices/viewWords";
+import { CloudVoiceRows } from "./CloudVoiceRows";
 import { purgedTasksText, YOUR_PANELS_WORDS } from "./generalWords";
 import { HomeUpdateRow } from "./HomeUpdateRow";
 import { KeptFilesRow } from "./KeptFilesRow";
@@ -657,6 +658,7 @@ export function GeneralTab() {
           }
         />
         {!remote && <DictationRow />}
+        {!remote && <CloudVoiceRows />}
         {!remote && <YourPanelsRow />}
         <KeptFilesRow remote={remote} purges={purges} />
         <SettingRow

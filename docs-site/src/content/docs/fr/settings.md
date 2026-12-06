@@ -5,7 +5,7 @@ source:
   "#the-sections":
     "acc8f324980df860"
   "#general":
-    "dc60d6e31ea377f5"
+    "f79952657fd9f505"
   "#appearance":
     "ab2db7813aa64607"
   "#fonts":
@@ -57,6 +57,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 - **Dictée** vous permet d’appuyer sur une touche ou de la maintenir pour parler au lieu de taper, transformé en mots sur votre ordinateur.
   Désactivée, elle laisse la touche et le micro aux autres apps.
   Voir [Le second](/fr/the-first-mate/#talk-instead-of-typing).
+- **Clé OpenAI**, **Mots de dictée** et **Instructions de nettoyage** règlent la dictée de l’iPhone. La clé reste sur cet ordinateur. Chaque mot tient en une ligne, comme `Word: misheard, misheard`, et les instructions disent au modèle comment mettre au propre ce que vous avez dit. Les mots et les instructions règlent aussi la dictée sur cet ordinateur ; la clé ne sert qu’à l’iPhone.
 - **Vos panneaux** retire chaque panneau que votre second a construit pour vous, et ceux que vous avez ajoutés, jusqu’à ce que vous le réactiviez.
 - **Garder les fichiers de travail d’une tâche close** choisit combien de temps les preuves, le dossier temporaire et les brouillons d’un équipier restent après la clôture de sa tâche : **Une semaine**, **30 jours**, **90 jours**, **Un an** ou **Jusqu’à ce que je les retire**.
   Une durée plus longue les déplace dans un dossier de fichiers de travail gardés, à part de la fiche de la tâche, et les supprime quand la durée se termine.

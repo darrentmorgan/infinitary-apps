@@ -111,8 +111,27 @@ struct PhoneFieldStyle: TextFieldStyle {
         configuration
             .padding(.horizontal, PhoneTheme.space3).padding(.vertical, PhoneTheme.space2)
             .frame(minHeight: 44)
+            .modifier(PhoneFieldSurface())
+    }
+}
+
+/// The app's field fill and hairline, shared by text fields and multi-line editors.
+struct PhoneFieldSurface: ViewModifier {
+    func body(content: Content) -> some View {
+        content
             .background(PhoneTheme.panel, in: RoundedRectangle(cornerRadius: PhoneTheme.controlRadius))
             .overlay(RoundedRectangle(cornerRadius: PhoneTheme.controlRadius).strokeBorder(PhoneTheme.line))
+    }
+}
+
+extension View {
+
+    /// A multi-line `TextEditor` drawn as the app's field: `PhoneFieldStyle` takes only a `TextField`.
+    func phoneEditorSurface(minHeight: CGFloat) -> some View {
+        scrollContentBackground(.hidden)
+            .padding(.horizontal, PhoneTheme.space2).padding(.vertical, PhoneTheme.space2)
+            .frame(minHeight: minHeight)
+            .modifier(PhoneFieldSurface())
     }
 }
 

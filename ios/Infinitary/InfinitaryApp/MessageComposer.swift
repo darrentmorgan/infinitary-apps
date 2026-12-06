@@ -12,6 +12,7 @@ struct MessageComposer: View {
     @State private var loading = false
     @State private var problem: String?
     @State private var sent = 0
+    @State private var dictation = PhoneDictation()
     @FocusState private var focused: Bool
     @Environment(\.verticalSizeClass) private var verticalSize
     @Environment(\.scenePhase) private var phase
@@ -117,6 +118,12 @@ struct MessageComposer: View {
                         .padding(.leading, 3)
                         .accessibilityIdentifier("message-box")
                         .simultaneousGesture(TapGesture().onEnded { messageContext.replyTucked = false })
+                    // Dictation through the computer's OpenAI key: only a computer that lists it and holds a key shows the mic.
+                    if session.canDictate {
+                        PhoneMicButton(session: session, dictation: dictation, shortcut: focused) { words in
+                            text = text.isEmpty ? words : "\(text) \(words)"
+                        }
+                    }
                     Button { send() } label: {
                         Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(PhoneTheme.onAccent)
@@ -139,6 +146,7 @@ struct MessageComposer: View {
                     .phoneInput(floating: true)
             }
             if loading { ProgressView(PhoneMessages.phoneComposerAddingPhotos()) }
+            PhoneDictationProblem(dictation: dictation)
             // INF-4012 piece 2: reading only, the first mate still hears plain words, and the line says so.
             if let words = session.messageLine ?? session.changesOffLine {
                 Text(words).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)

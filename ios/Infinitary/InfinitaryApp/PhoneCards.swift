@@ -608,6 +608,7 @@ struct PhoneCardPane: View {
     /// INF-3460: the row's kept bodies; none for a past card, which stands alone.
     let bodies: PhoneCardBodies?
     @Binding var reply: String
+    @State var dictation = PhoneDictation()
     /// INF-3296's phone piece: the notes waiting for this card's reply.
     @Binding var notes: [PhoneJSON]
     @Binding var photos: [PhonePhoto]

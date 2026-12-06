@@ -90,6 +90,7 @@ export const PANEL_CHANGES = {
   "kept-files": ["destructive", "A shorter time deletes kept working files at once"],
   "panels-switch": ["consent", "The panels switch is the captain's consent to run panels at all"],
   dictation: true,
+  "dictation-words": true,
   "firstmate-model": true,
   "firstmate-account": true,
   "crew-slots": true,

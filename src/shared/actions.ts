@@ -8,6 +8,7 @@ import { appearanceLines } from "./appearanceActions";
 import { automationLines } from "./automationActions";
 import { batchLines } from "./batchActions";
 import { shortCommit } from "./buildIdentity";
+import { type CloudVoiceView, cloudVoiceEditSchema } from "./cloudVoice";
 import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
 import { type DecisionsView, decisionAnswererSchema, decisionModelDone } from "./decisions";
@@ -1254,6 +1255,27 @@ const actionLines = {
       key: (c as DictationSettings).key,
     }),
     done: (v) => `dictation ${v.enabled ? "on" : "off"}, ${v.key}`,
+  },
+  "dictation-words": {
+    area: "general",
+    tier: "own-words",
+    change: "inf:voice:cloud:edit",
+    current: "inf:voice:cloud:get",
+    value: cloudVoiceEditSchema
+      .strict()
+      .refine((v) => v.words !== undefined || v.cleanup !== undefined, {
+        // i18n-exempt: a refusal read by the first mate
+        message: "dictation-words needs words or cleanup",
+      }),
+    // i18n-exempt: served to the first mate, which stays English
+    line: "Set the dictation word index (one line per word, then what it gets misheard as: Word: misheard, misheard; at most 100 words, 8 forms each, 50 characters each, no duplicates) or the cleanup instructions (an empty string restores the default), on the captain's typed words.",
+    toRequest: (v) => [v],
+    readValue: (c) => ({
+      words: (c as CloudVoiceView).words,
+      cleanup: (c as CloudVoiceView).cleanup,
+    }),
+    // i18n-exempt: a feed line for the first mate's trail, never shown
+    done: () => "dictation words changed",
   },
   "firstmate-model": {
     area: "intelligence",

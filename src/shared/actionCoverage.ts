@@ -43,6 +43,18 @@ const CARD_CLICKS: ActionException = ["consent", "Captain card clicks"];
 /** Operations which are not app settings, with the reason they stay outside the table. */
 // i18n-exempt: coverage reasons, read by the coverage check and its tests, never shown
 export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionException>> = {
+  "inf:voice:cloud:key": [
+    "credential",
+    "The person's own OpenAI key, typed in Settings on the computer and kept in a file only its owner reads; never a first mate operation",
+  ],
+  "inf:voice:cloud:tidy": [
+    "not-a-setting",
+    "The Mac's own dictated words returned corrected; it changes no setting",
+  ],
+  "inf:voice:cloud:transcribe": [
+    "not-a-setting",
+    "One recording sent from a phone for its words; it changes no setting and sends the audio to OpenAI",
+  ],
   "inf:secrets:entry": [
     "credential",
     "The captain's trusted secure entry; never a first mate operation or an agent-authored form",
