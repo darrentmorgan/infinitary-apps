@@ -236,7 +236,7 @@ struct PhoneDictationWordsView: View {
                     Text(session.cloudVoice?.keySaved == true ? PhoneMessages.phoneDictationKeySaved() : PhoneMessages.phoneDictationKeyMissing())
                         .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("dictation-key-status")
                     Text(PhoneMessages.phoneDictationWordsHelp()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
-                    TextEditor(text: $words).frame(minHeight: 160).font(PhoneFont.callout)
+                    TextEditor(text: $words).font(PhoneFont.callout).phoneEditorSurface(minHeight: 160)
                         .autocorrectionDisabled().textInputAutocapitalization(.never)
                         .accessibilityIdentifier("dictation-words")
                     if let wordsBreak {
@@ -244,9 +244,10 @@ struct PhoneDictationWordsView: View {
                             .accessibilityIdentifier("dictation-words-limit")
                     }
                     Text(PhoneMessages.phoneDictationCleanup()).font(PhoneFont.headline)
-                    TextEditor(text: $cleanup).frame(minHeight: 120).font(PhoneFont.callout)
+                    TextEditor(text: $cleanup).font(PhoneFont.callout).phoneEditorSurface(minHeight: 180)
                         .accessibilityIdentifier("dictation-cleanup")
                     Button(PhoneMessages.phoneDictationCleanupReset()) { cleanup = session.cloudVoice?.defaultCleanup ?? cleanup }
+                        .font(PhoneFont.callout).foregroundStyle(PhoneTheme.accent)
                         .accessibilityIdentifier("dictation-cleanup-reset")
                     if let problem { Text(problem).foregroundStyle(PhoneTheme.warning) }
                 }.padding(PhoneTheme.space4)
@@ -266,6 +267,8 @@ struct PhoneDictationWordsView: View {
             }
         }
         .onAppear { fill() }
+        .font(PhoneFont.body).foregroundStyle(PhoneTheme.text).tint(PhoneTheme.accent)
+        .presentationDragIndicator(.visible).phoneSheetSurface()
         // The reading from the computer lands after the sheet opens: fill from it, so a stale copy is never saved over it.
         .task { await session.refreshCloudVoice(); fill() }
     }
