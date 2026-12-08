@@ -58,6 +58,9 @@ struct AddressJoin: Equatable {
     var removed = false
     let nearby = NearbyMacs()
     var addressJoin: AddressJoin?
+    /// Why the typed address could not be read, shown on the address sheet's typing page. It never goes to `problem`:
+    /// the root's bottom banner sits behind the sheet, has no close, and would outlive the sheet.
+    var addressProblem: String?
     /// INF-5265, the captain's approved plan on INF-5264 (docs/ios.md, "Several computers"): every computer this phone
     /// joined, the shown one first. One shows at a time.
     private(set) var kept = PhoneKeptMacs()
@@ -368,8 +371,9 @@ struct AddressJoin: Equatable {
         guard !busy, signingIn == nil else { return }
         do {
             addressJoin = AddressJoin(address: try SSHAddress(text, port: port), step: .working)
+            addressProblem = nil
             askForLink()
-        } catch { addressJoin = nil; problem = error.localizedDescription }
+        } catch { addressJoin = nil; addressProblem = error.localizedDescription }
     }
 
     /// The person said this is their computer: keep the yes, then sign in.
@@ -405,7 +409,7 @@ struct AddressJoin: Equatable {
 
     func tryAddressAgain() { if addressJoin != nil { askForLink() } }
 
-    func cancelAddressJoin() { signingIn?.cancel(); signingIn = nil; addressJoin = nil }
+    func cancelAddressJoin() { signingIn?.cancel(); signingIn = nil; addressJoin = nil; addressProblem = nil }
 
     private func askForLink() {
         guard let join = addressJoin, signingIn == nil else { return }

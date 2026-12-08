@@ -96,6 +96,7 @@ A test cannot change the simulator's own network, so with `INFINITARY_TEST_NETWO
 ### Joining by its address
 
 **Join by its address** opens one field for the account and the computer, such as `kun@studio`, and an optional port, 22 when empty (INF-1183).
+An address or port the phone cannot read says why under the fields, on the sheet alone, and the words leave when the sheet closes; they never reach the window's bottom line, which sits behind the sheet (`PhoneAddressJoinTests`).
 Under them the sheet lists the computers on this network with Remote Login on (INF-1312): `NearbyComputers` browses `_ssh._tcp` while the sheet is typing and the app is in front, as the Mac's own By its address list does (`src/shared/nearbyMacs.ts`), and stops when the sheet closes, a join starts or the app leaves the front.
 A row names the computer and the host it resolved to; with a Your account field filled above the list, a tap fills the whole address and the port, and Continue signs in as a typed address does.
 An announcement says where to try, never who to trust: the first sign-in still asks for the fingerprint.

@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "phone-address-error-on-sheet",
+      "kind": "fix",
+      "area": "devices",
+      "title": "An address the phone cannot read says so on Join by its address",
+      "body": "On your iPhone or iPad, when you type an address the phone cannot read into Join by its address, such as a computer's name without your account in front of it, the sheet now says how to type it, right under the field. Before, the sheet showed nothing and the words appeared at the bottom of the main screen instead, where they stayed even after you closed the sheet.",
+      "picture": {
+        "dark": "phone-address-error-on-sheet-dark.webp",
+        "light": "phone-address-error-on-sheet-light.webp",
+        "alt": "The Join by its address sheet on an iPhone with studio typed and, under the fields, the words: Type the address as your account and your computer, such as kun@studio."
+      },
+      "noDocsSite": "No docs site page describes what Join by its address says about an address it cannot read.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

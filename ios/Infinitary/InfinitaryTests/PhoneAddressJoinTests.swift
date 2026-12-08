@@ -91,4 +91,30 @@ import XCTest
         XCTAssertNil(try trusted().key(for: try SSHAddress("kun@studio")), "The cancelled studio was never trusted")
         model.cancelAddressJoin()
     }
+
+    /// A parsing error must not outlive the sheet on the root's banner behind it.
+    func testAnUnreadableAddressShowsOnTheSheetAndLeavesWithIt() {
+        let cases = [
+            ("studio", "", PhoneMessages.phoneSshJoinAddressInvalid()),
+            ("kun@studio", "0", PhoneMessages.phoneSshJoinPortInvalid())
+        ]
+        for (address, port, message) in cases {
+            for correctInstead in [false, true] {
+                let model = PhoneModel(readMac: { nil }, protectedDataAvailable: { true }, askLink: { _, _, _ in throw CancellationError() })
+                model.joinByAddress(address, port: port)
+                XCTAssertNil(model.addressJoin)
+                XCTAssertEqual(model.addressProblem, message)
+                XCTAssertNil(model.problem, "The root banner must not retain the sheet's error")
+                if correctInstead {
+                    model.joinByAddress("kun@studio", port: "")
+                    XCTAssertNotNil(model.addressJoin)
+                } else {
+                    model.cancelAddressJoin()
+                }
+                XCTAssertNil(model.addressProblem)
+                XCTAssertNil(model.problem)
+                model.cancelAddressJoin()
+            }
+        }
+    }
 }

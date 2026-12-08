@@ -53,6 +53,10 @@ struct PhoneAddressSheet: View {
                 .textFieldStyle(.phone).keyboardType(.numberPad)
                 .onSubmit(submit)
                 .accessibilityIdentifier("ssh-port")
+            if let problem = model.addressProblem {
+                Text(problem).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
+                    .accessibilityIdentifier("ssh-problem")
+            }
             onThisNetwork
             PhoneChoiceRow {
                 Button(PhoneMessages.phoneCommonContinue(), action: submit).buttonStyle(PhoneChoiceStyle(.primary))
