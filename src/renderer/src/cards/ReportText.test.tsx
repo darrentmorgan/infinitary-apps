@@ -80,6 +80,8 @@ describe("the Crewmate tab's opened report", () => {
         onToggle={() => {}}
         onShowCard={() => {}}
         onOpenChange={() => {}}
+        log={{ current: null }}
+        atEnd={() => true}
       />,
     );
 
