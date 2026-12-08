@@ -15,10 +15,7 @@ struct PhoneAddressSheet: View {
     @State private var copied = false
     @State private var nearby = NearbyComputers()
     @State private var askingSweep = false
-    @FocusState private var focusedField: Field?
     @Environment(\.scenePhase) private var phase
-
-    private enum Field { case address, port }
 
     var body: some View {
         NavigationStack {
@@ -51,12 +48,10 @@ struct PhoneAddressSheet: View {
                 .textFieldStyle(.phone).keyboardType(.URL)
                 .textInputAutocapitalization(.never).autocorrectionDisabled()
                 .submitLabel(.go).onSubmit(submit)
-                .focused($focusedField, equals: .address)
                 .accessibilityIdentifier("ssh-address")
             TextField(PhoneMessages.phoneAddressPortField(), text: $port)
                 .textFieldStyle(.phone).keyboardType(.numberPad)
                 .onSubmit(submit)
-                .focused($focusedField, equals: .port)
                 .accessibilityIdentifier("ssh-port")
             if let problem = model.addressProblem {
                 Text(problem).font(PhoneFont.callout).foregroundStyle(PhoneTheme.warning)
@@ -137,7 +132,7 @@ struct PhoneAddressSheet: View {
     private func submit() {
         guard !address.isEmpty else { return }
         model.joinByAddress(address, port: port)
-        if model.addressProblem != nil { focusedField = nil }
+        if model.addressProblem != nil { dismissPhoneKeyboard() }
     }
 
     // INF-1312: each step says what it has to say, then its reason, then its buttons in one row, the default last.
