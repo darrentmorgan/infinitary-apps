@@ -68,6 +68,7 @@ const INPUTS = [
   "tests/helpers/phoneSecondHome.ts", "tests/helpers/phoneSecondHomeProcess.ts",
   // INF-5608's plan, piece 2: the cards-carried part's card and what reached the computer from its choice.
   "tests/helpers/phoneCarried.ts",
+  "tests/helpers/phoneCardMedia.ts",
   // INF-7521's plan, parts 2 and 3: the sent-rows part's pictures and pastes, and the gate on each picture's read.
   "tests/helpers/phoneSentRows.ts",
   // INF-2820 piece 2: the project-filter part's three projects.
