@@ -943,6 +943,7 @@
     <string name="cardPicturesUnreadTitle">Mô hình của thuyền phó không đọc được ảnh</string>
     <string name="cardPicturesUnreadWaits">Tin nhắn có ảnh của bạn đã được lưu và đang chờ, vì thuyền phó của bạn đang trả lời bằng %1$s, mô hình chỉ đọc được chữ. Các tin nhắn không có ảnh vẫn gửi tới bình thường.</string>
     <string name="cardQuickAnswer">Trả lời nhanh</string>
+    <string name="cardReadWholeText">Đọc toàn bộ văn bản</string>
     <string name="cardReaderAsksTitle">Cho phép ghi lên %1$s và mở trang web?</string>
     <string name="cardReaderCallChanges">Thay đổi nội dung bên ngoài dự án của bạn.</string>
     <string name="cardReaderCallReads">Chỉ đọc và không thay đổi gì.</string>
@@ -6930,6 +6931,11 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">đã chờ dưới một phút</string>
     <string name="uiTaskResourceUse">Mức dùng</string>
+    <string name="uiTextReaderClose">Đóng văn bản</string>
+    <string name="uiTextReaderFrom">Văn bản từ %1$s</string>
+    <plurals name="uiTextReaderLines">
+        <item quantity="other">%1$s dòng</item>
+    </plurals>
     <string name="uiVoiceAbandon">Hủy bỏ</string>
     <string name="uiVoiceAccept">Chấp nhận</string>
     <string name="uiVoiceHint">nhập chữ, hoặc nhấn giữ phím ⌥ phải để nói</string>

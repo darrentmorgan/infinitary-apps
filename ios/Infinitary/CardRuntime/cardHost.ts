@@ -134,8 +134,8 @@ window.addEventListener("message", (event: MessageEvent) => {
     // A card that may still be answered plays its sound clips in the strip under its body, so the bridge draws their
     // Listen buttons there; a past card and a part's cover draw the caption alone (docs/card-authoring.md "Sound clips").
     // INF-7045: a card body's addresses written as words are links, as on the Mac.
-    // A text box taller than its box opens whole in the phone's reading sheet (docs/card-authoring.md, "Long text"),
-    // where the card may still be answered, as on the Mac.
+    // A text box opens whole in the phone's reading sheet only while its card may still be answered
+    // (docs/card-authoring.md, "Long text").
     send({ type: "keys", pictures: true, escape: false, expand: true, addresses: true,
       ...(input.readOnly || input.expanded ? {} : { sound: true, read: m.cardReadWholeText() }) });
     send({ type: "width", width: input.width });

@@ -943,6 +943,7 @@
     <string name="cardPicturesUnreadTitle">일등항해사의 모델이 사진을 읽을 수 없어요</string>
     <string name="cardPicturesUnreadWaits">사진이 있는 메시지는 저장되어 기다리고 있어요. 일등항해사가 쓰는 모델 %1$s은(는) 글자만 읽어요. 사진이 없는 메시지는 계속 전달돼요.</string>
     <string name="cardQuickAnswer">빠른 답변</string>
+    <string name="cardReadWholeText">전체 텍스트 읽기</string>
     <string name="cardReaderAsksTitle">%1$s에 쓰기와 웹 페이지를 허용할까요?</string>
     <string name="cardReaderCallChanges">프로젝트 밖의 무언가를 바꿉니다.</string>
     <string name="cardReaderCallReads">읽기만 하고 아무것도 바꾸지 않습니다.</string>
@@ -6930,6 +6931,11 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">대기 1분 미만</string>
     <string name="uiTaskResourceUse">사용</string>
+    <string name="uiTextReaderClose">텍스트 닫기</string>
+    <string name="uiTextReaderFrom">%1$s의 텍스트</string>
+    <plurals name="uiTextReaderLines">
+        <item quantity="other">%1$s줄</item>
+    </plurals>
     <string name="uiVoiceAbandon">버리기</string>
     <string name="uiVoiceAccept">수락</string>
     <string name="uiVoiceHint">입력하거나, 오른쪽 ⌥를 누르거나 누른 채로 말하세요</string>

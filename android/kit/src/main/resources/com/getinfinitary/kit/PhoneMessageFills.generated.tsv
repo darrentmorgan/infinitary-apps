@@ -854,6 +854,7 @@ cardPicturesUnreadSettings
 cardPicturesUnreadTitle		
 cardPicturesUnreadWaits	model	
 cardQuickAnswer		
+cardReadWholeText		
 cardReaderAsksTitle	place	
 cardReaderCallChanges		
 cardReaderCallReads		
@@ -6483,6 +6484,9 @@ uiTaskResourceRunUrgent
 uiTaskResourceRunWaited	minutes	minutes
 uiTaskResourceRunWaitedUnderMinute		
 uiTaskResourceUse		
+uiTextReaderClose		
+uiTextReaderFrom	title	
+uiTextReaderLines	count	count
 uiVoiceAbandon		
 uiVoiceAccept		
 uiVoiceHint		

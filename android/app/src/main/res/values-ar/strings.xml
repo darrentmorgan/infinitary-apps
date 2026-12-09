@@ -1158,6 +1158,7 @@
     <string name="cardPicturesUnreadTitle">نموذج نائب القبطان لا يستطيع قراءة الصور</string>
     <string name="cardPicturesUnreadWaits">رسالتك التي فيها صورة محفوظة وتنتظر، لأن نائب القبطان يجيب بالنموذج %1$s الذي يقرأ الكلمات فقط. الرسائل التي بلا صور ما زالت تصله.</string>
     <string name="cardQuickAnswer">إجابة سريعة</string>
+    <string name="cardReadWholeText">قراءة النص كاملًا</string>
     <string name="cardReaderAsksTitle">هل تسمح بالكتابة على %1$s وبصفحات الويب؟</string>
     <string name="cardReaderCallChanges">يغيّر شيئًا خارج مشروعك.</string>
     <string name="cardReaderCallReads">يقرأ فقط ولا يغيّر شيئًا.</string>
@@ -8040,6 +8041,16 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">ينتظر منذ أقل من دقيقة</string>
     <string name="uiTaskResourceUse">الاستهلاك</string>
+    <string name="uiTextReaderClose">إغلاق النص</string>
+    <string name="uiTextReaderFrom">نص من %1$s</string>
+    <plurals name="uiTextReaderLines">
+        <item quantity="zero">%1$s سطر</item>
+        <item quantity="one">سطر واحد</item>
+        <item quantity="two">سطران</item>
+        <item quantity="few">%1$s أسطر</item>
+        <item quantity="many">%1$s سطرًا</item>
+        <item quantity="other">%1$s سطر</item>
+    </plurals>
     <string name="uiVoiceAbandon">التخلي</string>
     <string name="uiVoiceAccept">قبول</string>
     <string name="uiVoiceHint">اكتب، أو اضغط على ⌥ الأيمن أو استمر بالضغط للتحدث</string>

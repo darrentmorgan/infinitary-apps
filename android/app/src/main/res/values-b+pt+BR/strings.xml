@@ -1029,6 +1029,7 @@
     <string name="cardPicturesUnreadTitle">O modelo do seu imediato não consegue ler imagens</string>
     <string name="cardPicturesUnreadWaits">Sua mensagem com uma imagem está salva e esperando, porque seu imediato responde com %1$s, que só lê palavras. Mensagens sem imagens continuam chegando a ele.</string>
     <string name="cardQuickAnswer">Resposta rápida</string>
+    <string name="cardReadWholeText">Ler o texto inteiro</string>
     <string name="cardReaderAsksTitle">Permitir escritas em %1$s e páginas da web?</string>
     <string name="cardReaderCallChanges">Muda algo fora do seu projeto.</string>
     <string name="cardReaderCallReads">Só lê e não muda nada.</string>
@@ -7374,6 +7375,13 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">esperando há menos de um minuto</string>
     <string name="uiTaskResourceUse">Uso</string>
+    <string name="uiTextReaderClose">Fechar o texto</string>
+    <string name="uiTextReaderFrom">Texto de %1$s</string>
+    <plurals name="uiTextReaderLines">
+        <item quantity="one">%1$s linha</item>
+        <item quantity="many">%1$s linhas</item>
+        <item quantity="other">%1$s linhas</item>
+    </plurals>
     <string name="uiVoiceAbandon">Abandonar</string>
     <string name="uiVoiceAccept">Aceitar</string>
     <string name="uiVoiceHint">digite, ou pressione/segure o ⌥ direito para falar</string>

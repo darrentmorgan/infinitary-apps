@@ -986,6 +986,7 @@
     <string name="cardPicturesUnreadTitle">Das Modell deines ersten Offiziers kann keine Bilder lesen</string>
     <string name="cardPicturesUnreadWaits">Deine Nachricht mit einem Bild ist gespeichert und wartet, denn dein erster Offizier antwortet mit %1$s, das nur Wörter liest. Nachrichten ohne Bilder erreichen ihn weiterhin.</string>
     <string name="cardQuickAnswer">Schnelle Antwort</string>
+    <string name="cardReadWholeText">Den ganzen Text lesen</string>
     <string name="cardReaderAsksTitle">Schreibzugriffe auf %1$s und Webseiten erlauben?</string>
     <string name="cardReaderCallChanges">Ändert etwas außerhalb deines Projekts.</string>
     <string name="cardReaderCallReads">Liest nur und ändert nichts.</string>
@@ -7152,6 +7153,12 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">wartet seit weniger als einer Minute</string>
     <string name="uiTaskResourceUse">Auslastung</string>
+    <string name="uiTextReaderClose">Text schließen</string>
+    <string name="uiTextReaderFrom">Text aus %1$s</string>
+    <plurals name="uiTextReaderLines">
+        <item quantity="one">%1$s Zeile</item>
+        <item quantity="other">%1$s Zeilen</item>
+    </plurals>
     <string name="uiVoiceAbandon">Verwerfen</string>
     <string name="uiVoiceAccept">Übernehmen</string>
     <string name="uiVoiceHint">tippen oder rechte ⌥ drücken/halten zum Sprechen</string>

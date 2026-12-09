@@ -175,6 +175,15 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "ожидание: меньше минуты",
   "uiTaskResourceUse": "Потребление",
+  "uiTextReaderClose": "Закрыть текст",
+  "uiTextReaderFrom": "Текст из «{title}»",
+  "uiTextReaderLines": {
+    "plural": "count",
+    "one": "{count} строка",
+    "few": "{count} строки",
+    "many": "{count} строк",
+    "other": "{count} строки"
+  },
   "uiVoiceAbandon": "Отменить",
   "uiVoiceAccept": "Принять",
   "uiVoiceHint": "введите текст или нажмите либо удерживайте правый ⌥, чтобы говорить",

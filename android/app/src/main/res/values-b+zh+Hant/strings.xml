@@ -943,6 +943,7 @@
     <string name="cardPicturesUnreadTitle">你的大副所用的模型無法讀取圖片</string>
     <string name="cardPicturesUnreadWaits">你附有圖片的訊息已儲存，正在等待，因為你的大副用 %1$s 回覆，而它只能讀取文字。沒有圖片的訊息仍會送達大副。</string>
     <string name="cardQuickAnswer">快速回答</string>
+    <string name="cardReadWholeText">閱讀全文</string>
     <string name="cardReaderAsksTitle">允許在 %1$s 上寫入並開啟網頁嗎？</string>
     <string name="cardReaderCallChanges">變更你專案之外的內容。</string>
     <string name="cardReaderCallReads">只讀取，不變更任何內容。</string>
@@ -6930,6 +6931,11 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">已等待不到 1 分鐘</string>
     <string name="uiTaskResourceUse">使用量</string>
+    <string name="uiTextReaderClose">關閉文字</string>
+    <string name="uiTextReaderFrom">來自 %1$s 的文字</string>
+    <plurals name="uiTextReaderLines">
+        <item quantity="other">%1$s 行</item>
+    </plurals>
     <string name="uiVoiceAbandon">放棄</string>
     <string name="uiVoiceAccept">接受</string>
     <string name="uiVoiceHint">輸入文字，或按住右側 ⌥ 說話</string>

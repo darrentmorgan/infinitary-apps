@@ -1072,6 +1072,7 @@
     <string name="cardPicturesUnreadTitle">Модель вашего старпома не читает изображения</string>
     <string name="cardPicturesUnreadWaits">Ваше сообщение с изображением сохранено и ждёт: ваш старпом отвечает на модели %1$s, которая читает только текст. Сообщения без изображений по-прежнему до него доходят.</string>
     <string name="cardQuickAnswer">Быстрый ответ</string>
+    <string name="cardReadWholeText">Прочитать весь текст</string>
     <string name="cardReaderAsksTitle">Разрешить запись на %1$s и открытие веб-страниц?</string>
     <string name="cardReaderCallChanges">Меняет что-то за пределами вашего проекта.</string>
     <string name="cardReaderCallReads">Читает и ничего не меняет.</string>
@@ -7596,6 +7597,14 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">ожидание: меньше минуты</string>
     <string name="uiTaskResourceUse">Потребление</string>
+    <string name="uiTextReaderClose">Закрыть текст</string>
+    <string name="uiTextReaderFrom">Текст из «%1$s»</string>
+    <plurals name="uiTextReaderLines">
+        <item quantity="one">%1$s строка</item>
+        <item quantity="few">%1$s строки</item>
+        <item quantity="many">%1$s строк</item>
+        <item quantity="other">%1$s строки</item>
+    </plurals>
     <string name="uiVoiceAbandon">Отменить</string>
     <string name="uiVoiceAccept">Принять</string>
     <string name="uiVoiceHint">введите текст или нажмите либо удерживайте правый ⌥, чтобы говорить</string>

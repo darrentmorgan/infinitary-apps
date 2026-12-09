@@ -22,6 +22,8 @@ source:
     "991e188c22a3d426"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
+  "#long-text-in-a-card":
+    "f9144131e29145f7"
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
@@ -190,6 +192,13 @@ Mỗi lý do khiến bạn muốn một thẻ biến mất có một cách riên
 - **Chưa phải lúc**: nhấn **Đặt sang một bên**. Thẻ được ẩn đi, và công việc của nó vẫn chờ bạn.
 - **Muốn trao đổi thêm**: gõ lời của bạn rồi nhấn **Chat**. Thẻ vẫn mở trong khi người viết trả lời, sửa lại hoặc rút lại thẻ.
 - **Đã xem và xong**: nhấn **Đóng** trên một thẻ đã kết thúc, hoặc **Đã hiểu** trên một ghi chú. Thẻ rời khỏi màn hình của bạn và hồ sơ vẫn giữ nguyên.
+
+## Văn bản dài trong thẻ {#long-text-in-a-card}
+
+Một số thẻ hiển thị văn bản trong một ô, chẳng hạn nội dung chính xác mà một báo cáo phản hồi sẽ đăng.
+Ô mở rộng theo khoảng trống trong thẻ, nên cửa sổ cao hơn hoặc thẻ phóng to sẽ cho thấy nhiều nội dung hơn.
+Khi văn bản vẫn dài hơn ô, hãy nhấp vào ô hoặc nhấn nút ở góc ô để đọc toàn bộ văn bản trên cửa sổ.
+Nhấn Escape hoặc Đóng để trở lại thẻ.
 
 ## Tìm từ trong thẻ {#finding-words-in-a-card}
 

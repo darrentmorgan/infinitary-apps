@@ -986,6 +986,7 @@
     <string name="cardPicturesUnreadTitle">Your first mate\'s model cannot read pictures</string>
     <string name="cardPicturesUnreadWaits">Your message with a picture is saved and waits, because your first mate answers on %1$s, which reads words only. Messages without pictures still reach it.</string>
     <string name="cardQuickAnswer">Quick answer</string>
+    <string name="cardReadWholeText">Read the whole text</string>
     <string name="cardReaderAsksTitle">Allow writes on %1$s and web pages?</string>
     <string name="cardReaderCallChanges">Changes something outside your project.</string>
     <string name="cardReaderCallReads">Reads and changes nothing.</string>
@@ -7152,6 +7153,12 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">waited under a minute</string>
     <string name="uiTaskResourceUse">Use</string>
+    <string name="uiTextReaderClose">Close the text</string>
+    <string name="uiTextReaderFrom">Text from %1$s</string>
+    <plurals name="uiTextReaderLines">
+        <item quantity="one">%1$s line</item>
+        <item quantity="other">%1$s lines</item>
+    </plurals>
     <string name="uiVoiceAbandon">Abandon</string>
     <string name="uiVoiceAccept">Accept</string>
     <string name="uiVoiceHint">type, or press/hold right ⌥ to talk</string>

@@ -1567,6 +1567,7 @@ export async function startPhoneHome(
             <figure data-inf-demo="app-frame://media/${recording}" data-inf-duration="5000"><img src="app-frame://images/${picture}" alt="The moving harbour marker"><figcaption>Move the harbour marker.</figcaption></figure>
             <figure data-inf-sound="app-frame://media/${clip}" data-inf-sound-duration="20000"><figcaption>The harbour bell at the north entrance.</figcaption></figure>
             <p><button type="button" data-inf-log="${cardLogUrl(log)}" data-inf-log-bytes="${logBytes.length}">The harbour survey log</button></p>
+            <section class="inf-call"><div class="inf-call-k" data-inf-call-title>Harbour survey notes</div><pre>${Array.from({ length: 20 }, (_, i) => `Survey line ${i + 1}: the north entrance is clear.`).join("\n")}</pre></section>
             <button data-inf-action="body">Choose from the body</button>`,
             actions: [
               { id: "body", label: "Keep this chart", default: true },

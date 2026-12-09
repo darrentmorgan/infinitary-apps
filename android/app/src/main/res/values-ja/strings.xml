@@ -943,6 +943,7 @@
     <string name="cardPicturesUnreadTitle">一等航海士のモデルは画像を読めません</string>
     <string name="cardPicturesUnreadWaits">画像付きのメッセージは保存され、待機しています。一等航海士は %1$s で答えていますが、このモデルは文字しか読めません。画像のないメッセージは引き続き届きます。</string>
     <string name="cardQuickAnswer">クイック回答</string>
+    <string name="cardReadWholeText">テキスト全体を読む</string>
     <string name="cardReaderAsksTitle">%1$s への書き込みと Web ページを許可しますか？</string>
     <string name="cardReaderCallChanges">プロジェクトの外にあるものを変更します。</string>
     <string name="cardReaderCallReads">読み取るだけで、何も変更しません。</string>
@@ -6930,6 +6931,11 @@
     </plurals>
     <string name="uiTaskResourceRunWaitedUnderMinute">待機 1 分未満</string>
     <string name="uiTaskResourceUse">使用</string>
+    <string name="uiTextReaderClose">テキストを閉じる</string>
+    <string name="uiTextReaderFrom">%1$s のテキスト</string>
+    <plurals name="uiTextReaderLines">
+        <item quantity="other">%1$s 行</item>
+    </plurals>
     <string name="uiVoiceAbandon">破棄</string>
     <string name="uiVoiceAccept">確定</string>
     <string name="uiVoiceHint">入力するか、右 ⌥ を押す/長押しして話す</string>

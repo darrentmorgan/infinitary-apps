@@ -141,6 +141,18 @@ extension PhoneJourney {
         picture("log-reader")
         tapOnPhone(app.buttons["Done"])
         XCTAssertTrue(logText.waitForAbsence(timeout: 10), "Done closes the log reader")
+        let readWhole = app.webViews.buttons["Read the whole text"].firstMatch
+        XCTAssertTrue(readWhole.waitForPresence(timeout: 10), app.debugDescription)
+        reveal(readWhole); tapOnPhone(readWhole)
+        let cardText = app.descendants(matching: .any).matching(identifier: "card-text-body").firstMatch
+        XCTAssertTrue(cardText.waitForPresence(timeout: 20), app.debugDescription)
+        XCTAssertTrue(app.navigationBars["Harbour survey notes"].exists, app.debugDescription)
+        XCTAssertEqual(app.staticTexts["card-text-lines"].label, "20 lines")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Survey line 1: the north entrance is clear.")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Survey line 20: the north entrance is clear.")).firstMatch.exists)
+        tapOnPhone(app.buttons["Done"])
+        XCTAssertTrue(cardText.waitForAbsence(timeout: 10), "Done closes the text reader")
+        XCTAssertTrue(cardHeading(chart).exists, "The original card remains open")
         // The home measures the recording and owns its duration label.
         let play = app.webViews.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Play the demo,")).firstMatch
         reveal(play)

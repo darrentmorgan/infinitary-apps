@@ -31815,6 +31815,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `전체 텍스트 읽기`;
       case "pt-BR":
         return `Ler o texto inteiro`;
+      case "ru":
+        return `Прочитать весь текст`;
       case "vi":
         return `Đọc toàn bộ văn bản`;
       case "zh-Hans":
@@ -182900,6 +182902,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `텍스트 닫기`;
       case "pt-BR":
         return `Fechar o texto`;
+      case "ru":
+        return `Закрыть текст`;
       case "vi":
         return `Đóng văn bản`;
       case "zh-Hans":
@@ -182930,6 +182934,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${title}의 텍스트`;
       case "pt-BR":
         return `Texto de ${title}`;
+      case "ru":
+        return `Текст из «${title}»`;
       case "vi":
         return `Văn bản từ ${title}`;
       case "zh-Hans":
@@ -183004,6 +183010,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             return `${count} linhas`;
           default:
             return `${count} linhas`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} строка`;
+          case "few":
+            return `${count} строки`;
+          case "many":
+            return `${count} строк`;
+          default:
+            return `${count} строки`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {

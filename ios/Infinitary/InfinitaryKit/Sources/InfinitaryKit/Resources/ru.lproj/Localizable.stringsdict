@@ -4443,6 +4443,26 @@
       <string>ожидание: %1$ld минуты</string>
     </dict>
   </dict>
+  <key>uiTextReaderLines</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld строка</string>
+      <key>few</key>
+      <string>%1$ld строки</string>
+      <key>many</key>
+      <string>%1$ld строк</string>
+      <key>other</key>
+      <string>%1$ld строки</string>
+    </dict>
+  </dict>
   <key>updateSourceAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
