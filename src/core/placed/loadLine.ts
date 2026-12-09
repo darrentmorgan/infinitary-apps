@@ -295,6 +295,14 @@ export class LoadLine {
    * Never restored: a run restored after a restart starts its baseline at its first reading.
    */
   private readonly baselines = new Map<string, number>();
+  /**
+   * When this host lifetime began tracking each hold's group, on its monotonic clock: after
+   * the claim's own process table listed the group, or when the line restored the hold.
+   * A table the sampler began reading earlier may predate the group, so it cannot show
+   * that the group ended: the sampler reads its table, then awaits its memory reading
+   * before handing the table over, and a run can start and claim its place meanwhile.
+   */
+  private readonly trackedAt = new Map<string, number>();
   /** Running holds whose admitted program has exited while other group members live on. */
   private exited = new Set<string>();
   private readonly journaledExits = new Set<string>();
@@ -536,8 +544,16 @@ export class LoadLine {
       if (processes) {
         const byPid = new Map(processes.map((row) => [row.pid, row]));
         const groups = new Set(processes.map((row) => row.group));
+        // A process table read after this reading began shows a held group's end only when
+        // the line tracked that group before the reading began; the watch's live check, and
+        // the next reading, show the end of any other.
+        const readable = (held: Held): boolean => {
+          const tracked = this.trackedAt.get(held.id);
+          return tracked !== undefined && tracked <= started;
+        };
         this.commit(
           this.held.filter((held) => {
+            if (!readable(held)) return true;
             if (!groups.has(held.pid)) return false;
             const leader = byPid.get(held.pid);
             // A reused group identifier is not the group this caller registered.
@@ -555,7 +571,9 @@ export class LoadLine {
         for (const key of this.left.keys())
           if (!byPid.has(Number(key.slice(0, key.indexOf(":"))))) this.left.delete(key);
         this.exited = new Set(
-          this.held.filter((held) => this.programExited(held, byPid)).map((held) => held.id),
+          this.held
+            .filter((held) => readable(held) && this.programExited(held, byPid))
+            .map((held) => held.id),
         );
       }
       if (cpuWindow && observation.status === "sampled") {
@@ -1538,6 +1556,7 @@ export class LoadLine {
       this.roots.get(held.id)?.();
       this.roots.delete(held.id);
       this.verified.delete(held.id);
+      this.trackedAt.delete(held.id);
       this.granted.delete(held.id);
       this.admittedAt.delete(held.id);
       this.uncollected.delete(held.id);
@@ -1644,6 +1663,7 @@ export class LoadLine {
   private track(held: Held): void {
     this.jobs()?.adopt(held.pid, held.started);
     this.roots.set(held.id, processRoots.addGroup(held.pid, held.taskId, held.started));
+    this.trackedAt.set(held.id, this.now());
   }
 
   private jobs(): LoadJobs | undefined {

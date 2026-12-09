@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "load-line-keeps-new-runs",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A crewmate's heavy run keeps its place in line while it runs",
+      "body": "A heavy run that started while the computer was being measured could lose its place in line moments later, while its program ran on. The computer then counted that work as free room and started more heavy runs beside it, which could overload it. A heavy run now keeps its place until its programs end.",
+      "noPicture": "No screen changes: heavy runs keep their place in the computer's line while they run.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
