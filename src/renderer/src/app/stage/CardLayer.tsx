@@ -3,7 +3,7 @@ import { placeKey } from "@shared/cardNotes";
 import { isDrawingSource, withDrawingFaces } from "@shared/cardPictures";
 import { cardTakesReplies } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
-import type { FramePicture } from "@shared/plugins/bridge";
+import type { FramePicture, FrameRead } from "@shared/plugins/bridge";
 import type { DefaultCardSize } from "@shared/preferences";
 import {
   type CSSProperties,
@@ -33,6 +33,7 @@ import { ExpandPartContext } from "../../cards/expandPart";
 import { usePastCard } from "../../cards/PastCard";
 import type { ExpandRequest } from "../../cards/PrototypeBody";
 import { setDemoSounding, stopAnyCardSound } from "../../cards/playingSound";
+import { ReadTextContext } from "../../cards/readText";
 import { StageEntry, scrollCardBody } from "../../cards/SurfaceReveal";
 import {
   markStage,
@@ -66,6 +67,7 @@ import { cardFace } from "../../design/cards/drawingFaces";
 import { LogReader, type ViewerLog } from "../../design/cards/LogReader";
 import type { ViewerDemo } from "../../design/cards/PictureViewer";
 import { CARD_MAX_HEIGHT } from "../../design/cards/ResponseCard";
+import { TextReader } from "../../design/cards/TextReader";
 import { focusWithRing } from "../../design/focus";
 import {
   FRAME_WATCHDOG_INTERVAL_MS,
@@ -281,6 +283,8 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const [viewer, setViewer] = useState<OpenPictures | null>(null);
   // A part of the shown card's body full screen (docs/card-authoring.md, "A part full screen").
   const [expanded, setExpanded] = useState<OpenPart | null>(null);
+  // A long text box of the shown card's body read whole (docs/card-authoring.md, "Long text").
+  const [readingText, setReadingText] = useState<OpenText | null>(null);
 
   const records = useShellStore((s) => s.records);
   const closeRecord = useShellStore((s) => s.closeRecord);
@@ -936,6 +940,10 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   useEffect(() => {
     if (expanded && expanded.cardId !== cardId) setExpanded(null);
   }, [expanded, cardId]);
+  const reading = readingText !== null && readingText.cardId === cardId ? readingText : null;
+  useEffect(() => {
+    if (readingText && readingText.cardId !== cardId) setReadingText(null);
+  }, [readingText, cardId]);
 
   // The arrows and the close, lent to the window's card commands (../cardStage).
   const lentStage = useRef<CardStage | null>(null);
@@ -1091,6 +1099,18 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const openPart = (open: ExpandRequest, opener: HTMLIFrameElement | null) => {
     if (!card || !cardId) return;
     setExpanded({ cardId, title: shownTitle() ?? "", ...open, opener });
+  };
+  // The column is as wide as the card's body as it opened, so lines wrap as they do there.
+  const openText = (read: FrameRead, opener: HTMLIFrameElement | null) => {
+    if (!card || !cardId) return;
+    const width = opener?.getBoundingClientRect().width;
+    setReadingText({
+      cardId,
+      title: read.title || (shownTitle() ?? ""),
+      text: read.text,
+      ...(width ? { width } : {}),
+      opener,
+    });
   };
   const openPictures = (
     {
@@ -1483,24 +1503,26 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
                       {/* Offered to every entry, so a prepared entry promoted in place
                       offers full screen from birth; only a shown card opens it. */}
                       <ExpandPartContext.Provider value={isShown ? openPart : noop}>
-                        <EntrySurface
-                          entry={entry}
-                          view={at}
-                          role={role}
-                          active={isShown}
-                          theme={theme}
-                          slot={key}
-                          drawKey={drawKey(entry, at)}
-                          onDrawn={markDrawn}
-                          onHeld={markHeld}
-                          onBorn={markBorn}
-                          onInteraction={isShown ? presentation.cancelGeometry : undefined}
-                          onClose={isShown ? closeRecord : noop}
-                          onAction={isShown ? onCardAction : noAction}
-                          onPicture={isShown ? openPictures : undefined}
-                          onThread={isShown ? showThread : undefined}
-                          working={working(entry)}
-                        />
+                        <ReadTextContext.Provider value={isShown ? openText : noop}>
+                          <EntrySurface
+                            entry={entry}
+                            view={at}
+                            role={role}
+                            active={isShown}
+                            theme={theme}
+                            slot={key}
+                            drawKey={drawKey(entry, at)}
+                            onDrawn={markDrawn}
+                            onHeld={markHeld}
+                            onBorn={markBorn}
+                            onInteraction={isShown ? presentation.cancelGeometry : undefined}
+                            onClose={isShown ? closeRecord : noop}
+                            onAction={isShown ? onCardAction : noAction}
+                            onPicture={isShown ? openPictures : undefined}
+                            onThread={isShown ? showThread : undefined}
+                            working={working(entry)}
+                          />
+                        </ReadTextContext.Provider>
                       </ExpandPartContext.Provider>
                     </CardFindContext.Provider>
                   </CardSizeContext.Provider>
@@ -1549,6 +1571,17 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           }}
         />
       )}
+      {reading && (
+        <TextReader
+          title={reading.title}
+          text={reading.text}
+          {...(reading.width ? { width: reading.width } : {})}
+          onClose={() => {
+            setReadingText(null);
+            giveFocusBack(reading.opener);
+          }}
+        />
+      )}
       {expanding && (
         <ExpandedPart
           title={expanding.title}
@@ -1588,6 +1621,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
 
 /** A part open full screen: the card it came from, the part's request, and the frame to return focus to. */
 type OpenPart = ExpandRequest & { cardId: string; title: string; opener: HTMLIFrameElement | null };
+
+/** An open text reader: the card it came from, the text and its title, the column's width, and the frame to return focus to. */
+type OpenText = FrameRead & { cardId: string; width?: number; opener: HTMLIFrameElement | null };
 
 /** An open picture viewer: the card it came from, its set, and the frame to return focus to. */
 type OpenPictures = {

@@ -113,6 +113,15 @@ It takes focus once its text is there, so the reading keys scroll it at once; it
 While it reads it says "Reading the log…" in `--text-sm` / `--fg-2` where the text will be, and a log the computer no longer keeps says "This log could not be read.
 Your computer may no longer keep it."
 `Esc`, Close or a click on the backdrop leaves, focus returning to the line that opened it; the motion and theme are the viewer's.
+
+**Long text.**
+A text box in a card body still longer than its box, after it grew into the card's room, carries a corner button in its top right: 26 px square, `--bg-2` with a `--line-1` border and `--radius-s`, the Lucide maximize-2 icon at 14 px in `--fg-2`, held there as the box scrolls, named "Read the whole text".
+A press on it, by click, `Enter` or `Space`, or a click on the box that selected no words, opens the text reader, the log reader's twin for text the card already shows, over the whole window on the same surface; it is named "Text from <title>".
+Its header is the viewer's: the strip's title, else the card's, in `--fg-1` at `--text-base`, one line with an ellipsis, the line count in mono `--text-xs` / `--fg-3` (`20 lines`), and an `IconButton` "Close the text".
+The text runs from under the header to `--space-8` above the window's foot, in a column as wide as the card and the box's own type, mono `--text-sm` at the body's line height in `--fg-1`, on `--bg-1` with `--radius-s` and `--shadow-2`, wrapping long lines and scrolling inside itself.
+It takes focus at once, so the reading keys scroll it; it is the one Tab stop besides Close, with the focus ring.
+`Esc`, Close or a click on the backdrop leaves, focus returning to the card's frame and the control that opened it; the motion and theme are the viewer's.
+On the phone a tap opens it as a sheet, the title in its bar, the text in mono and selectable, the line count in a bar under it, and Done.
 On the phone the log opens in a sheet with the line's words as its title, its size, the text selectable, and Done.
 
 **A part full screen.**

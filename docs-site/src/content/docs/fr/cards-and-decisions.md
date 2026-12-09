@@ -22,6 +22,8 @@ source:
     "991e188c22a3d426"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
+  "#long-text-in-a-card":
+    "f9144131e29145f7"
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
@@ -190,6 +192,13 @@ Chaque raison pour laquelle vous voulez qu’une carte parte a une seule voie :
 - **Pas encore** : appuyez sur **Mettre de côté**. La carte se masque et son travail attend toujours votre réponse.
 - **En discuter** : écrivez votre message et appuyez sur **Discuter**. La carte reste ouverte pendant que son auteur répond, la révise ou la retire.
 - **Vu et terminé** : appuyez sur **Fermer** sur une carte terminée, ou **Compris** sur une note. La carte quitte votre écran et l’historique reste inchangé.
+
+## Texte long dans une carte {#long-text-in-a-card}
+
+Certaines cartes affichent du texte dans un cadre, comme l’issue exacte qu’un rapport de retour publierait.
+Le cadre grandit avec la place dont dispose la carte : une fenêtre plus haute ou une carte agrandie en montre davantage.
+Si le texte reste plus long que le cadre, cliquez sur le cadre, ou sur le bouton dans son coin, pour lire tout le texte par-dessus la fenêtre.
+Appuyez sur Échap ou Fermer pour revenir à la carte.
 
 ## Rechercher des mots dans une carte {#finding-words-in-a-card}
 

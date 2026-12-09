@@ -394,6 +394,7 @@
   "cardPicturesUnreadTitle": "O modelo do seu imediato não consegue ler imagens",
   "cardPicturesUnreadWaits": "Sua mensagem com uma imagem está salva e esperando, porque seu imediato responde com {model}, que só lê palavras. Mensagens sem imagens continuam chegando a ele.",
   "cardQuickAnswer": "Resposta rápida",
+  "cardReadWholeText": "Ler o texto inteiro",
   "cardReaderAsksTitle": "Permitir escritas em {place} e páginas da web?",
   "cardReaderCallChanges": "Muda algo fora do seu projeto.",
   "cardReaderCallReads": "Só lê e não muda nada.",

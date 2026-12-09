@@ -72,6 +72,13 @@ export const FRAME_LOG_SRC_MAX = 256;
 /** A proof log's name in a `log` message: the words of the line that opened it, which the bridge clips. */
 export const FRAME_LOG_NAME_MAX = 512;
 /**
+ * A text box's whole text in a `read` message, in UTF-8 bytes: twice what a
+ * kept write may send (256 KiB), so every box the host draws opens whole.
+ */
+export const FRAME_READ_TEXT_MAX = 512 * 1024;
+/** The words that name a text box in a `read` message, which the bridge clips. */
+export const FRAME_READ_TITLE_MAX = 512;
+/**
  * How a diagram travels in an `image` message (INF-3107): the frame writes
  * the drawing as it stands into one SVG picture of its own, which the host
  * shows as any picture - a picture runs no script and loads nothing.
@@ -270,6 +277,9 @@ export type FrameSound = { src: string; caption: string; durationMs: number };
 
 /** What a `log` message carries to the host: a kept proof log the log reader opens. */
 export type FrameLog = { src: string; name: string; bytes: number };
+
+/** What a `read` message carries to the host: a text box's whole text and the words that name it. */
+export type FrameRead = { text: string; title: string };
 
 const answerCount = z.number().int().nonnegative().max(CARD_MAX_ANSWERS);
 
@@ -536,6 +546,16 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     /** The size the host wrote on the line; the reader shows what it reads. */
     bytes: z.number().int().nonnegative(),
   }),
+  /**
+   * A press on a text box taller than its box (docs/card-authoring.md, "Long
+   * text"): its whole text and the words that name it, for the text reader.
+   */
+  z.object({
+    fm: fmMarker,
+    type: z.literal("read"),
+    text: z.string().refine((text) => new TextEncoder().encode(text).length <= FRAME_READ_TEXT_MAX),
+    title: z.string().max(FRAME_READ_TITLE_MAX),
+  }),
   z.object({ fm: fmMarker, type: z.literal("interaction"), document: z.string() }),
   /** The frame's own window gained or lost the window's focus. */
   z.object({
@@ -748,6 +768,11 @@ export type HostMessage =
   /** The box the card's chrome holds over the document's top right, in CSS pixels. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "inset"; width: number; height: number }
   /**
+   * The most height, in CSS pixels, the document may take before the card itself has to scroll: a host strip's text
+   * box grows into what the document leaves of it (docs/card-authoring.md, "Long text").
+   */
+  | { fm: typeof FRAME_BRIDGE_VERSION; type: "room"; height: number }
+  /**
    * A phone's Text Size reached a shown page (docs/ios.md, "Text size"): the factor its type tokens are the Mac's sizes
    * times, which only a phone's own rule reads. The Mac never sends it.
    */
@@ -804,6 +829,11 @@ export type HostMessage =
       expand?: true;
       sound?: true;
       addresses?: true;
+      /**
+       * The words of a long text box's corner button, in the captain's language: present, a press on a text box
+       * taller than its box opens the host's text reader (`read`).
+       */
+      read?: string;
     }
   /** A part that opened full screen is back: its state as the full-screen copy left it, as JSON. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "expanded"; index: number; state: string }

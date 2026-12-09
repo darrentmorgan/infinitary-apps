@@ -31562,6 +31562,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Quick answer`;
   }
+  function cardReadWholeText() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة النص كاملًا`;
+      case "de":
+        return `Den ganzen Text lesen`;
+      case "es":
+        return `Leer el texto completo`;
+      case "fr":
+        return `Lire tout le texte`;
+      case "ja":
+        return `テキスト全体を読む`;
+      case "ko":
+        return `전체 텍스트 읽기`;
+      case "pt-BR":
+        return `Ler o texto inteiro`;
+      case "vi":
+        return `Đọc toàn bộ văn bản`;
+      case "zh-Hans":
+        return `阅读全文`;
+      case "zh-Hant":
+        return `閱讀全文`;
+      case "en-XA":
+        return `[Ŕéáð ţĥé ŵĥöļé ţéẋţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Read the whole text‬`;
+    }
+    return `Read the whole text`;
+  }
   function cardReaderAsksTitle(input2) {
     const place = input2.place;
     switch (currentLanguage()) {
@@ -182618,6 +182647,164 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use`;
   }
+  function uiTextReaderClose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إغلاق النص`;
+      case "de":
+        return `Text schließen`;
+      case "es":
+        return `Cerrar el texto`;
+      case "fr":
+        return `Fermer le texte`;
+      case "ja":
+        return `テキストを閉じる`;
+      case "ko":
+        return `텍스트 닫기`;
+      case "pt-BR":
+        return `Fechar o texto`;
+      case "vi":
+        return `Đóng văn bản`;
+      case "zh-Hans":
+        return `关闭文本`;
+      case "zh-Hant":
+        return `關閉文字`;
+      case "en-XA":
+        return `[Çļöšé ţĥé ţéẋţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Close the text‬`;
+    }
+    return `Close the text`;
+  }
+  function uiTextReaderFrom(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نص من ${title}`;
+      case "de":
+        return `Text aus ${title}`;
+      case "es":
+        return `Texto de ${title}`;
+      case "fr":
+        return `Texte de ${title}`;
+      case "ja":
+        return `${title} のテキスト`;
+      case "ko":
+        return `${title}의 텍스트`;
+      case "pt-BR":
+        return `Texto de ${title}`;
+      case "vi":
+        return `Văn bản từ ${title}`;
+      case "zh-Hans":
+        return `来自 ${title} 的文本`;
+      case "zh-Hant":
+        return `來自 ${title} 的文字`;
+      case "en-XA":
+        return `[Ţéẋţ ƒŕöɱ ${title} ~~~~]`;
+      case "ar-XB":
+        return `‮Text from ‬${title}`;
+    }
+    return `Text from ${title}`;
+  }
+  function uiTextReaderLines(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} سطر`;
+          case "one":
+            return `سطر واحد`;
+          case "two":
+            return `سطران`;
+          case "few":
+            return `${count} أسطر`;
+          case "many":
+            return `${count} سطرًا`;
+          default:
+            return `${count} سطر`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Zeile`;
+          default:
+            return `${count} Zeilen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} línea`;
+          case "many":
+            return `${count} líneas`;
+          default:
+            return `${count} líneas`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} ligne`;
+          case "many":
+            return `${count} lignes`;
+          default:
+            return `${count} lignes`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 行`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}줄`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} linha`;
+          case "many":
+            return `${count} linhas`;
+          default:
+            return `${count} linhas`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} dòng`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 行`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 行`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ļîñé ~~]`;
+          default:
+            return `[${count} ļîñéš ~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ line‬`;
+          default:
+            return `${count}‮ lines‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} line`;
+      default:
+        return `${count} lines`;
+    }
+  }
   function uiVoiceAbandon() {
     switch (currentLanguage()) {
       case "ar":
@@ -188965,6 +189152,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardPicturesUnreadTitle,
     cardPicturesUnreadWaits,
     cardQuickAnswer,
+    cardReadWholeText,
     cardReaderAsksTitle,
     cardReaderCallChanges,
     cardReaderCallReads,
@@ -193462,6 +193650,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskResourceRunWaited,
     uiTaskResourceRunWaitedUnderMinute,
     uiTaskResourceUse,
+    uiTextReaderClose,
+    uiTextReaderFrom,
+    uiTextReaderLines,
     uiVoiceAbandon,
     uiVoiceAccept,
     uiVoiceHint,
@@ -194352,6 +194543,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardPicturesUnreadTitle": [],
     "cardPicturesUnreadWaits": ["model"],
     "cardQuickAnswer": [],
+    "cardReadWholeText": [],
     "cardReaderAsksTitle": ["place"],
     "cardReaderCallChanges": [],
     "cardReaderCallReads": [],
@@ -198849,6 +199041,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskResourceRunWaited": ["minutes"],
     "uiTaskResourceRunWaitedUnderMinute": [],
     "uiTaskResourceUse": [],
+    "uiTextReaderClose": [],
+    "uiTextReaderFrom": ["title"],
+    "uiTextReaderLines": ["count"],
     "uiVoiceAbandon": [],
     "uiVoiceAccept": [],
     "uiVoiceHint": [],
@@ -201157,6 +201352,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const FRAME_DEMO_CAPTION_MAX = 4096;
   const FRAME_LOG_SRC_MAX = 256;
   const FRAME_LOG_NAME_MAX = 512;
+  const FRAME_READ_TEXT_MAX = 512 * 1024;
+  const FRAME_READ_TITLE_MAX = 512;
   const DRAWING_SOURCE_PREFIX = "data:image/svg+xml;charset=utf-8,";
   const DRAWING_LOOK = [
     "fill",
@@ -201484,6 +201681,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       name: string().max(FRAME_LOG_NAME_MAX),
       /** The size the host wrote on the line; the reader shows what it reads. */
       bytes: number().int().nonnegative()
+    }),
+    /**
+     * A press on a text box taller than its box (docs/card-authoring.md, "Long
+     * text"): its whole text and the words that name it, for the text reader.
+     */
+    object({
+      fm: fmMarker,
+      type: literal("read"),
+      text: string().refine((text) => new TextEncoder().encode(text).length <= FRAME_READ_TEXT_MAX),
+      title: string().max(FRAME_READ_TITLE_MAX)
     }),
     object({ fm: fmMarker, type: literal("interaction"), document: string() }),
     /** The frame's own window gained or lost the window's focus. */
@@ -203671,6 +203878,120 @@ ${FRAME_TAG_SCRIPT}
   }, true);
   window.addEventListener("keydown", function () { press.acted = false; }, true);
 `;
+  const FRAME_READ_SCRIPT = `  var longText = { label: "", watch: null, watched: new WeakSet(), room: 0, fitting: null };
+  // A host strip's text box grows into the room the card leaves its document
+  // (\`room\`): its own height plus what the document does not take, shared
+  // among the boxes, so the card itself needs no scrollbar. The stylesheet
+  // keeps each at 240 px or more, all it gets where no room is sent.
+  var fitBoxes = function () {
+    if (!longText.room || !document.body) return;
+    var boxes = document.querySelectorAll(".inf-call pre");
+    if (!boxes.length) return;
+    var share = (longText.room - document.body.getBoundingClientRect().height) / boxes.length;
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var style = getComputedStyle(box);
+      var content = box.offsetHeight - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0);
+      var next = Math.max(0, Math.floor(content + share)) + "px";
+      if (box.style.getPropertyValue("--inf-room-box") !== next) box.style.setProperty("--inf-room-box", next);
+    }
+  };
+  var fitRoom = function (height) {
+    longText.room = Math.max(0, Number(height) || 0);
+    if (!longText.fitting && document.body && typeof ResizeObserver === "function") {
+      longText.fitting = new ResizeObserver(function () { fitBoxes(); });
+      longText.fitting.observe(document.body);
+    }
+    fitBoxes();
+  };
+  // In the box's top right, held there as it scrolls (frame stylesheet). It
+  // draws only an icon, so the box's text reads and copies as written.
+  var readButton = function (box) {
+    var first = box.firstElementChild;
+    return first && first.hasAttribute("data-inf-read-open") ? first : null;
+  };
+  var readTitle = function (box) {
+    var strip = box.closest(".inf-call");
+    var named = strip ? strip.querySelector("[data-inf-call-title]") : null;
+    return named ? (named.textContent || "").replace(/\\s+/g, " ").trim().slice(0, ${FRAME_READ_TITLE_MAX}) : "";
+  };
+  var openReading = function (box) {
+    var text = box.textContent || "";
+    if (new TextEncoder().encode(text).length > ${FRAME_READ_TEXT_MAX}) return;
+    post({ type: "read", text: text, title: readTitle(box) });
+  };
+  // A box holds more than it shows only while its text is taller than it.
+  var overflowing = function (box) {
+    return box.scrollHeight > box.clientHeight + 1;
+  };
+  var markReading = function (box) {
+    var button = readButton(box);
+    if (!longText.label || !overflowing(box)) {
+      if (button) button.remove();
+      return;
+    }
+    if (button) {
+      button.setAttribute("aria-label", longText.label);
+      button.title = longText.label;
+      return;
+    }
+    button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("data-inf-read-open", "");
+    button.setAttribute("aria-label", longText.label);
+    button.title = longText.label;
+    // Lucide maximize-2, drawn as the card's own icons are.
+    button.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/></svg>';
+    box.insertBefore(button, box.firstChild);
+  };
+  var watchReading = function () {
+    if (!document.body || typeof ResizeObserver !== "function") return;
+    if (!longText.watch) {
+      longText.watch = new ResizeObserver(function (seen) {
+        seen.forEach(function (entry) { markReading(entry.target); });
+      });
+      // A refresh in place can take a button away while its box keeps its
+      // size, which no resize reports: every change marks the boxes again.
+      new MutationObserver(function () {
+        watchBoxes();
+        markBoxes();
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+    watchBoxes();
+    markBoxes();
+  };
+  var markBoxes = function () {
+    var boxes = document.querySelectorAll("pre");
+    for (var i = 0; i < boxes.length; i++) markReading(boxes[i]);
+  };
+  var watchBoxes = function () {
+    var boxes = document.querySelectorAll("pre");
+    for (var i = 0; i < boxes.length; i++) {
+      if (longText.watched.has(boxes[i])) continue;
+      longText.watched.add(boxes[i]);
+      longText.watch.observe(boxes[i]);
+    }
+  };
+  // The click the bridge's own handler hands here: true when it opened the reader.
+  var readPress = function (event, selecting) {
+    if (!longText.label || !event.isTrusted) return false;
+    var target = event.target;
+    var button = target.closest("[data-inf-read-open]");
+    if (button) {
+      var shown = button.closest("pre");
+      if (shown) openReading(shown);
+      return true;
+    }
+    var box = target.closest("pre");
+    if (!box || !readButton(box) || target.closest("a, button, summary, label, input, select, textarea, [data-inf-action]")) return false;
+    // Words the press selected stay selected; a press on the scrollbar only scrolls.
+    if (selecting && String(getSelection())) return false;
+    var at = box.getBoundingClientRect();
+    if (event.clientX >= at.left + box.clientLeft + box.clientWidth) return false;
+    openReading(box);
+    return true;
+  };
+`;
   const FRAME_SOUND_SCRIPT = `  // A clip's length as the strip's clock shows it, m:ss, and in words.
   var soundClock = function (ms) {
     var whole = Math.max(1, Math.round(ms / 1000));
@@ -204667,7 +204988,7 @@ ${FRAME_HOLD_SCRIPT}
     next.innerHTML = html;
     morphChildren(document.body, next.content);
   }
-${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
+${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}${FRAME_READ_SCRIPT}
   document.addEventListener("DOMContentLoaded", function () {
     if (pendingMarkup === undefined) return;
     var html = pendingMarkup;
@@ -204839,12 +205160,15 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       caps.expand = data.expand === true;
       caps.sound = data.sound === true;
       addresses.on = data.addresses === true;
+      longText.label = typeof data.read === "string" ? data.read : "";
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
         if (addresses.on) document.addEventListener("DOMContentLoaded", linkWords, { once: true });
+        if (longText.label) document.addEventListener("DOMContentLoaded", watchReading, { once: true });
       } else {
         tagPictures();
         if (addresses.on) linkWords();
+        if (longText.label) watchReading();
       }
     } else if (data.type === "expanded") {
       var back = expandable()[data.index];
@@ -204940,6 +205264,10 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       var box = document.documentElement.style;
       box.setProperty("--inf-inset-width", Math.max(0, Number(data.width) || 0) + "px");
       box.setProperty("--inf-inset-height", Math.max(0, Number(data.height) || 0) + "px");
+    } else if (data.type === "room") {
+      // The most height this document may take before the card scrolls: a host text box grows into it.
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { fitRoom(data.height); }, { once: true });
+      else fitRoom(data.height);
     } else if (data.type === "text-scale") {
       // A phone's Text Size changed while this page shows: its own rule reads the factor (docs/ios.md, "Text size").
       if (typeof data.scale === "number" && isFinite(data.scale) && data.scale > 0) {
@@ -205148,6 +205476,7 @@ ${FRAME_PRESS_SCRIPT}
       return;
     }
     if (event.defaultPrevented || !target || !target.closest) return;
+    if (readPress(event, selecting)) return;
     var play = target.closest("[data-inf-demo-play]");
     if (play) {
       var playing = demoOf(play.closest("figure[data-inf-demo]"));
@@ -205288,7 +205617,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-FgdToCGX21HV9gOs4Q1VhdsWmxGKBhTofU5lWTCglFM=";
+  const FRAME_BRIDGE_SHA256 = "sha256-atl32isFPjVCU8iLYIWTTSxOGtJUNaQJdyiUb8+ABtM=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -211401,6 +211730,17 @@ a:hover {
     border-style: solid; border-width: 5px 0 5px 8px;
     border-color: transparent transparent transparent currentColor;
   }
+  /* A text box taller than its box (docs/card-authoring.md, "Long text"):
+     the bridge puts a corner button in its top right, held there as the box
+     scrolls, which opens the whole text in the window's text reader. */
+  pre > button[data-inf-read-open] {
+    float: right; position: sticky; top: 0; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; padding: 0; margin: 0 0 var(--space-1) var(--space-2);
+    color: var(--fg-2); background: var(--bg-2); border: 1px solid var(--line-1);
+    border-radius: var(--radius-s); cursor: pointer;
+  }
+  pre > button[data-inf-read-open]:hover { color: var(--fg-1); background: var(--bg-3); }
   /* Something new (card pictures, contract v4.69): a figure marked
      data-inf-new carries a mono New tag over its first corner, so a picture
      with no before reads as new, never as an omission. */
@@ -211586,7 +211926,11 @@ a:hover {
   .inf-call { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-m); }
   .inf-call-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
   .inf-call-line { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg-1); overflow-wrap: anywhere; }
-  .inf-call pre { margin: var(--space-1) 0 0; padding: var(--space-2); background: var(--bg-1); border-radius: var(--radius-s); max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* The box grows into the room the card leaves its document (--inf-room-box,
+     which the bridge sets from the host's room), so the card keeps one
+     scrollbar at most; never under 240 px, which is all it gets where no room
+     is sent (docs/card-authoring.md, "Long text"). */
+  .inf-call pre { margin: var(--space-1) 0 0; padding: var(--space-2); background: var(--bg-1); border-radius: var(--radius-s); max-height: max(240px, var(--inf-room-box, 0px)); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
   .inf-call ul { margin: var(--space-1) 0 0; }
   .inf-call li[data-inf-skip="check"] { color: var(--warn); }
   .inf-call-gap details { border: 0; padding: 0; margin: var(--space-2) 0 0; }
@@ -223332,7 +223676,14 @@ svg { ${pinned} }
       void native({ type: "ready" }).catch(() => {
       });
       send({ type: "form", fill: cardAnswersSchema.parse(input.fill ?? []), readOnly: input.readOnly });
-      send({ type: "keys", pictures: true, escape: false, expand: true, addresses: true, ...input.readOnly || input.expanded ? {} : { sound: true } });
+      send({
+        type: "keys",
+        pictures: true,
+        escape: false,
+        expand: true,
+        addresses: true,
+        ...input.readOnly || input.expanded ? {} : { sound: true, read: cardReadWholeText() }
+      });
       send({ type: "width", width: input.width });
       send({ type: "text-scale", scale });
       if (linked.length > 0) send({ type: "tasks", keys: linked });
@@ -223442,6 +223793,12 @@ svg { ${pinned} }
       case "log":
         if (pressed() && isReadableLogSource(message.src) && logSources(input.body).has(message.src))
           void native({ type: "log", src: message.src, name: message.name, bytes: message.bytes }).catch(() => {
+          });
+        break;
+      // A long text box's whole text opens in the phone's reading sheet, on the captain's own press.
+      case "read":
+        if (pressed() && !input.readOnly && !input.expanded)
+          void native({ type: "read", text: message.text, title: message.title }).catch(() => {
           });
         break;
       // INF-1524: a link opens in the phone's own browser, a draft goes to the message box and a key opens its record.

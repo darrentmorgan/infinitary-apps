@@ -151,6 +151,12 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "대기 1분 미만",
   "uiTaskResourceUse": "사용",
+  "uiTextReaderClose": "텍스트 닫기",
+  "uiTextReaderFrom": "{title}의 텍스트",
+  "uiTextReaderLines": {
+    "plural": "count",
+    "other": "{count}줄"
+  },
   "uiVoiceAbandon": "버리기",
   "uiVoiceAccept": "수락",
   "uiVoiceHint": "입력하거나, 오른쪽 ⌥를 누르거나 누른 채로 말하세요",

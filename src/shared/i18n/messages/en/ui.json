@@ -159,6 +159,13 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "waited under a minute",
   "uiTaskResourceUse": "Use",
+  "uiTextReaderClose": "Close the text",
+  "uiTextReaderFrom": "Text from {title}",
+  "uiTextReaderLines": {
+    "plural": "count",
+    "one": "{count} line",
+    "other": "{count} lines"
+  },
   "uiVoiceAbandon": "Abandon",
   "uiVoiceAccept": "Accept",
   "uiVoiceHint": "type, or press/hold right ⌥ to talk",

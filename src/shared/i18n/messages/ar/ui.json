@@ -191,6 +191,17 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "ينتظر منذ أقل من دقيقة",
   "uiTaskResourceUse": "الاستهلاك",
+  "uiTextReaderClose": "إغلاق النص",
+  "uiTextReaderFrom": "نص من {title}",
+  "uiTextReaderLines": {
+    "plural": "count",
+    "zero": "{count} سطر",
+    "one": "سطر واحد",
+    "two": "سطران",
+    "few": "{count} أسطر",
+    "many": "{count} سطرًا",
+    "other": "{count} سطر"
+  },
   "uiVoiceAbandon": "التخلي",
   "uiVoiceAccept": "قبول",
   "uiVoiceHint": "اكتب، أو اضغط على ⌥ الأيمن أو استمر بالضغط للتحدث",

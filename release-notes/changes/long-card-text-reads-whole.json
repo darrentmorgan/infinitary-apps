@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "long-card-text-reads-whole",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Read a card's long text whole",
+      "body": "A text box on a card, such as the exact issue a feedback report would publish, now grows with the room the card has, so a taller window or a maximized card shows more of it without a second scrollbar. When the text is still longer, click the box or its corner button to read it whole over the window, on your iPhone or iPad too.",
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

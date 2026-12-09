@@ -860,6 +860,7 @@ public enum PhoneMessages {
     public static func `cardPicturesUnreadTitle`() -> String { PhoneWords.format("cardPicturesUnreadTitle", []) }
     public static func `cardPicturesUnreadWaits`(`model`: String) -> String { PhoneWords.format("cardPicturesUnreadWaits", [`model`]) }
     public static func `cardQuickAnswer`() -> String { PhoneWords.format("cardQuickAnswer", []) }
+    public static func `cardReadWholeText`() -> String { PhoneWords.format("cardReadWholeText", []) }
     public static func `cardReaderAsksTitle`(`place`: String) -> String { PhoneWords.format("cardReaderAsksTitle", [`place`]) }
     public static func `cardReaderCallChanges`() -> String { PhoneWords.format("cardReaderCallChanges", []) }
     public static func `cardReaderCallReads`() -> String { PhoneWords.format("cardReaderCallReads", []) }
@@ -6489,6 +6490,9 @@ public enum PhoneMessages {
     public static func `uiTaskResourceRunWaited`(`minutes`: Int) -> String { PhoneWords.format("uiTaskResourceRunWaited", [`minutes`]) }
     public static func `uiTaskResourceRunWaitedUnderMinute`() -> String { PhoneWords.format("uiTaskResourceRunWaitedUnderMinute", []) }
     public static func `uiTaskResourceUse`() -> String { PhoneWords.format("uiTaskResourceUse", []) }
+    public static func `uiTextReaderClose`() -> String { PhoneWords.format("uiTextReaderClose", []) }
+    public static func `uiTextReaderFrom`(`title`: String) -> String { PhoneWords.format("uiTextReaderFrom", [`title`]) }
+    public static func `uiTextReaderLines`(`count`: Int) -> String { PhoneWords.format("uiTextReaderLines", [`count`]) }
     public static func `uiVoiceAbandon`() -> String { PhoneWords.format("uiVoiceAbandon", []) }
     public static func `uiVoiceAccept`() -> String { PhoneWords.format("uiVoiceAccept", []) }
     public static func `uiVoiceHint`() -> String { PhoneWords.format("uiVoiceHint", []) }
@@ -7521,6 +7525,7 @@ extension PhoneWords {
         "cardPicturesUnreadTitle": [],
         "cardPicturesUnreadWaits": ["model"],
         "cardQuickAnswer": [],
+        "cardReadWholeText": [],
         "cardReaderAsksTitle": ["place"],
         "cardReaderCallChanges": [],
         "cardReaderCallReads": [],
@@ -13150,6 +13155,9 @@ extension PhoneWords {
         "uiTaskResourceRunWaited": ["minutes"],
         "uiTaskResourceRunWaitedUnderMinute": [],
         "uiTaskResourceUse": [],
+        "uiTextReaderClose": [],
+        "uiTextReaderFrom": ["title"],
+        "uiTextReaderLines": ["count"],
         "uiVoiceAbandon": [],
         "uiVoiceAccept": [],
         "uiVoiceHint": [],
@@ -13547,6 +13555,7 @@ extension PhoneWords {
         "uiTaskFactsPlanSkipped": "count",
         "uiTaskResourceRunFree": "processors",
         "uiTaskResourceRunWaited": "minutes",
+        "uiTextReaderLines": "count",
         "updateSourceAvailable": "count",
         "updateSourceStillAvailable": "count",
         "wrappedRunUnit": "count",

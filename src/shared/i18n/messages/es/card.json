@@ -394,6 +394,7 @@
   "cardPicturesUnreadTitle": "El modelo de tu primer oficial no puede leer imágenes",
   "cardPicturesUnreadWaits": "Tu mensaje con una imagen está guardado y espera, porque tu primer oficial responde con {model}, que solo lee palabras. Los mensajes sin imágenes le siguen llegando.",
   "cardQuickAnswer": "Respuesta rápida",
+  "cardReadWholeText": "Leer el texto completo",
   "cardReaderAsksTitle": "¿Permitir escrituras en {place} y páginas web?",
   "cardReaderCallChanges": "Cambia algo fuera de tu proyecto.",
   "cardReaderCallReads": "Solo lee y no cambia nada.",

@@ -371,6 +371,7 @@
   "cardPicturesUnreadTitle": "Das Modell deines ersten Offiziers kann keine Bilder lesen",
   "cardPicturesUnreadWaits": "Deine Nachricht mit einem Bild ist gespeichert und wartet, denn dein erster Offizier antwortet mit {model}, das nur Wörter liest. Nachrichten ohne Bilder erreichen ihn weiterhin.",
   "cardQuickAnswer": "Schnelle Antwort",
+  "cardReadWholeText": "Den ganzen Text lesen",
   "cardReaderAsksTitle": "Schreibzugriffe auf {place} und Webseiten erlauben?",
   "cardReaderCallChanges": "Ändert etwas außerhalb deines Projekts.",
   "cardReaderCallReads": "Liest nur und ändert nichts.",

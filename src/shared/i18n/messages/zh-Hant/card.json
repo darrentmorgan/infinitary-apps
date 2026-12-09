@@ -348,6 +348,7 @@
   "cardPicturesUnreadTitle": "你的大副所用的模型無法讀取圖片",
   "cardPicturesUnreadWaits": "你附有圖片的訊息已儲存，正在等待，因為你的大副用 {model} 回覆，而它只能讀取文字。沒有圖片的訊息仍會送達大副。",
   "cardQuickAnswer": "快速回答",
+  "cardReadWholeText": "閱讀全文",
   "cardReaderAsksTitle": "允許在 {place} 上寫入並開啟網頁嗎？",
   "cardReaderCallChanges": "變更你專案之外的內容。",
   "cardReaderCallReads": "只讀取，不變更任何內容。",

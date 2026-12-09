@@ -28,6 +28,7 @@ import {
   type FrameLog,
   type FramePicture,
   type FrameQuestioned,
+  type FrameRead,
   type FrameRequest,
   type FrameSound,
   type FrameTaskPoint,
@@ -164,6 +165,14 @@ export type FrameMountSpec = {
    */
   onLog?: (log: FrameLog, frame?: HTMLIFrameElement | null) => void;
   /**
+   * A press on a text box taller than its box (docs/card-authoring.md, "Long
+   * text"): its whole text and the words that name it. Only a mount that
+   * hears it tells the frame to offer it, so a box elsewhere opens nothing.
+   */
+  onRead?: (read: FrameRead) => void;
+  /** The words of a long text box's corner button, sent with `onRead`. */
+  readLabel?: string;
+  /**
    * A press on a sound clip's Listen button (docs/card-authoring.md "Sound
    * clips"): its served name, caption and length. Whether it plays is the
    * caller's call (the card's own, `soundSources`); a mount without it draws
@@ -254,6 +263,13 @@ export type FrameMountSpec = {
    * every change, the way the width is.
    */
   inset?: FrameInset;
+  /**
+   * The most height the document may take before the card itself has to
+   * scroll, in CSS pixels: a host strip's text box grows into what the
+   * document leaves of it (docs/card-authoring.md, "Long text"). Pushed after
+   * every `ready` and on every change, the way the inset is.
+   */
+  room?: number;
   /**
    * The document's markup, refreshed in place (FI3-1093): pushed after every
    * `ready` and on every change, and the bridge rewrites only what differs,
@@ -593,6 +609,13 @@ export class FrameController {
     if (this.ready && inset) this.port.post({ fm: V, type: "inset", ...inset });
   }
 
+  /** Pushes the room the card gives the document; a document not yet born gets it on its `ready`. */
+  setRoom(room: number | undefined): void {
+    if (room === this.spec.room) return;
+    this.spec = { ...this.spec, room };
+    if (this.ready && room !== undefined) this.port.post({ fm: V, type: "room", height: room });
+  }
+
   /** Pushes the document's markup; a document not yet born gets it on its `ready`. */
   setMarkup(markup: string | undefined): void {
     if (markup === this.spec.markup) return;
@@ -698,6 +721,8 @@ export class FrameController {
         }
         if (this.spec.width) this.port.post(widthMessage(this.spec.width, this.spec.maximized));
         if (this.spec.inset) this.port.post({ fm: V, type: "inset", ...this.spec.inset });
+        if (this.spec.room !== undefined)
+          this.port.post({ fm: V, type: "room", height: this.spec.room });
         if (this.spec.markup !== undefined)
           this.port.post({ fm: V, type: "markup", html: this.spec.markup });
         // The keys the host hears from this document: a picture's, for a
@@ -709,6 +734,7 @@ export class FrameController {
           this.spec.onEscape ||
           this.spec.onExpand ||
           this.spec.onSound ||
+          this.spec.onRead ||
           this.spec.addresses
         ) {
           this.port.post({
@@ -719,6 +745,7 @@ export class FrameController {
             ...(this.spec.onExpand ? { expand: true as const } : {}),
             ...(this.spec.onSound ? { sound: true as const } : {}),
             ...(this.spec.addresses ? { addresses: true as const } : {}),
+            ...(this.spec.onRead ? { read: this.spec.readLabel ?? "" } : {}),
           });
         }
         if (this.spec.taskKeys) {
@@ -913,6 +940,11 @@ export class FrameController {
       case "log": {
         const { src, name, bytes } = message;
         this.spec.onLog?.({ src, name, bytes });
+        return;
+      }
+      case "read": {
+        const { text, title } = message;
+        this.spec.onRead?.({ text, title });
         return;
       }
       case "answers": {

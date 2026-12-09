@@ -463,6 +463,7 @@
   "cardPicturesUnreadTitle": "نموذج نائب القبطان لا يستطيع قراءة الصور",
   "cardPicturesUnreadWaits": "رسالتك التي فيها صورة محفوظة وتنتظر، لأن نائب القبطان يجيب بالنموذج {model} الذي يقرأ الكلمات فقط. الرسائل التي بلا صور ما زالت تصله.",
   "cardQuickAnswer": "إجابة سريعة",
+  "cardReadWholeText": "قراءة النص كاملًا",
   "cardReaderAsksTitle": "هل تسمح بالكتابة على {place} وبصفحات الويب؟",
   "cardReaderCallChanges": "يغيّر شيئًا خارج مشروعك.",
   "cardReaderCallReads": "يقرأ فقط ولا يغيّر شيئًا.",

@@ -812,6 +812,7 @@
 "cardPicturesUnreadTitle" = "Mô hình của thuyền phó không đọc được ảnh";
 "cardPicturesUnreadWaits" = "Tin nhắn có ảnh của bạn đã được lưu và đang chờ, vì thuyền phó của bạn đang trả lời bằng %1$@, mô hình chỉ đọc được chữ. Các tin nhắn không có ảnh vẫn gửi tới bình thường.";
 "cardQuickAnswer" = "Trả lời nhanh";
+"cardReadWholeText" = "Đọc toàn bộ văn bản";
 "cardReaderAsksTitle" = "Cho phép ghi lên %1$@ và mở trang web?";
 "cardReaderCallChanges" = "Thay đổi nội dung bên ngoài dự án của bạn.";
 "cardReaderCallReads" = "Chỉ đọc và không thay đổi gì.";
@@ -6262,6 +6263,8 @@
 "uiTaskResourceRunUrgent" = "khẩn cấp";
 "uiTaskResourceRunWaitedUnderMinute" = "đã chờ dưới một phút";
 "uiTaskResourceUse" = "Mức dùng";
+"uiTextReaderClose" = "Đóng văn bản";
+"uiTextReaderFrom" = "Văn bản từ %1$@";
 "uiVoiceAbandon" = "Hủy bỏ";
 "uiVoiceAccept" = "Chấp nhận";
 "uiVoiceHint" = "nhập chữ, hoặc nhấn giữ phím ⌥ phải để nói";

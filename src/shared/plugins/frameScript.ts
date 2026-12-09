@@ -20,6 +20,7 @@ import { FRAME_KEYBOARD_SCRIPT } from "./frameKeyboardScript";
 import { FRAME_LINK_SCRIPT } from "./frameLinkScript";
 import { FRAME_PICTURE_SCRIPT } from "./framePictureScript";
 import { FRAME_PRESS_SCRIPT } from "./framePressScript";
+import { FRAME_READ_SCRIPT } from "./frameReadScript";
 import { FRAME_SOUND_SCRIPT } from "./frameSoundScript";
 import { FRAME_VISUAL_SCRIPT } from "./frameVisualScript";
 import { READ_VALUE_DECODER } from "./readTransfer";
@@ -338,7 +339,7 @@ ${FRAME_HOLD_SCRIPT}
     next.innerHTML = html;
     morphChildren(document.body, next.content);
   }
-${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
+${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}${FRAME_READ_SCRIPT}
   document.addEventListener("DOMContentLoaded", function () {
     if (pendingMarkup === undefined) return;
     var html = pendingMarkup;
@@ -510,12 +511,15 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       caps.expand = data.expand === true;
       caps.sound = data.sound === true;
       addresses.on = data.addresses === true;
+      longText.label = typeof data.read === "string" ? data.read : "";
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
         if (addresses.on) document.addEventListener("DOMContentLoaded", linkWords, { once: true });
+        if (longText.label) document.addEventListener("DOMContentLoaded", watchReading, { once: true });
       } else {
         tagPictures();
         if (addresses.on) linkWords();
+        if (longText.label) watchReading();
       }
     } else if (data.type === "expanded") {
       var back = expandable()[data.index];
@@ -611,6 +615,10 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       var box = document.documentElement.style;
       box.setProperty("--inf-inset-width", Math.max(0, Number(data.width) || 0) + "px");
       box.setProperty("--inf-inset-height", Math.max(0, Number(data.height) || 0) + "px");
+    } else if (data.type === "room") {
+      // The most height this document may take before the card scrolls: a host text box grows into it.
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { fitRoom(data.height); }, { once: true });
+      else fitRoom(data.height);
     } else if (data.type === "text-scale") {
       // A phone's Text Size changed while this page shows: its own rule reads the factor (docs/ios.md, "Text size").
       if (typeof data.scale === "number" && isFinite(data.scale) && data.scale > 0) {
@@ -820,6 +828,7 @@ ${FRAME_PRESS_SCRIPT}
       return;
     }
     if (event.defaultPrevented || !target || !target.closest) return;
+    if (readPress(event, selecting)) return;
     var play = target.closest("[data-inf-demo-play]");
     if (play) {
       var playing = demoOf(play.closest("figure[data-inf-demo]"));
@@ -966,4 +975,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-FgdToCGX21HV9gOs4Q1VhdsWmxGKBhTofU5lWTCglFM=";
+export const FRAME_BRIDGE_SHA256 = "sha256-atl32isFPjVCU8iLYIWTTSxOGtJUNaQJdyiUb8+ABtM=";

@@ -371,6 +371,7 @@
   "cardPicturesUnreadTitle": "Your first mate's model cannot read pictures",
   "cardPicturesUnreadWaits": "Your message with a picture is saved and waits, because your first mate answers on {model}, which reads words only. Messages without pictures still reach it.",
   "cardQuickAnswer": "Quick answer",
+  "cardReadWholeText": "Read the whole text",
   "cardReaderAsksTitle": "Allow writes on {place} and web pages?",
   "cardReaderCallChanges": "Changes something outside your project.",
   "cardReaderCallReads": "Reads and changes nothing.",

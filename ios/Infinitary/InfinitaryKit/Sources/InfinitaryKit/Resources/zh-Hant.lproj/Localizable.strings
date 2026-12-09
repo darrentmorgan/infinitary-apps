@@ -812,6 +812,7 @@
 "cardPicturesUnreadTitle" = "你的大副所用的模型無法讀取圖片";
 "cardPicturesUnreadWaits" = "你附有圖片的訊息已儲存，正在等待，因為你的大副用 %1$@ 回覆，而它只能讀取文字。沒有圖片的訊息仍會送達大副。";
 "cardQuickAnswer" = "快速回答";
+"cardReadWholeText" = "閱讀全文";
 "cardReaderAsksTitle" = "允許在 %1$@ 上寫入並開啟網頁嗎？";
 "cardReaderCallChanges" = "變更你專案之外的內容。";
 "cardReaderCallReads" = "只讀取，不變更任何內容。";
@@ -6262,6 +6263,8 @@
 "uiTaskResourceRunUrgent" = "緊急";
 "uiTaskResourceRunWaitedUnderMinute" = "已等待不到 1 分鐘";
 "uiTaskResourceUse" = "使用量";
+"uiTextReaderClose" = "關閉文字";
+"uiTextReaderFrom" = "來自 %1$@ 的文字";
 "uiVoiceAbandon" = "放棄";
 "uiVoiceAccept" = "接受";
 "uiVoiceHint" = "輸入文字，或按住右側 ⌥ 說話";

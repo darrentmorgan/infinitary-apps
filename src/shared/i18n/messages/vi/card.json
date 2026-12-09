@@ -348,6 +348,7 @@
   "cardPicturesUnreadTitle": "Mô hình của thuyền phó không đọc được ảnh",
   "cardPicturesUnreadWaits": "Tin nhắn có ảnh của bạn đã được lưu và đang chờ, vì thuyền phó của bạn đang trả lời bằng {model}, mô hình chỉ đọc được chữ. Các tin nhắn không có ảnh vẫn gửi tới bình thường.",
   "cardQuickAnswer": "Trả lời nhanh",
+  "cardReadWholeText": "Đọc toàn bộ văn bản",
   "cardReaderAsksTitle": "Cho phép ghi lên {place} và mở trang web?",
   "cardReaderCallChanges": "Thay đổi nội dung bên ngoài dự án của bạn.",
   "cardReaderCallReads": "Chỉ đọc và không thay đổi gì.",

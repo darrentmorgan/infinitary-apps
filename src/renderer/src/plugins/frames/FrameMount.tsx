@@ -211,6 +211,7 @@ export function useFrameController(
         ...(specRef.current.onLog
           ? { onLog: (log) => specRef.current.onLog?.(log, frameRef.current) }
           : {}),
+        ...(specRef.current.onRead ? { onRead: (read) => specRef.current.onRead?.(read) } : {}),
         // Only a mount that plays sound draws a clip's Listen button.
         ...(specRef.current.onSound
           ? { onSound: (sound) => specRef.current.onSound?.(sound) }
@@ -326,6 +327,10 @@ export function useFrameController(
         : { width: insetWidth, height: insetHeight },
     );
   }, [insetWidth, insetHeight]);
+
+  useEffect(() => {
+    controllerRef.current?.setRoom(spec.room);
+  }, [spec.room]);
 
   useEffect(() => {
     controllerRef.current?.setMarkup(spec.markup);

@@ -348,6 +348,7 @@
   "cardPicturesUnreadTitle": "일등항해사의 모델이 사진을 읽을 수 없어요",
   "cardPicturesUnreadWaits": "사진이 있는 메시지는 저장되어 기다리고 있어요. 일등항해사가 쓰는 모델 {model}은(는) 글자만 읽어요. 사진이 없는 메시지는 계속 전달돼요.",
   "cardQuickAnswer": "빠른 답변",
+  "cardReadWholeText": "전체 텍스트 읽기",
   "cardReaderAsksTitle": "{place}에 쓰기와 웹 페이지를 허용할까요?",
   "cardReaderCallChanges": "프로젝트 밖의 무언가를 바꿉니다.",
   "cardReaderCallReads": "읽기만 하고 아무것도 바꾸지 않습니다.",

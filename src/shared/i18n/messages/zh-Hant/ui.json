@@ -151,6 +151,12 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "已等待不到 1 分鐘",
   "uiTaskResourceUse": "使用量",
+  "uiTextReaderClose": "關閉文字",
+  "uiTextReaderFrom": "來自 {title} 的文字",
+  "uiTextReaderLines": {
+    "plural": "count",
+    "other": "{count} 行"
+  },
   "uiVoiceAbandon": "放棄",
   "uiVoiceAccept": "接受",
   "uiVoiceHint": "輸入文字，或按住右側 ⌥ 說話",

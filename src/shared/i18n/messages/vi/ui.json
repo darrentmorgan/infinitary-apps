@@ -151,6 +151,12 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "đã chờ dưới một phút",
   "uiTaskResourceUse": "Mức dùng",
+  "uiTextReaderClose": "Đóng văn bản",
+  "uiTextReaderFrom": "Văn bản từ {title}",
+  "uiTextReaderLines": {
+    "plural": "count",
+    "other": "{count} dòng"
+  },
   "uiVoiceAbandon": "Hủy bỏ",
   "uiVoiceAccept": "Chấp nhận",
   "uiVoiceHint": "nhập chữ, hoặc nhấn giữ phím ⌥ phải để nói",

@@ -22,6 +22,7 @@ import type {
   FrameAnswers,
   FramePicture,
   FrameQuestioned,
+  FrameRead,
   FrameSound,
 } from "@shared/plugins/bridge";
 import { FRAME_ALLOW, FRAME_SANDBOX } from "@shared/plugins/containment";
@@ -82,6 +83,7 @@ import {
   INSET_SPACER,
 } from "./prototypeSrcdoc";
 import { type RevealBody, revealInCard, useRevisionNavigation } from "./RevisionNavigation";
+import { ReadTextContext } from "./readText";
 import { type TaskLinks, taskKeyGesture, useTaskLinks } from "./taskLinks";
 
 const MIN_BODY_HEIGHT = 48;
@@ -185,6 +187,13 @@ type BodyProps = {
   onSound?: (sound: FrameSound) => void;
   /** A part of the body asked to open full screen; absent, the part opens what it would without. */
   onExpand?: (open: Omit<ExpandRequest, "body">, opener: HTMLIFrameElement | null) => void;
+  /**
+   * A long text box's whole text, from the captain's press on it
+   * (docs/card-authoring.md, "Long text"); absent, a box keeps only its scrollbar.
+   */
+  onRead?: (read: FrameRead, opener: HTMLIFrameElement | null) => void;
+  /** The most height the document may take before the card scrolls, which a text box grows into (`FrameMountSpec.room`). */
+  room?: number;
   /** The body is a part's full-screen copy: it fills what holds it and takes no actions. */
   expanded?: ExpandedCopy;
   /**
@@ -317,6 +326,53 @@ function useChromeInset(
 }
 
 /**
+ * The most height the body's document may take before the card itself has to
+ * scroll, in its own pixels, while `on` (docs/card-authoring.md, "Long
+ * text"): the card's body scroller as tall as the card's cap lets it grow,
+ * less what else the scroller holds. A text box in the body grows into what
+ * its document leaves of it, so the card keeps one scrollbar at most.
+ * Undefined off, or outside a card.
+ */
+function useBodyRoom(
+  wrapperRef: React.RefObject<HTMLDivElement | null>,
+  on: boolean,
+): number | undefined {
+  const [room, setRoom] = useState<number>();
+  useLayoutEffect(() => {
+    const wrapper = wrapperRef.current;
+    const scroller = on ? wrapper?.closest<HTMLElement>("[data-card-body]") : null;
+    if (!wrapper || !scroller) {
+      setRoom(undefined);
+      return;
+    }
+    // The card's cap (CARD_MAX_HEIGHT) sits on the nearest box around the scroller that has one.
+    let capped: HTMLElement | null = scroller.parentElement;
+    while (capped && getComputedStyle(capped).maxHeight === "none") capped = capped.parentElement;
+    const measure = () => {
+      const cap = capped ? Number.parseFloat(getComputedStyle(capped).maxHeight) : Number.NaN;
+      const grow = Number.isFinite(cap) && capped ? Math.max(0, cap - capped.offsetHeight) : 0;
+      const padding =
+        Number.parseFloat(getComputedStyle(wrapper).paddingTop) +
+        Number.parseFloat(getComputedStyle(wrapper).paddingBottom);
+      const others = scroller.scrollHeight - wrapper.offsetHeight;
+      const next = Math.floor(scroller.clientHeight + grow - others - padding);
+      setRoom(next > 0 ? next : undefined);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    observer.observe(wrapper);
+    if (capped) observer.observe(capped);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [wrapperRef, on]);
+  return room;
+}
+
+/**
  * The vehicles' own settings: the tasks the body names, which only a body
  * links (`useTaskLinks`), and the srcdoc vehicle's frame name, height floor
  * and in-place refresh, which only the fact strip beside a card's buttons
@@ -397,6 +453,8 @@ export function HtmlCardBody({ inset: chrome, lead, trail, ...saved }: BodyProps
   const navigation = useRevisionNavigation();
   // A shown card's part opens full screen where the stage offers it.
   const offered = useContext(ExpandPartContext);
+  // A long text box opens in the window's text reader where the stage offers it.
+  const reader = useContext(ReadTextContext);
   const worded = useWordedBody(saved);
   const trailed = trail ? trailBody(worded, trail) : worded;
   const led = lead ? leadBody(trailed, lead) : trailed;
@@ -430,6 +488,7 @@ export function HtmlCardBody({ inset: chrome, lead, trail, ...saved }: BodyProps
   const knowledge = useKnowledgeLinks(given.body);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const measured = useChromeInset(wrapperRef, chrome?.from, chrome?.gap ?? 0);
+  const room = useBodyRoom(wrapperRef, reader !== null && !saved.expanded);
   // The chrome's box rides its own spacer at the start of the body, so the
   // body's first lines flow around it and its later headings clear it
   // (`CARD_INSET_STYLE`); a change bar's offset moves past the spacer.
@@ -443,13 +502,17 @@ export function HtmlCardBody({ inset: chrome, lead, trail, ...saved }: BodyProps
           revisionStart: (start) => (body.revisionStart?.(start) ?? start) + INSET_SPACER.length,
         }
       : body;
-  const whole = chromed(given);
+  const read: BodyProps =
+    reader && !given.expanded
+      ? { ...given, onRead: reader, ...(room === undefined ? {} : { room }) }
+      : given;
+  const whole = chromed(read);
   const wholeMarks = whole.marks?.join(",") ?? "";
   // biome-ignore lint/correctness/useExhaustiveDependencies: wholeMarks stands for marks, a new array on every push
   const vehicle = useMemo(() => cardBodyVehicle(whole.body, whole.marks), [whole.body, wholeMarks]);
   // A body too large for its mount opens with its words, under one line
   // saying its drawings are off (INF-3887); nothing to retry.
-  const props = vehicle === "words" ? chromed(leadBody(given, drawingsOffLine())) : whole;
+  const props = vehicle === "words" ? chromed(leadBody(read, drawingsOffLine())) : whole;
   const marksKey = props.marks?.join(",") ?? "";
   // A body with change bars borrows a gutter from the card's padding for
   // them, and its frame moves its text right by as much: on screen the text
@@ -608,6 +671,15 @@ function cardFrameSpec(
       ? { maximized: isPreviewBody(props.body) ? ("preview" as const) : ("reading" as const) }
       : {}),
     ...(props.frameInset ? { inset: props.frameInset } : {}),
+    ...(props.room === undefined ? {} : { room: props.room }),
+    // A long text box's whole text opens in the window's text reader, only
+    // on the captain's own press (`FRAME_READ_SCRIPT`), as a picture opens.
+    ...(props.onRead
+      ? {
+          readLabel: m.cardReadWholeText(),
+          onRead: (read: FrameRead) => fromCaptain(() => props.onRead?.(read, frameRef.current)),
+        }
+      : {}),
     // The action's own outcome goes back to the frame; a body the captain
     // cannot act on is refused, never silently taken.
     onAction: (actionId, value) =>

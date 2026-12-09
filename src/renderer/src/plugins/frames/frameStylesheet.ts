@@ -177,6 +177,17 @@ export const FRAME_BASE_STYLE = `
     border-style: solid; border-width: 5px 0 5px 8px;
     border-color: transparent transparent transparent currentColor;
   }
+  /* A text box taller than its box (docs/card-authoring.md, "Long text"):
+     the bridge puts a corner button in its top right, held there as the box
+     scrolls, which opens the whole text in the window's text reader. */
+  pre > button[data-inf-read-open] {
+    float: right; position: sticky; top: 0; z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; padding: 0; margin: 0 0 var(--space-1) var(--space-2);
+    color: var(--fg-2); background: var(--bg-2); border: 1px solid var(--line-1);
+    border-radius: var(--radius-s); cursor: pointer;
+  }
+  pre > button[data-inf-read-open]:hover { color: var(--fg-1); background: var(--bg-3); }
   /* Something new (card pictures, contract v4.69): a figure marked
      data-inf-new carries a mono New tag over its first corner, so a picture
      with no before reads as new, never as an omission. */
@@ -362,7 +373,11 @@ export const FRAME_BASE_STYLE = `
   .inf-call { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-m); }
   .inf-call-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
   .inf-call-line { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg-1); overflow-wrap: anywhere; }
-  .inf-call pre { margin: var(--space-1) 0 0; padding: var(--space-2); background: var(--bg-1); border-radius: var(--radius-s); max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* The box grows into the room the card leaves its document (--inf-room-box,
+     which the bridge sets from the host's room), so the card keeps one
+     scrollbar at most; never under 240 px, which is all it gets where no room
+     is sent (docs/card-authoring.md, "Long text"). */
+  .inf-call pre { margin: var(--space-1) 0 0; padding: var(--space-2); background: var(--bg-1); border-radius: var(--radius-s); max-height: max(240px, var(--inf-room-box, 0px)); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
   .inf-call ul { margin: var(--space-1) 0 0; }
   .inf-call li[data-inf-skip="check"] { color: var(--warn); }
   .inf-call-gap details { border: 0; padding: 0; margin: var(--space-2) 0 0; }

@@ -108,3 +108,60 @@ enum PhoneLogSize {
         return String(format: "%.1f MB", Double(bytes) / (1024 * 1024))
     }
 }
+
+/// The phone's twin of the Mac's text reader (docs/card-authoring.md, "Long text"): a tap on a card's text box taller
+/// than its box opens its whole text here, the text the card already shows, in mono and selectable. It sends nothing.
+struct CardTextView: View {
+    let presentation: PhoneJSON
+    /// The card's title, for a box no strip names.
+    let cardTitle: String
+    @Environment(\.dismiss) private var dismiss
+    private var text: String { presentation["text"].text ?? "" }
+    private var title: String {
+        let named = presentation["title"].text ?? ""
+        return named.isEmpty ? cardTitle : named
+    }
+    var body: some View {
+        NavigationStack {
+            // Drawn in blocks, as a log is: one Text holding a long text draws nothing past a drawn layer's size.
+            ScrollView([.vertical]) {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(PhoneLogBlocks.split(text).enumerated()), id: \.offset) { _, block in
+                        Text(block)
+                            .font(PhoneFont.mono)
+                            .foregroundStyle(PhoneTheme.text)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .padding(PhoneTheme.space4)
+            }
+            .background(PhoneTheme.surface)
+            .accessibilityIdentifier("card-text-body")
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // The line count sits in its own bar under the text, as the log's size does.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                Text(PhoneMessages.uiTextReaderLines(count: PhoneTextLines.count(text)))
+                    .font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, PhoneTheme.space2)
+                    .background(PhoneTheme.surface)
+                    .overlay(alignment: .top) { Rectangle().fill(PhoneTheme.line).frame(height: 1) }
+                    .accessibilityIdentifier("card-text-lines")
+            }
+            .background(PhoneTheme.background)
+            .phoneTitle(title)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(PhoneMessages.uiLogReaderDone()) { dismiss() } }
+            }
+        }
+    }
+}
+
+/// Lines as the text writes them, the Mac's `textLineCount`: a last line break starts no line of its own.
+enum PhoneTextLines {
+    static func count(_ text: String) -> Int {
+        let trimmed = text.hasSuffix("\n") ? String(text.dropLast()) : text
+        return trimmed.split(separator: "\n", omittingEmptySubsequences: false).count
+    }
+}

@@ -114,6 +114,28 @@ test("a /feedback report shows its exact issue for review and publishes it once 
       });
     }
 
+    // The captain's ask: a long text box on a card grows with the window, and a press reads it whole
+    // (docs/card-authoring.md, "Long text").
+    await test.step("the text box grows in a tall window, and a press opens its whole text", async () => {
+      const box = strip.locator("[data-inf-call-body]");
+      const corner = box.locator("[data-inf-read-open]");
+      await resizeWindow(app, page, { width: 1280, height: 1300 });
+      await expect
+        .poll(() => box.evaluate((pre) => pre.scrollHeight - pre.clientHeight))
+        .toBeLessThanOrEqual(1);
+      await expect(corner).toHaveCount(0);
+      await resizeWindow(app, page, { width: 1280, height: 860 });
+      await expect(corner).toHaveAccessibleName(m.cardReadWholeText());
+      await pressKey(corner, "Enter");
+      const reader = page.locator("[data-text-reader]");
+      await expect(reader).toBeVisible();
+      await expect(reader.locator("[data-text-title]")).toHaveText(FEEDBACK_ISSUE_TITLE);
+      expect(await reader.locator("[data-text-body]").textContent()).toBe(shown);
+      await page.keyboard.press("Escape");
+      await expect(reader).toHaveCount(0);
+      expect(issues()).toEqual([]);
+    });
+
     await test.step("the captain's click publishes exactly what the card showed, once", async () => {
       await pressKey(
         page.getByRole("button", { name: submitFeedbackWords(), exact: true }),

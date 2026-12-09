@@ -22,6 +22,8 @@ source:
     "991e188c22a3d426"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
+  "#long-text-in-a-card":
+    "f9144131e29145f7"
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
@@ -190,6 +192,13 @@ Cada motivo pelo qual você quer encerrar ou tirar um cartão da frente tem um c
 - **Ainda não**: pressione **Deixar de lado**. O cartão se esconde e o trabalho continua esperando por você.
 - **Conversar sobre isso**: escreva sua mensagem e pressione **Chat**. O cartão continua aberto enquanto o autor responde, revisa ou retira.
 - **Visto e resolvido**: pressione **Fechar** em um cartão encerrado ou **Entendi** em uma nota. O cartão sai da tela e o registro não muda.
+
+## Texto longo em um cartão {#long-text-in-a-card}
+
+Alguns cartões mostram texto em uma caixa, como a issue exata que um relato de feedback publicaria.
+A caixa cresce com o espaço que o cartão tem, então uma janela mais alta ou um cartão maximizado mostra mais.
+Se o texto ainda for mais longo que a caixa, clique na caixa, ou no botão no canto dela, para ler o texto inteiro sobre a janela.
+Pressione Escape ou Fechar para voltar ao cartão.
 
 ## Buscar palavras em um cartão {#finding-words-in-a-card}
 

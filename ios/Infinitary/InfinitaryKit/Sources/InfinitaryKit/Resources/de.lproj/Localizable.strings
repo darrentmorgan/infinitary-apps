@@ -812,6 +812,7 @@
 "cardPicturesUnreadTitle" = "Das Modell deines ersten Offiziers kann keine Bilder lesen";
 "cardPicturesUnreadWaits" = "Deine Nachricht mit einem Bild ist gespeichert und wartet, denn dein erster Offizier antwortet mit %1$@, das nur Wörter liest. Nachrichten ohne Bilder erreichen ihn weiterhin.";
 "cardQuickAnswer" = "Schnelle Antwort";
+"cardReadWholeText" = "Den ganzen Text lesen";
 "cardReaderAsksTitle" = "Schreibzugriffe auf %1$@ und Webseiten erlauben?";
 "cardReaderCallChanges" = "Ändert etwas außerhalb deines Projekts.";
 "cardReaderCallReads" = "Liest nur und ändert nichts.";
@@ -6262,6 +6263,8 @@
 "uiTaskResourceRunUrgent" = "dringend";
 "uiTaskResourceRunWaitedUnderMinute" = "wartet seit weniger als einer Minute";
 "uiTaskResourceUse" = "Auslastung";
+"uiTextReaderClose" = "Text schließen";
+"uiTextReaderFrom" = "Text aus %1$@";
 "uiVoiceAbandon" = "Verwerfen";
 "uiVoiceAccept" = "Übernehmen";
 "uiVoiceHint" = "tippen oder rechte ⌥ drücken/halten zum Sprechen";

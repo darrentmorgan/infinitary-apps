@@ -158,6 +158,13 @@ Each reason you want a card gone has one way:
 - **Talk it over**: type your words and press **Chat**. The card stays open while its author answers, revises or withdraws it.
 - **Seen and done with**: press **Close** on an ended card, or **Got it** on a note. The card leaves your screen and the record stays unchanged.
 
+## Long text in a card
+
+Some cards show text in a box, such as the exact issue a feedback report would publish.
+The box grows with the room the card has, so a taller window or a maximized card shows more of it.
+When the text is still longer than the box, click the box, or press the button in its corner, to read the whole text over the window.
+Press Escape or Close to go back to the card.
+
 ## Finding words in a card
 
 Press ⌘F (Ctrl+F on Linux and Windows), or the magnifying glass at the card's top, to find words in the card on screen.

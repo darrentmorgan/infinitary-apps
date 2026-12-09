@@ -348,6 +348,7 @@
   "cardPicturesUnreadTitle": "一等航海士のモデルは画像を読めません",
   "cardPicturesUnreadWaits": "画像付きのメッセージは保存され、待機しています。一等航海士は {model} で答えていますが、このモデルは文字しか読めません。画像のないメッセージは引き続き届きます。",
   "cardQuickAnswer": "クイック回答",
+  "cardReadWholeText": "テキスト全体を読む",
   "cardReaderAsksTitle": "{place} への書き込みと Web ページを許可しますか？",
   "cardReaderCallChanges": "プロジェクトの外にあるものを変更します。",
   "cardReaderCallReads": "読み取るだけで、何も変更しません。",

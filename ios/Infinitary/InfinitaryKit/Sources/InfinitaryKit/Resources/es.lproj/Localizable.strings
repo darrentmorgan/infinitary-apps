@@ -812,6 +812,7 @@
 "cardPicturesUnreadTitle" = "El modelo de tu primer oficial no puede leer imágenes";
 "cardPicturesUnreadWaits" = "Tu mensaje con una imagen está guardado y espera, porque tu primer oficial responde con %1$@, que solo lee palabras. Los mensajes sin imágenes le siguen llegando.";
 "cardQuickAnswer" = "Respuesta rápida";
+"cardReadWholeText" = "Leer el texto completo";
 "cardReaderAsksTitle" = "¿Permitir escrituras en %1$@ y páginas web?";
 "cardReaderCallChanges" = "Cambia algo fuera de tu proyecto.";
 "cardReaderCallReads" = "Solo lee y no cambia nada.";
@@ -6262,6 +6263,8 @@
 "uiTaskResourceRunUrgent" = "urgente";
 "uiTaskResourceRunWaitedUnderMinute" = "lleva menos de un minuto esperando";
 "uiTaskResourceUse" = "Uso";
+"uiTextReaderClose" = "Cerrar el texto";
+"uiTextReaderFrom" = "Texto de %1$@";
 "uiVoiceAbandon" = "Abandonar";
 "uiVoiceAccept" = "Aceptar";
 "uiVoiceHint" = "escribe, o presiona o mantén ⌥ derecha para hablar";

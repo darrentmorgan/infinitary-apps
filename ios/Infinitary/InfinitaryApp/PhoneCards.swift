@@ -1069,15 +1069,17 @@ struct PhoneCardPane: View {
             turn(to: back)
         }
         // INF-3107: a picture or diagram opens full screen, where it can be read at its own size; a recording keeps its sheet.
-        // INF-3887: a proof log opens in its reader, a sheet as a recording's is.
-        .sheet(isPresented: Binding(get: { ["demo", "log"].contains(host.presentation?["type"].text ?? "") },
+        // INF-3887: a proof log opens in its reader, a sheet as a recording's is, and a long text box's whole text in
+        // its reading sheet.
+        .sheet(isPresented: Binding(get: { ["demo", "log", "read"].contains(host.presentation?["type"].text ?? "") },
                                     set: { if !$0 { host.presentation = nil } })) {
             if let presentation = host.presentation {
                 if presentation["type"].text == "log" { CardLogView(presentation: presentation, session: session) }
+                else if presentation["type"].text == "read" { CardTextView(presentation: presentation, cardTitle: card.title) }
                 else { CardMediaView(presentation: presentation, session: session) }
             }
         }
-        .fullScreenCover(isPresented: Binding(get: { host.presentation.map { !["demo", "log"].contains($0["type"].text ?? "") } ?? false },
+        .fullScreenCover(isPresented: Binding(get: { host.presentation.map { !["demo", "log", "read"].contains($0["type"].text ?? "") } ?? false },
                                               set: { if !$0 { host.presentation = nil } })) {
             if let presentation = host.presentation { CardMediaView(presentation: presentation, session: session) }
         }

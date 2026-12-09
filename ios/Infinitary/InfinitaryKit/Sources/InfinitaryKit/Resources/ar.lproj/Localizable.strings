@@ -812,6 +812,7 @@
 "cardPicturesUnreadTitle" = "نموذج نائب القبطان لا يستطيع قراءة الصور";
 "cardPicturesUnreadWaits" = "رسالتك التي فيها صورة محفوظة وتنتظر، لأن نائب القبطان يجيب بالنموذج %1$@ الذي يقرأ الكلمات فقط. الرسائل التي بلا صور ما زالت تصله.";
 "cardQuickAnswer" = "إجابة سريعة";
+"cardReadWholeText" = "قراءة النص كاملًا";
 "cardReaderAsksTitle" = "هل تسمح بالكتابة على %1$@ وبصفحات الويب؟";
 "cardReaderCallChanges" = "يغيّر شيئًا خارج مشروعك.";
 "cardReaderCallReads" = "يقرأ فقط ولا يغيّر شيئًا.";
@@ -6262,6 +6263,8 @@
 "uiTaskResourceRunUrgent" = "عاجلة";
 "uiTaskResourceRunWaitedUnderMinute" = "ينتظر منذ أقل من دقيقة";
 "uiTaskResourceUse" = "الاستهلاك";
+"uiTextReaderClose" = "إغلاق النص";
+"uiTextReaderFrom" = "نص من %1$@";
 "uiVoiceAbandon" = "التخلي";
 "uiVoiceAccept" = "قبول";
 "uiVoiceHint" = "اكتب، أو اضغط على ⌥ الأيمن أو استمر بالضغط للتحدث";

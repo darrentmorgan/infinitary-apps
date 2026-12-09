@@ -480,6 +480,10 @@ import SwiftUI
             guard let key = payload["key"].text, keys.contains(key) else { replyHandler(nil, PhoneMessages.phoneCardWebCannotDo()); return }
             onTask?(key); replyHandler(true, nil)
         case "image", "demo", "log": presentation = payload; replyHandler(true, nil)
+        case "read":
+            // A long text box's whole text, which the card already shows (docs/card-authoring.md, "Long text").
+            guard part == .body, !card.isPast, payload["text"].text != nil else { replyHandler(nil, PhoneMessages.phoneCardWebCannotDo()); return }
+            presentation = payload; replyHandler(true, nil)
         case "sound":
             // The page checked the clip is one this card's body names; this checks it is a minted clip's name once more.
             guard part == .body, !card.isPast, let src = payload["src"].text,

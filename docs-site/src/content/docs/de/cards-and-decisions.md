@@ -22,6 +22,8 @@ source:
     "991e188c22a3d426"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
+  "#long-text-in-a-card":
+    "f9144131e29145f7"
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
@@ -190,6 +192,13 @@ Für jeden Grund, aus dem eine Karte weg soll, gibt es einen Weg:
 - **Noch nicht**: Drücke **Beiseitelegen**. Die Karte wird ausgeblendet, und ihre Arbeit wartet weiter auf dich.
 - **Darüber sprechen**: Tippe deine Worte und drücke **Chat**. Die Karte bleibt offen, während ihr Verfasser antwortet, sie überarbeitet oder zurückzieht.
 - **Gesehen und erledigt**: Drücke **Schließen** auf einer beendeten Karte oder **Verstanden** auf einer Notiz. Die Karte verschwindet vom Bildschirm, und das Protokoll bleibt unverändert.
+
+## Langer Text in einer Karte {#long-text-in-a-card}
+
+Manche Karten zeigen Text in einem Feld, etwa genau das Issue, das ein Feedback-Bericht veröffentlichen würde.
+Das Feld wächst mit dem Platz, den die Karte hat, sodass ein höheres Fenster oder eine maximierte Karte mehr davon zeigt.
+Ist der Text noch länger als das Feld, klicke auf das Feld oder auf die Schaltfläche in seiner Ecke, um den ganzen Text über dem Fenster zu lesen.
+Mit Escape oder Schließen kommst du zurück zur Karte.
 
 ## Worte in einer Karte suchen {#finding-words-in-a-card}
 

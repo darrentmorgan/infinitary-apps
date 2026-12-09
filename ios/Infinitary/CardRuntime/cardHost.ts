@@ -10,6 +10,7 @@ import { type CardNote, cardNoteSchema, cardNotesSchema } from "../../../src/sha
 import { noteTarget, pickedNote } from "../../../src/shared/cardNoteTargets";
 import { cardNavigationParts, type NavigationPart } from "../../../src/shared/cardParts";
 import { setCurrentLanguage } from "../../../src/shared/i18n/current";
+import * as m from "../../../src/shared/i18n/messages.generated";
 import { wordSaidBody } from "../../../src/shared/i18n/said";
 import { appBodyOf } from "../../../src/shared/welcome";
 import { frameReads } from "../../../src/shared/reads";
@@ -133,7 +134,10 @@ window.addEventListener("message", (event: MessageEvent) => {
     // A card that may still be answered plays its sound clips in the strip under its body, so the bridge draws their
     // Listen buttons there; a past card and a part's cover draw the caption alone (docs/card-authoring.md "Sound clips").
     // INF-7045: a card body's addresses written as words are links, as on the Mac.
-    send({ type: "keys", pictures: true, escape: false, expand: true, addresses: true, ...(input.readOnly || input.expanded ? {} : { sound: true }) });
+    // A text box taller than its box opens whole in the phone's reading sheet (docs/card-authoring.md, "Long text"),
+    // where the card may still be answered, as on the Mac.
+    send({ type: "keys", pictures: true, escape: false, expand: true, addresses: true,
+      ...(input.readOnly || input.expanded ? {} : { sound: true, read: m.cardReadWholeText() }) });
     send({ type: "width", width: input.width });
     // A Text Size change while the body loaded reaches it before it draws.
     send({ type: "text-scale", scale });
@@ -218,6 +222,11 @@ window.addEventListener("message", (event: MessageEvent) => {
     case "log":
       if (pressed() && isReadableLogSource(message.src) && logSources(input.body).has(message.src))
         void native({ type: "log", src: message.src, name: message.name, bytes: message.bytes }).catch(() => {});
+      break;
+    // A long text box's whole text opens in the phone's reading sheet, on the captain's own press.
+    case "read":
+      if (pressed() && !input.readOnly && !input.expanded)
+        void native({ type: "read", text: message.text, title: message.title }).catch(() => {});
       break;
     // INF-1524: a link opens in the phone's own browser, a draft goes to the message box and a key opens its record.
     case "link":

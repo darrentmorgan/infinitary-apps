@@ -967,6 +967,10 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     FRAME_DEMO_CAPTION_MAX: physical("clipped for the player; the card body keeps the whole caption"),
     FRAME_LOG_SRC_MAX: record("none needed: every log name the host serves fits; others are dropped"),
     FRAME_LOG_NAME_MAX: physical("clipped by the bridge; the card body keeps the whole line"),
+    FRAME_READ_TEXT_MAX: physical(
+      "a longer text box opens no text reader and keeps its own scrollbar; twice the largest write the host draws (256 KiB), so every host box opens",
+    ),
+    FRAME_READ_TITLE_MAX: physical("clipped by the bridge; the card keeps the whole title"),
     FRAME_STORE_KEY_MAX: physical("refused as a malformed request (bad_request); the bound is unnamed"),
     FRAME_DATA_SRC_MAX: record("none needed: every data address the host mints fits; others are refused"),
   },

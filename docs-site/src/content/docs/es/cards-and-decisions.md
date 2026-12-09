@@ -22,6 +22,8 @@ source:
     "991e188c22a3d426"
   "#when-a-card-no-longer-fits":
     "7933ab3dbe226270"
+  "#long-text-in-a-card":
+    "f9144131e29145f7"
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
@@ -190,6 +192,13 @@ Cada motivo por el que quieres quitar una tarjeta tiene una forma:
 - **Todavía no**: pulsa **Apartar**. La tarjeta se oculta y su trabajo sigue esperándote.
 - **Hablarlo**: escribe tus palabras y pulsa **Chat**. La tarjeta sigue abierta mientras su autor responde, la corrige o la retira.
 - **Visto y listo**: pulsa **Cerrar** en una tarjeta terminada o **Entendido** en una nota. La tarjeta sale de tu pantalla y el registro no cambia.
+
+## Texto largo en una tarjeta {#long-text-in-a-card}
+
+Algunas tarjetas muestran texto en un recuadro, como la incidencia exacta que publicaría un informe de feedback.
+El recuadro crece con el espacio que tiene la tarjeta, así que una ventana más alta o una tarjeta maximizada muestra más.
+Si el texto sigue siendo más largo que el recuadro, haz clic en el recuadro o pulsa el botón de su esquina para leer el texto completo sobre la ventana.
+Pulsa Escape o Cerrar para volver a la tarjeta.
 
 ## Buscar palabras en una tarjeta {#finding-words-in-a-card}
 

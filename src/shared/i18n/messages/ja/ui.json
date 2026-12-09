@@ -151,6 +151,12 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "待機 1 分未満",
   "uiTaskResourceUse": "使用",
+  "uiTextReaderClose": "テキストを閉じる",
+  "uiTextReaderFrom": "{title} のテキスト",
+  "uiTextReaderLines": {
+    "plural": "count",
+    "other": "{count} 行"
+  },
   "uiVoiceAbandon": "破棄",
   "uiVoiceAccept": "確定",
   "uiVoiceHint": "入力するか、右 ⌥ を押す/長押しして話す",

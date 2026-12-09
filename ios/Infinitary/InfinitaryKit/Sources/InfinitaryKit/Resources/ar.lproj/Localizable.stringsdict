@@ -5331,6 +5331,30 @@
       <string>ينتظر منذ %1$ld دقيقة</string>
     </dict>
   </dict>
+  <key>uiTextReaderLines</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld سطر</string>
+      <key>one</key>
+      <string>سطر واحد</string>
+      <key>two</key>
+      <string>سطران</string>
+      <key>few</key>
+      <string>%1$ld أسطر</string>
+      <key>many</key>
+      <string>%1$ld سطرًا</string>
+      <key>other</key>
+      <string>%1$ld سطر</string>
+    </dict>
+  </dict>
   <key>updateSourceAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

@@ -812,6 +812,7 @@
 "cardPicturesUnreadTitle" = "你的大副所用的模型无法读取图片";
 "cardPicturesUnreadWaits" = "你带图片的消息已保存，正在等待，因为你的大副用 %1$@ 回答，而它只能读取文字。不带图片的消息仍会送达大副。";
 "cardQuickAnswer" = "快速回答";
+"cardReadWholeText" = "阅读全文";
 "cardReaderAsksTitle" = "允许在 %1$@ 上写入并打开网页吗？";
 "cardReaderCallChanges" = "更改你项目之外的内容。";
 "cardReaderCallReads" = "只读取，不更改任何内容。";
@@ -6262,6 +6263,8 @@
 "uiTaskResourceRunUrgent" = "紧急";
 "uiTaskResourceRunWaitedUnderMinute" = "已等待不到 1 分钟";
 "uiTaskResourceUse" = "占用";
+"uiTextReaderClose" = "关闭文本";
+"uiTextReaderFrom" = "来自 %1$@ 的文本";
 "uiVoiceAbandon" = "放弃";
 "uiVoiceAccept" = "接受";
 "uiVoiceHint" = "输入文字，或按一下/按住右侧 ⌥ 说话";

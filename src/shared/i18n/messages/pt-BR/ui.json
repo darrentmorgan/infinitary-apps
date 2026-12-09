@@ -167,6 +167,14 @@
   },
   "uiTaskResourceRunWaitedUnderMinute": "esperando há menos de um minuto",
   "uiTaskResourceUse": "Uso",
+  "uiTextReaderClose": "Fechar o texto",
+  "uiTextReaderFrom": "Texto de {title}",
+  "uiTextReaderLines": {
+    "plural": "count",
+    "one": "{count} linha",
+    "many": "{count} linhas",
+    "other": "{count} linhas"
+  },
   "uiVoiceAbandon": "Abandonar",
   "uiVoiceAccept": "Aceitar",
   "uiVoiceHint": "digite, ou pressione/segure o ⌥ direito para falar",

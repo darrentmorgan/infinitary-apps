@@ -812,6 +812,7 @@
 "cardPicturesUnreadTitle" = "Your first mate's model cannot read pictures";
 "cardPicturesUnreadWaits" = "Your message with a picture is saved and waits, because your first mate answers on %1$@, which reads words only. Messages without pictures still reach it.";
 "cardQuickAnswer" = "Quick answer";
+"cardReadWholeText" = "Read the whole text";
 "cardReaderAsksTitle" = "Allow writes on %1$@ and web pages?";
 "cardReaderCallChanges" = "Changes something outside your project.";
 "cardReaderCallReads" = "Reads and changes nothing.";
@@ -6262,6 +6263,8 @@
 "uiTaskResourceRunUrgent" = "urgent";
 "uiTaskResourceRunWaitedUnderMinute" = "waited under a minute";
 "uiTaskResourceUse" = "Use";
+"uiTextReaderClose" = "Close the text";
+"uiTextReaderFrom" = "Text from %1$@";
 "uiVoiceAbandon" = "Abandon";
 "uiVoiceAccept" = "Accept";
 "uiVoiceHint" = "type, or press/hold right ⌥ to talk";
